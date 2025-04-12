@@ -4,7 +4,10 @@ This following is a very simple team meeting template. You should expand it base
 ## Team Meeting [number] - Week [number] - [date] (start-end time)
 **Absent:**
 <br>
-**Lead/scribe:**
+
+**Lead:**
+
+**Scribe:**
 
 ## Agreed Procedure
 Stand up Procedure: 
