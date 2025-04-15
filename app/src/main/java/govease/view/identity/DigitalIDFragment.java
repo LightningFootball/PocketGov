@@ -1,0 +1,4 @@
+package govease.view.identity;
+
+public class DigitalIDFragment {
+}
