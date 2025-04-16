@@ -61,6 +61,11 @@ Drafted Java file structure and basic interface framework for the View part.
 - Development plan for the week:
   - Data display module (front-end and back-end collaboration)
   - Functional design of each module
+- API Definitions
+  - File information
+  - Structured data
+  - User information, login status information
+  - Message content
 
 ### Matters to be confirmed
 
