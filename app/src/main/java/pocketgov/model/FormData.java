@@ -1,4 +1,4 @@
-package govease.model;
+package pocketgov.model;
 
 import java.time.ZonedDateTime;
 import com.fasterxml.jackson.databind.ObjectMapper;

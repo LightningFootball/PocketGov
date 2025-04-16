@@ -1,4 +1,4 @@
-package govease.model;
+package pocketgov.model;
 
 public enum UploadStatus {
     SUCCESS("success"),
