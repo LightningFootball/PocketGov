@@ -1,0 +1,2 @@
+rootProject.name = "gp-25s1"
+include ':app'

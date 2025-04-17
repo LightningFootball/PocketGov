@@ -1,0 +1,4 @@
+minio.endpoint=<YOUR_MINIO_ENDPOINT>
+minio.accessKey=<YOUR_ACCESS_KEY>
+minio.secretKey=<YOUR_SECRET_KEY>
+minio.bucket=<YOUR_BUCKET_NAME>

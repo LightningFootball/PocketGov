@@ -5,3 +5,7 @@
 .DS_Store
 
 out/
+
+/src/main/res/minio.properties
+
+local.properties

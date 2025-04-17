@@ -1,0 +1,54 @@
+package pocketgov.model;
+
+/**
+ * FileType enumeration class
+ *
+ * This class defines various file types and their corresponding MIME types.
+ *
+ * @author Zerun Li
+ */
+public enum FileType {
+    // document types
+    PDF("application/pdf"),
+    DOCX("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+    DOC("application/msword"),
+    XLSX("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+    XLS("application/vnd.ms-excel"),
+    PPTX("application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+    PPT("application/vnd.ms-powerpoint"),
+    TXT("text/plain"),
+    JSON("application/json"),
+    XML("application/xml"),
+
+    // image types
+    JPEG("image/jpeg"),
+    JPG("image/jpeg"),
+    PNG("image/png"),
+    GIF("image/gif"),
+    BMP("image/bmp"),
+    TIFF("image/tiff"),
+    SVG("image/svg+xml"),
+    WEBP("image/webp"),
+    ICO("image/x-icon"),
+
+    // video types
+    MP4("video/mp4"),
+    AVI("video/x-msvideo"),
+    MOV("video/quicktime"),
+    WMV("video/x-ms-wmv"),
+    MPEG("video/mpeg"),
+    FLV("video/x-flv"),
+    WEBM("video/webm"),
+    MKV("video/x-matroska");
+
+
+    private final String mimeType;
+
+    FileType(String mimeType) {
+        this.mimeType = mimeType;
+    }
+
+    public String getMimeType() {
+        return mimeType;
+    }
+}
