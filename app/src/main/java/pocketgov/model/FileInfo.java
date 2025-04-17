@@ -2,7 +2,6 @@ package pocketgov.model;
 
 import java.net.URI;
 import java.time.Instant;
-import java.time.ZonedDateTime;
 import java.util.UUID;
 
 /**
@@ -22,8 +21,6 @@ public class FileInfo {
     // File size in bytes
     private final long size;
     private final FileType type;
-    // Uniform Resource Identifier in object storage
-    private final java.net.URI path;
     private final Instant createdTime;
     private final int version;
 
@@ -35,7 +32,6 @@ public class FileInfo {
         this.name = builder.name;
         this.size = builder.size;
         this.type = builder.type;
-        this.path = builder.path;
         this.createdTime = builder.createdTime;
         this.version = builder.version;
 
@@ -53,10 +49,6 @@ public class FileInfo {
 
     public FileType getType() {
         return type;
-    }
-
-    public URI getPath() {
-        return path;
     }
 
     public Instant getCreatedTime() {
@@ -80,10 +72,9 @@ public class FileInfo {
                                   String name,
                                   long size,
                                   FileType type,
-                                  URI path,
                                   Instant createdTime,
                                   int version) {
-        return new Builder(id, name, size, type, path, createdTime, version);
+        return new Builder(id, name, size, type, createdTime, version);
     }
 
     // Internal static builder class
@@ -92,7 +83,6 @@ public class FileInfo {
         private final String name;
         private final long size;
         private final FileType type;
-        private final URI path;
         private final Instant createdTime;
         private final int version;
 
@@ -103,14 +93,12 @@ public class FileInfo {
                        String name,
                        long size,
                        FileType type,
-                       URI path,
                        Instant createdTime,
                        int version) {
             if (id == null ||
                     name==null ||
                     size <= 0 ||
                     type == null ||
-                    path == null ||
                     createdTime == null ||
                     version <= 0) {
                 throw new IllegalArgumentException("Required fields must not be null");
@@ -119,7 +107,6 @@ public class FileInfo {
             this.name = name;
             this.size = size;
             this.type = type;
-            this.path = path;
             this.createdTime = createdTime;
             this.version = version;
         }

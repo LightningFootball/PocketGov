@@ -1,5 +1,6 @@
 package pocketgov.util;
 
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -11,12 +12,12 @@ import java.util.concurrent.locks.ReentrantLock;
 public class FileLockManager {
     private static final ConcurrentHashMap<String, ReentrantLock> lockMap = new ConcurrentHashMap<>();
 
-    public static void lock(String key) {
-        lockMap.computeIfAbsent(key, k -> new ReentrantLock()).lock();
+    public static void lock(UUID id) {
+        lockMap.computeIfAbsent(id.toString(), k -> new ReentrantLock()).lock();
     }
 
-    public static void unlock(String key) {
-        ReentrantLock lock = lockMap.get(key);
+    public static void unlock(UUID id) {
+        ReentrantLock lock = lockMap.get(id.toString());
         if (lock != null && lock.isHeldByCurrentThread()) {
             lock.unlock();
         }

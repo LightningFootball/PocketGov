@@ -9,10 +9,12 @@ package pocketgov.presenter;
     import pocketgov.util.XmlUtil;
 
     import java.io.InputStream;
+    import java.time.Instant;
     import java.util.List;
     import java.util.Map;
+    import java.util.UUID;
 
-    /**
+/**
      * Implementation of file operations
      *
      * @author Zerun Li
@@ -36,70 +38,49 @@ package pocketgov.presenter;
         }
 
         @Override
-        public void upload(String key, InputStream stream, Map<String, String> metadata) {
+        public void upload(UUID id, InputStream stream, Map<String, String> metadata) {
             try {
-                FileInfo info = repo.uploadFile(key, stream, metadata);
-                view.onUploadSuccess(info);
+                repo.uploadFile(id, stream, metadata);
+                view.onUploadSuccess(Instant.now());
             } catch (Exception e) {
                 view.onError(e);
             }
         }
 
         @Override
-        public void download(String key) {
+        public void download(UUID id) {
             try {
-                FileInfo info = repo.getFileInfo(key);
-                InputStream s = repo.downloadFile(key);
-                view.onDownloadReady(s, info);
+                InputStream s = repo.downloadFile(id);
+                view.onDownloadReady(s, id);
             } catch (Exception e) {
                 view.onError(e);
             }
         }
 
         @Override
-        public void delete(String key) {
+        public void delete(UUID id) {
             try {
-                repo.deleteFile(key);
-                view.onDeleteSuccess(key);
+                repo.deleteFile(id);
+                view.onDeleteSuccess(id);
             } catch (Exception e) {
                 view.onError(e);
             }
         }
 
         @Override
-        public void update(String key, InputStream stream, Map<String, String> metadata) {
+        public void update(UUID id, InputStream stream, Map<String, String> metadata) {
             try {
-                FileInfo info = repo.updateFile(key, stream, metadata);
-                view.onUploadSuccess(info);
+                repo.updateFile(id, stream, metadata);
+                view.onUploadSuccess(Instant.now());
             } catch (Exception e) {
                 view.onError(e);
             }
         }
 
         @Override
-        public void list(String prefix) {
+        public void parseStructured(UUID id, FileType fileType) {
             try {
-                List<FileInfo> list = repo.listFiles(prefix);
-                view.onListFiles(list);
-            } catch (Exception e) {
-                view.onError(e);
-            }
-        }
-
-        @Override
-        public void getInfo(String key) {
-            try {
-                FileInfo info = repo.getFileInfo(key);
-                view.onUploadSuccess(info);
-            } catch (Exception e) {
-                view.onError(e);
-            }
-        }
-
-        @Override
-        public void parseStructured(String key, FileType fileType) {
-            try {
-                InputStream s = repo.downloadFile(key);
+                InputStream s = repo.downloadFile(id);
                 Object data;
 
                 if (fileType == FileType.JSON) {
@@ -110,14 +91,14 @@ package pocketgov.presenter;
                     throw new IllegalArgumentException("Only JSON and XML formats are supported for structured parsing");
                 }
 
-                view.onParseSuccess(key, data, fileType);
+                view.onParseSuccess(id, data, fileType);
             } catch (Exception e) {
                 view.onError(e);
             }
         }
 
         @Override
-        public void saveStructured(String key, Object data, FileType fileType) {
+        public void saveStructured(UUID id, Object data, FileType fileType) {
             try {
                 InputStream stream;
                 Map<String, String> meta;
@@ -136,20 +117,20 @@ package pocketgov.presenter;
                     throw new IllegalArgumentException("Only JSON and XML formats are supported for structured saving");
                 }
 
-                FileInfo info = repo.uploadFile(key, stream, meta);
-                view.onUploadSuccess(info);
+                repo.uploadFile(id, stream, meta);
+                view.onUploadSuccess(Instant.now());
             } catch (Exception e) {
                 view.onError(e);
             }
         }
 
         @Override
-        public void lock(String key) {
-            FileLockManager.lock(key);
+        public void lock(UUID id) {
+            FileLockManager.lock(id);
         }
 
         @Override
-        public void unlock(String key) {
-            FileLockManager.unlock(key);
+        public void unlock(UUID id) {
+            FileLockManager.unlock(id);
         }
     }

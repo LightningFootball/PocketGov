@@ -1,19 +1,15 @@
 package pocketgov.data;
 
+    import pocketgov.model.FileInfo;
     import pocketgov.model.FileType;
 
     import pocketgov.config.MinioConfig;
-    import pocketgov.model.FileInfo;
     import io.minio.MinioClient;
     import io.minio.PutObjectArgs;
     import io.minio.GetObjectArgs;
     import io.minio.RemoveObjectArgs;
     import io.minio.StatObjectArgs;
-    import io.minio.ListObjectsArgs;
-    import io.minio.messages.Item;
-    import io.minio.StatObjectResponse;
 
-    import java.time.ZonedDateTime;
     import java.io.InputStream;
     import java.util.*;
 
@@ -38,81 +34,43 @@ package pocketgov.data;
         }
 
         @Override
-        public FileInfo uploadFile(String key, InputStream stream, Map<String, String> metadata) throws Exception {
+        public void uploadFile(UUID id, InputStream stream, Map<String, String> metadata) throws Exception {
             client.putObject(PutObjectArgs.builder()
                     .bucket(bucket)
-                    .object(key)
+                    .object(id.toString())
                     .stream(stream, -1, 1024 * 1024)
                     .headers(metadata)
                     .build());
-            return getFileInfo(key);
         }
 
         @Override
-        public InputStream downloadFile(String key) throws Exception {
+        public InputStream downloadFile(UUID id) throws Exception {
             return client.getObject(GetObjectArgs.builder()
                     .bucket(bucket)
-                    .object(key)
+                    .object(id.toString())
                     .build());
         }
 
         @Override
-        public boolean deleteFile(String key) throws Exception {
+        public boolean deleteFile(UUID id) throws Exception {
             client.removeObject(RemoveObjectArgs.builder()
                     .bucket(bucket)
-                    .object(key)
+                    .object(id.toString())
                     .build());
             return true;
         }
 
         @Override
-        public FileInfo updateFile(String key, InputStream stream, Map<String, String> metadata) throws Exception {
-            return uploadFile(key, stream, metadata);
+        public void updateFile(UUID key, InputStream stream, Map<String, String> metadata) throws Exception {
+            uploadFile(key, stream, metadata);
         }
 
         @Override
-        public List<FileInfo> listFiles(String prefix) throws Exception {
-            List<FileInfo> list = new ArrayList<>();
-            Iterable<io.minio.Result<Item>> results = client.listObjects(
-                    ListObjectsArgs.builder()
-                            .bucket(bucket)
-                            .prefix(prefix)
-                            .build());
-
-            for (io.minio.Result<Item> result : results) {
-                Item item = result.get();
-                list.add(getFileInfo(item.objectName()));
-            }
-            return list;
-        }
-
-        @Override
-        public FileInfo getFileInfo(String key) throws Exception {
-            StatObjectResponse stat = client.statObject(StatObjectArgs.builder()
-                    .bucket(bucket)
-                    .object(key)
-                    .build());
-            FileInfo info = new FileInfo();
-            info.setName(key);
-            info.setSize(stat.size());
-            info.setType(getFileTypeFromMimeType(stat.contentType()));
-            info.setPath(bucket + "/" + key);
-
-            ZonedDateTime lastModified = stat.lastModified();
-            info.setCreatedTime(lastModified); // Using last modified time as creation time
-            info.setModifiedTime(lastModified);
-
-            String v = stat.userMetadata().getOrDefault("version", "1");
-            info.setVersion(Integer.parseInt(v));
-            return info;
-        }
-
-        @Override
-        public boolean fileExists(String key) throws Exception {
+        public boolean fileExists(UUID id) throws Exception {
             try {
                 client.statObject(StatObjectArgs.builder()
                         .bucket(bucket)
-                        .object(key)
+                        .object(id.toString())
                         .build());
                 // If object status information can be successfully retrieved, the file exists
                 return true;
@@ -133,7 +91,7 @@ package pocketgov.data;
                     return type;
                 }
             }
-            // Default to TXT type or consider adding an UNKNOWN type
+            // todo: Default to TXT type or consider adding an UNKNOWN type
             return FileType.TXT;
         }
     }

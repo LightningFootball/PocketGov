@@ -4,8 +4,10 @@ import pocketgov.model.FileInfo;
 import pocketgov.model.FileType;
 
 import java.io.InputStream;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * FileContract defines the contract between the View and Presenter for file operations.
@@ -14,29 +16,26 @@ import java.util.Map;
  */
 public interface FileContract {
     interface View {
-        void onUploadSuccess(FileInfo info);
-        void onDownloadReady(InputStream stream, FileInfo info);
-        void onDeleteSuccess(String key);
+        void onUploadSuccess(Instant creationTime);
+        void onDownloadReady(InputStream stream, UUID id);
+        void onDeleteSuccess(UUID id);
         void onError(Throwable t);
-        void onListFiles(List<FileInfo> files);
-        void onParseSuccess(String key, Object data, FileType fileType);
+        void onParseSuccess(UUID id, Object data, FileType fileType);
     }
 
     interface Presenter {
         void attachView(View view);
         void detachView();
 
-        void upload(String key, InputStream stream, Map<String,String> metadata);
-        void download(String key);
-        void delete(String key);
-        void update(String key, InputStream stream, Map<String,String> metadata);
-        void list(String prefix);
-        void getInfo(String key);
+        void upload(UUID id, InputStream stream, Map<String,String> metadata);
+        void download(UUID id);
+        void delete(UUID id);
+        void update(UUID id, InputStream stream, Map<String,String> metadata);
 
-        void parseStructured(String key, FileType fileType);
-        void saveStructured(String key, Object data, FileType fileType);
+        void parseStructured(UUID id, FileType fileType);
+        void saveStructured(UUID id, Object data, FileType fileType);
 
-        void lock(String key);
-        void unlock(String key);
+        void lock(UUID id);
+        void unlock(UUID id);
     }
 }
