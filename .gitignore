@@ -1,11 +1,21 @@
-# Default ignored files
-/shelf/
-/workspace.xml
+# Gradle 文件
+.gradle/
+build/
 
+# IntelliJ IDEA/Android Studio 文件
+.idea/
+*.iml
+
+# 本地配置
+local.properties
+
+# 编译输出
+out/
+app/build/
+captures/
+
+# 其他系统文件
 .DS_Store
 
-out/
-
-/src/main/res/minio.properties
-
-local.properties
+# 敏感配置文件
+/app/src/main/res/minio.properties
