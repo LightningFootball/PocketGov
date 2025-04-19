@@ -2,9 +2,9 @@ package pocketgov.presenter;
 
 import pocketgov.model.AccessInfo;
 
-public interface LoginPresenter {
+public interface AuthPresenter {
     /**
      * Define the presenter interface for handling login operations.
      */
-    void onLogin(AccessInfo accessInfo);
+    void onAuthenticate(AccessInfo accessInfo);
 }
