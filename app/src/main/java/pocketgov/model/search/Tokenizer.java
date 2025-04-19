@@ -15,15 +15,15 @@ import java.util.List;
  * - '(' / ')' → LPAREN / RPAREN
  * - '#tag'    → TAG
  * - '@YYYY'   → YEAR
- * - '@YYYY-MM'→ YEAR + MONTH
- * - keyword   → KEYWORD (alphanumeric and dashes)
+ * - '@YYYY-MM'→ (YEAR&MONTH) (validated month: 1–12)
+ * - keyword   → KEYWORD
  * </p>
  * <p>
  * Example:
  * Input: "(ACT & #tax) | @2025-4"
  * Output tokens:
- * LPAREN "(", KEYWORD "ACT", AND "&", TAG "tax", RPAREN ")", OR "|", YEAR "2025", MONTH "4"
- *
+ * LPAREN "(", KEYWORD "ACT", AND "&", TAG "tax", RPAREN ")", OR "|", LPAREN "(", YEAR "2025", AND "&", MONTH "04", RPAREN ")"
+
  * @author Jinrui Liu
  */
 public class Tokenizer {
@@ -56,8 +56,7 @@ public class Tokenizer {
 
 
     /**
-     * Scans the entire input and fills {@link #tokens}.
-     * Throws {@link Token.IllegalTokenException} on illegal chars.
+     * Scans the entire input and fills.
      */
     private void tokenizeAll() {
         while (pos < input.length()) {
@@ -114,7 +113,6 @@ public class Tokenizer {
                 if (yearVal > currentYear) {
                     throw new Token.IllegalTokenException("Year cannot be in the future: " + yearStr + " (current: " + currentYear + ")");
                 }
-                tokens.add(new Token(yearStr, Token.Type.YEAR));
 
                 // Month: '-' + 1–2 digit month
                 if (pos < input.length() && input.charAt(pos) == '-') {
@@ -131,7 +129,13 @@ public class Tokenizer {
                     if (monVal < 1 || monVal > 12) {
                         throw new Token.IllegalTokenException("Month out of range (1–12): " + monthStr);
                     }
+                    tokens.add(new Token("(", Token.Type.LPAREN));
+                    tokens.add(new Token(yearStr, Token.Type.YEAR));
+                    tokens.add(new Token("&", Token.Type.AND));
                     tokens.add(new Token(monthStr, Token.Type.MONTH));
+                    tokens.add(new Token(")", Token.Type.RPAREN));
+                }else {
+                    tokens.add(new Token(yearStr, Token.Type.YEAR));
                 }
 
             }
