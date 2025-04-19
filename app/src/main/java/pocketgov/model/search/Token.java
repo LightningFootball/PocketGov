@@ -4,104 +4,93 @@ import java.util.Objects;
 
 /**
  * Represents a single token in a structured search query.
- * <p>
- * A token is a meaningful part of the user's input, such as a keyword,
- * a tag (e.g. #urgent), a year (e.g. @2024), a month (-1 or -2), or logical operators like "and" or "or".
- * </p>
  *
  * <p>
- * Each token has a type and a string value. This class is used by the tokenizer
- * and parser in the search module.
+ * Breaks down user input such as "ACT & #tax | ( @2025-4 )" into
+ * atomic parts (tokens) that the parser can understand.
+ * Each Token has:
+ * - a Type to indicate its role (KEYWORD, TAG, YEAR, MONTH, AND, OR, LPAREN, RPAREN)
+ * - a String value carrying the exact text (e.g. "ACT", "tax", "2025", "4")
  * </p>
- *
- * Example: Input <code>"ACT and #tax and @2025-4"</code>
- * will be tokenized into:
- * <ul>
- *     <li>KEYWORD: "ACT"</li>
- *     <li>AND: "and"</li>
- *     <li>TAG: "tax"</li>
- *     <li>AND: "and"</li>
- *     <li>YEAR: "2025"</li>
- *     <li>MONTH: "4"</li>
- * </ul>
  *
  * @author Jinrui Liu
  */
 public class Token {
 
     /**
-     * The original string content of the token.
+     * The string value of the token.
      */
-    private final String token;
-
+    private final String value;
 
     /**
-     * The type/category of the token (e.g. KEYWORD, TAG, YEAR, etc.).
+     * The category of the token.
      */
     private final Type type;
 
     /**
      * Token type definitions.
      */
-    public enum Type {KEYWORD, TAG, YEAR, MONTH, AND, OR}
+    public enum Type {
+        KEYWORD,   // plain word, e.g. "ACT"
+        TAG,       // tag starting with '#', e.g. "#tax"
+        YEAR,      // numeric year from '@', e.g. "2025"
+        MONTH,     // numeric month after '-', e.g. "4"
+        AND,       // logical conjunction '&'
+        OR,        // logical disjunction '|'
+        LPAREN,    // left parenthesis '('
+        RPAREN     // right parenthesis ')'
+    }
 
 
     /**
-     * Exception thrown when an illegal or unrecognized token is encountered.
+     * Thrown when trying to construct or consume a token that does not match any legal pattern.
      */
     public static class IllegalTokenException extends IllegalArgumentException {
-        public IllegalTokenException(String errorMessage) {
-            super(errorMessage);
+        public IllegalTokenException(String errorMsg) {
+            super(errorMsg);
         }
     }
 
     /**
      * Constructs a new Token with a given value and type.
      *
-     * @param token the string value of the token
+     * @param value the string value of the token
      * @param type  the type of the token
      */
-    public Token(String token, Type type) {
-        this.token = token;
+    public Token(String value, Type type) {
+        this.value = value;
         this.type = type;
     }
 
     /**
-     * @return the token string value
+     * @return the string value of this token.
      */
-    public String getToken() {
-        return token;
+    public String getValue() {
+        return value;
     }
 
     /**
-     * @return the token type
+     * @return the type of this token.
      */
     public Type getType() {
         return type;
     }
 
-    /**
-     * Returns a human-readable representation of the token.
-     *
-     */
     @Override
     public String toString() {
-        return token + " : " + type;
+        return value + " : " + type;
     }
 
-    /**
-     * Two tokens are equal if both their value and type are the same.
-     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Token token1 = (Token) o;
-        return token.equals(token1.token) && type == token1.type;
+        return value.equals(token1.value) && type == token1.type;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(token, type);
+        return Objects.hash(value, type);
     }
 }
