@@ -1,5 +1,6 @@
 package pocketgov.model;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +90,22 @@ public class Authentication {
         }else{
             return false;
         }
+    }
+
+    /**
+     * Set usernames list from the database.
+     * @param usernames all usernames stored in the database.
+     */
+    public void setUsernames(List<String> usernames) {
+        this.usernames = usernames;
+    }
+
+    /**
+     * Set passwords list from the database.
+     * @param passwords all correct passwords stored in the database.
+     */
+    public void setPasswords(List<String> passwords) {
+        this.passwords = passwords;
     }
 }
 
