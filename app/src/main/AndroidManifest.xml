@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="true"
+        android:label="PocketGov">
+        <!-- 如果有Activity，可以在这里声明 -->
+    </application>
+</manifest>

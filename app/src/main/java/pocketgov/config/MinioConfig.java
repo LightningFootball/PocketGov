@@ -25,6 +25,7 @@ public class MinioConfig {
             secretKey = props.getProperty("minio.secretKey");
             bucket    = props.getProperty("minio.bucket");
         } catch (IOException | NullPointerException e) {
+            e.printStackTrace();
             throw new RuntimeException("Unable to load MinIO config: " + CONFIG_FILE, e);
         }
     }
