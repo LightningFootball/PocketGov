@@ -22,6 +22,8 @@ import java.util.Map;
  * @author Ying Chang
  */
 public class Authentication {
+    //TODO：read the file to get data.
+
     //The list contains all usernames fom database.
     private List<String> usernames;
     //The list contains all passwords from database.
