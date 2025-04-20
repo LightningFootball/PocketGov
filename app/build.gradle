@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'govease'
+    namespace 'com.pocketgov'
     compileSdk 35
 
     defaultConfig {
-        applicationId "govease"
+        applicationId "com.pocketgov"
         minSdk 29
         targetSdk 35
         versionCode 1
