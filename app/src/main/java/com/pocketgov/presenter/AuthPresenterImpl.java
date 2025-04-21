@@ -1,20 +1,15 @@
 package com.pocketgov.presenter;
 
-<<<<<<< HEAD:app/src/main/java/pocketgov/presenter/AuthPresenterImpl.java
-<<<<<<< HEAD:app/src/main/java/pocketgov/presenter/AuthPresenterImpl.java
-import pocketgov.model.AccessInfo;
-import pocketgov.model.Authentication;
-=======
 import com.pocketgov.model.AccessInfo;
 import com.pocketgov.model.Authentication;
->>>>>>> 822b7a5 (refactor: move java files from pocketgov to com.pocketgov directory):app/src/main/java/com/pocketgov/presenter/AuthPresenterImpl.java
-import pocketgov.view.auth.AuthView;
-=======
+
 import com.pocketgov.model.AccessInfo;
 import com.pocketgov.model.Authentication;
 import com.pocketgov.model.User;
 import com.pocketgov.view.auth.AuthView;
->>>>>>> 2ed854d (feat: add showUserInfo() and an interface to show all information of the logged user, and add initializeUserInfo() to set user information into a json file.):app/src/main/java/com/pocketgov/presenter/AuthPresenterImpl.java
+
+import com.pocketgov.view.auth.AuthView;
+
 
 
 /**
