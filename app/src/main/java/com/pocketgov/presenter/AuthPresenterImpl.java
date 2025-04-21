@@ -2,7 +2,7 @@ package com.pocketgov.presenter;
 
 import com.pocketgov.model.AccessInfo;
 import com.pocketgov.model.Authentication;
-import pocketgov.view.auth.AuthView;
+import com.pocketgov.view.auth.AuthView;
 
 
 /**
