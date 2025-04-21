@@ -1,0 +1,17 @@
+package pocketgov.model.search;
+
+public class AndExp extends Exp {
+    private final Exp left;
+    private final Exp right;
+
+    public AndExp(Exp left, Exp right) {
+        this.left = left;
+        this.right = right;
+    }
+
+    @Override
+    public String show() {
+        return "(" + left.show() + " & " + right.show() + ")";
+    }
+
+}
