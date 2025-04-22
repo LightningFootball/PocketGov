@@ -1,10 +1,13 @@
 package com.pocketgov.view.auth;
 
+import static java.security.AccessController.getContext;
+
 import android.os.Bundle;
 import android.widget.*;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.pocketgov.R;
 import com.pocketgov.model.AccessInfo;
@@ -29,6 +32,7 @@ public class LoginActivity extends AppCompatActivity implements AuthView {
         presenter = new AuthPresenterImpl(this, new Authentication());
 
         loginButton.setOnClickListener(view -> {
+            loginButton.setBackgroundColor(ContextCompat.getColor(LoginActivity.this, R.color.button_pressed_color));
             String username = usernameEditText.getText().toString();
             String password = passwordEditText.getText().toString();
             AccessInfo accessInfo = new AccessInfo(username, password);
