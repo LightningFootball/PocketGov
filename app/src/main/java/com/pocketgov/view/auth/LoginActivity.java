@@ -1,0 +1,56 @@
+package com.pocketgov.view.auth;
+
+import android.os.Bundle;
+import android.widget.*;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.pocketgov.R;
+import com.pocketgov.model.AccessInfo;
+import com.pocketgov.model.Authentication;
+import com.pocketgov.presenter.AuthPresenter;
+import com.pocketgov.presenter.AuthPresenterImpl;
+
+public class LoginActivity extends AppCompatActivity implements AuthView {
+    private EditText usernameEditText, passwordEditText;
+    private AuthPresenter presenter;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_login);
+
+        usernameEditText = findViewById(R.id.username);
+        passwordEditText = findViewById(R.id.password);
+        Button loginButton = findViewById(R.id.login);
+
+        presenter = new AuthPresenterImpl(this, new Authentication());
+
+        loginButton.setOnClickListener(view -> {
+            String username = usernameEditText.getText().toString();
+            String password = passwordEditText.getText().toString();
+            AccessInfo accessInfo = new AccessInfo(username, password);
+            presenter.onAuthenticate(accessInfo);
+        });
+    }
+
+    @Override
+    public void onShowLoginSuccess() {
+        Toast.makeText(this, "login success", Toast.LENGTH_SHORT).show();
+//        startActivity(new Intent(this, HomeView.class));
+        finish();
+    }
+
+    @Override
+    public void onShowLoginFailure(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onShowInputEmpty() {
+        Toast.makeText(this, "Missing Username or Password", Toast.LENGTH_SHORT).show();
+
+    }
+}

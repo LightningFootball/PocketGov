@@ -1,8 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
     <application
         android:allowBackup="true"
         android:label="PocketGov">
-        <!-- 如果有Activity，可以在这里声明 -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/title_activity_main" >
+
+        </activity>
+
+        <activity android:name=".view.auth.LoginActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PocketGov">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
+    <uses-permission android:name="android.permission.INTERNET" />
+
 </manifest>
