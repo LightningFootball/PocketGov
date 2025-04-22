@@ -74,7 +74,7 @@ public class Parser {
         }
 
         Token.Type curType = currentToken.getType();
-        if (curType == Token.Type.KEYWORD || curType == Token.Type.TAG || curType == Token.Type.YEAR || curType == Token.Type.MONTH) {
+        if (curType == Token.Type.KEYWORD || curType == Token.Type.TAG || curType == Token.Type.YEAR || curType == Token.Type.MONTH || curType == Token.Type.TIME) {
             currentToken = peek();
             pos++;
             return new ValueExp((currentToken));

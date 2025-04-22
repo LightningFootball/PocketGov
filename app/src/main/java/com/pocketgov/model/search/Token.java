@@ -37,6 +37,7 @@ public class Token {
         MONTH,     // numeric month after '-', e.g. "4"
         AND,       // logical conjunction '&'
         OR,        // logical disjunction '|'
+        TIME,       // numeric time from '@', e.g. "2024-5", "2024-05"
         LPAREN,    // left parenthesis '('
         RPAREN     // right parenthesis ')'
     }

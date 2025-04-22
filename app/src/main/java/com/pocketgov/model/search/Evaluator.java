@@ -21,7 +21,7 @@ public class Evaluator {
      * A basic interface for documents that can be searched.
      */
     public interface Searchable {
-        List<String> getSearchableFields();
+        List<SearchField> getSearchFields(); // instead of List<String>
     }
 
     /**
@@ -48,10 +48,27 @@ public class Evaluator {
         if (exp instanceof ValueExp) {
             // Match a single token against the document's fields
             ValueExp valueExp = (ValueExp) exp;
-            String value = valueExp.getToken().getValue().toLowerCase();
-            return doc.getSearchableFields().stream()
-                    .map(String::toLowerCase)
-                    .anyMatch(field -> field.equals(value));
+            Token token = valueExp.getToken();
+            String queryVal = token.getValue().toLowerCase();
+
+            return doc.getSearchFields().stream().anyMatch(field -> {
+                switch (token.getType()) {
+                    case TAG:
+                        return field.getType() == SearchField.Type.TAG
+                                && field.getValue().equalsIgnoreCase(queryVal);
+                    case KEYWORD:
+                        return field.getType() == SearchField.Type.KEYWORD
+                                && field.getValue().toLowerCase().contains(queryVal);
+                    case YEAR:
+                    case MONTH:
+                    case TIME:
+                        return field.getType() == SearchField.Type.TIME
+                                && field.getValue().contains(queryVal);
+                    default:
+                        return false;
+                }
+            });
+
         } else if (exp instanceof AndExp) {
             // Logical AND: both sides must match
             AndExp andExp = (AndExp) exp;

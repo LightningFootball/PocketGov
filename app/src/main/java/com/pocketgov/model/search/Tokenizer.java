@@ -1,9 +1,12 @@
 package com.pocketgov.model.search;
 
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Tokenizer for structured search queries.
@@ -14,8 +17,7 @@ import java.util.List;
  * - '|'       → OR
  * - '(' / ')' → LPAREN / RPAREN
  * - '#tag'    → TAG
- * - '@YYYY'   → YEAR
- * - '@YYYY-MM'→ (YEAR&MONTH) (validated month: 1–12)
+ * - '@year[-month[-day]]'   → DATE
  * - keyword   → KEYWORD
  * </p>
  * <p>
@@ -23,7 +25,7 @@ import java.util.List;
  * Input: "(ACT & #tax) | @2025-4"
  * Output tokens:
  * LPAREN "(", KEYWORD "ACT", AND "&", TAG "tax", RPAREN ")", OR "|", LPAREN "(", YEAR "2025", AND "&", MONTH "04", RPAREN ")"
-
+ *
  * @author Jinrui Liu
  */
 public class Tokenizer {
@@ -32,10 +34,10 @@ public class Tokenizer {
      * The string value of the token.
      */
     private final String input;
-    /**
-     * Current scanning position.
-     */
-    int pos = 0;
+//    /**
+//     * Current scanning position.
+//     */
+//    int pos = 0;
 
     /**
      * collected tokens
@@ -55,106 +57,116 @@ public class Tokenizer {
     }
 
 
+    private static final Set<String> STOP_WORDS = Set.of(
+            "an", "a", "the"
+    );
+
+
     /**
      * Scans the entire input and fills.
      */
     private void tokenizeAll() {
-        while (pos < input.length()) {
-            // Skip whitespace
-            while (pos < input.length() && Character.isWhitespace(input.charAt(pos))) {
-                pos++;
+
+
+        String[] parts = input.trim().split("\\s+");
+
+
+        for (int i = 0; i < parts.length; i++) {
+            String part = parts[i].trim();
+            if (part.isEmpty()) continue;
+            String lower = part.toLowerCase();
+            // Skip stop words if not the end word
+            if (STOP_WORDS.contains(lower) && i != (parts.length - 1)) continue;
+
+
+            // Only allow to add a logical operator(and/or) if the previous token is a keyword
+            boolean canAddLogic = false;
+            if (!tokens.isEmpty()) {
+                Token last = tokens.get(tokens.size() - 1);
+                if (last.getType() == Token.Type.KEYWORD) {
+                    canAddLogic = true;
+                }
             }
 
-            if (pos >= input.length()) break;
-
-            char c = input.charAt(pos);
-
-            // Single character
-            if (c == '&') {
-                tokens.add(new Token("&", Token.Type.AND));
-                pos++;
-            } else if (c == '|') {
-                tokens.add(new Token("|", Token.Type.OR));
-                pos++;
-            } else if (c == '(') {
-                tokens.add(new Token("(", Token.Type.LPAREN));
-                pos++;
-            } else if (c == ')') {
-                tokens.add(new Token(")", Token.Type.RPAREN));
-                pos++;
+            // Handle logic explicitly
+            if (lower.equals("&") || lower.equals("and")) {
+                if (canAddLogic) tokens.add(new Token("&", Token.Type.AND));
+                else continue;
+            } else if (lower.equals("|") || lower.equals("or")) {
+                if (canAddLogic) tokens.add(new Token("|", Token.Type.OR));
+                else continue;
             }
-            // Tags: starts with '#'
-            else if (c == '#') {
-                pos++;
-                int start = pos;
-                while (pos < input.length() && (Character.isLetterOrDigit(input.charAt(pos)) || input.charAt(pos) == '-')) {
-                    pos++;
-                }
-                String tag = input.substring(start, pos);
-                if (tag.isEmpty()) {
-                    throw new Token.IllegalTokenException("Empty tag at position " + pos);
-                }
-                tokens.add(new Token(tag, Token.Type.TAG));
+            // Handle tag
+            else if (lower.startsWith("#")) {
+                tokens.add(new Token(lower.substring(1), Token.Type.TAG));
             }
-            // Date: '@YYYY' or '@YYYY-MM'
-            else if (c == '@') {
-                pos++;
-                int start = pos;
-                // Read 4-digit year
-                while (pos < input.length() && Character.isDigit(input.charAt(pos))) {
-                    pos++;
-                }
-                if ((pos - start) != 4) {
-                    throw new Token.IllegalTokenException("Invalid year after '@' at pos " + start);
-                }
-                String yearStr = input.substring(start, pos);
-                int yearVal = Integer.parseInt(yearStr);
-                int currentYear = LocalDate.now().getYear();
-                if (yearVal > currentYear) {
-                    throw new Token.IllegalTokenException("Year cannot be in the future: " + yearStr + " (current: " + currentYear + ")");
+            // Split date string after '@' into components (year[-month[-day]])
+            else if (lower.startsWith("@")) {
+                String[] dateParts = lower.substring(1).split("-");
+
+                if (dateParts.length == 0 || dateParts.length > 3) {
+                    System.out.println("Invalid date format: " + lower);
+                    continue;
                 }
 
-                // Month: '-' + 1–2 digit month
-                if (pos < input.length() && input.charAt(pos) == '-') {
-                    pos++;
-                    start = pos;
-                    while (pos < input.length() && Character.isDigit(input.charAt(pos))) {
-                        pos++;
+                try {// Parse and validate year
+                    int year = Integer.parseInt(dateParts[0]);
+                    int currentYear = LocalDate.now().getYear();
+                    if (year > currentYear) {
+                        System.out.println("Year cannot be in the future: " + year);
+                        continue;// skip invalid future year
                     }
-                    if ((pos - start) < 1 || (pos - start) > 2) {
-                        throw new Token.IllegalTokenException("Invalid month after '-' at pos " + start);
+                    // Construct full token string
+                    StringBuilder full = new StringBuilder(dateParts[0]);
+                    // If month is provided
+                    if (dateParts.length >= 2) {
+                        int month = Integer.parseInt(dateParts[1]);
+                        if (month < 1 || month > 12) {
+                            System.out.println("Month out of bounds: " + month);
+                            continue;// skip invalid month
+                        }
+                        // Check if the YearMonth is in the future
+                        YearMonth inputYM = YearMonth.of(year, month);
+                        if (inputYM.isAfter(YearMonth.now())) {
+                            System.out.println("Date is in the future: " + inputYM);
+                            continue;
+                        }
+                        full.append("-").append(String.format("%02d", month));
+                        // If day is provided
+                        if (dateParts.length == 3) {
+                            int day = Integer.parseInt(dateParts[2]);
+                            if (day < 1 || day > 31) {
+                                System.out.println("Day out of bounds: " + day);
+                                continue;
+                            }
+                            // Check full date validity
+                            LocalDate inputDate = LocalDate.of(year, month, day);
+                            if (inputDate.isAfter(LocalDate.now())) {
+                                System.out.println("Full date is in the future: " + inputDate);
+                                continue;
+                            }
+                            full.append("-").append(String.format("%02d", day));
+                        }
                     }
-                    String monthStr = input.substring(start, pos);
-                    int monVal = Integer.parseInt(monthStr);
-                    if (monVal < 1 || monVal > 12) {
-                        throw new Token.IllegalTokenException("Month out of range (1–12): " + monthStr);
-                    }
-                    tokens.add(new Token("(", Token.Type.LPAREN));
-                    tokens.add(new Token(yearStr, Token.Type.YEAR));
-                    tokens.add(new Token("&", Token.Type.AND));
-                    tokens.add(new Token(monthStr, Token.Type.MONTH));
-                    tokens.add(new Token(")", Token.Type.RPAREN));
-                }else {
-                    tokens.add(new Token(yearStr, Token.Type.YEAR));
+                    // Add the validated full date as a TIME token
+                    tokens.add(new Token(full.toString(), Token.Type.TIME));
+                } catch (NumberFormatException | DateTimeException e) {
+                    System.out.println("Invalid date input: " + e.getMessage());
                 }
-
             }
-            // Keywords: letter or digit or dash
-            else if (Character.isLetter(c)) {
-
-                int start = pos;
-                while (pos < input.length() && (Character.isLetterOrDigit(input.charAt(pos)) || input.charAt(pos) == '-')) {
-                    pos++;
-                }
-                String word = input.substring(start, pos);
-                tokens.add(new Token(word, Token.Type.KEYWORD));
-            }
-            // Invalid character
+            // Default: keyword
             else {
-                throw new Token.IllegalTokenException("Illegal character '" + c + "' at position " + pos);
+                tokens.add(new Token(lower, Token.Type.KEYWORD));
             }
         }
+
+        if (!tokens.isEmpty()) {
+            Token last = tokens.get(tokens.size() - 1);
+            if (last.getType() == Token.Type.AND || last.getType() == Token.Type.OR) {
+                tokens.remove(tokens.size() - 1);
+            }
+        }
+
+
     }
-
-
 }
