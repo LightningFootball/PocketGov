@@ -24,9 +24,9 @@ public class Authentication {
     //TODO：read the file to get data.
 
     //The list contains all usernames fom database.
-    private List<String> usernames;
+    private List<String> usernames = new ArrayList<>("comp2100@anu.edu.au","comp6442@anu.edu.au");
     //The list contains all passwords from database.
-    private List<String> passwords;
+    private List<String> passwords = new ArrayList<>("comp2100","comp6442");
     //The map of login information stores the mapping from usernames to passwords.
     private Map<String,String> accountDatabase;
 
