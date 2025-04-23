@@ -18,4 +18,5 @@ captures/
 .DS_Store
 
 # 敏感配置文件
-/app/src/main/res/minio.properties
+/app/src/main/resources/minio.properties
+/app/src/test/resources/minio.properties
