@@ -109,5 +109,13 @@ public class Authentication {
     public void setPasswords(List<String> passwords) {
         this.passwords = passwords;
     }
+    public User showUserInfo(String username) {
+        for (User user : UserInfo.users) {
+            if (user.getUsername().equals(username)) {
+                return user;
+            }
+        }
+        return null;
+    }
 }
 

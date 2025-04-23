@@ -1,8 +1,15 @@
 package pocketgov.presenter;
 
+<<<<<<< HEAD:app/src/main/java/pocketgov/presenter/AuthPresenterImpl.java
 import pocketgov.model.AccessInfo;
 import pocketgov.model.Authentication;
 import pocketgov.view.auth.AuthView;
+=======
+import com.pocketgov.model.AccessInfo;
+import com.pocketgov.model.Authentication;
+import com.pocketgov.model.User;
+import com.pocketgov.view.auth.AuthView;
+>>>>>>> 2ed854d (feat: add showUserInfo() and an interface to show all information of the logged user, and add initializeUserInfo() to set user information into a json file.):app/src/main/java/com/pocketgov/presenter/AuthPresenterImpl.java
 
 
 /**
@@ -52,5 +59,10 @@ public class AuthPresenterImpl implements AuthPresenter {
     @Override
     public void onShowInputEmpty() {
         view.onShowInputEmpty();
+    }
+
+    @Override
+    public void onShowUserInfo(User user) {
+        //view.onShowUserInfo;
     }
 }
