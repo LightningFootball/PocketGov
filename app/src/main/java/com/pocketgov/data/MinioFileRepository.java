@@ -34,10 +34,11 @@ package com.pocketgov.data;
 
         @Override
         public void uploadFile(UUID id, InputStream stream, Map<String, String> metadata) throws Exception {
+            long partSize = 5 * 1024 * 1024; // 5MB
             client.putObject(PutObjectArgs.builder()
                     .bucket(bucket)
                     .object(id.toString())
-                    .stream(stream, -1, 1024 * 1024)
+                    .stream(stream, -1, partSize)
                     .headers(metadata)
                     .build());
         }

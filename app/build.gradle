@@ -14,6 +14,10 @@ android {
         versionName "1.0"
     }
 
+    aaptOptions {
+        noCompress "properties"
+    }
+
     buildTypes {
         release {
             minifyEnabled false
