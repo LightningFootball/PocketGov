@@ -1,6 +1,10 @@
 package com.pocketgov.presenter;
 
 
+import com.pocketgov.model.FileInfo;
+
+import java.util.List;
+
 /**
  * Interface for SearchPresenter.
  * Presenter handles logic from the View (SearchFragment),
@@ -8,10 +12,10 @@ package com.pocketgov.presenter;
  */
 public interface SearchPresenter {
 
-    /**
-     * Called when user submits a search query.
-     * @param query structured user input query, e.g. "tax & @2025-04"
-     */
-    void onSearch(String query);
+
+    void onSearchSuccess(List<FileInfo> results);
+
+    void onSearchError(String errorMessage);
+
 
 }
