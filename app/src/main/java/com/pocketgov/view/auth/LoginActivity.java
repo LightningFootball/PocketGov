@@ -1,7 +1,6 @@
 package com.pocketgov.view.auth;
 
-import static java.security.AccessController.getContext;
-
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.*;
 
@@ -14,6 +13,7 @@ import com.pocketgov.model.AccessInfo;
 import com.pocketgov.model.Authentication;
 import com.pocketgov.presenter.AuthPresenter;
 import com.pocketgov.presenter.AuthPresenterImpl;
+import com.pocketgov.ui.home.HomeFragment;
 
 public class LoginActivity extends AppCompatActivity implements AuthView {
     private EditText usernameEditText, passwordEditText;
@@ -43,7 +43,7 @@ public class LoginActivity extends AppCompatActivity implements AuthView {
     @Override
     public void onShowLoginSuccess() {
         Toast.makeText(this, "login success", Toast.LENGTH_SHORT).show();
-//        startActivity(new Intent(this, HomeView.class));
+        startActivity(new Intent(this, HomeFragment.class));
         finish();
     }
 
