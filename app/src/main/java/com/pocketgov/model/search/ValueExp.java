@@ -7,6 +7,10 @@ public class ValueExp extends Exp{
         this.token = token;
     }
 
+    public Token getToken() {
+        return token;
+    }
+
     @Override
     public String show() {
         return token.getValue();
