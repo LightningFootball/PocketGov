@@ -1,18 +1,24 @@
-package com.pocketgov.model.message;
+package com.pocketgov.model.message.net.stun;
 
 import java.io.IOException;
-import java.net.*;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.nio.ByteBuffer;
 import java.util.Arrays;
 
 /**
- * STUN Client
+ * This class represent a  STUN Client which can send a STUN request to a STUN server and query the public address
+ *
  *
  * @author Zhongwei Zhang
  */
 public class StunClient {
-    private String serverAddress;
-    private int port;
+    private String serverAddress;//Stun server address
+    private int port;//Stun server port
     private int timeoutMs;
+    private InetAddress publicAddress;//Public address
+    private int publicPort;//Public port
 
     public StunClient(String serverAddress, int port, int timeoutMs) {
         this.serverAddress = serverAddress;
@@ -21,7 +27,7 @@ public class StunClient {
     }
 
     public void queryPublicAddress() {
-        // 发送请求并解析响应
+
         StunMessage message = new StunMessage();
         byte[] requestData = message.buildBindingRequest();
 
@@ -35,12 +41,24 @@ public class StunClient {
 
             byte[] responseData = receiveResponse(socket);
             message.parseResponse(responseData);
+            XorMappedAddressAttribute attr = (XorMappedAddressAttribute) message.getAttributes().get(0);
+            this.publicAddress = attr.getAddress();
+            this.publicPort = attr.getPort();
+            System.out.println("Public Address: " + publicAddress.getHostAddress() + ":" + publicPort);
         } catch (IOException e) {
             e.printStackTrace();
         }
-        
+
     }
 
+
+    /**
+     * This method receives the response from the STUN server.
+     *
+     * @param socket The DatagramSocket to receive the response.
+     * @return The byte array containing the response data.
+     * @throws IOException If an I/O error occurs.
+     */
     public byte[] receiveResponse(DatagramSocket socket) throws IOException {
 
         byte[] buffer = new byte[512];
@@ -52,24 +70,15 @@ public class StunClient {
         return buffer;
     }
 
+    public InetAddress getPublicAddress() {
+        return publicAddress;
+    }
+    public int getPublicPort() {
+        return publicPort;
+    }
 
 
-//    public void sendRequest() throws IOException {
-//        StunMessage message = new StunMessage();
-//        byte[] requestData = message.buildBindingRequest();
-//
-//        InetAddress serverHost = InetAddress.getByName(serverAddress);
-//        DatagramSocket socket = new DatagramSocket();
-//        DatagramPacket packet = new DatagramPacket(requestData, requestData.length, serverHost, port);
-//        // 接收响应
-//// StunClient 接收响应
-//        byte[] buffer = new byte[512];
-//        DatagramPacket response = new DatagramPacket(buffer, buffer.length);
-//        DatagramSocket socket = new DatagramSocket();
-//        socket.receive(response);  // 阻塞直到超时或收到数据
-//
-//        byte[] responseData = Arrays.copyOf(response.getData(), response.getLength());
-//    }
+
 
 
 

@@ -1,19 +1,24 @@
-package com.pocketgov.model.message;
+package com.pocketgov.model.message.net.stun;
 
 import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.List;
 /**
- * STUN Message class
+ * This is a class representing the STUN Message structure.
+ * It is used to build and parse STUN messages.
  *
  * @author Zhongwei Zhang
  */
 class StunMessage {
     private StunHeader header;
     private List<StunAttribute> attributes;
-    private short messageType;
 
+    public StunMessage() {
+        this.header = new StunHeader();
+        this.attributes = new ArrayList<>();
+    }
     public byte[] buildBindingRequest() {
         // Construct the BINDING REQUEST message byte stream
         StunHeader header = new StunHeader();
@@ -34,8 +39,8 @@ class StunMessage {
 
 
         ByteBuffer buffer = ByteBuffer.wrap(data);
-        this.messageType = buffer.getShort();
-        if (messageType != 0x0101) {  // check if it is Binding Response
+
+        if (header.getMessageType() != 0x0101) {  // check if it is Binding Response
             throw new IllegalArgumentException("Invalid response type");
         }
 
@@ -53,6 +58,10 @@ class StunMessage {
                 buffer.position(buffer.position() + attrLength);
             }
         }
+    }
+
+    public List<StunAttribute> getAttributes() {
+        return attributes;
     }
 }
 

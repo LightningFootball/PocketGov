@@ -1,15 +1,16 @@
-package com.pocketgov.model.message;
+package com.pocketgov.model.message.net.stun;
 
 import java.nio.ByteBuffer;
 
 /**
- * STUN Header class
+ * This is a class representing the STUN Header structure.
+ * It is used to serialize and parse the STUN header.
  *
  * @author Zhongwei Zhang
  */
 class StunHeader {
     private int messageType;
-    private int length;
+    private short length;
     private final int magicCookie = 0x2112A442;
     private byte[] transactionId;
 
@@ -40,6 +41,17 @@ class StunHeader {
     }
 
     public void parse(byte[] data) {
+        ByteBuffer buffer = ByteBuffer.wrap(data);
+        this.messageType = buffer.getShort();
+        this.length = buffer.getShort();
+        int magicCookie = buffer.getInt();
+
+        if (magicCookie != this.magicCookie) {
+            throw new IllegalArgumentException("Invalid magic cookie");
+        }
+
+        this.transactionId = new byte[12];
+        buffer.get(this.transactionId);
 
     }
 
@@ -48,5 +60,11 @@ class StunHeader {
     }
     public void setTransactionId(byte[] transactionId) {
         this.transactionId = transactionId;
+    }
+    public int getMessageType() {
+        return messageType;
+    }
+    public byte[] getTransactionId() {
+        return transactionId;
     }
 }

@@ -1,8 +1,9 @@
-package com.pocketgov.model.message;
+package com.pocketgov.model.message.net.stun;
 
 import java.nio.ByteBuffer;
 /**
- * STUN Attribute class
+ * This is an abstract class representing a STUN attribute.
+ * It is used to decode the attribute from a ByteBuffer.
  *
  * @author Zhongwei Zhang
  */

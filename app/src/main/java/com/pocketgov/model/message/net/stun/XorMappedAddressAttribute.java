@@ -1,10 +1,12 @@
-package com.pocketgov.model.message;
+package com.pocketgov.model.message.net.stun;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 /**
- * STUN XorMappedAddressAttribute class
+ * This class represents the XOR Mapped Address attribute in STUN messages.
+ * It is used to decode and encode the IP address and port of the client in a way that
+ * obscures the actual values to prevent certain types of attacks.
  *
  * @author Zhongwei Zhang
  */
@@ -19,7 +21,7 @@ class XorMappedAddressAttribute extends StunAttribute {
 
 
         int xorPort = buffer.getShort() & 0xFFFF;
-        this.port = xorPort ^ (0x2112 >> 16);
+        this.port = xorPort ^ 0x2112; // XOR with the magic cookie
 
 
         int xorAddress = buffer.getInt();
@@ -28,6 +30,13 @@ class XorMappedAddressAttribute extends StunAttribute {
                         .putInt(xorAddress ^ 0x2112A442)
                         .array()
         );
+        System.out.println("XOR Mapped Address: " + address.getHostAddress() + ":" + port);
+    }
+    public InetAddress getAddress() {
+        return address;
+    }
+    public int getPort() {
+        return port;
     }
 
 }
