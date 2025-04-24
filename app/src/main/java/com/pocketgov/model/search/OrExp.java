@@ -10,6 +10,14 @@ public class OrExp extends Exp {
         this.right = right;
     }
 
+    public Exp getLeft() {
+        return left;
+    }
+
+    public Exp getRight() {
+        return right;
+    }
+
     @Override
     public String show() {
         return "(" + left.show() + " | " + right.show() + ")";
