@@ -1,6 +1,6 @@
 package com.pocketgov.model.search;
 
-import com.pocketgov.model.FileInfo;
+import com.pocketgov.repository.FileInfo;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;

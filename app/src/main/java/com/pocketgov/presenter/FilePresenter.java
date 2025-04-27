@@ -1,8 +1,8 @@
 package com.pocketgov.presenter;
 
-    import com.pocketgov.data.FileRepository;
+    import com.pocketgov.repository.FileRepository;
 
-    import com.pocketgov.model.FileType;
+    import com.pocketgov.repository.FileType;
     import com.pocketgov.util.FileLockManager;
     import com.pocketgov.util.JsonUtil;
     import com.pocketgov.util.XmlUtil;

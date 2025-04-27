@@ -1,7 +1,7 @@
 //package com.pocketgov.presenter;
 //
 //
-//import com.pocketgov.model.FileInfo;
+//import com.pocketgov.repository.FileInfo;
 //import com.pocketgov.model.search.SearchEngine;
 //import com.pocketgov.model.search.FileInfoAdapter;
 //import com.pocketgov.view.SearchView;

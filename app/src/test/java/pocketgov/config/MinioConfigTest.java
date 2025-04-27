@@ -3,7 +3,7 @@ package pocketgov.config;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-import com.pocketgov.config.MinioConfig;
+import com.pocketgov.repository.objectstorage.minio.MinioConfig;
 
 /**
  * Unit tests for the MinioConfig class

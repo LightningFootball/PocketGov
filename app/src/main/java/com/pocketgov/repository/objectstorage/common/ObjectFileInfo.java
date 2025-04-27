@@ -1,43 +1,56 @@
-package com.pocketgov.model;
+package com.pocketgov.repository.objectstorage.common;
+
+import com.pocketgov.repository.FileType;
 
 import java.time.Instant;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
- * File info metadata class
+ * 对象存储文件信息模型
  * <p>
- * name, size, type, path, createdTime, version are required and immutable after creation
- * modifiedTime is optional and can be updated
+ * id, name, size, type, createdTime, version 是必填且创建后不可变的字段
+ * modifiedTime 是可选字段且可以更新
+ * metadata 用于存储额外的文件元数据
  *
  * @author Zerun Li
  */
-public class FileInfo {
-    // Unique identifier for the file
+public class ObjectFileInfo {
+    // 文件的唯一标识符
     private final UUID id;
-    // File actual name
-// todo: confirm if the file name includes extension, and then clarify here
+    // 文件名（包括扩展名）
     private final String name;
-    // File size in bytes
+    // 文件大小（字节）
     private final long size;
+    // 文件类型
     private final FileType type;
+    // 创建时间
     private final Instant createdTime;
+    // 文件版本
     private final int version;
-
-    // Optional field
+    // 文件修改时间（可选）
     private Instant modifiedTime;
+    // 附加元数据
+    private final Map<String, String> metadata;
 
-    private FileInfo(Builder builder) {
+    private ObjectFileInfo(Builder builder) {
         this.id = builder.id;
         this.name = builder.name;
         this.size = builder.size;
         this.type = builder.type;
         this.createdTime = builder.createdTime;
         this.version = builder.version;
-
-        this.modifiedTime=builder.modifiedTime;
+        this.modifiedTime = builder.modifiedTime;
+        this.metadata = Collections.unmodifiableMap(new HashMap<>(builder.metadata));
     }
 
-    // Getter methods
+    // Getter 方法
+    public UUID getId() {
+        return id;
+    }
+
     public String getName() {
         return name;
     }
@@ -62,7 +75,11 @@ public class FileInfo {
         return version;
     }
 
-    // Setter methods
+    public Map<String, String> getMetadata() {
+        return metadata;
+    }
+
+    // Setter 方法（只有可变字段才有）
     public void setModifiedTime(Instant modifiedTime) {
         this.modifiedTime = modifiedTime;
     }
@@ -76,7 +93,7 @@ public class FileInfo {
         return new Builder(id, name, size, type, createdTime, version);
     }
 
-    // Internal static builder class
+    // 内部静态构建器类
     public static class Builder {
         private final UUID id;
         private final String name;
@@ -85,8 +102,9 @@ public class FileInfo {
         private final Instant createdTime;
         private final int version;
 
-        // Optional field
-        private Instant modifiedTime=null;
+        // 可选字段
+        private Instant modifiedTime = null;
+        private Map<String, String> metadata = new HashMap<>();
 
         public Builder(UUID id,
                        String name,
@@ -95,12 +113,12 @@ public class FileInfo {
                        Instant createdTime,
                        int version) {
             if (id == null ||
-                    name==null ||
+                    name == null ||
                     size <= 0 ||
                     type == null ||
                     createdTime == null ||
                     version <= 0) {
-                throw new IllegalArgumentException("Required fields must not be null");
+                throw new IllegalArgumentException("必填字段不能为空");
             }
             this.id = id;
             this.name = name;
@@ -115,8 +133,22 @@ public class FileInfo {
             return this;
         }
 
-        public FileInfo build() {
-            return new FileInfo(this);
+        public Builder withMetadata(Map<String, String> metadata) {
+            if (metadata != null) {
+                this.metadata.putAll(metadata);
+            }
+            return this;
+        }
+
+        public Builder addMetadata(String key, String value) {
+            if (key != null && value != null) {
+                this.metadata.put(key, value);
+            }
+            return this;
+        }
+
+        public ObjectFileInfo build() {
+            return new ObjectFileInfo(this);
         }
     }
 }

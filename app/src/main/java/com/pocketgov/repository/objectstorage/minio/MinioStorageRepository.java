@@ -1,0 +1,188 @@
+package com.pocketgov.repository.objectstorage.minio;
+
+import com.pocketgov.repository.FileType;
+import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
+import com.pocketgov.repository.objectstorage.common.ObjectStorageException;
+import com.pocketgov.repository.objectstorage.common.ObjectStorageRepository;
+
+import io.minio.*;
+import io.minio.errors.ErrorResponseException;
+
+import java.io.InputStream;
+import java.time.Instant;
+import java.util.*;
+
+/**
+ * 基于MinIO的对象存储仓库实现
+ *
+ * @author Zerun Li
+ */
+public class MinioStorageRepository implements ObjectStorageRepository {
+    private final MinioClient client;
+    private final String bucket;
+
+    /**
+     * 无需手动传参，自动从配置加载
+     */
+    public MinioStorageRepository() {
+        this.client = MinioClient.builder()
+                .endpoint(MinioConfig.getEndpoint())
+                .credentials(MinioConfig.getAccessKey(), MinioConfig.getSecretKey())
+                .build();
+        this.bucket = MinioConfig.getBucket();
+    }
+
+    @Override
+    public ObjectFileInfo saveFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException {
+        try {
+            long partSize = 5 * 1024 * 1024; // 5MB
+            Map<String, String> headers = new HashMap<>(fileInfo.getMetadata());
+            headers.put("Content-Type", fileInfo.getType().getMimeType());
+
+            client.putObject(PutObjectArgs.builder()
+                    .bucket(bucket)
+                    .object(fileInfo.getId().toString())
+                    .stream(content, fileInfo.getSize(), partSize)
+                    .headers(headers)
+                    .build());
+
+            return fileInfo;
+        } catch (Exception e) {
+            throw new ObjectStorageException("保存文件到MinIO失败", e);
+        }
+    }
+
+    @Override
+    public InputStream loadFile(UUID fileId) throws ObjectStorageException {
+        try {
+            return client.getObject(GetObjectArgs.builder()
+                    .bucket(bucket)
+                    .object(fileId.toString())
+                    .build());
+        } catch (Exception e) {
+            throw new ObjectStorageException("从MinIO加载文件失败", e);
+        }
+    }
+
+    @Override
+    public Optional<ObjectFileInfo> getFileInfo(UUID fileId) throws ObjectStorageException {
+        try {
+            StatObjectResponse stat = client.statObject(StatObjectArgs.builder()
+                    .bucket(bucket)
+                    .object(fileId.toString())
+                    .build());
+
+            // 从对象状态信息中提取元数据
+            Map<String, String> metadata = new HashMap<>(stat.userMetadata());
+            String fileName = stat.userMetadata().getOrDefault("filename", fileId.toString());
+            FileType fileType = getFileTypeFromMimeType(stat.contentType());
+
+            ObjectFileInfo fileInfo = ObjectFileInfo.builder(
+                            fileId,
+                            fileName,
+                            stat.size(),
+                            fileType,
+                            Instant.ofEpochMilli(stat.lastModified().toEpochMilli()),
+                            1)  // 版本号可能需要从元数据中获取
+                    .withModifiedTime(Instant.ofEpochMilli(stat.lastModified().toEpochMilli()))
+                    .withMetadata(metadata)
+                    .build();
+
+            return Optional.of(fileInfo);
+        } catch (ErrorResponseException e) {
+            if (e.errorResponse().code().equals("NoSuchKey")) {
+                return Optional.empty();
+            }
+            throw new ObjectStorageException("获取MinIO文件信息失败", e);
+        } catch (Exception e) {
+            throw new ObjectStorageException("获取MinIO文件信息失败", e);
+        }
+    }
+
+    @Override
+    public boolean deleteFile(UUID fileId) throws ObjectStorageException {
+        try {
+            client.removeObject(RemoveObjectArgs.builder()
+                    .bucket(bucket)
+                    .object(fileId.toString())
+                    .build());
+            return true;
+        } catch (Exception e) {
+            throw new ObjectStorageException("从MinIO删除文件失败", e);
+        }
+    }
+
+    @Override
+    public boolean fileExists(UUID fileId) throws ObjectStorageException {
+        try {
+            client.statObject(StatObjectArgs.builder()
+                    .bucket(bucket)
+                    .object(fileId.toString())
+                    .build());
+            return true;
+        } catch (ErrorResponseException e) {
+            if (e.errorResponse().code().equals("NoSuchKey")) {
+                return false;
+            }
+            throw new ObjectStorageException("检查MinIO文件是否存在失败", e);
+        } catch (Exception e) {
+            throw new ObjectStorageException("检查MinIO文件是否存在失败", e);
+        }
+    }
+
+    @Override
+    public ObjectFileInfo updateFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException {
+        // MinIO中更新文件实际上是替换操作
+        return saveFile(fileInfo, content);
+    }
+
+    @Override
+    public ObjectFileInfo updateMetadata(UUID fileId, Map<String, String> metadata) throws ObjectStorageException {
+        try {
+            // 获取现有文件信息
+            Optional<ObjectFileInfo> existingFileOpt = getFileInfo(fileId);
+            if (!existingFileOpt.isPresent()) {
+                throw new ObjectStorageException("文件不存在，无法更新元数据");
+            }
+
+            ObjectFileInfo existingFile = existingFileOpt.get();
+
+            // MinIO不支持直接更新元数据，需要重新复制对象
+            // 从原对象中下载内容
+            try (InputStream content = loadFile(fileId)) {
+                // 创建带有新元数据的文件信息
+                Map<String, String> newMetadata = new HashMap<>(existingFile.getMetadata());
+                newMetadata.putAll(metadata);
+
+                ObjectFileInfo updatedFileInfo = ObjectFileInfo.builder(
+                                existingFile.getId(),
+                                existingFile.getName(),
+                                existingFile.getSize(),
+                                existingFile.getType(),
+                                existingFile.getCreatedTime(),
+                                existingFile.getVersion())
+                        .withModifiedTime(Instant.now())
+                        .withMetadata(newMetadata)
+                        .build();
+
+                // 保存更新的对象
+                return saveFile(updatedFileInfo, content);
+            }
+        } catch (ObjectStorageException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ObjectStorageException("更新MinIO文件元数据失败", e);
+        }
+    }
+
+    // 根据MIME类型获取FileType枚举
+    private FileType getFileTypeFromMimeType(String mimeType) {
+        for (FileType type : FileType.values()) {
+            if (type.getMimeType().equals(mimeType)) {
+                return type;
+            }
+        }
+        // 默认为TXT类型
+        return FileType.TXT;
+    }
+}

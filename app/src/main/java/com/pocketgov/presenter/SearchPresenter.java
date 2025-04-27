@@ -1,7 +1,7 @@
 package com.pocketgov.presenter;
 
 
-import com.pocketgov.model.FileInfo;
+import com.pocketgov.repository.FileInfo;
 
 import java.util.List;
 

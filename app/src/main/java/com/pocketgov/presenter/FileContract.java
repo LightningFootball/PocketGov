@@ -1,6 +1,6 @@
 package com.pocketgov.presenter;
 
-import com.pocketgov.model.FileType;
+import com.pocketgov.repository.FileType;
 
 import java.io.InputStream;
 import java.time.Instant;

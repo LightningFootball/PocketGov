@@ -1,4 +1,4 @@
-package com.pocketgov.model;
+package com.pocketgov.repository;
 
 /**
  * FileType enumeration class
