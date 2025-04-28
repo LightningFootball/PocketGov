@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 /**
  * This class is used to manage the configuration for the storage system.
  * It uses SharedPreferences to store and retrieve configuration values at runtime.
+ * The configuration includes storage modes for both structured and unstructured data.
  *
  * @author Zerun Li
  */
@@ -14,7 +15,7 @@ public class StorageConfig {
     private static final String KEY_STRUCTURED_MODE = "structuredMode";
     private static final String KEY_UNSTRUCTURED_MODE = "unstructuredMode";
 
-    // 默认值
+    // Default values
     // The default storage mode for structured data. e.g., "file", "database"
     private static final String DEFAULT_STRUCTURED_MODE = "file";
     // The default storage mode for unstructured data. e.g., "local", "minio"
@@ -25,6 +26,7 @@ public class StorageConfig {
     /**
      * Initializes the StorageConfig with the application context.
      * This method should be called once during application startup.
+     * It sets up the SharedPreferences instance used throughout the class.
      *
      * @param context The application context.
      */
@@ -35,8 +37,10 @@ public class StorageConfig {
 
     /**
      * Gets the configured storage mode for structured data.
+     * If no mode has been set, returns the default structured mode.
      *
      * @return The structured storage mode string.
+     * @throws IllegalStateException if the class has not been initialized.
      */
     public static String getStructuredMode() {
         validateInitialization();
@@ -45,8 +49,10 @@ public class StorageConfig {
 
     /**
      * Gets the configured storage mode for unstructured data.
+     * If no mode has been set, returns the default unstructured mode.
      *
      * @return The unstructured storage mode string.
+     * @throws IllegalStateException if the class has not been initialized.
      */
     public static String getUnstructuredMode() {
         validateInitialization();
@@ -56,9 +62,11 @@ public class StorageConfig {
     /**
      * Updates the storage configuration.
      * This method can be used to change the storage modes at runtime (e.g., from a settings page).
+     * The changes are persisted to SharedPreferences.
      *
      * @param structuredMode   The new mode for structured data storage.
      * @param unstructuredMode The new mode for unstructured data storage.
+     * @throws IllegalStateException if the class has not been initialized.
      */
     public static void updateConfiguration(String structuredMode, String unstructuredMode) {
         validateInitialization();
@@ -71,10 +79,12 @@ public class StorageConfig {
     /**
      * Validates that the StorageConfig has been initialized.
      * Throws an IllegalStateException if initialize() has not been called.
+     *
+     * @throws IllegalStateException if the SharedPreferences instance hasn't been initialized.
      */
     private static void validateInitialization() {
         if (prefs == null) {
-            throw new IllegalStateException("StorageConfig 未初始化。请先调用 initialize(Context) 方法");
+            throw new IllegalStateException("StorageConfig is not initialized. Please call initialize(Context) method first.");
         }
     }
 }

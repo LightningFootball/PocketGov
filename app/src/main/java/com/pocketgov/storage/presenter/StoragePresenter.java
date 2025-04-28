@@ -2,8 +2,8 @@ package com.pocketgov.storage.presenter;
 
 import com.pocketgov.repository.datastructured.common.DataRecord;
 import com.pocketgov.repository.datastructured.common.DataStorageRepository;
-import com.pocketgov.repository.objectstorage.common.ObjectFileInfo; // 确保导入
-import com.pocketgov.repository.objectstorage.common.ObjectStorageException; // 确保导入
+import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
+import com.pocketgov.repository.objectstorage.common.ObjectStorageException;
 import com.pocketgov.repository.objectstorage.common.ObjectStorageRepository;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
@@ -18,7 +18,10 @@ import java.util.UUID;
 
 /**
  * This class is responsible for implementing storage routing logic.
- * It implements the StorageContract interface to handle storage requests.
+ * It serves as a mediator between client code and storage repositories,
+ * handling both structured data and unstructured object storage.
+ * The presenter follows a request-response pattern to provide a unified
+ * interface for various storage operations.
  *
  * @author Zerun Li
  */
@@ -29,6 +32,7 @@ public class StoragePresenter implements StorageContract {
 
     /**
      * Constructs a StoragePresenter, obtaining repository instances from the StorageFactory.
+     * The repositories are initialized for handling structured and unstructured data operations.
      */
     public StoragePresenter() {
         this.dataStorageRepository = StorageFactory.getDataStorageRepository();
@@ -37,88 +41,93 @@ public class StoragePresenter implements StorageContract {
 
     /**
      * Executes a storage request based on the provided details.
+     * This method routes the request to the appropriate repository based on the storage type
+     * and applies the requested operation (read, write, delete).
+     *
+     * @param <T> The type of data being stored or retrieved
+     * @param request The storage request containing operation details, data, and metadata
+     * @return A StorageResponse object containing the result of the operation, with appropriate
+     *         success or failure information
      */
     @Override
     public <T> StorageResponse<T> executeRequest(StorageRequest<T> request) {
         if (request == null) {
             // Use the failure factory method
-            return StorageResponse.failure("请求不能为空", OperationType.UNKNOWN, null); // Or a specific default type
+            return StorageResponse.failure("Request cannot be null", OperationType.UNKNOWN, null);
         }
 
         StorageType storageType = request.getStorageType();
         OperationType operationType = request.getOperationType();
         UUID uuid = request.getUuid();
         T data = request.getData();
-        ObjectFileInfo requestFileInfo = request.getFileInfo(); // 获取请求中的 fileInfo
+        ObjectFileInfo requestFileInfo = request.getFileInfo();
 
         try {
             switch (storageType) {
                 case STRUCTURED:
                     if (dataStorageRepository == null) {
-                        throw new IllegalStateException("DataStorageRepository 未初始化");
+                        throw new IllegalStateException("DataStorageRepository not initialized");
                     }
                     switch (operationType) {
                         case READ:
                             Optional<DataRecord> recordOpt = dataStorageRepository.findByKey(uuid);
-                            // 使用 successRead 工厂方法，fileInfo 为 null
-                            return (StorageResponse<T>) StorageResponse.successRead("读取结构化数据成功", recordOpt.orElse(null), uuid, null);
+                            // Use successRead factory method, fileInfo is null for structured data
+                            return (StorageResponse<T>) StorageResponse.successRead("Successfully read structured data", recordOpt.orElse(null), uuid, null);
                         case WRITE:
                             if (!(data instanceof DataRecord)) {
-                                throw new IllegalArgumentException("结构化数据写入时，数据必须是 DataRecord 类型");
+                                throw new IllegalArgumentException("Data must be of type DataRecord for structured data operations");
                             }
                             boolean saved = dataStorageRepository.save((DataRecord<?>) data);
-                            // 使用 successWrite/failure 工厂方法，fileInfo 为 null
+                            // Use successWrite/failure factory methods, fileInfo is null
                             return saved ?
-                                    (StorageResponse<T>) StorageResponse.successWrite("写入结构化数据成功", uuid, null) :
-                                    StorageResponse.failure("写入结构化数据失败", operationType, uuid);
+                                    (StorageResponse<T>) StorageResponse.successWrite("Successfully wrote structured data", uuid, null) :
+                                    StorageResponse.failure("Failed to write structured data", operationType, uuid);
                         case DELETE:
                             boolean deleted = dataStorageRepository.delete(uuid);
-                            // 使用 successDelete/failure 工厂方法
+                            // Use successDelete/failure factory methods
                             return deleted ?
-                                    (StorageResponse<T>) StorageResponse.successDelete("删除结构化数据成功", uuid) :
-                                    StorageResponse.failure("删除结构化数据失败", operationType, uuid);
+                                    (StorageResponse<T>) StorageResponse.successDelete("Successfully deleted structured data", uuid) :
+                                    StorageResponse.failure("Failed to delete structured data", operationType, uuid);
                         default:
-                            throw new UnsupportedOperationException("不支持的操作类型: " + operationType);
+                            throw new UnsupportedOperationException("Unsupported operation type: " + operationType);
                     }
                 case UNSTRUCTURED:
                     if (objectStorageRepository == null) {
-                        throw new IllegalStateException("ObjectStorageRepository 未初始化");
+                        throw new IllegalStateException("ObjectStorageRepository not initialized");
                     }
                     switch (operationType) {
                         case READ:
                             InputStream inputStream = objectStorageRepository.loadFile(uuid);
-                            // 同时获取 FileInfo
+                            // Also retrieve FileInfo
                             Optional<ObjectFileInfo> fileInfoOpt = objectStorageRepository.getFileInfo(uuid);
                             if (!fileInfoOpt.isPresent()) {
-                                // 文件内容存在但元数据丢失？或者 loadFile 应该先检查？
-                                // 这里假设如果 loadFile 成功，getFileInfo 也应该成功
-                                // 如果 getFileInfo 可能失败，需要更复杂的错误处理
-                                throw new ObjectStorageException("无法获取文件元数据: " + uuid);
+                                // File content exists but metadata is missing?
+                                throw new ObjectStorageException("Unable to retrieve file metadata for UUID: " + uuid);
                             }
-                            // 使用 successRead，传入获取到的 fileInfo
-                            return (StorageResponse<T>) StorageResponse.successRead("读取非结构化数据成功", inputStream, uuid, fileInfoOpt.get());
+                            // Use successRead with retrieved fileInfo
+                            return (StorageResponse<T>) StorageResponse.successRead("Successfully read unstructured data", inputStream, uuid, fileInfoOpt.get());
                         case WRITE:
-                            // Request builder 已经验证过 data 是 InputStream 且 requestFileInfo 不为 null
+                            // Request builder has already verified that data is InputStream and requestFileInfo is not null
                             InputStream contentStream = (InputStream) data;
-                            // 调用 saveFile，传入 requestFileInfo 和 contentStream
+                            // Call saveFile with requestFileInfo and contentStream
                             ObjectFileInfo savedInfo = objectStorageRepository.saveFile(requestFileInfo, contentStream);
-                            // 使用 successWrite，返回保存后的 fileInfo
-                            return (StorageResponse<T>) StorageResponse.successWrite("写入非结构化数据成功", uuid, savedInfo);
+                            // Use successWrite, return saved fileInfo
+                            return (StorageResponse<T>) StorageResponse.successWrite("Successfully wrote unstructured data", uuid, savedInfo);
                         case DELETE:
                             boolean fileDeleted = objectStorageRepository.deleteFile(uuid);
-                            // 使用 successDelete/failure
+                            // Use successDelete/failure
                             return fileDeleted ?
-                                    (StorageResponse<T>) StorageResponse.successDelete("删除非结构化数据成功", uuid) :
-                                    StorageResponse.failure("删除非结构化数据失败", operationType, uuid);
+                                    (StorageResponse<T>) StorageResponse.successDelete("Successfully deleted unstructured data", uuid) :
+                                    StorageResponse.failure("Failed to delete unstructured data", operationType, uuid);
                         default:
-                            throw new UnsupportedOperationException("不支持的操作类型: " + operationType);
+                            throw new UnsupportedOperationException("Unsupported operation type: " + operationType);
                     }
                 default:
-                    throw new IllegalArgumentException("不支持的存储类型: " + storageType);
+                    throw new IllegalArgumentException("Unsupported storage type: " + storageType);
             }
         } catch (Exception e) {
-            // 使用统一的 failure 工厂方法
-            String errorMessage = "操作失败: " + e.getMessage();
+            // Use unified failure factory method
+            String errorMessage = "Operation failed: " + e.getMessage();
             return StorageResponse.failure(errorMessage, operationType, uuid);
         }
     }
