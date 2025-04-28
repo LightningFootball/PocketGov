@@ -1,6 +1,6 @@
 package pocketgov.message;
 
-import com.pocketgov.model.message.net.stun.StunClient;
+import com.pocketgov.message.net.stun.StunClient;
 
 import org.junit.Test;
 

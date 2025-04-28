@@ -9,10 +9,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.pocketgov.R;
-import com.pocketgov.model.AccessInfo;
-import com.pocketgov.model.Authentication;
-import com.pocketgov.presenter.AuthPresenter;
-import com.pocketgov.presenter.AuthPresenterImpl;
+import com.pocketgov.authentication.model.AccessInfo;
+import com.pocketgov.authentication.model.Authentication;
+import com.pocketgov.authentication.presenter.AuthPresenter;
+import com.pocketgov.authentication.presenter.AuthPresenterImpl;
 import com.pocketgov.ui.home.HomeFragment;
 
 public class LoginActivity extends AppCompatActivity implements AuthView {
