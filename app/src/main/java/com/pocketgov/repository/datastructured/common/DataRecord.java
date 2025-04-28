@@ -2,6 +2,7 @@ package com.pocketgov.repository.datastructured.common;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * 数据记录类，用于统一定义存储数据对象
@@ -32,7 +33,7 @@ public class DataRecord<T> {
     }
 
     // Getters和Setters
-    public String getKey() {
+    public UUID getKey() {
         return key;
     }
 

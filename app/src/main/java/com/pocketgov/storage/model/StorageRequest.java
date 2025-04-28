@@ -1,30 +1,9 @@
 package com.pocketgov.storage.model;
 
+import com.pocketgov.repository.objectstorage.common.ObjectFileInfo; // 新增导入
+
 import java.util.Map;
 import java.util.UUID;
-
-/**
- * use case:
- * // 读取请求
- * StorageRequest<String> readRequest = StorageRequest.<String>read(
- *     StorageType.SRUCTURED,
- *     UUID.randomUUID()
- * ).build();
- *
- * // 写入请求
- * StorageRequest<String> writeRequest = StorageRequest.<String>write(
- *     StorageType.SRUCTURED,
- *     UUID.randomUUID(),
- *     "数据内容"
- * ).metadata(Map.of("contentType", "text/plain"))
- * .build();
- *
- * // 删除请求
- * StorageRequest<String> deleteRequest = StorageRequest.<String>delete(
- *     StorageType.SRUCTURED,
- *     UUID.randomUUID()
- * ).build();
- */
 
 /**
  * This class is used to encapsulate storage requests.
@@ -32,18 +11,22 @@ import java.util.UUID;
  * @author Zerun Li
  */
 public class StorageRequest<T> {
+    // OperationType: READ, WRITE, DELETE, UNKNOWN
     private final OperationType operationType;
+    // StorageType: STRUCTURED, UNSTRUCTURED
     private final StorageType storageType;
     private final UUID uuid;
+    // Only for WRITE
     private final T data;
-    private final Map<String, String> metadata;
+    // Only for UNSTRUCTURED WRITE
+    private final ObjectFileInfo fileInfo;
 
     private StorageRequest(Builder<T> builder) {
         this.operationType = builder.operationType;
         this.storageType = builder.storageType;
         this.uuid = builder.uuid;
         this.data = builder.data;
-        this.metadata = builder.metadata;
+        this.fileInfo = builder.fileInfo;
     }
 
     public OperationType getOperationType() {
@@ -62,135 +45,85 @@ public class StorageRequest<T> {
         return data;
     }
 
-    public Map<String, String> getMetadata() {
-        return metadata;
+    public ObjectFileInfo getFileInfo() { // 新增 Getter
+        return fileInfo;
     }
 
-    // 读取请求的构建器入口
-    public static <T> ReadBuilder<T> read(StorageType storageType, UUID uuid) {
-        return new ReadBuilder<>(storageType, uuid);
-    }
 
-    // 写入请求的构建器入口
-    public static <T> WriteBuilder<T> write(StorageType storageType, UUID uuid, T data) {
-        return new WriteBuilder<>(storageType, uuid, data);
-    }
-
-    // 删除请求的构建器入口
-    public static <T> DeleteBuilder<T> delete(StorageType storageType, UUID uuid) {
-        return new DeleteBuilder<>(storageType, uuid);
-    }
-
-    // 读取操作的构建器
-    public static class ReadBuilder<T> {
-        private final OperationType operationType = OperationType.READ;
-        private final StorageType storageType;
-        private final UUID uuid;
-        private T data = null;
-        private Map<String, String> metadata = null;
-
-        private ReadBuilder(StorageType storageType, UUID uuid) {
-            if (storageType == null) {
-                throw new IllegalArgumentException("storageType cannot be null");
-            }
-            if (uuid == null) {
-                throw new IllegalArgumentException("uuid cannot be null");
-            }
-            this.storageType = storageType;
-            this.uuid = uuid;
-        }
-
-        public ReadBuilder<T> metadata(Map<String, String> metadata) {
-            this.metadata = metadata;
-            return this;
-        }
-
-        public StorageRequest<T> build() {
-            Builder<T> builder = new Builder<>();
-            builder.operationType = this.operationType;
-            builder.storageType = this.storageType;
-            builder.uuid = this.uuid;
-            builder.data = this.data;
-            builder.metadata = this.metadata;
-            return new StorageRequest<>(builder);
-        }
-    }
-
-    // 写入操作的构建器
-    public static class WriteBuilder<T> {
-        private final OperationType operationType = OperationType.WRITE;
-        private final StorageType storageType;
-        private final UUID uuid;
-        private final T data;
-        private Map<String, String> metadata = null;
-
-        private WriteBuilder(StorageType storageType, UUID uuid, T data) {
-            if (storageType == null) {
-                throw new IllegalArgumentException("storageType不能为空");
-            }
-            if (uuid == null) {
-                throw new IllegalArgumentException("uuid不能为空");
-            }
-            if (data == null) {
-                throw new IllegalArgumentException("data不能为空");
-            }
-            this.storageType = storageType;
-            this.uuid = uuid;
-            this.data = data;
-        }
-
-        public WriteBuilder<T> metadata(Map<String, String> metadata) {
-            this.metadata = metadata;
-            return this;
-        }
-
-        public StorageRequest<T> build() {
-            Builder<T> builder = new Builder<>();
-            builder.operationType = this.operationType;
-            builder.storageType = this.storageType;
-            builder.uuid = this.uuid;
-            builder.data = this.data;
-            builder.metadata = this.metadata;
-            return new StorageRequest<>(builder);
-        }
-    }
-
-    // 删除操作的构建器
-    public static class DeleteBuilder<T> {
-        private final OperationType operationType = OperationType.DELETE;
-        private final StorageType storageType;
-        private final UUID uuid;
-        private T data = null;
-        private Map<String, String> metadata = null;
-
-        private DeleteBuilder(StorageType storageType, UUID uuid) {
-            if (storageType == null) {
-                throw new IllegalArgumentException("storageType不能为空");
-            }
-            if (uuid == null) {
-                throw new IllegalArgumentException("uuid不能为空");
-            }
-            this.storageType = storageType;
-            this.uuid = uuid;
-        }
-
-        public StorageRequest<T> build() {
-            Builder<T> builder = new Builder<>();
-            builder.operationType = this.operationType;
-            builder.storageType = this.storageType;
-            builder.uuid = this.uuid;
-            builder.data = this.data;
-            builder.metadata = this.metadata;
-            return new StorageRequest<>(builder);
-        }
-    }
-
-    // 通用私有构建器
-    private static class Builder<T> {
+    // Builder class
+    public static class Builder<T> {
         private OperationType operationType;
         private StorageType storageType;
         private UUID uuid;
         private T data;
-        private Map<String, String> metadata;
+        private ObjectFileInfo fileInfo;
+
+        public Builder<T> operationType(OperationType operationType) {
+            this.operationType = operationType;
+            return this;
+        }
+
+        public Builder<T> storageType(StorageType storageType) {
+            this.storageType = storageType;
+            return this;
+        }
+
+        public Builder<T> uuid(UUID uuid) {
+            this.uuid = uuid;
+            return this;
+        }
+
+        public Builder<T> data(T data) {
+            this.data = data;
+            return this;
+        }
+
+        public Builder<T> fileInfo(ObjectFileInfo fileInfo) {
+            this.fileInfo = fileInfo;
+            return this;
+        }
+
+        public StorageRequest<T> build() {
+            // 1. 验证必选项：OperationType, StorageType, UUID
+            if (operationType == null || storageType == null || uuid == null) {
+                throw new IllegalStateException("OperationType, StorageType, and UUID must be set.");
+            }
+            
+            // 2. 验证 data 只在写入时可用
+            if (operationType != OperationType.WRITE && data != null) {
+                throw new IllegalArgumentException("Data can only be provided for WRITE operations.");
+            }
+            
+            // 3. 验证 fileInfo 只在非结构化写入时可用
+            if ((operationType != OperationType.WRITE || storageType != StorageType.UNSTRUCTURED) 
+                && fileInfo != null) {
+                throw new IllegalArgumentException("FileInfo can only be provided for UNSTRUCTURED WRITE operations.");
+            }
+            
+            // 写入特定验证
+            if (operationType == OperationType.WRITE) {
+                // 对于非结构化写入，验证 fileInfo 和 data 类型
+                if (storageType == StorageType.UNSTRUCTURED) {
+                    if (data == null || !(data instanceof java.io.InputStream)) {
+                        throw new IllegalArgumentException("For UNSTRUCTURED WRITE, data must be an InputStream.");
+                    }
+                    if (fileInfo == null) {
+                        throw new IllegalArgumentException("For UNSTRUCTURED WRITE, fileInfo must be provided.");
+                    }
+                    if (!uuid.equals(fileInfo.getId())) {
+                        throw new IllegalArgumentException("UUID in request must match UUID in fileInfo for UNSTRUCTURED WRITE.");
+                    }
+                }
+                
+                // 对于结构化写入，验证 data 类型
+                if (storageType == StorageType.STRUCTURED) {
+                    if (data == null || !(data instanceof com.pocketgov.repository.datastructured.common.DataRecord)) {
+                        throw new IllegalArgumentException("For STRUCTURED WRITE, data must be a DataRecord.");
+                    }
+                }
+            }
+
+            return new StorageRequest<>(this);
+        }
     }
 }

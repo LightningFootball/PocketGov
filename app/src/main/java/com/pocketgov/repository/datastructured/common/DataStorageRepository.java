@@ -2,6 +2,7 @@ package com.pocketgov.repository.datastructured.common;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * 定义结构化数据存储操作接口
@@ -28,7 +29,7 @@ public interface DataStorageRepository {
      * @param key 数据记录的唯一标识
      * @return 包含查询结果的Optional对象
      */
-    Optional<DataRecord> findByKey(String key);
+    Optional<DataRecord> findByKey(UUID key);
 
     /**
      * 查询所有数据记录
@@ -55,14 +56,14 @@ public interface DataStorageRepository {
      * @param key 要删除的数据记录的键
      * @return 删除成功返回true，否则返回false
      */
-    boolean delete(String key);
+    boolean delete(UUID key);
 
     /**
      * 批量删除数据记录
      * @param keys 要删除的数据记录键列表
      * @return 成功删除的记录数量
      */
-    int deleteAll(List<String> keys);
+    int deleteAll(List<UUID> keys);
 
     /**
      * 清空所有数据记录
@@ -81,5 +82,5 @@ public interface DataStorageRepository {
      * @param key 要检查的键
      * @return 键存在返回true，否则返回false
      */
-    boolean exists(String key);
+    boolean exists(UUID key);
 }

@@ -24,6 +24,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
+import java.security.Key;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,23 +44,29 @@ public class FileDataStorageRepository implements DataStorageRepository {
     private final Context context;
     private final Gson gson;
     private final ObjectStorageRepository objectStorage;
-    private final Map<String, File> fileMap;
+    private final Map<UUID, File> fileMap;
     private final Map<String, Class<?>> typeMap;
 
     /**
      * 构造函数
-     * @param context 应用上下文
      */
-    public FileDataStorageRepository(Context context) {
-        this.context = context;
-        // 初始化存储配置
-        FileStorageConfig.initialize(context);
-        LocalStorageConfig.initialize(context);
+    public FileDataStorageRepository() {
+        try {
+            // 检查配置是否已初始化
+            FileStorageConfig.getDataDirectory();
+        } catch (IllegalStateException e) {
+            throw new IllegalStateException("使用 FileDataStorageRepository 前必须先初始化 FileStorageConfig");
+        }
+
         // 初始化GSON序列化工具
         this.gson = new GsonBuilder()
                 .registerTypeAdapter(Instant.class, new InstantTypeAdapter())
                 .setPrettyPrinting()
                 .create();
+
+        // 获取应用上下文
+        this.context = FileStorageConfig.getContext();
+
         // 初始化对象存储
         this.objectStorage = new LocalStorageRepository();
         this.fileMap = new HashMap<>();
@@ -82,7 +89,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
         }
 
         try {
-            String key = record.getKey();
+            UUID key = record.getKey();
             File file = getOrCreateFile(key);
             FileType fileType = FileType.JSON;
 
@@ -122,13 +129,13 @@ public class FileDataStorageRepository implements DataStorageRepository {
     }
 
     @Override
-    public Optional<DataRecord> findByKey(String key) {
+    public Optional<DataRecord> findByKey(UUID key) {
         if (key == null || !exists(key)) {
             return Optional.empty();
         }
 
         try {
-            UUID fileId = UUID.fromString(key);
+            UUID fileId = key;
             ObjectFileInfo fileInfo = objectStorage.getFileInfo(fileId)
                     .orElseThrow(() -> new ObjectStorageException("文件信息不存在"));
             
@@ -146,9 +153,9 @@ public class FileDataStorageRepository implements DataStorageRepository {
     @Override
     public List<DataRecord> findAll() {
         File dataDir = FileStorageConfig.getDataDirectory();
-        File[] files = dataDir.listFiles(file -> 
+        File[] files = dataDir.listFiles(file ->
                 file.isFile() && file.getName().endsWith(".json"));
-                
+
         if (files == null || files.length == 0) {
             return new ArrayList<>();
         }
@@ -156,8 +163,13 @@ public class FileDataStorageRepository implements DataStorageRepository {
         List<DataRecord> result = new ArrayList<>();
         for (File file : files) {
             String fileName = file.getName();
-            String key = fileName.substring(0, fileName.lastIndexOf('.'));
-            findByKey(key).ifPresent(result::add);
+            String keyStr = fileName.substring(0, fileName.lastIndexOf('.'));
+            try {
+                UUID key = UUID.fromString(keyStr);
+                findByKey(key).ifPresent(result::add);
+            } catch (IllegalArgumentException e) {
+                Log.e(TAG, "无效的UUID格式: " + keyStr, e);
+            }
         }
         return result;
     }
@@ -176,7 +188,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
             return false;
         }
 
-        String key = record.getKey();
+        UUID key = record.getKey();
         if (!exists(key)) {
             return false;
         }
@@ -187,13 +199,13 @@ public class FileDataStorageRepository implements DataStorageRepository {
     }
 
     @Override
-    public boolean delete(String key) {
+    public boolean delete(UUID key) {
         if (key == null || !exists(key)) {
             return false;
         }
 
         try {
-            UUID fileId = UUID.fromString(key);
+            UUID fileId = key;
             boolean success = objectStorage.deleteFile(fileId);
             if (success) {
                 fileMap.remove(key);
@@ -206,13 +218,13 @@ public class FileDataStorageRepository implements DataStorageRepository {
     }
 
     @Override
-    public int deleteAll(List<String> keys) {
+    public int deleteAll(List<UUID> keys) {
         if (keys == null || keys.isEmpty()) {
             return 0;
         }
 
         int successCount = 0;
-        for (String key : keys) {
+        for (UUID key : keys) {
             if (delete(key)) {
                 successCount++;
             }
@@ -222,7 +234,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
 
     @Override
     public boolean clear() {
-        List<String> allKeys = new ArrayList<>(fileMap.keySet());
+        List<UUID> allKeys = new ArrayList<>(fileMap.keySet());
         int deletedCount = deleteAll(allKeys);
         return deletedCount == allKeys.size();
     }
@@ -236,14 +248,13 @@ public class FileDataStorageRepository implements DataStorageRepository {
     }
 
     @Override
-    public boolean exists(String key) {
+    public boolean exists(UUID key) {
         if (key == null) {
             return false;
         }
 
         try {
-            UUID fileId = UUID.fromString(key);
-            return objectStorage.fileExists(fileId);
+            return objectStorage.fileExists(key);
         } catch (Exception e) {
             return false;
         }
@@ -254,10 +265,10 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * @param key 数据键
      * @return 文件对象
      */
-    private File getOrCreateFile(String key) {
+    private File getOrCreateFile(UUID key) {
         UUID fileId;
         try {
-            fileId = UUID.fromString(key);
+            fileId = key;
         } catch (IllegalArgumentException e) {
             fileId = UUID.randomUUID();
         }
@@ -274,10 +285,10 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * @param fileType 文件类型
      * @return 文件信息对象
      */
-    private ObjectFileInfo createFileInfo(String key, long size, FileType fileType) {
+    private ObjectFileInfo createFileInfo(UUID key, long size, FileType fileType) {
         UUID fileId;
         try {
-            fileId = UUID.fromString(key);
+            fileId = key;
         } catch (IllegalArgumentException e) {
             fileId = UUID.randomUUID();
         }
@@ -314,7 +325,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * @param inputStream 文件输入流
      * @return 反序列化后的数据记录
      */
-    private DataRecord<?> deserializeRecord(String key, InputStream inputStream) {
+    private DataRecord<?> deserializeRecord(UUID key, InputStream inputStream) {
         try {
             Class<?> contentType = typeMap.getOrDefault(key, Object.class);
             Type recordType = TypeToken.getParameterized(DataRecord.class, contentType).getType();
