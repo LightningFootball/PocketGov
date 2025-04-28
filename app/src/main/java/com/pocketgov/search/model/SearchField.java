@@ -1,4 +1,4 @@
-package com.pocketgov.model.search;
+package com.pocketgov.search.model;
 
 public class SearchField {
     public enum Type { KEYWORD, TAG, TIME }

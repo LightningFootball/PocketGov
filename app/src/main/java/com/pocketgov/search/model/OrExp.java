@@ -1,10 +1,11 @@
-package com.pocketgov.model.search;
+package com.pocketgov.search.model;
 
-public class AndExp extends Exp {
+public class OrExp extends Exp {
+
     private final Exp left;
     private final Exp right;
 
-    public AndExp(Exp left, Exp right) {
+    public OrExp(Exp left, Exp right) {
         this.left = left;
         this.right = right;
     }
@@ -19,7 +20,7 @@ public class AndExp extends Exp {
 
     @Override
     public String show() {
-        return "(" + left.show() + " & " + right.show() + ")";
+        return "(" + left.show() + " | " + right.show() + ")";
     }
 
 }

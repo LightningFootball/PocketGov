@@ -1,4 +1,4 @@
-package com.pocketgov.model.search;
+package com.pocketgov.search.model;
 
 import java.util.List;
 import java.util.Scanner;

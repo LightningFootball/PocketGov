@@ -1,4 +1,4 @@
-package com.pocketgov.model.search;
+package com.pocketgov.search.model;
 
 import com.pocketgov.repository.FileInfo;
 

@@ -2,8 +2,8 @@
 //
 //
 //import com.pocketgov.repository.FileInfo;
-//import com.pocketgov.model.search.SearchEngine;
-//import com.pocketgov.model.search.FileInfoAdapter;
+//import com.pocketgov.search.model.SearchEngine;
+//import com.pocketgov.search.model.FileInfoAdapter;
 //import com.pocketgov.view.SearchView;
 //
 //import java.util.Collections;
