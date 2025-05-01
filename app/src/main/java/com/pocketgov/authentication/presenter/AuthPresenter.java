@@ -1,6 +1,6 @@
 package com.pocketgov.authentication.presenter;
 
-import com.pocketgov.authentication.model.AccessInfo;
+import com.pocketgov.authentication.model.Credentials;
 
 /**
  * Define the presenter interface for handling login operations.
@@ -8,9 +8,9 @@ import com.pocketgov.authentication.model.AccessInfo;
 public interface AuthPresenter {
     /**
      * Authenticate the login Information entered.
-     * @param accessInfo The user's credentials containing the username and password.
+     * @param credentials The user's credentials containing the username and password.
      */
-    void onAuthenticate(AccessInfo accessInfo);
+    void onAuthenticate(Credentials credentials);
 
     /**
      * Show success when the username is valid and the password is correct。

@@ -1,10 +1,12 @@
 package com.pocketgov.authentication.model;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  *
  * @author Ying Chang
+ * @author Zerun Li
  */
 public class User {
     //定义一个用户 存储信息，昵称，头像，相关文件。
@@ -17,21 +19,21 @@ public class User {
     // 用户昵称
     private String nickname;
 
-    // 用户头像 URL
-    private String photo;
+    // 用户头像 URL，可以是直接 URL 或缓存 URL，后续可优化
+    private String photoUrl;
 
-    // 用户相关文件列表
-    private List<String> files;
+    // 用户头像UUID
+    private UUID photoUuid;
 
     public User() {
     }
 
-    public User(String username, String password, String nickname, String photo, List<String> files) {
+    public User(String username, String password, String nickname, String photo, UUID photoUuid) {
         this.username = username;
         this.password = password;
         this.nickname = nickname;
-        this.photo = photo;
-        this.files = files;
+        this.photoUrl = photoUrl;
+        this.photoUuid = photoUuid;
     }
 
     public String getUsername(){
@@ -50,8 +52,8 @@ public class User {
         this.nickname = nickname;
     }
 
-    public String getPhoto() {
-        return photo;
+    public String getPhotoUrl() {
+        return photoUrl;
     }
 
     public void setUsername(String username){
@@ -62,13 +64,7 @@ public class User {
         this.password = password;
     }
 
-    public void setPhoto(String photo) {
-        this.photo = photo;
-    }
 
-    public List<String> getFiles() {
-        return files;
-    }
 
     public void setFiles(List<String> files) {
         this.files = files;

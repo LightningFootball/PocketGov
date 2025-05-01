@@ -1,6 +1,6 @@
 package com.pocketgov.authentication.presenter;
 
-import com.pocketgov.authentication.model.AccessInfo;
+import com.pocketgov.authentication.model.Credentials;
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.view.auth.AuthView;
 
@@ -22,13 +22,13 @@ public class AuthPresenterImpl implements AuthPresenter {
         this.authentication = authentication;
     }
     @Override
-    public void onAuthenticate(AccessInfo accessInfo) {
-        if(authentication.isEmpty(accessInfo)) {
+    public void onAuthenticate(Credentials credentials) {
+        if(authentication.isEmpty(credentials)) {
             view.onShowInputEmpty(); // if username or password entered is empty, show the message.
         } else {
             //Check whether the username exists in the database.
-            if(authentication.checkUsername(accessInfo)){
-                if(authentication.authenticate(accessInfo)){
+            if(authentication.checkUsername(credentials)){
+                if(authentication.authenticate(credentials)){
                     view.onShowLoginSuccess();
                 }else{
                     view.onShowLoginFailure("Wrong Password");

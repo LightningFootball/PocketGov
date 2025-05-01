@@ -54,12 +54,12 @@ public class Authentication {
 
     /**
      * Check whether the input is empty or one element is empty.
-     * @param accessInfo the user login info containing the username.
+     * @param credentials the user login info containing the username.
      * @return if the accessInfo is all empty or one element in it is empty, return true;
      * else,return false.
      */
-    public boolean isEmpty(AccessInfo accessInfo){
-        if(accessInfo == null || accessInfo.getUsername() == null || accessInfo.getPassword() == null){
+    public boolean isEmpty(Credentials credentials){
+        if(credentials == null || credentials.getUsername() == null || credentials.getPassword() == null){
             return true;
         }else{
             return false;
@@ -68,23 +68,23 @@ public class Authentication {
 
     /**
      * Check whether the username is valid or not
-     * @param accessInfo the user login info containing the username.
+     * @param credentials the user login info containing the username.
      * @return if the username exists in the database, return true; if not, return false.
      */
-    public boolean checkUsername(AccessInfo accessInfo){
-        String username = accessInfo.getUsername();
+    public boolean checkUsername(Credentials credentials){
+        String username = credentials.getUsername();
         return accountDatabase.containsKey(username);
     }
 
     /**
      * Authenticate the user by verifying the provided username and password with the information
      * stored in the database.
-     * @param accessInfo Object containing the user's input username and password.
+     * @param credentials Object containing the user's input username and password.
      * @return if the username and the password match with each other, return true; if not, return false.
      */
-    public boolean authenticate(AccessInfo accessInfo){
-        String username = accessInfo.getUsername();
-        String password = accessInfo.getPassword();
+    public boolean authenticate(Credentials credentials){
+        String username = credentials.getUsername();
+        String password = credentials.getPassword();
         //Get the stored password of the user, according to the userName.
         String correctPassword = accountDatabase.get(username);
         //if the password matches, return true; if not, return false.

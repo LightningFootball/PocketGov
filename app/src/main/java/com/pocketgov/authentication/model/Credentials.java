@@ -1,24 +1,27 @@
 package com.pocketgov.authentication.model;
 
+import org.bouncycastle.crypto.generators.BCrypt;
+
 /**
- * This class represents a user's login access information, including their username and password. The functions
- * are used to store and receive user credentials for authentication purposes.
+ *
  *
  * @author Ying Chang
  * @author Zerun Li
  */
-public class AccessInfo {
+public class Credentials {
     //The username from input.
     private String username;
     //The password from input.
     private String password;
+
+    private BCrypt bcrypt;
 
     /**
      * Construct a user's access information object
      * @param username the username from input.
      * @param password the password from input.
      */
-    public AccessInfo(String username, String password){
+    public Credentials(String username, String password){
         this.username = username;
         this.password = password;
     }

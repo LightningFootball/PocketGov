@@ -14,9 +14,6 @@ android {
         versionName "1.0"
     }
 
-    aaptOptions {
-        noCompress "properties"
-    }
 
     buildTypes {
         release {
@@ -26,6 +23,9 @@ android {
     buildFeatures {
         viewBinding true
         dataBinding true
+    }
+    androidResources {
+        noCompress 'properties'
     }
 }
 
@@ -38,6 +38,9 @@ dependencies {
 
     // Gson JSON 工具
     implementation 'com.google.code.gson:gson:2.13.1'
+
+    // Bcrypt 加密工具
+    implementation 'org.springframework.security:spring-security-crypto:6.4.5'
 
     // Android 必备支持库
     implementation 'androidx.appcompat:appcompat:1.7.0'
