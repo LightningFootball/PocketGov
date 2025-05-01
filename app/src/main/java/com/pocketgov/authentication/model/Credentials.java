@@ -5,6 +5,7 @@ package com.pocketgov.authentication.model;
  * are used to store and receive user credentials for authentication purposes.
  *
  * @author Ying Chang
+ * @author Zerun Li
  */
 public class AccessInfo {
     //The username from input.
