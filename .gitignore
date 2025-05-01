@@ -5,6 +5,7 @@ build/
 # IntelliJ IDEA/Android Studio 文件
 .idea/
 *.iml
+.vscode/
 
 # 本地配置
 local.properties
