@@ -1,10 +1,19 @@
 package com.pocketgov.authentication.model;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pocketgov.storage.model.StorageRequest;
+import com.pocketgov.storage.model.OperationType;
+import com.pocketgov.storage.model.StorageResponse;
+import com.pocketgov.storage.model.StorageType;
+
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.UUID;
+import java.lang.reflect.Type;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
  * This class is used to authenticate the validation of input username and password, then
@@ -29,66 +38,146 @@ public class Authentication {
     private List<String> usernames = new ArrayList<>(Arrays.asList("comp2100@anu.edu.au", "comp6442@anu.edu.au"));
     //The list contains all passwords from database.
     private List<String> passwords = new ArrayList<>(Arrays.asList("comp2100", "comp6442"));
-    //The map of login information stores the mapping from usernames to passwords.
-    private Map<String,String> accountDatabase;
+    private List<User> userList = new ArrayList<>();
+    // 全局变量存储当前已登录的用户
+    private static User loggedUser;
+    Type userListType = new TypeReference<List<User>>() {}.getType();
+
 
     /**
      * Construct a new Authentication and initialize login information from database.
      */
     public Authentication(){
-        accountDatabase = new HashMap<>();
-        initializeAccountDB();
+        //initializeAccountDB();
+        userList = new ArrayList<>();
+        createUserList();
     }
 
-    /**
-     * initialize login information from database.
-     */
-    public void initializeAccountDB(){
-        //The size of usernames list.
-        int size = usernames.size();
-        //Assume that the size of usernames list and passwords list are same, then load data to accountDatabase.
-        for(int i = 0; i < size; i++){
-            accountDatabase.put(usernames.get(i),passwords.get(i));
+
+
+    // Create a list of User objects
+    // JUST for TEST!!
+    public void createUserList() {
+        for (int i = 0; i < usernames.size(); i++) {
+            String username = usernames.get(i);
+            String password = passwords.get(i);
+
+            // Create the credentials (hashed password here should be done properly)
+            Credential credentials = Credential.createWithPlainTextPassword(username, password);
+
+            // Generate a random UUID for the photo (or use a real one if available)
+            UUID photoUuid = UUID.randomUUID();
+            String photoUrl = "https://example.com/photo/" + username; // Mocked photo URL
+            String nickname = "User" + (i + 1); // Sample nickname
+
+            // Create a User object and add it to the list
+            User user = new User(credentials, nickname, photoUrl, photoUuid);
+            userList.add(user);
         }
     }
 
     /**
+     * Read all users' information from file: userData.json
+     * the output type is List<User>
+     */
+    public List<User> getUserList(){
+        // The path of file
+        String filePath = "userData.json";
+        UUID uuid = UUID.randomUUID();
+        String message = "Read operation successful";
+
+        // read data from file
+        userList = loadUsersFromFile(filePath);
+
+        // check if the reading was successful
+        if (userList != null) {
+            StorageRequest<List<User>> request = new StorageRequest.Builder<List<User>>()
+                    // operationType: read
+                    .operationType(OperationType.READ)
+                    .storageType(StorageType.STRUCTURED)
+                    .uuid(null)
+                    .data(userList)
+                    .classType(userListType)
+                    .build();
+
+            // Create a storage service instance and process the request.
+            StorageResponse<List<User>> response = StorageResponse.successRead(message,userList,uuid);
+
+            return userList;
+        } else {
+            System.out.println("Failed to load users from file.");
+            return null;
+        }
+    }
+
+    /**
+     * Read a list of User data from a file.
+     * Assumes the file is in JSON format and contains information for multiple users.
+     *
+     * @param filePath the path of user information file
+     * @return User information list
+     */
+    public static List<User> loadUsersFromFile(String filePath) {
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        try {
+            // Change the file content into UserList
+            return objectMapper.readValue(new File(filePath),
+                    objectMapper.getTypeFactory().constructCollectionType(List.class, User.class));
+        } catch (IOException e) {
+            e.printStackTrace();
+            // read failed
+            return null;
+        }
+    }
+
+
+    /**
      * Check whether the input is empty or one element is empty.
-     * @param credentials the user login info containing the username.
-     * @return if the accessInfo is all empty or one element in it is empty, return true;
+     *
+     * @param username the entered username
+     * @param password the password password
+     * @return if one element entered is empty, return true;
      * else,return false.
      */
-    public boolean isEmpty(Credential credentials){
-        if(credentials == null || credentials.getUsername() == null || credentials.getPassword() == null){
+    public boolean isEmpty(String username,String password){
+        if(username == null || password == null){
             return true;
         }else{
             return false;
         }
     }
 
+
     /**
-     * Check whether the username is valid or not
-     * @param credentials the user login info containing the username.
-     * @return if the username exists in the database, return true; if not, return false.
+     * check the existence of the entered username, and define the logged user
+     * @param username the entered username
+     *
      */
-    public boolean checkUsername(Credential credentials){
-        String username = credentials.getUsername();
-        return accountDatabase.containsKey(username);
+    public boolean findLoggedUser(String username){
+        //check usernames in the user list
+        for (User user : userList) {
+            if (user.getUsername().equals(username)) {
+                // redefine the loggedUser by matching the username
+                loggedUser = user;
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
      * Authenticate the user by verifying the provided username and password with the information
      * stored in the database.
-     * @param credentials Object containing the user's input username and password.
+     * This function needs to call findLoggedUser at first.
+     * @param username the entered username
+     * @param password the entered password
      * @return if the username and the password match with each other, return true; if not, return false.
      */
-    public boolean authenticate(Credential credentials){
-        String username = credentials.getUsername();
-        String password = credentials.getPassword();
-        //Get the stored password of the user, according to the userName.
-        String correctPassword = accountDatabase.get(username);
-        //if the password matches, return true; if not, return false.
-        if(password.equals(correctPassword)){
+    public boolean authenticate(String username, String password){
+        User userInfo = getLoggedUser();
+        // Match the entered password with the stored hashed password
+        if(userInfo != null && userInfo.getCredentials().checkPassword(password)){
             return true;
         }else{
             return false;
@@ -96,19 +185,64 @@ public class Authentication {
     }
 
     /**
-     * Set usernames list from the database.
-     * @param usernames all usernames stored in the database.
+     * return the current logging user
+     * @return loggedUser
      */
-    public void setUsernames(List<String> usernames) {
-        this.usernames = usernames;
+    public static User getLoggedUser() {
+        return loggedUser;
     }
 
     /**
-     * Set passwords list from the database.
-     * @param passwords all correct passwords stored in the database.
+     * get the nickname of the logged user
+     * @return the nickname
      */
-    public void setPasswords(List<String> passwords) {
-        this.passwords = passwords;
+    public String getLoggedUserNickname(){
+        if(loggedUser != null){
+            return loggedUser.getNickname();
+        }
+        return null;
+    }
+
+
+    /**
+     * get the photoUrl of the successfully logging user
+     * @return photoUrl of the current user
+     */
+    public String getLoggedUserPhotoUrl() {
+        if (loggedUser != null) {
+            return loggedUser.getPhotoUrl();
+        }
+        return null;
+    }
+
+
+    /**
+     * get the UUID for the user's profile photo of the successfully logging user
+     * @return UUID
+     */
+    public UUID getLoggedUserUuid() {
+        if (loggedUser != null) {
+            return loggedUser.getPhotoUuid(); // 返回头像 UUID
+        }
+        return null;
+    }
+
+
+    /**
+     * check whether the user has logged in
+     * @return true-yes; false-no
+     */
+    public boolean isUserLoggedIn() {
+        //if the loggedUser is not null, the user has logged in
+        return loggedUser != null;
+    }
+
+
+    /**
+     * clear the user information when logging out
+     */
+    public void logout() {
+        loggedUser = null;
     }
 }
 
