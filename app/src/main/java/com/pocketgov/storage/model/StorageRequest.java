@@ -2,7 +2,7 @@ package com.pocketgov.storage.model;
 
 import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
 
-import java.util.Map;
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
@@ -26,6 +26,8 @@ public class StorageRequest<T> {
     private final UUID uuid;
     // Only for WRITE
     private final T data;
+    // Only for STRUCTURED READ
+    private final Type classType;
     // Only for UNSTRUCTURED WRITE
     private final ObjectFileInfo fileInfo;
 
@@ -39,6 +41,7 @@ public class StorageRequest<T> {
         this.storageType = builder.storageType;
         this.uuid = builder.uuid;
         this.data = builder.data;
+        this.classType = builder.classType;
         this.fileInfo = builder.fileInfo;
     }
 
@@ -79,6 +82,16 @@ public class StorageRequest<T> {
     }
 
     /**
+     * Gets the class type for structured data, typically used for STRUCTURED data READ operations.
+     *
+     * @return The class type of the
+     * data, or null if not applicable
+     */
+    public Type getClassType() {
+        return classType;
+    }
+
+    /**
      * Gets the file metadata associated with this request, only used for UNSTRUCTURED WRITE operations.
      *
      * @return The ObjectFileInfo containing metadata about the file, or null if not applicable
@@ -98,6 +111,7 @@ public class StorageRequest<T> {
         private StorageType storageType;
         private UUID uuid;
         private T data;
+        private Type classType;
         private ObjectFileInfo fileInfo;
 
         /**
@@ -135,7 +149,7 @@ public class StorageRequest<T> {
 
         /**
          * Sets the data payload for this request, required for WRITE operations.
-         * For STRUCTURED storage, data must be a DataRecord.
+         * For STRUCTURED storage, data can be any instance of a class.
          * For UNSTRUCTURED storage, data must be an InputStream.
          *
          * @param data The data to be written
@@ -143,6 +157,17 @@ public class StorageRequest<T> {
          */
         public Builder<T> data(T data) {
             this.data = data;
+            return this;
+        }
+
+        /**
+         * Sets the class type for structured data, required for READ operations.
+         *
+         * @param classType The class type of the data
+         * @return This builder instance for method chaining
+         */
+        public Builder<T> classType(Type classType) {
+            this.classType = classType;
             return this;
         }
 
@@ -163,8 +188,8 @@ public class StorageRequest<T> {
          * Performs comprehensive validation to ensure the request is properly configured:
          * - Validates required fields are present
          * - Ensures data is only provided for WRITE operations
+         * - Ensures classType is only provided for STRUCTURED READ operations
          * - Ensures fileInfo is only provided for UNSTRUCTURED WRITE operations
-         * - Validates data types match the storage type
          * - For UNSTRUCTURED WRITE, validates UUID consistency between request and fileInfo
          *
          * @return A properly configured and validated StorageRequest instance
@@ -172,29 +197,46 @@ public class StorageRequest<T> {
          * @throws IllegalArgumentException If validation fails for various reasons
          */
         public StorageRequest<T> build() {
-            // 1. Validate required fields: OperationType, StorageType, UUID
+            // 1. Validate required fields
             if (operationType == null || storageType == null || uuid == null) {
                 throw new IllegalStateException("OperationType, StorageType, and UUID must be set.");
             }
 
-            // 2. Verify that data is only provided for WRITE operations
-            if (operationType != OperationType.WRITE && data != null) {
-                throw new IllegalArgumentException("Data can only be provided for WRITE operations.");
+            // 2. Operation-specific validations
+            // Validate READ operations
+            if (operationType == OperationType.READ) {
+                // READ operations should not have data
+                if (data != null) {
+                    throw new IllegalArgumentException("Data cannot be provided for READ operations.");
+                }
+                
+                // STRUCTURED READ operations must have class type
+                if (storageType == StorageType.STRUCTURED && classType == null) {
+                    throw new IllegalArgumentException("Class type must be provided for STRUCTURED READ operations.");
+                }
+                
+                // READ operations should not have file info
+                if (fileInfo != null) {
+                    throw new IllegalArgumentException("FileInfo cannot be provided for READ operations.");
+                }
             }
-
-            // 3. Verify that fileInfo is only provided for UNSTRUCTURED WRITE operations
-            if ((operationType != OperationType.WRITE || storageType != StorageType.UNSTRUCTURED)
-                    && fileInfo != null) {
-                throw new IllegalArgumentException("FileInfo can only be provided for UNSTRUCTURED WRITE operations.");
-            }
-
-            // Write-specific validations
+            
+            // Validate WRITE operations
             if (operationType == OperationType.WRITE) {
-                // For unstructured writes, validate fileInfo and data type
-                if (storageType == StorageType.UNSTRUCTURED) {
-                    if (data == null || !(data instanceof java.io.InputStream)) {
-                        throw new IllegalArgumentException("For UNSTRUCTURED WRITE, data must be an InputStream.");
+                // All WRITE operations must have data
+                if (data == null) {
+                    throw new IllegalArgumentException("Data must be provided for WRITE operations.");
+                }
+                
+                // STRUCTURED WRITE specific validations
+                if (storageType == StorageType.STRUCTURED) {
+                    if (fileInfo != null) {
+                        throw new IllegalArgumentException("FileInfo cannot be provided for STRUCTURED WRITE operations.");
                     }
+                }
+                
+                // UNSTRUCTURED WRITE specific validations
+                if (storageType == StorageType.UNSTRUCTURED) {
                     if (fileInfo == null) {
                         throw new IllegalArgumentException("For UNSTRUCTURED WRITE, fileInfo must be provided.");
                     }
@@ -202,12 +244,18 @@ public class StorageRequest<T> {
                         throw new IllegalArgumentException("UUID in request must match UUID in fileInfo for UNSTRUCTURED WRITE.");
                     }
                 }
-
-                // For structured writes, validate data type
-                if (storageType == StorageType.STRUCTURED) {
-                    if (data == null || !(data instanceof com.pocketgov.repository.datastructured.common.DataRecord)) {
-                        throw new IllegalArgumentException("For STRUCTURED WRITE, data must be a DataRecord.");
-                    }
+            }
+            
+            // Validate DELETE operations
+            if (operationType == OperationType.DELETE) {
+                // DELETE operations should not have data
+                if (data != null) {
+                    throw new IllegalArgumentException("Data cannot be provided for DELETE operations.");
+                }
+                
+                // DELETE operations should not have file info
+                if (fileInfo != null) {
+                    throw new IllegalArgumentException("FileInfo cannot be provided for DELETE operations.");
                 }
             }
 

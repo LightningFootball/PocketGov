@@ -18,7 +18,7 @@ import com.pocketgov.storage.model.StorageResponse;
  * @see com.pocketgov.storage.model.StorageRequest Storage request model
  * @see com.pocketgov.storage.model.StorageResponse Storage response model
  */
-public interface StorageContract {
+public interface StorageContract<T> {
 
     /**
      * Executes a storage request operation and returns the corresponding response.

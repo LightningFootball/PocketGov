@@ -1,6 +1,5 @@
 package com.pocketgov.storage.presenter;
 
-import com.pocketgov.repository.datastructured.common.DataRecord;
 import com.pocketgov.repository.datastructured.common.DataStorageRepository;
 import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
 import com.pocketgov.repository.objectstorage.common.ObjectStorageException;
@@ -12,7 +11,7 @@ import com.pocketgov.storage.model.StorageType;
 import com.pocketgov.storage.util.StorageFactory;
 
 import java.io.InputStream;
-import java.time.Instant;
+import java.lang.reflect.Type;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,7 +24,7 @@ import java.util.UUID;
  *
  * @author Zerun Li
  */
-public class StoragePresenter implements StorageContract {
+public class StoragePresenter<T> implements StorageContract<T> {
 
     private final DataStorageRepository dataStorageRepository;
     private final ObjectStorageRepository objectStorageRepository;
@@ -60,6 +59,7 @@ public class StoragePresenter implements StorageContract {
         OperationType operationType = request.getOperationType();
         UUID uuid = request.getUuid();
         T data = request.getData();
+        Type classType = request.getClassType();
         ObjectFileInfo requestFileInfo = request.getFileInfo();
 
         try {
@@ -70,23 +70,31 @@ public class StoragePresenter implements StorageContract {
                     }
                     switch (operationType) {
                         case READ:
-                            Optional<DataRecord> recordOpt = dataStorageRepository.findByKey(uuid);
-                            // Use successRead factory method, fileInfo is null for structured data
-                            return (StorageResponse<T>) StorageResponse.successRead("Successfully read structured data", recordOpt.orElse(null), uuid, null);
-                        case WRITE:
-                            if (!(data instanceof DataRecord)) {
-                                throw new IllegalArgumentException("Data must be of type DataRecord for structured data operations");
+                            if (classType == null) {
+                                throw new IllegalArgumentException("Class type must be provided for structured data operations");
                             }
-                            boolean saved = dataStorageRepository.save((DataRecord<?>) data);
-                            // Use successWrite/failure factory methods, fileInfo is null
-                            return saved ?
-                                    (StorageResponse<T>) StorageResponse.successWrite("Successfully wrote structured data", uuid, null) :
-                                    StorageResponse.failure("Failed to write structured data", operationType, uuid);
+                            // Use the class type to read the data
+                            T readData = dataStorageRepository.read(uuid, classType);
+                            // Use successRead with readData
+                            return (StorageResponse<T>) StorageResponse.successRead("Successfully read structured data", readData, uuid);
+                        case WRITE:
+                            if (data == null) {
+                                throw new IllegalArgumentException("Data must be provided for write operations");
+                            }
+                            // Use the class type to write the data
+                            dataStorageRepository.write(uuid, data);
+                            // Use successWrite
+                            return StorageResponse.successWrite("Successfully wrote structured data", uuid);
+
                         case DELETE:
+                            if (uuid == null) {
+                                throw new IllegalArgumentException("UUID must be provided for delete operations");
+                            }
+                            // Use the class type to delete the data
                             boolean deleted = dataStorageRepository.delete(uuid);
-                            // Use successDelete/failure factory methods
+                            // Use successDelete/failure
                             return deleted ?
-                                    (StorageResponse<T>) StorageResponse.successDelete("Successfully deleted structured data", uuid) :
+                                    StorageResponse.successDelete("Successfully deleted structured data", uuid) :
                                     StorageResponse.failure("Failed to delete structured data", operationType, uuid);
                         default:
                             throw new UnsupportedOperationException("Unsupported operation type: " + operationType);

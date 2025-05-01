@@ -21,6 +21,7 @@ import java.util.UUID;
 public class StorageResponse<T> {
     private final boolean success;
     private final String message;
+    // OperationType: READ, WRITE, DELETE, UNKNOWN
     private final OperationType operationType;
     private final UUID uuid;
     // for READ only
@@ -72,6 +73,9 @@ public class StorageResponse<T> {
      * @return The retrieved data for READ operations, or null for other operations
      */
     public T getData() {
+        if (!success){
+            throw new IllegalStateException("Cannot retrieve data from a failed operation.");
+        }
         return data;
     }
 
@@ -99,6 +103,9 @@ public class StorageResponse<T> {
      * @return The file metadata for unstructured data, or null for structured data operations
      */
     public ObjectFileInfo getFileInfo() {
+        if (operationType!=OperationType.READ){
+            throw new IllegalStateException("FileInfo is only available for READ operations.");
+        }
         return fileInfo;
     }
 
@@ -245,7 +252,27 @@ public class StorageResponse<T> {
     }
 
     /**
-     * Convenience factory method for creating successful READ responses.
+     * Convenience factory method for creating successful READ responses without fileInfo.
+     *
+     * @param <T> The type of data being read
+     * @param message A descriptive message about the operation
+     * @param data The data read from storage
+     * @param uuid The identifier of the resource
+     * @return A successful READ response
+     */
+    public static <T> StorageResponse<T> successRead(String message, T data, UUID uuid) {
+        return StorageResponse.<T>builder()
+                .success(true)
+                .message(message)
+                .data(data)
+                .operationType(OperationType.READ)
+                .uuid(uuid)
+                .fileInfo(null)
+                .build();
+    }
+
+    /**
+     * Convenience factory method for creating successful READ responses with fileInfo.
      *
      * @param <T> The type of data being read
      * @param message A descriptive message about the operation
@@ -266,7 +293,26 @@ public class StorageResponse<T> {
     }
 
     /**
-     * Convenience factory method for creating successful WRITE responses.
+     * Convenience factory method for creating successful WRITE responses without fileInfo.
+     *
+     * @param <T> The type parameter to maintain generic compatibility
+     * @param message A descriptive message about the operation
+     * @param uuid The identifier of the resource
+     * @return A successful WRITE response
+     */
+    public static <T> StorageResponse<T> successWrite(String message, UUID uuid) {
+        return StorageResponse.<T>builder()
+                .success(true)
+                .message(message)
+                .data(null)
+                .operationType(OperationType.WRITE)
+                .uuid(uuid)
+                .fileInfo(null)
+                .build();
+    }
+
+    /**
+     * Convenience factory method for creating successful WRITE responses with fileInfo.
      *
      * @param <T> The type parameter to maintain generic compatibility
      * @param message A descriptive message about the operation

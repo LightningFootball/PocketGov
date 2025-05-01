@@ -75,16 +75,23 @@ public class MinioStorageRepository implements ObjectStorageRepository {
             // 从对象状态信息中提取元数据
             Map<String, String> metadata = new HashMap<>(stat.userMetadata());
             String fileName = stat.userMetadata().getOrDefault("filename", fileId.toString());
+            Instant createdTime = stat.userMetadata().containsKey("createdTime") ?
+                    Instant.parse(stat.userMetadata().get("createdTime")) : null;
             FileType fileType = getFileTypeFromMimeType(stat.contentType());
+            String versionStr = stat.userMetadata().get("version");
+            int version = 0;
+            if (versionStr != null) {
+                version = Integer.parseInt(versionStr);
+            }
 
             ObjectFileInfo fileInfo = ObjectFileInfo.builder(
                             fileId,
                             fileName,
                             stat.size(),
                             fileType,
-                            Instant.ofEpochMilli(stat.lastModified().toEpochMilli()),
-                            1)  // 版本号可能需要从元数据中获取
-                    .withModifiedTime(Instant.ofEpochMilli(stat.lastModified().toEpochMilli()))
+                            createdTime,
+                            version)
+                    .withModifiedTime(stat.lastModified().toInstant())
                     .withMetadata(metadata)
                     .build();
 
@@ -132,9 +139,13 @@ public class MinioStorageRepository implements ObjectStorageRepository {
 
     @Override
     public ObjectFileInfo updateFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException {
-        // MinIO中更新文件实际上是替换操作
-        return saveFile(fileInfo, content);
+        ObjectFileInfo existingFileInfo = getFileInfo(fileInfo.getId()).orElseThrow(() -> new ObjectStorageException("文件不存在，无法更新"));
+        saveFile(fileInfo,content);
+        updateMetadata(fileInfo.getId(), fileInfo.getMetadata());
+        return existingFileInfo;
     }
+
+
 
     @Override
     public ObjectFileInfo updateMetadata(UUID fileId, Map<String, String> metadata) throws ObjectStorageException {
