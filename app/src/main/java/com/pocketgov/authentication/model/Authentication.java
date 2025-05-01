@@ -58,7 +58,7 @@ public class Authentication {
      * @return if the accessInfo is all empty or one element in it is empty, return true;
      * else,return false.
      */
-    public boolean isEmpty(Credentials credentials){
+    public boolean isEmpty(Credential credentials){
         if(credentials == null || credentials.getUsername() == null || credentials.getPassword() == null){
             return true;
         }else{
@@ -71,7 +71,7 @@ public class Authentication {
      * @param credentials the user login info containing the username.
      * @return if the username exists in the database, return true; if not, return false.
      */
-    public boolean checkUsername(Credentials credentials){
+    public boolean checkUsername(Credential credentials){
         String username = credentials.getUsername();
         return accountDatabase.containsKey(username);
     }
@@ -82,7 +82,7 @@ public class Authentication {
      * @param credentials Object containing the user's input username and password.
      * @return if the username and the password match with each other, return true; if not, return false.
      */
-    public boolean authenticate(Credentials credentials){
+    public boolean authenticate(Credential credentials){
         String username = credentials.getUsername();
         String password = credentials.getPassword();
         //Get the stored password of the user, according to the userName.
