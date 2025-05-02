@@ -9,7 +9,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.pocketgov.R;
-import com.pocketgov.authentication.model.Credentials;
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.presenter.AuthPresenter;
 import com.pocketgov.authentication.presenter.AuthPresenterImpl;
@@ -35,8 +34,7 @@ public class LoginActivity extends AppCompatActivity implements AuthView {
             loginButton.setBackgroundColor(ContextCompat.getColor(LoginActivity.this, R.color.button_pressed_color));
             String username = usernameEditText.getText().toString();
             String password = passwordEditText.getText().toString();
-            Credentials credentials = new Credentials(username, password);
-            presenter.onAuthenticate(credentials);
+            presenter.onAuthenticate(username,password);
         });
     }
 
