@@ -56,12 +56,10 @@ public class ValueExp extends Exp {
             LocalDate today = LocalDate.now();
             switch (value) {
                 case "expired": {
-                    if (expiry.isBefore(today))
-                        return true;
+                    return expiry.isBefore(today);
                 }
                 case "unexpired": {
-                    if (!expiry.isBefore(today))
-                        return true;
+                    return !expiry.isBefore(today);
                 }
                 default: {
                     return false;
