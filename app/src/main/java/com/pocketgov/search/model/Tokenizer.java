@@ -2,8 +2,6 @@ package com.pocketgov.search.model;
 
 
 import java.time.DateTimeException;
-import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -42,7 +40,7 @@ public class Tokenizer {
     /**
      * collected tokens
      */
-    private List<Token> tokens = new ArrayList<>();
+    private final List<Token> tokens = new ArrayList<>();
 
     public Tokenizer(String input) {
         this.input = input;
@@ -70,17 +68,17 @@ public class Tokenizer {
 
         String[] parts = input.trim().split("\\s+");
 
+        // Only allow to add a logical operator(and/or) if the previous token is a keyword, tag or time
+        boolean canAddLogic = false;
 
         for (int i = 0; i < parts.length; i++) {
             String part = parts[i].trim();
             if (part.isEmpty()) continue;
-            String lower = part.toLowerCase();
+            String lowerPart = part.toLowerCase();
             // Skip stop words if not the end word
-            if (STOP_WORDS.contains(lower) && i != (parts.length - 1)) continue;
+            if (STOP_WORDS.contains(lowerPart) && i != (parts.length - 1)) continue;
 
 
-            // Only allow to add a logical operator(and/or) if the previous token is a keyword
-            boolean canAddLogic = false;
             if (!tokens.isEmpty()) {
                 Token last = tokens.get(tokens.size() - 1);
                 if (last.getType() == Token.Type.KEYWORD) {
@@ -89,35 +87,35 @@ public class Tokenizer {
             }
 
             // Handle logic explicitly
-            if (lower.equals("&") || lower.equals("and")) {
-                if (canAddLogic) tokens.add(new Token("&", Token.Type.AND));
-                else continue;
-            } else if (lower.equals("|") || lower.equals("or")) {
-                if (canAddLogic) tokens.add(new Token("|", Token.Type.OR));
-                else continue;
+            if (lowerPart.equals("&") || lowerPart.equals("and")) {
+                if (canAddLogic) {
+                    tokens.add(new Token("&", Token.Type.AND));
+                    canAddLogic = false;
+                }
+            } else if (lowerPart.equals("|") || lowerPart.equals("or")) {
+                if (canAddLogic) {
+                    tokens.add(new Token("|", Token.Type.OR));
+                    canAddLogic = false;
+                }
             }
             // Handle tag
-            else if (lower.startsWith("#")) {
-                tokens.add(new Token(lower.substring(1), Token.Type.TAG));
+            else if (lowerPart.startsWith("#")) {
+                tokens.add(new Token(lowerPart.substring(1), Token.Type.TAG));
+                canAddLogic = true;
             }
             // Split date string after '@' into components (year[-month[-day]])
-            else if (lower.startsWith("@")) {
-                String[] dateParts = lower.substring(1).split("-");
+            else if (lowerPart.startsWith("@")) {
+                String fullDate = lowerPart.substring(1);
+                String[] dateParts = fullDate.split("-");
 
                 if (dateParts.length == 0 || dateParts.length > 3) {
-                    System.out.println("Invalid date format: " + lower);
+                    System.out.println("Invalid date format: " + lowerPart);
                     continue;
                 }
 
-                try {// Parse and validate year
-                    int year = Integer.parseInt(dateParts[0]);
-                    int currentYear = LocalDate.now().getYear();
-                    if (year > currentYear) {
-                        System.out.println("Year cannot be in the future: " + year);
-                        continue;// skip invalid future year
-                    }
+                try {
                     // Construct full token string
-                    StringBuilder full = new StringBuilder(dateParts[0]);
+//                    StringBuilder full = new StringBuilder(dateParts[0]);
                     // If month is provided
                     if (dateParts.length >= 2) {
                         int month = Integer.parseInt(dateParts[1]);
@@ -125,13 +123,7 @@ public class Tokenizer {
                             System.out.println("Month out of bounds: " + month);
                             continue;// skip invalid month
                         }
-                        // Check if the YearMonth is in the future
-                        YearMonth inputYM = YearMonth.of(year, month);
-                        if (inputYM.isAfter(YearMonth.now())) {
-                            System.out.println("Date is in the future: " + inputYM);
-                            continue;
-                        }
-                        full.append("-").append(String.format("%02d", month));
+//                        full.append("-").append(String.format("%02d", month));
                         // If day is provided
                         if (dateParts.length == 3) {
                             int day = Integer.parseInt(dateParts[2]);
@@ -139,24 +131,25 @@ public class Tokenizer {
                                 System.out.println("Day out of bounds: " + day);
                                 continue;
                             }
-                            // Check full date validity
-                            LocalDate inputDate = LocalDate.of(year, month, day);
-                            if (inputDate.isAfter(LocalDate.now())) {
-                                System.out.println("Full date is in the future: " + inputDate);
-                                continue;
-                            }
-                            full.append("-").append(String.format("%02d", day));
+//                            full.append("-").append(String.format("%02d", day));
                         }
                     }
                     // Add the validated full date as a TIME token
-                    tokens.add(new Token(full.toString(), Token.Type.TIME));
+                    tokens.add(new Token(fullDate, Token.Type.TIME));
+                    canAddLogic = true;
                 } catch (NumberFormatException | DateTimeException e) {
                     System.out.println("Invalid date input: " + e.getMessage());
                 }
+            } else if (lowerPart.equals("(")) {
+                tokens.add(new Token("(", Token.Type.LPAREN));
+
+            } else if (lowerPart.equals(")")) {
+                tokens.add(new Token(")", Token.Type.RPAREN));
+
             }
             // Default: keyword
             else {
-                tokens.add(new Token(lower, Token.Type.KEYWORD));
+                tokens.add(new Token(lowerPart, Token.Type.KEYWORD));
             }
         }
 
