@@ -1,7 +1,7 @@
 package com.pocketgov.message.net;
 
 import com.pocketgov.message.listener.MessageListener;
-import com.pocketgov.message.util.SessionInfo;
+import com.pocketgov.message.stun.util.SessionInfo;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;

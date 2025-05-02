@@ -1,9 +1,9 @@
 package com.pocketgov.message.core;
 
 import com.pocketgov.message.net.HolePunching;
-import com.pocketgov.message.util.HeartbeatManager;
+import com.pocketgov.message.stun.util.HeartbeatManager;
 import com.pocketgov.message.net.UDPNetworkManager;
-import com.pocketgov.message.util.SessionInfo;
+import com.pocketgov.message.stun.util.SessionInfo;
 
 public class P2PManager {
     private SessionManager sessionManager;

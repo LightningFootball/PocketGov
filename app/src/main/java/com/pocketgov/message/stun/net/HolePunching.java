@@ -1,7 +1,7 @@
 package com.pocketgov.message.net;
 
 import com.pocketgov.message.net.stun.StunClient;
-import com.pocketgov.message.util.SessionInfo;
+import com.pocketgov.message.stun.util.SessionInfo;
 
 public class HolePunching {
     StunClient stunClient;

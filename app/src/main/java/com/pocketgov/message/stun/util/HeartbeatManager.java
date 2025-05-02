@@ -1,4 +1,4 @@
-package com.pocketgov.message.util;
+package com.pocketgov.message.stun.util;
 
 import com.pocketgov.message.net.UDPNetworkManager;
 

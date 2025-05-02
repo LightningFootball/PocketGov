@@ -1,4 +1,4 @@
-package com.pocketgov.message.protocol;
+package com.pocketgov.message.stun.protocol;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;

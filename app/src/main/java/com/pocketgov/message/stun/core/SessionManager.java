@@ -1,6 +1,6 @@
 package com.pocketgov.message.core;
 
-import com.pocketgov.message.util.SessionInfo;
+import com.pocketgov.message.stun.util.SessionInfo;
 
 public class SessionManager {
     private SessionInfo localInfo;
