@@ -1,6 +1,5 @@
 package com.pocketgov.authentication.ui.activity;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -15,6 +14,10 @@ import com.pocketgov.authentication.AuthContract;
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.presenter.AuthPresenter;
+import com.pocketgov.authentication.utils.AuthTestDataUtil;
+import com.pocketgov.repository.datastructured.file.FileStorageConfig;
+import com.pocketgov.repository.objectstorage.minio.MinioConfig;
+import com.pocketgov.storage.config.StorageConfig;
 import com.pocketgov.storage.presenter.StoragePresenter;
 // TODO: Replace HomeFragment.class with the correct Activity class for navigation
 //import com.pocketgov.ui.home.HomeFragment;
@@ -26,7 +29,7 @@ import com.pocketgov.storage.presenter.StoragePresenter;
  * @author Junling Yu
  * @author Zerun Li
  */
-public class LoginActivity extends AppCompatActivity implements AuthContract.View {
+public class AuthActivity extends AppCompatActivity implements AuthContract.View {
     private EditText usernameEditText, passwordEditText;
     private AuthContract.Presenter presenter;
     private Button loginButton; // Declare loginButton as a member variable
@@ -41,16 +44,27 @@ public class LoginActivity extends AppCompatActivity implements AuthContract.Vie
         passwordEditText = findViewById(R.id.password);
         loginButton = findViewById(R.id.login); // Initialize loginButton
 
+        StorageConfig.initialize(getApplicationContext());
+        FileStorageConfig.initialize(getApplicationContext());
+        MinioConfig.initialize(getApplicationContext());
+
         // Instantiate the StoragePresenter (implementation of StorageContract)
         StoragePresenter storagePresenter = new StoragePresenter<>();
+
+        // Ensure test data is written to storage FIRST
+        AuthTestDataUtil.initializeTestData(storagePresenter);
+
         // Instantiate the Authentication model, passing the StorageContract implementation
         Authentication authenticationModel = new Authentication(storagePresenter);
         // Instantiate the AuthPresenterImpl, passing the view (this) and the model
         presenter = new AuthPresenter(this, authenticationModel);
 
+        // NOW initialize the Authentication model, which loads the data
+        authenticationModel.initialize();
+
         loginButton.setOnClickListener(view -> {
             // Optional: Change button color on press, consider using StateListDrawable for better UX
-            loginButton.setBackgroundColor(ContextCompat.getColor(LoginActivity.this, R.color.button_pressed_color));
+            loginButton.setBackgroundColor(ContextCompat.getColor(AuthActivity.this, R.color.button_pressed_color));
             String username = usernameEditText.getText().toString();
             String password = passwordEditText.getText().toString();
             // Call the presenter to handle authentication logic

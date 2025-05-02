@@ -15,6 +15,7 @@ import com.pocketgov.repository.objectstorage.common.ObjectStorageException;
 import com.pocketgov.repository.objectstorage.common.ObjectStorageRepository;
 import com.pocketgov.repository.objectstorage.local.LocalStorageConfig;
 import com.pocketgov.repository.objectstorage.local.LocalStorageRepository;
+import com.pocketgov.repository.objectstorage.minio.MinioStorageRepository;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -103,15 +104,6 @@ public class FileDataStorageRepository implements DataStorageRepository {
     public <T> T read(UUID uuid, Type type) {
         // 创建文件路径
         String filePath = FileStorageConfig.getDataDirectory() + File.separator + uuid.toString() + ".json";
-
-        // 创建文件对象
-        File file = new File(filePath);
-
-        // 如果文件不存在，返回null
-        if (!file.exists()) {
-            Log.d(TAG, "文件不存在: " + filePath);
-            return null;
-        }
 
         try {
             // 从对象存储中读取文件

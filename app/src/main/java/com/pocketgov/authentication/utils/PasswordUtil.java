@@ -9,7 +9,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
  * @author Zerun Li
  */
 public class PasswordUtil {
-    private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+    // TODO: Change to the default strength value of 10 for the production release
+    private static final int STRENGTH = 4; // BCrypt strength factor
+    private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(STRENGTH);
 
     /**
      * Hashes a password using BCrypt.
