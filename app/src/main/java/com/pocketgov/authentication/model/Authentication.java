@@ -1,7 +1,6 @@
 package com.pocketgov.authentication.model;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.pocketgov.authentication.util.AuthTestDataUtil;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -19,7 +18,7 @@ import java.util.UUID;
 /**
  * Handles user authentication logic and manages user data.
  * Loads user data from storage upon initialization.
- * 
+ *
  * @author Zerun Li
  */
 public class Authentication {
@@ -31,12 +30,20 @@ public class Authentication {
     private static final Type AUTH_USER_LIST_TYPE = new TypeReference<List<User>>() {}.getType();
 
     /**
-     * Constructs an Authentication instance and loads user data from storage.
+     * Constructs an Authentication instance.
+     * Data loading is deferred until initialize() is called.
      *
      * @param storageContract The storage contract implementation to use for data loading.
      */
     public Authentication(StorageContract storageContract) {
         this.storageContract = Objects.requireNonNull(storageContract, "StorageContract cannot be null");
+    }
+
+    /**
+     * Initializes the Authentication service by loading user data from storage.
+     * This should be called after ensuring necessary data (like test data) exists in storage.
+     */
+    public void initialize() {
         loadUsersFromStorage();
     }
 

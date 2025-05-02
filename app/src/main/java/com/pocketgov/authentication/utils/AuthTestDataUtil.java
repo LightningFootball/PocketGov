@@ -1,4 +1,4 @@
-package com.pocketgov.authentication.util;
+package com.pocketgov.authentication.utils;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.pocketgov.authentication.model.Credential;
@@ -52,18 +52,23 @@ public class AuthTestDataUtil {
 
         try {
             StorageResponse<List<User>> readResponse = storageContract.executeRequest(readRequest);
-            // If data exists and is not empty, no need to initialize
-            if (readResponse.isSuccess() && readResponse.getData() != null && !readResponse.getData().isEmpty()) {
-                System.out.println("Auth test data already exists for UUID: " + AUTH_USER_LIST_UUID + ". Skipping initialization.");
+            // If data exists and has the expected number of users, no need to initialize
+            if (readResponse.isSuccess() && readResponse.getData() != null && readResponse.getData().size() == NUMBER_OF_USERS) {
+                System.out.println("Auth test data with expected size (" + NUMBER_OF_USERS + ") already exists for UUID: " + AUTH_USER_LIST_UUID + ". Skipping initialization.");
                 return true;
+            } else if (readResponse.isSuccess() && readResponse.getData() != null) {
+                // Log if data exists but size is wrong, then proceed to overwrite
+                System.out.println("Auth test data exists for UUID: " + AUTH_USER_LIST_UUID + " but size (" + readResponse.getData().size() + ") does not match expected (" + NUMBER_OF_USERS + "). Proceeding with initialization.");
             }
+            // If read failed or data is null, proceed to write (handled implicitly by falling through)
+
         } catch (Exception e) {
             // Log read error but proceed to write, as the goal is to ensure data exists
             System.err.println("Exception occurred while checking existing auth test data for UUID: " + AUTH_USER_LIST_UUID + ". Proceeding with initialization.");
             // e.printStackTrace(); // Optional: uncomment for detailed debugging
         }
 
-        // 2. If read failed or data is empty, generate and write new data
+        // 2. If read failed, data is empty, or data size is incorrect, generate and write new data
         System.out.println("Initializing auth test data for UUID: " + AUTH_USER_LIST_UUID);
         List<User> userList = createSampleUserList(NUMBER_OF_USERS);
 
@@ -81,7 +86,8 @@ public class AuthTestDataUtil {
             if (!writeResponse.isSuccess()) {
                 System.err.println("Failed to initialize auth test data via storage: " + writeResponse.getMessage());
             } else {
-                 System.out.println("Successfully wrote " + NUMBER_OF_USERS + " users to storage with UUID: " + AUTH_USER_LIST_UUID);
+                 // Update the success message to reflect the intended number of users
+                 System.out.println("Successfully wrote/overwrote " + userList.size() + " users (intended: " + NUMBER_OF_USERS + ") to storage with UUID: " + AUTH_USER_LIST_UUID);
             }
             return writeResponse.isSuccess();
         } catch (Exception e) {
@@ -101,11 +107,23 @@ public class AuthTestDataUtil {
         List<User> users = new ArrayList<>();
         Random random = new Random();
 
+        // Add fixed user data first
+        Credential cred1 = Credential.createWithPlainTextPassword("comp2100@anu.edu.au", "comp2100");
+        User user1 = new User(cred1, "COMP2100 Student", "https://example.com/photos/default.jpg", UUID.randomUUID());
+        users.add(user1);
+
+        Credential cred2 = Credential.createWithPlainTextPassword("comp6442@anu.edu.au", "comp6442");
+        User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", UUID.randomUUID());
+        users.add(user2);
+
+        // Adjust the count for random users
+        int randomUserCount = Math.max(0, count - 2);
+
         String[] domains = {"example.com", "test.org", "sample.net", "domain.io"};
         String[] firstNames = {"Alex", "Jamie", "Chris", "Taylor", "Jordan", "Morgan", "Casey", "Riley", "Skyler", "Dakota"};
         String[] lastNames = {"Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez"};
 
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < randomUserCount; i++) { // Use adjusted count
             String firstName = firstNames[random.nextInt(firstNames.length)];
             String lastName = lastNames[random.nextInt(lastNames.length)];
             // Ensure username uniqueness is handled if necessary, here it's probabilistic

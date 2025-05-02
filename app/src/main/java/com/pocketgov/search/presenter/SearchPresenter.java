@@ -1,7 +1,7 @@
 package com.pocketgov.search.presenter;
 
 
-import com.pocketgov.repository.FileInfo;
+
 
 import java.util.List;
 
@@ -13,7 +13,7 @@ import java.util.List;
 public interface SearchPresenter {
 
 
-    void onSearchSuccess(List<FileInfo> results);
+
 
     void onSearchError(String errorMessage);
 
