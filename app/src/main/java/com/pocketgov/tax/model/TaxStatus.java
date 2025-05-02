@@ -1,7 +1,7 @@
 package com.pocketgov.tax.model;
 
 /**
- * Enumeration shows all types of the tax status.
+ * TaxStatus Enumeration shows all types of the tax status.
  *
  * @author Ying Chang
  */

@@ -1,7 +1,7 @@
 package com.pocketgov.tax.model;
 
 /**
- * Enumeration representing various types of income.
+ * Enumeration represents various types of income.
  *
  * @author Ying Chang
  */

@@ -1,7 +1,7 @@
 package com.pocketgov.tax.model;
 
 /**
- * DeductionType Enumeration shows all types of deductions
+ * Enumeration shows all types of deductions
  *
  * @author Ying Chang
  */
