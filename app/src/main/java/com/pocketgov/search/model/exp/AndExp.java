@@ -1,6 +1,7 @@
-package com.pocketgov.search.model;
+package com.pocketgov.search.model.exp;
 
-import com.pocketgov.passport.model.PassportInfo;
+
+import com.pocketgov.search.model.accessor.SearchFieldAccessor;
 
 public class AndExp extends Exp {
     private final Exp left;
@@ -25,7 +26,7 @@ public class AndExp extends Exp {
     }
 
     @Override
-    public boolean evaluate(PassportInfo passport) {
-        return left.evaluate(passport) && right.evaluate(passport);
+    public <T> boolean evaluate(T obj, SearchFieldAccessor<T> accessor) {
+        return left.evaluate(obj, accessor) && right.evaluate(obj, accessor);
     }
 }

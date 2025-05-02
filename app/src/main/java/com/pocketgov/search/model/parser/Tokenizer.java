@@ -1,4 +1,4 @@
-package com.pocketgov.search.model;
+package com.pocketgov.search.model.parser;
 
 
 import java.time.DateTimeException;
