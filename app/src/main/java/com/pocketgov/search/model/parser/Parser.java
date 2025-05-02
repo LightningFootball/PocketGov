@@ -22,6 +22,17 @@ public class Parser {
     private final List<Token> tokens;
     private int pos = 0;
 
+    private String sortField;
+    private String sortDirection;
+
+    public String getSortField() {
+        return sortField;
+    }
+
+    public String getSortDirection() {
+        return sortDirection;
+    }
+
     /**
      * Exception thrown when an illegal structure is found during parsing.
      */
@@ -36,7 +47,10 @@ public class Parser {
      */
     public Parser(Tokenizer tokenizer) {
         this.tokens = tokenizer.getTokens();
+        sortField = "";
+        sortDirection = "";
     }
+
 
     /**
      * Parses the full query expression from tokens.
@@ -56,6 +70,10 @@ public class Parser {
                 pos++;
                 Exp right = parseExp(); // <exp> -> <term> | <exp>
                 return new OrExp(leftTerm, right);
+            } else if (currentToken.getType() == Token.Type.SORT_ASC || currentToken.getType() == Token.Type.SORT_DESC) {
+                sortField = currentToken.getValue();
+                sortDirection = currentToken.getType() == Token.Type.SORT_ASC ? "asc" : "desc";
+                pos++;
             } else {
                 if (currentToken.getType() == Token.Type.KEYWORD)
                     throw new IllegalProductionException("Unexpected token after expression: " + currentToken.getValue());
@@ -72,7 +90,9 @@ public class Parser {
     private Exp parseTerm() {
         Token currentToken = peek();
         if (currentToken == null) {
-            throw new IllegalProductionException("Unexpected end of input");
+            // if no query, find all
+            currentToken = new Token("", Token.Type.NULL);
+            return new ValueExp((currentToken));
         }
 
         Token.Type curType = currentToken.getType();
@@ -90,6 +110,11 @@ public class Parser {
             } else {
                 throw new IllegalProductionException("Missing closing bracket");
             }
+        } else if (currentToken.getType() == Token.Type.SORT_ASC || currentToken.getType() == Token.Type.SORT_DESC) {
+            sortField = currentToken.getValue();
+            sortDirection = currentToken.getType() == Token.Type.SORT_ASC ? "asc" : "desc";
+            pos++;
+            return parseTerm();
         } else {
             throw new IllegalProductionException("Expected an integer or '('");
         }

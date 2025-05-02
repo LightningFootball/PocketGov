@@ -39,7 +39,10 @@ public class Token {
         OR,        // logical disjunction '|'
         TIME,       // numeric time from '@', e.g. "2024-5", "2024-05"
         LPAREN,    // left parenthesis '('
-        RPAREN     // right parenthesis ')'
+        RPAREN,     // right parenthesis ')'
+        SORT_ASC,   // sorting type
+        SORT_DESC,   // sorting type
+        NULL,
     }
 
 

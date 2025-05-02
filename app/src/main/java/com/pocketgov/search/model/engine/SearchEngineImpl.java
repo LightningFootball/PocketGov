@@ -1,13 +1,19 @@
 package com.pocketgov.search.model.engine;
 
 
+import static java.util.Comparator.naturalOrder;
+
+import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.search.model.exp.Exp;
 import com.pocketgov.search.model.parser.Parser;
 import com.pocketgov.search.model.accessor.SearchFieldAccessor;
 import com.pocketgov.search.model.parser.Tokenizer;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.function.Function;
 
 public class SearchEngineImpl<T> implements SearchEngine<T> {
 
@@ -23,8 +29,23 @@ public class SearchEngineImpl<T> implements SearchEngine<T> {
         Parser parser = new Parser(tokenizer);
         Exp exp = parser.parseExp();
 
-        return list.stream()
-                .filter(item -> exp.evaluate(item, accessor))
-                .collect(Collectors.toList());
+        Stream<T> stream = list.stream().filter(item -> exp.evaluate(item, accessor));
+
+        String sortDirection = parser.getSortDirection();
+        if (sortDirection != "") {
+            String sortField = parser.getSortField();
+
+            Comparator<T> comparator = Comparator.comparing(accessor.getFieldGetter(sortField));
+
+            if (sortDirection != null && sortDirection.equalsIgnoreCase("desc")) {
+                comparator = comparator.reversed();
+            }
+            stream = stream.sorted(comparator);
+        }
+
+        return stream.collect(Collectors.toList());
+
     }
+
+
 }

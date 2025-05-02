@@ -4,6 +4,7 @@ import com.pocketgov.search.model.accessor.SearchFieldAccessor;
 import com.pocketgov.search.model.parser.Token;
 
 import java.time.LocalDate;
+import java.util.function.Function;
 
 public class ValueExp extends Exp {
     private final Token token;
@@ -29,10 +30,21 @@ public class ValueExp extends Exp {
             case KEYWORD:
                 return accessor.getSearchableFields(obj).stream()
                         .anyMatch(field -> contains(field, value));
-            case TAG:
-                return evaluateTag(accessor.getExpiryDate(obj), value);
-            case TIME:
-                return matchDate(accessor.getExpiryDate(obj), value);
+            case TAG: {
+                Function<T, String> getter = accessor.getFieldGetter("expiryDate");
+                if (getter == null) return false;
+                String expiryDate = getter.apply(obj);
+                return evaluateTag(expiryDate, value);
+            }
+            case TIME: {
+                Function<T, String> getter = accessor.getFieldGetter("expiryDate");
+                if (getter == null) return false;
+                String dateStr = getter.apply(obj);
+                return matchDate(dateStr, value);
+            }
+            case NULL: {
+                return true;
+            }
             default:
                 return false;
         }
