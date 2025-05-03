@@ -21,7 +21,7 @@
             android:theme="@style/Theme.PocketGov" />
 
         <activity
-            android:name=".passport.view.activity.PassportActivity"
+            android:name=".passport.ui.activity.PassportActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 

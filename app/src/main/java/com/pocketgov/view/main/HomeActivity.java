@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.widget.Button;
 import androidx.appcompat.app.AppCompatActivity;
 import com.pocketgov.R;
-import com.pocketgov.passport.view.activity.PassportActivity;
+import com.pocketgov.passport.ui.activity.PassportActivity;
 import com.pocketgov.view.profile.ProfileActivity;
 
 public class HomeActivity extends AppCompatActivity {

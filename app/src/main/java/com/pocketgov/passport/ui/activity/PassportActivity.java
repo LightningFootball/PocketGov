@@ -1,4 +1,4 @@
-package com.pocketgov.passport.view.activity;
+package com.pocketgov.passport.ui.activity;
 
 import android.os.Bundle;
 import android.widget.Button;
@@ -19,7 +19,7 @@ import com.pocketgov.repository.datastructured.file.FileStorageConfig;
 import com.pocketgov.repository.objectstorage.minio.MinioConfig;
 import com.pocketgov.storage.config.StorageConfig;
 import com.pocketgov.storage.presenter.StoragePresenter;
-import com.pocketgov.passport.view.adapter.IDListViewAdapter;
+import com.pocketgov.passport.ui.adapter.IDListViewAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
