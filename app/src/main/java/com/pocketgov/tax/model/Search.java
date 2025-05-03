@@ -31,7 +31,7 @@ public class Search {
     }
 
     private List<TaxRecord> loadRecordsFromStorage() {
-        StorageRequest<List<PassportInfo>> request = new StorageRequest.Builder<List<PassportInfo>>()
+        StorageRequest<List<TaxRecord>> request = new StorageRequest.Builder<List<TaxRecord>>()
                 .operationType(OperationType.READ)
                 .storageType(StorageType.STRUCTURED)
                 .uuid(TAXRECORD_LIST_UUID)
