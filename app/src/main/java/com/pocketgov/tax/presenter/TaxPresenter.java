@@ -4,7 +4,9 @@ import com.pocketgov.storage.presenter.StorageContract;
 import com.pocketgov.tax.model.Deduction;
 import com.pocketgov.tax.model.Income;
 import com.pocketgov.tax.model.Search;
+import com.pocketgov.tax.model.TaxPreview;
 import com.pocketgov.tax.model.TaxRecord;
+import com.pocketgov.tax.model.TaxStatus;
 import com.pocketgov.tax.util.TaxContract;
 
 import java.time.Year;
@@ -87,7 +89,36 @@ public class TaxPresenter implements TaxContract.Presenter {
 
     @Override
     public void generatePreview(String taxPayerId, Year year) {
+        TaxRecord record = search.findSelectedRecord(taxPayerId,year);
+        // Check if the record exists
+        if (record == null) {
+            view.showError("No tax record found for this taxpayer in the specified year.");
+            return;
+        }
 
+        // Check if the status is DRAFT
+        if (record.getStatus() != TaxStatus.DRAFT) {
+            // If the status is not DRAFT, show an error message to the user
+            view.showError("Tax record is not in DRAFT status. Cannot generate preview.");
+        }else{
+            // Generate the preview based on the tax record
+            // Calculate total income, deductions, taxable income, and tax owed
+            double totalIncome = record.calculateTotalIncome();
+            double totalDeduction = record.calculateTotalDeduction();
+            double taxableIncome = totalIncome - totalDeduction;
+            double taxOwed = record.getTaxOwed();
+
+            // Create the preview object (assuming you have a TaxPreview class to hold this information)
+            TaxPreview preview = new TaxPreview(
+                    record.getTaxPayerId(),
+                    record.getTaxYear(),
+                    totalIncome,
+                    totalDeduction,
+                    taxableIncome,
+                    taxOwed
+            );
+            view.showPreview(preview);
+        }
     }
 
     @Override
