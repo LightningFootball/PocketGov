@@ -1,6 +1,7 @@
 package com.pocketgov.search.model.parser;
 
 import com.pocketgov.search.model.exp.*;
+import com.pocketgov.search.util.ValidDictionary;
 
 import java.util.List;
 import java.util.Scanner;
@@ -25,6 +26,9 @@ public class Parser {
     private String sortField;
     private String sortDirection;
 
+    private final ValidDictionary dictionary;
+
+
     public String getSortField() {
         return sortField;
     }
@@ -45,8 +49,9 @@ public class Parser {
     /**
      * Constructs the parser using a Tokenizer.
      */
-    public Parser(Tokenizer tokenizer) {
+    public Parser(Tokenizer tokenizer, ValidDictionary dictionary) {
         this.tokens = tokenizer.getTokens();
+        this.dictionary = dictionary;
         sortField = "";
         sortDirection = "";
     }
@@ -128,23 +133,4 @@ public class Parser {
         return pos < tokens.size() ? tokens.get(pos) : null;
     }
 
-
-    /**
-     * Test main method for manual testing
-     */
-    public static void main(String[] args) {
-
-        Scanner scanner = new Scanner(System.in);
-
-        while (scanner.hasNext()) {
-            String input = scanner.nextLine();
-            if (input.equals("q"))
-                break;
-            Tokenizer tokenizer = new Tokenizer(input);
-//            System.out.println(tokenizer.getTokens());
-            Parser parser = new Parser(tokenizer);
-            Exp expression = parser.parseExp();
-            System.out.println(expression.show());
-        }
-    }
 }

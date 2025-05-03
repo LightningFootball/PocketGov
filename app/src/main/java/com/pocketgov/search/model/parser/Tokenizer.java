@@ -1,6 +1,9 @@
 package com.pocketgov.search.model.parser;
 
 
+import com.pocketgov.search.util.LevenshteinDistanceUtil;
+import com.pocketgov.search.util.ValidDictionary;
+
 import java.time.DateTimeException;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +35,8 @@ public class Tokenizer {
      * The string value of the token.
      */
     private final String input;
+    private final ValidDictionary dictionary;
+
 //    /**
 //     * Current scanning position.
 //     */
@@ -42,8 +47,9 @@ public class Tokenizer {
      */
     private final List<Token> tokens = new ArrayList<>();
 
-    public Tokenizer(String input) {
+    public Tokenizer(String input, ValidDictionary dictionary) {
         this.input = input;
+        this.dictionary = dictionary;
         tokenizeAll();
     }
 
@@ -106,7 +112,9 @@ public class Tokenizer {
                     int prefixLength = isAsc ? 5 : 6;
                     if (lowerPart.endsWith(")")) {
                         String field = lowerPart.substring(prefixLength, lowerPart.length() - 1);
-                        tokens.add(new Token(field, isAsc ? Token.Type.SORT_ASC : Token.Type.SORT_DESC));
+                        String correctedField = LevenshteinDistanceUtil.findClosest(field, dictionary.getValidFields(), 2);
+                        tokens.add(new Token(correctedField != null ? correctedField : field,
+                                isAsc ? Token.Type.SORT_ASC : Token.Type.SORT_DESC));
                     } else {
                         tokens.add(new Token("", isAsc ? Token.Type.SORT_ASC : Token.Type.SORT_DESC));
                     }
@@ -128,7 +136,7 @@ public class Tokenizer {
 
                 try {
                     // Construct full token string
-//                    StringBuilder full = new StringBuilder(dateParts[0]);
+                    StringBuilder full = new StringBuilder(dateParts[0]);
                     // If month is provided
                     if (dateParts.length >= 2) {
                         int month = Integer.parseInt(dateParts[1]);
@@ -136,7 +144,7 @@ public class Tokenizer {
                             System.out.println("Month out of bounds: " + month);
                             continue;// skip invalid month
                         }
-//                        full.append("-").append(String.format("%02d", month));
+                        full.append("-").append(String.format("%02d", month));
                         // If day is provided
                         if (dateParts.length == 3) {
                             int day = Integer.parseInt(dateParts[2]);
@@ -144,11 +152,11 @@ public class Tokenizer {
                                 System.out.println("Day out of bounds: " + day);
                                 continue;
                             }
-//                            full.append("-").append(String.format("%02d", day));
+                            full.append("-").append(String.format("%02d", day));
                         }
                     }
                     // Add the validated full date as a TIME token
-                    tokens.add(new Token(fullDate, Token.Type.TIME));
+                    tokens.add(new Token(full.toString(), Token.Type.TIME));
                     canAddLogic = true;
                 } catch (NumberFormatException | DateTimeException e) {
                     System.out.println("Invalid date input: " + e.getMessage());
