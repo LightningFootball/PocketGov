@@ -1,8 +1,10 @@
-package com.pocketgov.search.model;
+package com.pocketgov.search.model.exp;
 
-import com.pocketgov.passport.model.PassportInfo;
+import com.pocketgov.search.model.accessor.SearchFieldAccessor;
+import com.pocketgov.search.model.parser.Token;
 
 import java.time.LocalDate;
+import java.util.function.Function;
 
 public class ValueExp extends Exp {
     private final Token token;
@@ -21,21 +23,28 @@ public class ValueExp extends Exp {
     }
 
     @Override
-    public boolean evaluate(PassportInfo passport) {
+    public <T> boolean evaluate(T obj, SearchFieldAccessor<T> accessor) {
         String value = token.getValue().toLowerCase();
 
         switch (token.getType()) {
             case KEYWORD:
-                return contains(passport.getFirstName(), value)
-                        || contains(passport.getLastName(), value)
-                        || contains(passport.getPassportNumber(), value)
-                        || contains(passport.getNationality(), value);
-            case TAG:
-                return evaluateTag(passport, value);
-            case TIME:
-                return matchDate(passport.getDateOfBirth(), value)
-                        || matchDate(passport.getIssueDate(), value)
-                        || matchDate(passport.getExpiryDate(), value);
+                return accessor.getSearchableFields(obj).stream()
+                        .anyMatch(field -> contains(field, value));
+            case TAG: {
+                Function<T, String> getter = accessor.getFieldGetter("expiryDate");
+                if (getter == null) return false;
+                String expiryDate = getter.apply(obj);
+                return evaluateTag(expiryDate, value);
+            }
+            case TIME: {
+                Function<T, String> getter = accessor.getFieldGetter("expiryDate");
+                if (getter == null) return false;
+                String dateStr = getter.apply(obj);
+                return matchDate(dateStr, value);
+            }
+            case NULL: {
+                return true;
+            }
             default:
                 return false;
         }
@@ -49,10 +58,10 @@ public class ValueExp extends Exp {
         return dateStr != null && dateStr.startsWith(value);
     }
 
-    private boolean evaluateTag(PassportInfo passport, String value) {
-        if (passport.getExpiryDate() == null) return false;
+    private boolean evaluateTag(String expiryDate, String value) {
+        if (expiryDate == null) return false;
         try {
-            LocalDate expiry = LocalDate.parse(passport.getExpiryDate());
+            LocalDate expiry = LocalDate.parse(expiryDate);
             LocalDate today = LocalDate.now();
             switch (value) {
                 case "expired": {

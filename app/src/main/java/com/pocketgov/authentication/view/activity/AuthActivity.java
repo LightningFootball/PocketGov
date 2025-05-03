@@ -1,5 +1,6 @@
-package com.pocketgov.authentication.ui.activity;
+package com.pocketgov.authentication.view.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.StrictMode;
 import android.widget.Button;
@@ -20,6 +21,7 @@ import com.pocketgov.repository.datastructured.file.FileStorageConfig;
 import com.pocketgov.repository.objectstorage.minio.MinioConfig;
 import com.pocketgov.storage.config.StorageConfig;
 import com.pocketgov.storage.presenter.StoragePresenter;
+import com.pocketgov.view.main.HomeActivity;
 // TODO: Replace HomeFragment.class with the correct Activity class for navigation
 //import com.pocketgov.ui.home.HomeFragment;
 
@@ -58,6 +60,7 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         passwordEditText = findViewById(R.id.password);
         loginButton = findViewById(R.id.login); // Initialize loginButton
 
+        // Storage initialization
         StorageConfig.initialize(getApplicationContext());
         FileStorageConfig.initialize(getApplicationContext());
         MinioConfig.initialize(getApplicationContext());
@@ -98,7 +101,7 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         // Display success message and navigate to the next screen
         Toast.makeText(this, "Login successful for " + user.getNickname(), Toast.LENGTH_SHORT).show();
         // TODO: Replace HomeFragment.class with the actual target Activity class
-        // startActivity(new Intent(this, HomeFragment.class));
+         startActivity(new Intent(this, HomeActivity.class));
         finish(); // Finish LoginActivity so the user can't navigate back to it
     }
 
