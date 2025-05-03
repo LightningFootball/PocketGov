@@ -58,28 +58,41 @@ public class IdentityActivity extends AppCompatActivity implements IdentityView 
         totalPages = (int) Math.ceil((double) fullData.size() / pageSize);
         updatePage();
 
-//        prevButton.setOnClickListener(v -> IDListViewAdapter.loadPreviousPage());
-//        nextButton.setOnClickListener(v -> IDListViewAdapter.loadNextPage());
-//
+        prevButton.setOnClickListener(v -> {
+            if (currentPage > 0) {
+                currentPage--;
+                updatePage();
+            }
+        });
+        nextButton.setOnClickListener(v -> {
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                updatePage();
+            }
+        });
+
 //        searchButton.setOnClickListener(v -> IDListViewAdapter.onSearchClicked());
     }
 
     public void updatePage() {
-        int fromIndex = Math.min(currentPage * pageSize, fullData.size());
-        int toIndex = fullData.size();
-        if(fromIndex < fullData.size()){
-            toIndex = Math.min(fromIndex + pageSize, fullData.size());
+        if (fullData.isEmpty()) {
+            adapter.updateData(new ArrayList<>());
+            showPageNumber(0);
+            return;
+        }
+
+        int fromIndex = currentPage * pageSize;
+        int toIndex = Math.min(fromIndex + pageSize, fullData.size());
+
+        if (fromIndex >= fullData.size()) {
+            fromIndex = 0;
+            toIndex = Math.min(pageSize, fullData.size());
+            currentPage = 0;
         }
 
         List<PassportInfo> pageData = fullData.subList(fromIndex, toIndex);
-
         adapter.updateData(pageData);
         showPageNumber(currentPage + 1);
-    }
-
-    @Override
-    public void showUserList(List<PassportInfo> passportList) {
-        recyclerView.setAdapter(new IDListViewAdapter(passportList));
     }
 
     @Override
