@@ -43,7 +43,6 @@ public class SearchEngineTest {
 //    }
 
 
-
     @Test
     public void testSortByExpiryAsc() throws Exception {
         List<PassportInfo> result = searchEngine.search("#asc(expiryDate)", allPassports);
@@ -106,6 +105,20 @@ public class SearchEngineTest {
         assertEquals(2, names.size());
         assertTrue(names.contains("Alice"));
         assertTrue(names.contains("Bob"));
+    }
+
+
+    @Test
+    public void testFuzzyTagMatching_incorrectTag() throws Exception {
+        // 明显拼错的标签，无法模糊匹配
+        List<PassportInfo> result = searchEngine.search("#expird", allPassports);
+        assertEquals(2, result.size());
+        List<String> names = result.stream()
+                .map(PassportInfo::getFirstName)
+                .collect(Collectors.toList());
+        assertTrue(names.contains("Alice"));
+        assertTrue(names.contains("Charlie"));
+
     }
 
 }

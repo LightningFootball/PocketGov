@@ -15,8 +15,11 @@ public class PassportFieldAccessor implements SearchFieldAccessor<PassportInfo> 
 
     private Set<String> validKeyWords;
 
+    private Set<String> validTags;
+
     public PassportFieldAccessor() {
         this.validKeyWords = null;
+        validTags = Set.of("expired", "unexpired");
     }
 
     @Override
@@ -83,7 +86,7 @@ public class PassportFieldAccessor implements SearchFieldAccessor<PassportInfo> 
 
     @Override
     public Set<String> getValidTags() {
-        return Collections.emptySet();
+        return validTags;
     }
 
     @Override
