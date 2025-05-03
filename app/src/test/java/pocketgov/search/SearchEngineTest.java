@@ -1,6 +1,6 @@
 package pocketgov.search;
 import com.pocketgov.passport.model.PassportInfo;
-import com.pocketgov.passport.service.PassportFieldAccessor;
+import com.pocketgov.search.model.accessor.PassportFieldAccessor;
 import com.pocketgov.search.model.engine.SearchEngine;
 import com.pocketgov.search.model.engine.SearchEngineImpl;
 
@@ -11,6 +11,7 @@ import static org.junit.Assert.*;
 
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class SearchEngineTest {
 
@@ -23,7 +24,7 @@ public class SearchEngineTest {
 
         allPassports = List.of(
                 new PassportInfo("Alice", "Smith", "P001", "AU", "2000-01-01", "2015-01-01", "2024-01-01"),
-                new PassportInfo("Bob", "Wong", "P002", "NZ", "1999-02-02", "2014-02-02", "2026-05-01"),
+                new PassportInfo("Bob", "Wong", "P002", "NZ", "1999-02-02", "2024-02-02", "2026-05-01"),
                 new PassportInfo("Charlie", "Zhou", "P003", "AU", "1995-03-03", "2010-03-03", "2023-12-31")
         );
     }
@@ -41,12 +42,7 @@ public class SearchEngineTest {
 //        assertEquals(2, result.size()); // Alice + Charlie expired
 //    }
 
-    @Test
-    public void testTimeSearch() throws Exception {
-        List<PassportInfo> result = searchEngine.search("@2024", allPassports);
-        assertEquals(1, result.size());
-        assertEquals("Alice", result.get(0).getFirstName());
-    }
+
 
     @Test
     public void testSortByExpiryAsc() throws Exception {
@@ -75,5 +71,31 @@ public class SearchEngineTest {
         result = searchEngine.search("#asc(exiryDate)", allPassports);
         assertEquals(List.of("Charlie", "Alice", "Bob"),
                 result.stream().map(PassportInfo::getFirstName).toList());
+    }
+
+    @Test
+    public void testTimeSearchByExplicitField() throws Exception {
+        List<PassportInfo> result = searchEngine.search("@2024-01(expiryDate)", allPassports);
+
+        List<String> names = result.stream()
+                .map(PassportInfo::getFirstName)
+                .collect(Collectors.toList());
+
+        assertEquals(1, names.size());
+        assertEquals("Alice", names.get(0));
+    }
+
+
+    @Test
+    public void testTimeSearchWithoutField() throws Exception {
+        List<PassportInfo> result = searchEngine.search("@2024", allPassports);
+
+        List<String> names = result.stream()
+                .map(PassportInfo::getFirstName)
+                .collect(Collectors.toList());
+
+        assertEquals(2, names.size());
+        assertTrue(names.contains("Alice"));
+        assertTrue(names.contains("Bob"));
     }
 }

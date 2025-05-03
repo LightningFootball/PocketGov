@@ -126,8 +126,19 @@ public class Tokenizer {
             }
             // Split date string after '@' into components (year[-month[-day]])
             else if (lowerPart.startsWith("@")) {
-                String fullDate = lowerPart.substring(1);
-                String[] dateParts = fullDate.split("-");
+                String fullDatePart = lowerPart.substring(1);
+                String field = null;
+                if (fullDatePart.contains("(") && fullDatePart.endsWith(")")) {
+                    int index = fullDatePart.indexOf("(");
+                    field = fullDatePart.substring(index + 1, fullDatePart.length() - 1).trim();
+                    String correctedField = LevenshteinDistanceUtil.findClosest(field, dictionary.getValidFields(), 2);
+                    if (correctedField != null) {
+                        field = correctedField;
+                    }
+                    fullDatePart = fullDatePart.substring(0, index).trim();
+                }
+
+                String[] dateParts = fullDatePart.split("-");
 
                 if (dateParts.length == 0 || dateParts.length > 3) {
                     System.out.println("Invalid date format: " + lowerPart);
@@ -140,23 +151,19 @@ public class Tokenizer {
                     // If month is provided
                     if (dateParts.length >= 2) {
                         int month = Integer.parseInt(dateParts[1]);
-                        if (month < 1 || month > 12) {
-                            System.out.println("Month out of bounds: " + month);
-                            continue;// skip invalid month
+                        if (!(month < 1 || month > 12)) {
+                            full.append("-").append(String.format("%02d", month));
                         }
-                        full.append("-").append(String.format("%02d", month));
                         // If day is provided
                         if (dateParts.length == 3) {
                             int day = Integer.parseInt(dateParts[2]);
-                            if (day < 1 || day > 31) {
-                                System.out.println("Day out of bounds: " + day);
-                                continue;
+                            if (!(day < 1 || day > 31)) {
+                                full.append("-").append(String.format("%02d", day));
                             }
-                            full.append("-").append(String.format("%02d", day));
                         }
                     }
                     // Add the validated full date as a TIME token
-                    tokens.add(new Token(full.toString(), Token.Type.TIME));
+                    tokens.add(new Token(full.toString(), Token.Type.TIME, field));
                     canAddLogic = true;
                 } catch (NumberFormatException | DateTimeException e) {
                     System.out.println("Invalid date input: " + e.getMessage());

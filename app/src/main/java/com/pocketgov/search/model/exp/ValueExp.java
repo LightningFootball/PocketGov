@@ -37,10 +37,16 @@ public class ValueExp extends Exp {
                 return evaluateTag(expiryDate, value);
             }
             case TIME: {
-                Function<T, String> getter = accessor.getFieldGetter("expiryDate");
-                if (getter == null) return false;
-                String dateStr = getter.apply(obj);
-                return matchDate(dateStr, value);
+                String field = token.getField();
+                if (field == null) {
+                    return accessor.getDateFields(obj).stream()
+                            .anyMatch(fieldVal -> matchDate(fieldVal, value));
+                } else {
+                    Function<T, String> getter = accessor.getFieldGetter(field);
+                    if (getter == null) return false;
+                    return matchDate(getter.apply(obj), value);
+                }
+
             }
             case NULL: {
                 return true;

@@ -8,7 +8,9 @@ public interface SearchFieldAccessor<T> {
 
     List<String> getSearchableFields(T object);
 
-    Function<T,String> getFieldGetter(String str);
+    List<String> getDateFields(T object);
+
+    Function<T, String> getFieldGetter(String str);
 
     Set<String> getValidKeywords();
     Set<String> getValidTags();

@@ -1,7 +1,6 @@
-package com.pocketgov.passport.service;
+package com.pocketgov.search.model.accessor;
 
 import com.pocketgov.passport.model.PassportInfo;
-import com.pocketgov.search.model.accessor.SearchFieldAccessor;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
@@ -24,18 +23,38 @@ public class PassportFieldAccessor implements SearchFieldAccessor<PassportInfo> 
     }
 
     @Override
+    public List<String> getDateFields(PassportInfo p) {
+        return List.of(
+                p.getIssueDate(),
+                p.getDateOfBirth(),
+                p.getExpiryDate()
+        );
+    }
+
+
+    @Override
     public Function<PassportInfo, String> getFieldGetter(String str) {
         switch (str.toLowerCase()) {
-            case "expirydate":
-                return PassportInfo::getExpiryDate;
             case "firstname":
                 return PassportInfo::getFirstName;
             case "lastname":
                 return PassportInfo::getLastName;
+            case "passportnumber":
+                return PassportInfo::getPassportNumber;
+            case "nationality":
+                return PassportInfo::getNationality;
+            case "expirydate":
+            case "":
+                return PassportInfo::getExpiryDate;
+            case "dateofbirth":
+                return PassportInfo::getDateOfBirth;
+            case "issuedate":
+                return PassportInfo::getIssueDate;
             default:
-                return PassportInfo::getFirstName;
+                return null;
         }
     }
+
 
     @Override
     public Set<String> getValidKeywords() {

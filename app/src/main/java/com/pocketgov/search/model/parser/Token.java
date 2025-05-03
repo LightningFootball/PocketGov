@@ -28,6 +28,11 @@ public class Token {
     private final Type type;
 
     /**
+     * optional field for things like time field (e.g., expiryDate)
+     */
+    private String field;
+
+    /**
      * Token type definitions.
      */
     public enum Type {
@@ -62,8 +67,17 @@ public class Token {
      * @param type  the type of the token
      */
     public Token(String value, Type type) {
+        this(value, type, null);
+    }
+
+    public Token(String value, Type type, String field) {
         this.value = value;
         this.type = type;
+        this.field = field;
+    }
+
+    public String getField() {
+        return field;
     }
 
     /**
