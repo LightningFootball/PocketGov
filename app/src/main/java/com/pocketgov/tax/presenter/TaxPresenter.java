@@ -1,6 +1,7 @@
 package com.pocketgov.tax.presenter;
 
 import com.pocketgov.storage.presenter.StorageContract;
+import com.pocketgov.tax.model.Income;
 import com.pocketgov.tax.model.Search;
 import com.pocketgov.tax.model.TaxRecord;
 import com.pocketgov.tax.util.TaxContract;
@@ -48,8 +49,19 @@ public class TaxPresenter implements TaxContract.Presenter {
 
     @Override
     public void loadIncomeForm(String taxPayerId, Year year) {
+        if (taxPayerId == null || year == null) {
+            view.showError("TaxPayerId and Year cannot be null");
+            return;
+        }
 
+        List<Income> incomes = search.findIncomesByYear(taxPayerId,year);
 
+        if (incomes != null && !incomes.isEmpty()) {
+            // Display the income form with the extracted income data
+            view.showIncomeForm(incomes);
+        } else {
+            view.showError("No income records found for the given year");
+        }
     }
 
     @Override
