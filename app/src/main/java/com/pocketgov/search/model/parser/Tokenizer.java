@@ -38,6 +38,9 @@ public class Tokenizer {
     private final ValidDictionary dictionary;
     private final List<String> errors;
 
+    private boolean canAddLogic;
+
+
     /**
      * collected tokens
      */
@@ -71,116 +74,44 @@ public class Tokenizer {
      */
     private void tokenizeAll() {
 
-
-        String[] parts = input.trim().split("\\s+");
-
-        // Only allow to add a logical operator(and/or) if the previous token is a keyword, tag or time
-        boolean canAddLogic = false;
+        StringBuilder buffer = new StringBuilder();
+        // Only allow to add a logical operator(and/or) if the previous token is a ")", keyword, tag or time
+        canAddLogic = false;
         // Tracks open parentheses count for matching check
         int balance = 0;
-        for (int i = 0; i < parts.length; i++) {
-            String part = parts[i].trim();
-            if (part.isEmpty()) continue;
-            String lowerPart = part.toLowerCase();
-            // Skip stop words unless it's the last word
-            if (STOP_WORDS.contains(lowerPart) && i != (parts.length - 1)) continue;
-
-
-            // Handle logic explicitly
-            if (lowerPart.equals("&") || lowerPart.equals("and")) {
-                if (canAddLogic) {
-                    tokens.add(new Token("&", Token.Type.AND));
-                    canAddLogic = false;
-                }
-            } else if (lowerPart.equals("|") || lowerPart.equals("or")) {
-                if (canAddLogic) {
-                    tokens.add(new Token("|", Token.Type.OR));
-                    canAddLogic = false;
-                }
+        // Scan input one character at a time
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            // Flush the buffer when encountering whitespace
+            if (Character.isWhitespace(c)) {
+                flushBuffer(buffer);
             }
-            // Handle #
-            else if (lowerPart.startsWith("#")) {
-                if (lowerPart.startsWith("#asc") || lowerPart.startsWith("#desc")) {
-                    // Handle Sorting: @asc(field) / @desc(field) / @asc / @asc()
-                    boolean isAsc = lowerPart.startsWith("#asc");
-                    int prefixLength = isAsc ? 5 : 6;
-                    if (lowerPart.endsWith(")")) {
-                        String field = lowerPart.substring(prefixLength, lowerPart.length() - 1);
-                        String correctedField = LevenshteinDistanceUtil.findClosest(field, dictionary.getValidFields(), 2);
-                        tokens.add(new Token(correctedField != null ? correctedField : field,
-                                isAsc ? Token.Type.SORT_ASC : Token.Type.SORT_DESC));
+            // Special symbols act as standalone tokens
+            else if (c == '(' || c == ')' || c == '&' || c == '|') {
+                flushBuffer(buffer);  // Process any buffered keyword/tag/etc.
+                if (c == '(') {
+                    tokens.add(new Token("(", Token.Type.LPAREN));
+                    balance++;
+                } else if (c == ')') {
+                    if (balance > 0) {
+                        tokens.add(new Token(")", Token.Type.RPAREN));
+                        balance--;
                     } else {
-                        tokens.add(new Token("", isAsc ? Token.Type.SORT_ASC : Token.Type.SORT_DESC));
+                        errors.add("Unmatched parenthesis: too many ')'");
                     }
-                } else {
-                    // Handle tag
-                    tokens.add(new Token(lowerPart.substring(1), Token.Type.TAG));
-                    canAddLogic = true;
-                }
-            }
-            // Handle date token e.g. @2024-2 or @2024-05-30(field)
-            else if (lowerPart.startsWith("@")) {
-                String fullDatePart = lowerPart.substring(1);
-                String field = null;
-                if (fullDatePart.contains("(") && fullDatePart.endsWith(")")) {
-                    int index = fullDatePart.indexOf("(");
-                    field = fullDatePart.substring(index + 1, fullDatePart.length() - 1).trim();
-                    String correctedField = LevenshteinDistanceUtil.findClosest(field, dictionary.getValidFields(), 2);
-                    if (correctedField != null) {
-                        field = correctedField;
+                } else if (c == '&' || c == '|') {
+                    if (canAddLogic) {
+                        tokens.add(new Token(String.valueOf(c), c == '&' ? Token.Type.AND : Token.Type.OR));
+                        canAddLogic = false;
+                    } else {
+                        errors.add("Operator '" + c + "' cannot appear before '(' or without left-hand operand");
                     }
-                    fullDatePart = fullDatePart.substring(0, index).trim();
                 }
-
-                String[] dateParts = fullDatePart.split("-");
-
-                if (dateParts.length == 0 || dateParts.length > 3) {
-                    errors.add("Invalid date format: " + lowerPart);
-                    continue;
-                }
-
-                try {
-                    // Construct full token string
-                    StringBuilder full = new StringBuilder(dateParts[0]);
-                    // If month is provided
-                    if (dateParts.length >= 2) {
-                        int month = Integer.parseInt(dateParts[1]);
-                        if (!(month < 1 || month > 12)) {
-                            full.append("-").append(String.format("%02d", month));
-                        }
-                        // If day is provided
-                        if (dateParts.length == 3) {
-                            int day = Integer.parseInt(dateParts[2]);
-                            if (!(day < 1 || day > 31)) {
-                                full.append("-").append(String.format("%02d", day));
-                            }
-                        }
-                    }
-                    // Add the validated full date as a TIME token
-                    tokens.add(new Token(full.toString(), Token.Type.TIME, field));
-                    canAddLogic = true;
-                } catch (NumberFormatException | DateTimeException e) {
-                    errors.add("Invalid date input: " + e.getMessage());
-                }
-            }
-            // Handle parenthesis
-            else if (lowerPart.equals("(")) {
-                tokens.add(new Token("(", Token.Type.LPAREN));
-                balance++; // Increment for open parenthesis
-            } else if (lowerPart.equals(")")) {
-                if (balance > 0) {
-                    tokens.add(new Token(")", Token.Type.RPAREN));
-                    balance--; // Decrement for close parenthesis
-                } else {
-                    errors.add("Unmatched parenthesis: too many ')'");
-                }
-            }
-            // Default: keyword
-            else {
-                tokens.add(new Token(lowerPart, Token.Type.KEYWORD));
-                canAddLogic = true;
+            } else {
+                buffer.append(c);
             }
         }
+        flushBuffer(buffer);
 
         // Final check: parentheses must be balanced
         if (balance != 0) {
@@ -197,5 +128,110 @@ public class Tokenizer {
         }
 
 
+    }
+
+
+    private void flushBuffer(StringBuilder buffer) {
+        if (buffer.length() == 0) return;
+        String part = buffer.toString();
+        // Clear buffer after extraction
+        buffer.setLength(0);
+        String lowerPart = part.toLowerCase();
+
+//        // Skip stop words like "a", "an", "the"
+//        if (STOP_WORDS.contains(lowerPart) && !tokens.isEmpty())
+//            return;
+
+
+        // Handle logical words ("and", "or") as operators
+        if (lowerPart.equals("and") || lowerPart.equals("or")) {
+            if (canAddLogic) {
+                tokens.add(new Token(lowerPart.equals("and") ? "&" : "|",
+                        lowerPart.equals("and") ? Token.Type.AND : Token.Type.OR));
+                canAddLogic = false;
+
+            } else {
+                errors.add("Operator '" + lowerPart + "' cannot appear before '(' or without left-hand operand");
+            }
+        } else if (lowerPart.startsWith("#")) {
+            if (lowerPart.startsWith("#asc") || lowerPart.startsWith("#desc")) {
+                // Handle sorting: #asc, #asc+field, #desc+field
+                boolean isAsc = lowerPart.startsWith("#asc");
+                int prefixLength = isAsc ? 5 : 6;
+                String field = "";
+                // New syntax: +field for sorting fields
+                if (lowerPart.length() > prefixLength) {
+                    if (lowerPart.charAt(prefixLength) == '+') {
+                        prefixLength++;
+                    } else {
+                        errors.add("Need + after tag.");
+                    }
+                    field = lowerPart.substring(prefixLength);
+                    String correctedField = LevenshteinDistanceUtil.findClosest(field, dictionary.getValidFields(), 2);
+                    if (correctedField != null) {
+                        field = correctedField;
+                    }
+                }
+                tokens.add(new Token(field, isAsc ? Token.Type.SORT_ASC : Token.Type.SORT_DESC));
+            } else {
+                // Handle tag
+                tokens.add(new Token(lowerPart.substring(1), Token.Type.TAG));
+                canAddLogic = true;
+            }
+        } else if (lowerPart.startsWith("@")) {
+            // Handle time: @year[-month[-day]]+field
+            String fullDatePart = lowerPart.substring(1);
+            String field = null;
+            if (fullDatePart.contains("+")) {
+                String[] split = fullDatePart.split("\\+");
+                if (split.length != 2) {
+                    errors.add("Invalid date format: " + part);
+                }
+                fullDatePart = split[0];
+                field = split[1];
+
+                String correctedField = LevenshteinDistanceUtil.findClosest(field, dictionary.getValidFields(), 2);
+                if (correctedField != null) {
+                    field = correctedField;
+                }
+            }
+
+            String[] dateParts = fullDatePart.split("-");
+            if (dateParts.length > 3) {
+                errors.add("Invalid date format: @" + fullDatePart);
+            }
+
+            try {
+                // Construct full token string
+                StringBuilder full = new StringBuilder(dateParts[0]);
+                // If month is provided
+                if (dateParts.length >= 2) {
+                    int month = Integer.parseInt(dateParts[1]);
+                    if (month < 1 || month > 12) {
+                        errors.add("Month out of range");
+                    } else {
+                        full.append("-").append(String.format("%02d", month));
+                        // If day is provided
+                        if (dateParts.length == 3) {
+                            int day = Integer.parseInt(dateParts[2]);
+                            if (day < 1 || day > 31) {
+                                errors.add("Day out of range");
+                            } else {
+                                full.append("-").append(String.format("%02d", day));
+                            }
+                        }
+                    }
+                }
+                // Add the validated full date as a TIME token
+                tokens.add(new Token(full.toString(), Token.Type.TIME, field));
+                canAddLogic = true;
+            } catch (NumberFormatException | DateTimeException e) {
+                errors.add("Invalid date input: " + e.getMessage());
+            }
+        } else {
+            // Default: treat as keyword
+            tokens.add(new Token(lowerPart, Token.Type.KEYWORD));
+            canAddLogic = true;
+        }
     }
 }

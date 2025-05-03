@@ -45,14 +45,14 @@ public class SearchEngineTest {
 
     @Test
     public void testSortByExpiryAsc() throws Exception {
-        List<PassportInfo> result = searchEngine.search("#asc(expiryDate)", allPassports);
+        List<PassportInfo> result = searchEngine.search("#asc+expiryDate", allPassports);
         assertEquals(List.of("Charlie", "Alice", "Bob"),
                 result.stream().map(PassportInfo::getFirstName).toList());
     }
 
     @Test
     public void testSortByExpiryDesc() throws Exception {
-        List<PassportInfo> result = searchEngine.search("#desc(expiryDate)", allPassports);
+        List<PassportInfo> result = searchEngine.search("#desc+expiryDate", allPassports);
         assertEquals(List.of("Bob", "Alice", "Charlie"),
                 result.stream().map(PassportInfo::getFirstName).toList());
     }
@@ -63,15 +63,15 @@ public class SearchEngineTest {
         assertFalse(result.isEmpty());
         assertEquals("Alice", result.get(0).getFirstName());
 
-        result = searchEngine.search("#desc(expiryDae)", allPassports);
+        result = searchEngine.search("#desc+expiryDae", allPassports);
         assertEquals(List.of("Bob", "Alice", "Charlie"),
                 result.stream().map(PassportInfo::getFirstName).toList());
 
-        result = searchEngine.search("#asc(exiryDate)", allPassports);
+        result = searchEngine.search("#asc+exiryDate", allPassports);
         assertEquals(List.of("Charlie", "Alice", "Bob"),
                 result.stream().map(PassportInfo::getFirstName).toList());
 
-        result = searchEngine.search("@2024-1(expirDate)", allPassports);
+        result = searchEngine.search("@2024-1+expirDate", allPassports);
 
         List<String> names = result.stream()
                 .map(PassportInfo::getFirstName)
@@ -83,7 +83,7 @@ public class SearchEngineTest {
 
     @Test
     public void testTimeSearchByExplicitField() throws Exception {
-        List<PassportInfo> result = searchEngine.search("@2024-01(expiryDate)", allPassports);
+        List<PassportInfo> result = searchEngine.search("@2024-01+expiryDate", allPassports);
 
         List<String> names = result.stream()
                 .map(PassportInfo::getFirstName)
@@ -110,7 +110,6 @@ public class SearchEngineTest {
 
     @Test
     public void testFuzzyTagMatching_incorrectTag() throws Exception {
-        // 明显拼错的标签，无法模糊匹配
         List<PassportInfo> result = searchEngine.search("#expird", allPassports);
         assertEquals(2, result.size());
         List<String> names = result.stream()
