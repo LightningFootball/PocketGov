@@ -5,12 +5,19 @@ import com.pocketgov.passport.model.PassportInfo;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class PassportFieldAccessor implements SearchFieldAccessor<PassportInfo> {
+
+    private Set<String> validKeyWords;
+
+    public PassportFieldAccessor() {
+        this.validKeyWords = null;
+    }
 
     @Override
     public List<String> getSearchableFields(PassportInfo p) {
@@ -55,10 +62,23 @@ public class PassportFieldAccessor implements SearchFieldAccessor<PassportInfo> 
         }
     }
 
+    @Override
+    public Set<String> setValidKeywords(List<PassportInfo> passportInfos) {
+        if (validKeyWords == null) {
+            validKeyWords = new HashSet<>();
+            for (PassportInfo p : passportInfos) {
+                validKeyWords.add(p.getFirstName().toLowerCase());
+                validKeyWords.add(p.getLastName().toLowerCase());
+                validKeyWords.add(p.getNationality().toLowerCase());
+                validKeyWords.add(p.getPassportNumber().toLowerCase());
+            }
+        }
+        return validKeyWords;
+    }
 
     @Override
     public Set<String> getValidKeywords() {
-        return Collections.emptySet();
+        return validKeyWords;
     }
 
     @Override

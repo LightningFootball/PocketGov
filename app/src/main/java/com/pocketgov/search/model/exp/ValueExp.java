@@ -2,6 +2,7 @@ package com.pocketgov.search.model.exp;
 
 import com.pocketgov.search.model.accessor.SearchFieldAccessor;
 import com.pocketgov.search.model.parser.Token;
+import com.pocketgov.search.util.LevenshteinDistanceUtil;
 
 import java.time.LocalDate;
 import java.util.function.Function;
@@ -27,9 +28,15 @@ public class ValueExp extends Exp {
         String value = token.getValue().toLowerCase();
 
         switch (token.getType()) {
-            case KEYWORD:
+            case KEYWORD: {
+                String keyword = token.getValue().toLowerCase();
+                boolean foundExact = accessor.getSearchableFields(obj).stream()
+                        .anyMatch(field -> field.toLowerCase().contains(keyword));
+                if (foundExact) return true;
+                String closest = LevenshteinDistanceUtil.findClosest(keyword, accessor.getValidKeywords(), 2);
                 return accessor.getSearchableFields(obj).stream()
-                        .anyMatch(field -> contains(field, value));
+                        .anyMatch(field -> field.toLowerCase().contains(closest));
+            }
             case TAG: {
                 Function<T, String> getter = accessor.getFieldGetter("expiryDate");
                 if (getter == null) return false;

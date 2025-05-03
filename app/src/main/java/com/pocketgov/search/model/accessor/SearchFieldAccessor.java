@@ -12,8 +12,12 @@ public interface SearchFieldAccessor<T> {
 
     Function<T, String> getFieldGetter(String str);
 
+    Set<String> setValidKeywords(List<T> list);
+
     Set<String> getValidKeywords();
+
     Set<String> getValidTags();
+
     Set<String> getValidFields();
 
 

@@ -60,7 +60,7 @@ public class SearchEngineTest {
 
     @Test
     public void testFuzzyMatch() throws Exception {
-        List<PassportInfo> result = searchEngine.search("Alic", allPassports); // typo
+        List<PassportInfo> result = searchEngine.search("Alsic", allPassports); // intentionally misspelled "Alice"
         assertFalse(result.isEmpty());
         assertEquals("Alice", result.get(0).getFirstName());
 
@@ -71,6 +71,15 @@ public class SearchEngineTest {
         result = searchEngine.search("#asc(exiryDate)", allPassports);
         assertEquals(List.of("Charlie", "Alice", "Bob"),
                 result.stream().map(PassportInfo::getFirstName).toList());
+
+        result = searchEngine.search("@2024-1(expirDate)", allPassports);
+
+        List<String> names = result.stream()
+                .map(PassportInfo::getFirstName)
+                .collect(Collectors.toList());
+
+        assertEquals(1, names.size());
+        assertEquals("Alice", names.get(0));
     }
 
     @Test
@@ -98,4 +107,5 @@ public class SearchEngineTest {
         assertTrue(names.contains("Alice"));
         assertTrue(names.contains("Bob"));
     }
+
 }
