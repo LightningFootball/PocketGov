@@ -1,114 +1,164 @@
 package com.pocketgov.authentication.model;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.pocketgov.storage.model.OperationType;
+import com.pocketgov.storage.model.StorageRequest;
+import com.pocketgov.storage.model.StorageResponse;
+import com.pocketgov.storage.model.StorageType;
+import com.pocketgov.storage.presenter.StorageContract;
+import com.pocketgov.util.IdGenerator;
+
+import java.lang.reflect.Type;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
- * This class is used to authenticate the validation of input username and password, then
- * authenticate user's identity.
+ * Handles user authentication logic and manages user data.
+ * Loads user data from storage upon initialization.
  *
- * If at least one of the elements is empty, then the function isEmpty() returns false.
- * If the username has been stored in the database, then the function checkUsername() returns true.
- * If the password is correct with this username, then the function authenticate() returns true.
- *
- * Example: Input Username: comp2100@anu.edu.au Password: comp2100
- * The first step is to check whether one element is empty, if isEmpty() returns false, then come to:
- * The second step is to check the username, if checkUsername() returns true, then come to:
- * The third step is to match the entered password against the stored one, if authenticate() returns
- * true, then the user can log in successfully.
- *
- * @author Ying Chang
+ * @author Zerun Li
  */
 public class Authentication {
-    //TODO：read the file to get data.
+    private List<User> userList = new ArrayList<>();
+    private User loggedInUser = null;
+    private final StorageContract storageContract;
 
-    //The list contains all usernames fom database.
-    private List<String> usernames = new ArrayList<>(Arrays.asList("comp2100@anu.edu.au", "comp6442@anu.edu.au"));
-    //The list contains all passwords from database.
-    private List<String> passwords = new ArrayList<>(Arrays.asList("comp2100", "comp6442"));
-    //The map of login information stores the mapping from usernames to passwords.
-    private Map<String,String> accountDatabase;
+    private static final UUID AUTH_USER_LIST_UUID = IdGenerator.generateNameBasedUuid("auth_user_collection");
+    private static final Type AUTH_USER_LIST_TYPE = new TypeReference<List<User>>() {}.getType();
 
     /**
-     * Construct a new Authentication and initialize login information from database.
+     * Constructs an Authentication instance.
+     * Data loading is deferred until initialize() is called.
+     *
+     * @param storageContract The storage contract implementation to use for data loading.
      */
-    public Authentication(){
-        accountDatabase = new HashMap<>();
-        initializeAccountDB();
+    public Authentication(StorageContract storageContract) {
+        this.storageContract = Objects.requireNonNull(storageContract, "StorageContract cannot be null");
     }
 
     /**
-     * initialize login information from database.
+     * Initializes the Authentication service by loading user data from storage.
+     * This should be called after ensuring necessary data (like test data) exists in storage.
      */
-    public void initializeAccountDB(){
-        //The size of usernames list.
-        int size = usernames.size();
-        //Assume that the size of usernames list and passwords list are same, then load data to accountDatabase.
-        for(int i = 0; i < size; i++){
-            accountDatabase.put(usernames.get(i),passwords.get(i));
+    public void initialize() {
+        loadUsersFromStorage();
+    }
+
+    /**
+     * Loads the list of users from the storage system.
+     * Handles potential errors during the loading process.
+     */
+    private void loadUsersFromStorage() {
+        StorageRequest<List<User>> readRequest = new StorageRequest.Builder<List<User>>()
+                .operationType(OperationType.READ)
+                .storageType(StorageType.STRUCTURED)
+                .uuid(AUTH_USER_LIST_UUID)
+                .classType(AUTH_USER_LIST_TYPE)
+                .build();
+
+        try {
+            StorageResponse<List<User>> response = storageContract.executeRequest(readRequest);
+            if (response.isSuccess() && response.getData() != null) {
+                this.userList = new ArrayList<>(response.getData()); // Use a mutable copy
+                System.out.println("Successfully loaded " + this.userList.size() + " users from storage.");
+            } else {
+                System.err.println("Failed to load users from storage: " + response.getMessage());
+                // Initialize with an empty list to prevent NullPointerExceptions later
+                this.userList = new ArrayList<>();
+            }
+        } catch (Exception e) {
+            System.err.println("Exception occurred while loading users from storage for UUID: " + AUTH_USER_LIST_UUID);
+            e.printStackTrace();
+            // Initialize with an empty list in case of critical failure
+            this.userList = new ArrayList<>();
         }
     }
 
     /**
-     * Check whether the input is empty or one element is empty.
-     * @param credentials the user login info containing the username.
-     * @return if the accessInfo is all empty or one element in it is empty, return true;
-     * else,return false.
+     * Checks if the provided username and password fields are empty or null.
+     *
+     * @param username The username input.
+     * @param password The password input.
+     * @return true if either username or password is null or empty/whitespace, false otherwise.
      */
-    public boolean isEmpty(Credentials credentials){
-        if(credentials == null || credentials.getUsername() == null || credentials.getPassword() == null){
-            return true;
-        }else{
-            return false;
+    public boolean isEmpty(String username, String password) {
+        return username == null || username.trim().isEmpty() || password == null || password.isEmpty();
+    }
+
+    /**
+     * Finds a user by their username.
+     *
+     * @param username The username to search for.
+     * @return An Optional containing the User if found, otherwise an empty Optional.
+     */
+    public Optional<User> findUserByUsername(String username) {
+        if (username == null || username.trim().isEmpty()) {
+            return Optional.empty();
         }
+        return userList.stream()
+                .filter(user -> username.equals(user.getUsername()))
+                .findFirst();
     }
 
     /**
-     * Check whether the username is valid or not
-     * @param credentials the user login info containing the username.
-     * @return if the username exists in the database, return true; if not, return false.
+     * Authenticates a user based on username and password.
+     * If authentication is successful, the user is marked as logged in.
+     *
+     * @param username The username.
+     * @param password The plain text password.
+     * @return true if authentication is successful, false otherwise.
      */
-    public boolean checkUsername(Credentials credentials){
-        String username = credentials.getUsername();
-        return accountDatabase.containsKey(username);
-    }
-
-    /**
-     * Authenticate the user by verifying the provided username and password with the information
-     * stored in the database.
-     * @param credentials Object containing the user's input username and password.
-     * @return if the username and the password match with each other, return true; if not, return false.
-     */
-    public boolean authenticate(Credentials credentials){
-        String username = credentials.getUsername();
-        String password = credentials.getPassword();
-        //Get the stored password of the user, according to the userName.
-        String correctPassword = accountDatabase.get(username);
-        //if the password matches, return true; if not, return false.
-        if(password.equals(correctPassword)){
-            return true;
-        }else{
-            return false;
+    public boolean authenticate(String username, String password) {
+        Optional<User> userOptional = findUserByUsername(username);
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            if (user.getCredentials().checkPassword(password)) {
+                this.loggedInUser = user; // Set the logged-in user
+                return true;
+            }
         }
+        this.loggedInUser = null; // Clear logged-in user on failure
+        return false;
     }
 
     /**
-     * Set usernames list from the database.
-     * @param usernames all usernames stored in the database.
+     * Checks if a user with the given username exists.
+     * This method name aligns with its usage in AuthPresenterImpl.
+     *
+     * @param username The username to check.
+     * @return true if a user with the username exists, false otherwise.
      */
-    public void setUsernames(List<String> usernames) {
-        this.usernames = usernames;
+    public boolean findLoggedUser(String username) {
+        return findUserByUsername(username).isPresent();
     }
 
     /**
-     * Set passwords list from the database.
-     * @param passwords all correct passwords stored in the database.
+     * Gets the currently logged-in user.
+     *
+     * @return The logged-in User object, or null if no user is logged in.
      */
-    public void setPasswords(List<String> passwords) {
-        this.passwords = passwords;
+    public User getLoggedInUser() {
+        return loggedInUser;
+    }
+
+    /**
+     * Logs out the current user.
+     */
+    public void logout() {
+        this.loggedInUser = null;
+    }
+
+    // --- Methods to get details of the logged-in user --- //
+
+    public Optional<String> getLoggedInUserNickname() {
+        return Optional.ofNullable(loggedInUser).map(User::getNickname);
+    }
+
+    public Optional<String> getLoggedInUserPhotoUrl() {
+        return Optional.ofNullable(loggedInUser).map(User::getPhotoUrl);
     }
 }
 

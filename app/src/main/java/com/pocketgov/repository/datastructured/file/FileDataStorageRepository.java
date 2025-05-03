@@ -15,6 +15,8 @@ import com.pocketgov.repository.objectstorage.common.ObjectStorageException;
 import com.pocketgov.repository.objectstorage.common.ObjectStorageRepository;
 import com.pocketgov.repository.objectstorage.local.LocalStorageConfig;
 import com.pocketgov.repository.objectstorage.local.LocalStorageRepository;
+import com.pocketgov.repository.objectstorage.minio.MinioConfig;
+import com.pocketgov.repository.objectstorage.minio.MinioStorageRepository;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -39,16 +41,25 @@ import java.util.stream.Collectors;
 public class FileDataStorageRepository implements DataStorageRepository {
     private static final String TAG = "FileDataStorageRepo";
 
+    // 控制使用哪个对象存储库的常量 (true: MinIO, false: Local)
+    private static final boolean USE_MINIO_STORAGE = true;
+
     private final Context context;
     private final Gson gson;
     private final ObjectStorageRepository objectStorage;
 
     public FileDataStorageRepository() {
         try {
-            // 检查配置是否已初始化
+            // 检查文件存储配置是否已初始化
             FileStorageConfig.getDataDirectory();
+            // 确保本地存储配置已初始化 (LocalStorageRepository 需要)
+            LocalStorageConfig.getBaseDirectory();
+            // 如果使用 MinIO，确保 MinIO 配置已初始化
+            if (USE_MINIO_STORAGE) {
+                MinioConfig.getEndpoint(); // 调用一个需要初始化的方法来触发检查
+            }
         } catch (IllegalStateException e) {
-            throw new IllegalStateException("使用 FileDataStorageRepository 前必须先初始化 FileStorageConfig");
+            throw new IllegalStateException("使用 FileDataStorageRepository 前必须先初始化相关存储配置 (FileStorageConfig, LocalStorageConfig, MinioConfig)", e);
         }
 
         // 初始化GSON序列化工具
@@ -61,8 +72,14 @@ public class FileDataStorageRepository implements DataStorageRepository {
         // 获取应用上下文
         this.context = FileStorageConfig.getContext();
 
-        // 初始化对象存储，之后可修改存储位置
-        this.objectStorage = new LocalStorageRepository();
+        // 根据常量选择初始化对象存储
+        if (USE_MINIO_STORAGE) {
+            this.objectStorage = new MinioStorageRepository();
+            Log.i(TAG, "Using MinioStorageRepository");
+        } else {
+            this.objectStorage = new LocalStorageRepository();
+            Log.i(TAG, "Using LocalStorageRepository");
+        }
     }
 
     @Override
@@ -103,15 +120,6 @@ public class FileDataStorageRepository implements DataStorageRepository {
     public <T> T read(UUID uuid, Type type) {
         // 创建文件路径
         String filePath = FileStorageConfig.getDataDirectory() + File.separator + uuid.toString() + ".json";
-
-        // 创建文件对象
-        File file = new File(filePath);
-
-        // 如果文件不存在，返回null
-        if (!file.exists()) {
-            Log.d(TAG, "文件不存在: " + filePath);
-            return null;
-        }
 
         try {
             // 从对象存储中读取文件

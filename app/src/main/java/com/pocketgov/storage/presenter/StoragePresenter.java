@@ -51,7 +51,6 @@ public class StoragePresenter<T> implements StorageContract<T> {
     @Override
     public <T> StorageResponse<T> executeRequest(StorageRequest<T> request) {
         if (request == null) {
-            // Use the failure factory method
             return StorageResponse.failure("Request cannot be null", OperationType.UNKNOWN, null);
         }
 
@@ -66,76 +65,105 @@ public class StoragePresenter<T> implements StorageContract<T> {
             switch (storageType) {
                 case STRUCTURED:
                     if (dataStorageRepository == null) {
-                        throw new IllegalStateException("DataStorageRepository not initialized");
+                        return StorageResponse.failure("DataStorageRepository not initialized", operationType, uuid);
                     }
                     switch (operationType) {
                         case READ:
+                            if (uuid == null) {
+                                return StorageResponse.failure("UUID must be provided for structured read operations", operationType, null);
+                            }
                             if (classType == null) {
-                                throw new IllegalArgumentException("Class type must be provided for structured data operations");
+                                return StorageResponse.failure("Class type must be provided for structured read operations", operationType, uuid);
                             }
-                            // Use the class type to read the data
                             T readData = dataStorageRepository.read(uuid, classType);
-                            // Use successRead with readData
-                            return (StorageResponse<T>) StorageResponse.successRead("Successfully read structured data", readData, uuid);
-                        case WRITE:
-                            if (data == null) {
-                                throw new IllegalArgumentException("Data must be provided for write operations");
+                            if (readData != null) {
+                                return (StorageResponse<T>) StorageResponse.successRead("Successfully read structured data", readData, uuid);
+                            } else {
+                                return StorageResponse.failure("Structured data not found for UUID: " + uuid, operationType, uuid);
                             }
-                            // Use the class type to write the data
+                        case WRITE:
+                            if (uuid == null) {
+                                return StorageResponse.failure("UUID must be provided for structured write operations", operationType, null);
+                            }
+                            if (data == null) {
+                                return StorageResponse.failure("Data must be provided for structured write operations", operationType, uuid);
+                            }
                             dataStorageRepository.write(uuid, data);
-                            // Use successWrite
                             return StorageResponse.successWrite("Successfully wrote structured data", uuid);
 
                         case DELETE:
                             if (uuid == null) {
-                                throw new IllegalArgumentException("UUID must be provided for delete operations");
+                                return StorageResponse.failure("UUID must be provided for structured delete operations", operationType, null);
                             }
-                            // Use the class type to delete the data
                             boolean deleted = dataStorageRepository.delete(uuid);
-                            // Use successDelete/failure
                             return deleted ?
                                     StorageResponse.successDelete("Successfully deleted structured data", uuid) :
-                                    StorageResponse.failure("Failed to delete structured data", operationType, uuid);
+                                    StorageResponse.failure("Failed to delete structured data for UUID: " + uuid, operationType, uuid);
                         default:
-                            throw new UnsupportedOperationException("Unsupported operation type: " + operationType);
+                            return StorageResponse.failure("Unsupported structured operation type: " + operationType, operationType, uuid);
                     }
                 case UNSTRUCTURED:
                     if (objectStorageRepository == null) {
-                        throw new IllegalStateException("ObjectStorageRepository not initialized");
+                        return StorageResponse.failure("ObjectStorageRepository not initialized", operationType, uuid);
                     }
                     switch (operationType) {
                         case READ:
+                            if (uuid == null) {
+                                return StorageResponse.failure("UUID must be provided for unstructured read operations", operationType, null);
+                            }
                             InputStream inputStream = objectStorageRepository.loadFile(uuid);
-                            // Also retrieve FileInfo
+                            if (inputStream == null) {
+                                return StorageResponse.failure("Unstructured data (file content) not found for UUID: " + uuid, operationType, uuid);
+                            }
                             Optional<ObjectFileInfo> fileInfoOpt = objectStorageRepository.getFileInfo(uuid);
                             if (!fileInfoOpt.isPresent()) {
-                                // File content exists but metadata is missing?
-                                throw new ObjectStorageException("Unable to retrieve file metadata for UUID: " + uuid);
+                                // Consider closing inputStream if opened successfully but metadata failed?
+                                // For now, return failure indicating metadata issue.
+                                return StorageResponse.failure("Unable to retrieve file metadata for UUID: " + uuid, operationType, uuid);
                             }
-                            // Use successRead with retrieved fileInfo
                             return (StorageResponse<T>) StorageResponse.successRead("Successfully read unstructured data", inputStream, uuid, fileInfoOpt.get());
                         case WRITE:
-                            // Request builder has already verified that data is InputStream and requestFileInfo is not null
+                            if (uuid == null) {
+                                // UUID might be generated by saveFile if not provided, depends on repository impl.
+                                // Assuming UUID is required in the request for now.
+                                return StorageResponse.failure("UUID must be provided for unstructured write operations", operationType, null);
+                            }
+                            if (requestFileInfo == null) {
+                                return StorageResponse.failure("FileInfo must be provided for unstructured write operations", operationType, uuid);
+                            }
+                            if (data == null || !(data instanceof InputStream)) {
+                                return StorageResponse.failure("Data (InputStream) must be provided for unstructured write operations", operationType, uuid);
+                            }
                             InputStream contentStream = (InputStream) data;
-                            // Call saveFile with requestFileInfo and contentStream
                             ObjectFileInfo savedInfo = objectStorageRepository.saveFile(requestFileInfo, contentStream);
-                            // Use successWrite, return saved fileInfo
+                            // Assuming saveFile returns non-null on success
                             return (StorageResponse<T>) StorageResponse.successWrite("Successfully wrote unstructured data", uuid, savedInfo);
                         case DELETE:
+                            if (uuid == null) {
+                                return StorageResponse.failure("UUID must be provided for unstructured delete operations", operationType, null);
+                            }
                             boolean fileDeleted = objectStorageRepository.deleteFile(uuid);
-                            // Use successDelete/failure
                             return fileDeleted ?
                                     (StorageResponse<T>) StorageResponse.successDelete("Successfully deleted unstructured data", uuid) :
-                                    StorageResponse.failure("Failed to delete unstructured data", operationType, uuid);
+                                    StorageResponse.failure("Failed to delete unstructured data for UUID: " + uuid, operationType, uuid);
                         default:
-                            throw new UnsupportedOperationException("Unsupported operation type: " + operationType);
+                            return StorageResponse.failure("Unsupported unstructured operation type: " + operationType, operationType, uuid);
                     }
                 default:
-                    throw new IllegalArgumentException("Unsupported storage type: " + storageType);
+                    // Should not happen if StorageType enum is exhaustive
+                    return StorageResponse.failure("Unsupported storage type: " + storageType, operationType, uuid);
             }
+        } catch (ObjectStorageException | IllegalStateException | IllegalArgumentException e) {
+            // Catch specific, expected exceptions for clearer failure reasons
+            String errorMessage = "Operation failed due to error: " + e.getMessage();
+            System.err.println(errorMessage);
+            e.printStackTrace(); // Log stack trace for debugging
+            return StorageResponse.failure(errorMessage, operationType, uuid);
         } catch (Exception e) {
-            // Use unified failure factory method
-            String errorMessage = "Operation failed: " + e.getMessage();
+            // Catch broader exceptions as a fallback
+            String errorMessage = "An unexpected error occurred during operation: " + e.getMessage();
+            System.err.println(errorMessage);
+            e.printStackTrace(); // Log stack trace for debugging
             return StorageResponse.failure(errorMessage, operationType, uuid);
         }
     }

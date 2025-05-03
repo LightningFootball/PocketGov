@@ -1,5 +1,7 @@
 package com.pocketgov.search.model;
 
+import com.pocketgov.passport.model.PassportInfo;
+
 public class OrExp extends Exp {
 
     private final Exp left;
@@ -23,4 +25,8 @@ public class OrExp extends Exp {
         return "(" + left.show() + " | " + right.show() + ")";
     }
 
+    @Override
+    public boolean evaluate(PassportInfo passport) {
+        return left.evaluate(passport) || right.evaluate(passport);
+    }
 }

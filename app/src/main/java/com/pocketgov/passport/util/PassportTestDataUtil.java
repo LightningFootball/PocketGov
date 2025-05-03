@@ -25,9 +25,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class PassportTestDataUtil {
 
-    // Reuse the same UUID and Type as in PassportServiceImpl for consistency
     private static final UUID PASSPORT_LIST_UUID = IdGenerator.generateNameBasedUuid("user_passport_collection");
     private static final Type PASSPORT_LIST_TYPE = new TypeToken<List<PassportInfo>>() {}.getType();
+    private static final int NUMBER_OF_PASSPORTS = 2500;
 
     // Private constructor to prevent instantiation
     private PassportTestDataUtil() {
@@ -42,9 +42,32 @@ public class PassportTestDataUtil {
      * @return true if initialization was successful, false otherwise.
      */
     public static boolean initializeTestData(StorageContract storageContract) {
+        // 1. Attempt to read existing data first
+        StorageRequest<List<PassportInfo>> readRequest = new StorageRequest.Builder<List<PassportInfo>>()
+                .operationType(OperationType.READ)
+                .storageType(StorageType.STRUCTURED)
+                .uuid(PASSPORT_LIST_UUID)
+                .classType(PASSPORT_LIST_TYPE)
+                .build();
+
+        try {
+            StorageResponse<List<PassportInfo>> readResponse = storageContract.executeRequest(readRequest);
+            // If data exists and is not empty, no need to initialize
+            if (readResponse.isSuccess() && readResponse.getData() != null && !readResponse.getData().isEmpty()) {
+                System.out.println("Passport test data already exists for UUID: " + PASSPORT_LIST_UUID + ". Skipping initialization.");
+                return true;
+            }
+        } catch (Exception e) {
+            // Log read error but proceed to write, as the goal is to ensure data exists
+            System.err.println("Exception occurred while checking existing passport test data for UUID: " + PASSPORT_LIST_UUID + ". Proceeding with initialization.");
+            // e.printStackTrace(); // Optional: uncomment for detailed debugging
+        }
+
+        // 2. If read failed or data is empty, generate and write new data
+        System.out.println("Initializing passport test data for UUID: " + PASSPORT_LIST_UUID);
         List<PassportInfo> samplePassports = createSamplePassportList();
 
-        StorageRequest<List<PassportInfo>> request = new StorageRequest.Builder<List<PassportInfo>>()
+        StorageRequest<List<PassportInfo>> writeRequest = new StorageRequest.Builder<List<PassportInfo>>()
                 .operationType(OperationType.WRITE)
                 .storageType(StorageType.STRUCTURED)
                 .uuid(PASSPORT_LIST_UUID)
@@ -52,13 +75,13 @@ public class PassportTestDataUtil {
                 .build();
 
         try {
-            StorageResponse<List<PassportInfo>> response = storageContract.executeRequest(request);
-            if (!response.isSuccess()) {
-                System.err.println("Failed to initialize passport test data: " + response.getMessage());
+            StorageResponse<List<PassportInfo>> writeResponse = storageContract.executeRequest(writeRequest);
+            if (!writeResponse.isSuccess()) {
+                System.err.println("Failed to initialize passport test data: " + writeResponse.getMessage());
             }
-            return response.isSuccess();
+            return writeResponse.isSuccess();
         } catch (Exception e) {
-            System.err.println("Exception occurred while initializing passport test data for UUID: " + PASSPORT_LIST_UUID);
+            System.err.println("Exception occurred during passport test data initialization write for UUID: " + PASSPORT_LIST_UUID);
             e.printStackTrace();
             return false;
         }
@@ -78,7 +101,7 @@ public class PassportTestDataUtil {
         String[] lastNames = {"Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson"};
         String[] nationalities = {"USA", "CAN", "GBR", "AUS", "NZL", "DEU", "FRA", "JPN", "CHN", "IND"};
 
-        int targetSize = 2500;
+        int targetSize = NUMBER_OF_PASSPORTS;
 
         for (int i = 0; i < targetSize; i++) {
             String firstName = firstNames[random.nextInt(firstNames.length)];
