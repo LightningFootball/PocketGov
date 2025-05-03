@@ -240,7 +240,7 @@ public class StorageRequest<T> {
                     if (fileInfo == null) {
                         throw new IllegalArgumentException("For UNSTRUCTURED WRITE, fileInfo must be provided.");
                     }
-                    if (!uuid.equals(fileInfo.getId())) {
+                    if (!uuid.equals(fileInfo.getUuid())) {
                         throw new IllegalArgumentException("UUID in request must match UUID in fileInfo for UNSTRUCTURED WRITE.");
                     }
                 }

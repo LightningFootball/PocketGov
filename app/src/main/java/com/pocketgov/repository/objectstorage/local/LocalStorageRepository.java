@@ -1,7 +1,5 @@
 package com.pocketgov.repository.objectstorage.local;
 
-import android.util.Log;
-
 import com.pocketgov.repository.FileType;
 import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
 import com.pocketgov.repository.objectstorage.common.ObjectStorageException;
@@ -60,7 +58,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
 
     @Override
     public ObjectFileInfo saveFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException {
-        UUID fileId = fileInfo.getId();
+        UUID fileId = fileInfo.getUuid();
         File targetFile = getFileForId(fileId);
         File metaFile = getMetadataFileForId(fileId);
 
@@ -133,7 +131,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
 
     @Override
     public ObjectFileInfo updateFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException {
-        UUID fileId = fileInfo.getId();
+        UUID fileId = fileInfo.getUuid();
 
         if (!fileExists(fileId)) {
             throw new ObjectStorageException("文件不存在，无法更新: " + fileId);
@@ -147,7 +145,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
 
             // 更新元数据（修改时间等）
             ObjectFileInfo updatedInfo = ObjectFileInfo.builder(
-                            fileInfo.getId(),
+                            fileInfo.getUuid(),
                             fileInfo.getName(),
                             targetFile.length(),
                             fileInfo.getType(),
@@ -179,7 +177,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
 
         // 创建新的文件信息对象，更新元数据
         ObjectFileInfo.Builder builder = ObjectFileInfo.builder(
-                existingInfo.getId(),
+                existingInfo.getUuid(),
                 existingInfo.getName(),
                 existingInfo.getSize(),
                 existingInfo.getType(),
@@ -223,7 +221,6 @@ public class LocalStorageRepository implements ObjectStorageRepository {
             while ((bytesRead = content.read(buffer)) != -1) {
                 out.write(buffer, 0, bytesRead);
             }
-            out.flush();
         }
     }
 
@@ -231,7 +228,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
         JSONObject json = new JSONObject();
 
         try {
-            json.put("id", fileInfo.getId().toString());
+            json.put("id", fileInfo.getUuid().toString());
             json.put("name", fileInfo.getName());
             json.put("size", fileInfo.getSize());
             json.put("type", fileInfo.getType().name());

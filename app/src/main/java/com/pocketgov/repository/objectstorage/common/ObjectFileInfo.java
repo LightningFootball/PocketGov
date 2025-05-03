@@ -47,7 +47,7 @@ public class ObjectFileInfo {
     }
 
     // Getter 方法
-    public UUID getId() {
+    public UUID getUuid() {
         return id;
     }
 
