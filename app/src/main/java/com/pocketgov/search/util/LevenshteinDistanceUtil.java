@@ -40,12 +40,14 @@ public class LevenshteinDistanceUtil {
     /**
      * Finds the closest match from a list of candidates based on Levenshtein distance.
      *
-     * @param input The input string to correct
+     * @param input      The input string to correct
      * @param candidates List of valid strings
-     * @param threshold Maximum allowed distance
+     * @param threshold  Maximum allowed distance
      * @return Closest match or null if no match is good enough
      */
     public static String findClosest(String input, Iterable<String> candidates, int threshold) {
+        if (candidates == null)
+            return null;
         int minDistance = Integer.MAX_VALUE;
         String bestMatch = null;
 

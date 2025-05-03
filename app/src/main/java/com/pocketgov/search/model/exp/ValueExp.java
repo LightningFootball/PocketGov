@@ -34,6 +34,8 @@ public class ValueExp extends Exp {
                         .anyMatch(field -> field.toLowerCase().contains(keyword));
                 if (foundExact) return true;
                 String closest = LevenshteinDistanceUtil.findClosest(keyword, accessor.getValidKeywords(), 2);
+                if (closest == null)
+                    return false;
                 return accessor.getSearchableFields(obj).stream()
                         .anyMatch(field -> field.toLowerCase().contains(closest));
             }
