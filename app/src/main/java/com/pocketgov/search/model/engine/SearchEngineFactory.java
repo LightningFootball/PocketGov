@@ -1,7 +1,7 @@
 package com.pocketgov.search.model.engine;
 
 import com.pocketgov.passport.model.PassportInfo;
-import com.pocketgov.passport.service.PassportFieldAccessor;
+import com.pocketgov.search.model.accessor.PassportFieldAccessor;
 
 public class SearchEngineFactory {
 

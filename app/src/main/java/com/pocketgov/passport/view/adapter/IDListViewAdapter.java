@@ -1,4 +1,4 @@
-package com.pocketgov.view.identity;
+package com.pocketgov.passport.view.adapter;
 
 import android.view.LayoutInflater;
 import android.view.View;

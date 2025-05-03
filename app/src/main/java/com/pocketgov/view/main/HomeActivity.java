@@ -5,9 +5,8 @@ import android.os.Bundle;
 import android.widget.Button;
 import androidx.appcompat.app.AppCompatActivity;
 import com.pocketgov.R;
-import com.pocketgov.view.identity.IdentityActivity;
+import com.pocketgov.passport.view.activity.PassportActivity;
 import com.pocketgov.view.profile.ProfileActivity;
-import com.pocketgov.view.services.ServicesActivity;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -21,7 +20,7 @@ public class HomeActivity extends AppCompatActivity {
 
         btnGoServices.setOnClickListener(v -> {
             // Jump to ID page
-            Intent intent = new Intent(HomeActivity.this, IdentityActivity.class);
+            Intent intent = new Intent(HomeActivity.this, PassportActivity.class);
             startActivity(intent);
         });
 

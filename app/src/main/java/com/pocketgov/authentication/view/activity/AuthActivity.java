@@ -1,4 +1,4 @@
-package com.pocketgov.authentication.ui.activity;
+package com.pocketgov.authentication.view.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -60,6 +60,7 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         passwordEditText = findViewById(R.id.password);
         loginButton = findViewById(R.id.login); // Initialize loginButton
 
+        // Storage initialization
         StorageConfig.initialize(getApplicationContext());
         FileStorageConfig.initialize(getApplicationContext());
         MinioConfig.initialize(getApplicationContext());

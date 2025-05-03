@@ -1,7 +1,6 @@
-package com.pocketgov.passport.service;
+package com.pocketgov.search.model.accessor;
 
 import com.pocketgov.passport.model.PassportInfo;
-import com.pocketgov.search.model.accessor.SearchFieldAccessor;
 
 import java.util.List;
 import java.util.function.Function;
