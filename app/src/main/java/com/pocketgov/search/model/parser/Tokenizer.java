@@ -36,11 +36,7 @@ public class Tokenizer {
      */
     private final String input;
     private final ValidDictionary dictionary;
-
-//    /**
-//     * Current scanning position.
-//     */
-//    int pos = 0;
+    private final List<String> errors;
 
     /**
      * collected tokens
@@ -50,6 +46,7 @@ public class Tokenizer {
     public Tokenizer(String input, ValidDictionary dictionary) {
         this.input = input;
         this.dictionary = dictionary;
+        errors = new ArrayList<>();
         tokenizeAll();
     }
 
@@ -65,6 +62,9 @@ public class Tokenizer {
             "an", "a", "the"
     );
 
+    public List<String> getErrors() {
+        return errors;
+    }
 
     /**
      * Scans the entire input and fills.
@@ -76,21 +76,15 @@ public class Tokenizer {
 
         // Only allow to add a logical operator(and/or) if the previous token is a keyword, tag or time
         boolean canAddLogic = false;
-
+        // Tracks open parentheses count for matching check
+        int balance = 0;
         for (int i = 0; i < parts.length; i++) {
             String part = parts[i].trim();
             if (part.isEmpty()) continue;
             String lowerPart = part.toLowerCase();
-            // Skip stop words if not the end word
+            // Skip stop words unless it's the last word
             if (STOP_WORDS.contains(lowerPart) && i != (parts.length - 1)) continue;
 
-
-            if (!tokens.isEmpty()) {
-                Token last = tokens.get(tokens.size() - 1);
-                if (last.getType() == Token.Type.KEYWORD) {
-                    canAddLogic = true;
-                }
-            }
 
             // Handle logic explicitly
             if (lowerPart.equals("&") || lowerPart.equals("and")) {
@@ -124,7 +118,7 @@ public class Tokenizer {
                     canAddLogic = true;
                 }
             }
-            // Split date string after '@' into components (year[-month[-day]])
+            // Handle date token e.g. @2024-2 or @2024-05-30(field)
             else if (lowerPart.startsWith("@")) {
                 String fullDatePart = lowerPart.substring(1);
                 String field = null;
@@ -141,7 +135,7 @@ public class Tokenizer {
                 String[] dateParts = fullDatePart.split("-");
 
                 if (dateParts.length == 0 || dateParts.length > 3) {
-                    System.out.println("Invalid date format: " + lowerPart);
+                    errors.add("Invalid date format: " + lowerPart);
                     continue;
                 }
 
@@ -166,19 +160,33 @@ public class Tokenizer {
                     tokens.add(new Token(full.toString(), Token.Type.TIME, field));
                     canAddLogic = true;
                 } catch (NumberFormatException | DateTimeException e) {
-                    System.out.println("Invalid date input: " + e.getMessage());
+                    errors.add("Invalid date input: " + e.getMessage());
                 }
-            } else if (lowerPart.equals("(")) {
+            }
+            // Handle parenthesis
+            else if (lowerPart.equals("(")) {
                 tokens.add(new Token("(", Token.Type.LPAREN));
-
+                balance++; // Increment for open parenthesis
             } else if (lowerPart.equals(")")) {
-                tokens.add(new Token(")", Token.Type.RPAREN));
-
+                if (balance > 0) {
+                    tokens.add(new Token(")", Token.Type.RPAREN));
+                    balance--; // Decrement for close parenthesis
+                } else {
+                    errors.add("Unmatched parenthesis: too many ')'");
+                }
             }
             // Default: keyword
             else {
                 tokens.add(new Token(lowerPart, Token.Type.KEYWORD));
+                canAddLogic = true;
             }
+        }
+
+        // Final check: parentheses must be balanced
+        if (balance != 0) {
+            errors.add("Unmatched parentheses: check '(' and ')'");
+            // Remove all parentheses tokens if mismatch is found
+            tokens.removeIf(t -> t.getType() == Token.Type.LPAREN || t.getType() == Token.Type.RPAREN);
         }
 
         if (!tokens.isEmpty()) {
