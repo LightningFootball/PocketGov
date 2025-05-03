@@ -1,0 +1,74 @@
+package com.pocketgov.tax.presenter;
+
+import com.pocketgov.storage.presenter.StorageContract;
+import com.pocketgov.tax.model.Search;
+import com.pocketgov.tax.model.TaxRecord;
+import com.pocketgov.tax.util.TaxContract;
+
+import java.time.Year;
+import java.util.List;
+
+public class TaxPresenter implements TaxContract.Presenter {
+
+    private final TaxRecord taxRecordModel;
+    private final StorageContract storageContract;
+    private final Search search;
+    private TaxContract.View view; // View can be detached
+
+    public TaxPresenter(TaxRecord taxRecordModel, StorageContract storageContract, Search search) {
+        this.taxRecordModel = taxRecordModel;
+        this.storageContract = storageContract;
+        this.search = search;
+    }
+
+    @Override
+    public void loadFillingHistory(String taxPayerId) {
+        // Check if the taxPayerId is valid
+        if (taxPayerId == null || taxPayerId.trim().isEmpty()) {
+            view.showError("Taxpayer ID cannot be null or empty.");
+            return;
+        }
+
+        try {
+            // Retrieve the filing history records for the given taxPayerId
+            List<TaxRecord> records = search.findAllRecordByPayerId(taxPayerId);
+
+            // If records are found, show them in the view
+            if (records != null && !records.isEmpty()) {
+                view.showFillingHistory(records);  // Pass records to the view
+            } else {
+                // If no records found, show a message
+                view.showError("No filing history found for the given Taxpayer ID.");
+            }
+        } catch (Exception e) {
+            // Handle any exceptions that occur during the fetch operation
+            view.showError("An error occurred while loading filing history: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void loadIncomeForm(String taxPayerId, Year year) {
+
+
+    }
+
+    @Override
+    public void loadDeductionForm(String taxPayerId, Year year) {
+
+    }
+
+    @Override
+    public void generatePreview(String taxPayerId, Year year) {
+
+    }
+
+    @Override
+    public void submitTaxReturn(String taxPayerId, Year year) {
+
+    }
+
+    @Override
+    public void detachView() {
+
+    }
+}
