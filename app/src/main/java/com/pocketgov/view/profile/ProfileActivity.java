@@ -8,6 +8,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.pocketgov.R;
+import com.pocketgov.authentication.model.User;
 import com.pocketgov.view.utils.FullscreenImageActivity;
 
 public class ProfileActivity extends AppCompatActivity {
@@ -16,7 +17,8 @@ public class ProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
-        String username = getIntent().getStringExtra("username");
+        User user = (User) getIntent().getSerializableExtra("user");
+        String username = user.getUsername();
 
         TextView usernameText = findViewById(R.id.profile_username);
         ImageView profilePhoto = findViewById(R.id.profile_avatar);

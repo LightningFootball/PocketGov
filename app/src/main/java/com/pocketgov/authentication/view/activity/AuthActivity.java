@@ -95,7 +95,7 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         // Display success message and navigate to the next screen
         Toast.makeText(this, "Login successful for " + user.getNickname(), Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, HomeActivity.class);
-        intent.putExtra("username", user.getNickname());
+        intent.putExtra("user", user);
         startActivity(intent);
         finish(); // Finish LoginActivity so the user can't navigate back to it
     }
