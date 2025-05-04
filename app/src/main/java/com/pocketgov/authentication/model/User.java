@@ -1,5 +1,6 @@
 package com.pocketgov.authentication.model;
 
+import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -11,7 +12,7 @@ import java.util.UUID;
  * @author Ying Chang
  * @author Zerun Li
  */
-public class User {
+public class User implements Serializable {
     /**
      * The unique username for the user. Also stored within the Credentials object.
      * Considered the primary identifier for equality checks.

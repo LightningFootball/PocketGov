@@ -7,6 +7,7 @@ import android.widget.ImageButton;
 
 import androidx.appcompat.app.AppCompatActivity;
 import com.pocketgov.R;
+import com.pocketgov.authentication.model.User;
 import com.pocketgov.passport.ui.activity.PassportActivity;
 import com.pocketgov.view.profile.ProfileActivity;
 
@@ -29,8 +30,8 @@ public class HomeActivity extends AppCompatActivity {
         btnGoProfile.setOnClickListener(v -> {
             // Jump to Profile page
             Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
-            String username = getIntent().getStringExtra("username");
-            intent.putExtra("username", username);
+            User user = (User) getIntent().getSerializableExtra("user");
+            intent.putExtra("user", user);
             startActivity(intent);
         });
     }
