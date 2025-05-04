@@ -1,4 +1,4 @@
-package com.pocketgov.search.model;
+package com.pocketgov.search.model.parser;
 
 
 import java.time.DateTimeException;
@@ -98,10 +98,23 @@ public class Tokenizer {
                     canAddLogic = false;
                 }
             }
-            // Handle tag
+            // Handle #
             else if (lowerPart.startsWith("#")) {
-                tokens.add(new Token(lowerPart.substring(1), Token.Type.TAG));
-                canAddLogic = true;
+                if (lowerPart.startsWith("#asc") || lowerPart.startsWith("#desc")) {
+                    // Handle Sorting: @asc(field) / @desc(field) / @asc / @asc()
+                    boolean isAsc = lowerPart.startsWith("#asc");
+                    int prefixLength = isAsc ? 5 : 6;
+                    if (lowerPart.endsWith(")")) {
+                        String field = lowerPart.substring(prefixLength, lowerPart.length() - 1);
+                        tokens.add(new Token(field, isAsc ? Token.Type.SORT_ASC : Token.Type.SORT_DESC));
+                    } else {
+                        tokens.add(new Token("", isAsc ? Token.Type.SORT_ASC : Token.Type.SORT_DESC));
+                    }
+                } else {
+                    // Handle tag
+                    tokens.add(new Token(lowerPart.substring(1), Token.Type.TAG));
+                    canAddLogic = true;
+                }
             }
             // Split date string after '@' into components (year[-month[-day]])
             else if (lowerPart.startsWith("@")) {

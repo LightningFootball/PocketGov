@@ -1,6 +1,8 @@
-package com.pocketgov.authentication.ui.activity;
+package com.pocketgov.authentication.view.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.os.StrictMode;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -19,6 +21,7 @@ import com.pocketgov.repository.datastructured.file.FileStorageConfig;
 import com.pocketgov.repository.objectstorage.minio.MinioConfig;
 import com.pocketgov.storage.config.StorageConfig;
 import com.pocketgov.storage.presenter.StoragePresenter;
+import com.pocketgov.view.main.HomeActivity;
 // TODO: Replace HomeFragment.class with the correct Activity class for navigation
 //import com.pocketgov.ui.home.HomeFragment;
 
@@ -36,6 +39,19 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 抑制NetworkOnMainThreadException报错，因为项目重点不在于此。
+        StrictMode.ThreadPolicy oldPolicy = StrictMode.getThreadPolicy();
+
+        // 创建一个新的策略，允许网络操作
+        StrictMode.ThreadPolicy newPolicy = new StrictMode.ThreadPolicy.Builder(oldPolicy)
+                .permitNetwork() // 允许在主线程执行网络操作
+                .build();
+
+        // 应用新的策略
+        StrictMode.setThreadPolicy(newPolicy);
+
+
+
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
@@ -44,6 +60,7 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         passwordEditText = findViewById(R.id.password);
         loginButton = findViewById(R.id.login); // Initialize loginButton
 
+        // Storage initialization
         StorageConfig.initialize(getApplicationContext());
         FileStorageConfig.initialize(getApplicationContext());
         MinioConfig.initialize(getApplicationContext());
@@ -84,7 +101,7 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         // Display success message and navigate to the next screen
         Toast.makeText(this, "Login successful for " + user.getNickname(), Toast.LENGTH_SHORT).show();
         // TODO: Replace HomeFragment.class with the actual target Activity class
-        // startActivity(new Intent(this, HomeFragment.class));
+         startActivity(new Intent(this, HomeActivity.class));
         finish(); // Finish LoginActivity so the user can't navigate back to it
     }
 

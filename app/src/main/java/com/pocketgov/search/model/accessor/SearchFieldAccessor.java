@@ -1,0 +1,12 @@
+package com.pocketgov.search.model.accessor;
+
+import java.util.List;
+import java.util.function.Function;
+
+public interface SearchFieldAccessor<T> {
+
+    List<String> getSearchableFields(T object);
+
+    Function<T,String> getFieldGetter(String str);
+
+}

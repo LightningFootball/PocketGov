@@ -6,7 +6,7 @@
         android:allowBackup="true"
         android:label="PocketGov">
 
-        <activity android:name=".authentication.ui.activity.AuthActivity"
+        <activity android:name=".authentication.view.activity.AuthActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov">
             <intent-filter>
@@ -21,7 +21,7 @@
             android:theme="@style/Theme.PocketGov" />
 
         <activity
-            android:name=".view.services.ServicesActivity"
+            android:name=".passport.ui.activity.PassportActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
