@@ -41,7 +41,7 @@ public class MinioStorageRepository implements ObjectStorageRepository {
 
             client.putObject(PutObjectArgs.builder()
                     .bucket(bucket)
-                    .object(fileInfo.getId().toString())
+                    .object(fileInfo.getUuid().toString())
                     .stream(content, fileInfo.getSize(), partSize)
                     .headers(headers)
                     .build());
@@ -139,9 +139,9 @@ public class MinioStorageRepository implements ObjectStorageRepository {
 
     @Override
     public ObjectFileInfo updateFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException {
-        ObjectFileInfo existingFileInfo = getFileInfo(fileInfo.getId()).orElseThrow(() -> new ObjectStorageException("文件不存在，无法更新"));
+        ObjectFileInfo existingFileInfo = getFileInfo(fileInfo.getUuid()).orElseThrow(() -> new ObjectStorageException("文件不存在，无法更新"));
         saveFile(fileInfo,content);
-        updateMetadata(fileInfo.getId(), fileInfo.getMetadata());
+        updateMetadata(fileInfo.getUuid(), fileInfo.getMetadata());
         return existingFileInfo;
     }
 
@@ -166,7 +166,7 @@ public class MinioStorageRepository implements ObjectStorageRepository {
                 newMetadata.putAll(metadata);
 
                 ObjectFileInfo updatedFileInfo = ObjectFileInfo.builder(
-                                existingFile.getId(),
+                                existingFile.getUuid(),
                                 existingFile.getName(),
                                 existingFile.getSize(),
                                 existingFile.getType(),

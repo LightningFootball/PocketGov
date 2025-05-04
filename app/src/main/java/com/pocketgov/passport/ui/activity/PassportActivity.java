@@ -1,0 +1,274 @@
+package com.pocketgov.passport.ui.activity;
+
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.pocketgov.R;
+import com.pocketgov.passport.PassportContract;
+import com.pocketgov.passport.model.PassportInfo;
+import com.pocketgov.passport.presenter.PassportPresenter;
+import com.pocketgov.passport.util.PassportTestDataUtil;
+import com.pocketgov.repository.datastructured.file.FileStorageConfig;
+import com.pocketgov.repository.objectstorage.minio.MinioConfig;
+import com.pocketgov.search.SearchContract;
+import com.pocketgov.search.model.engine.SearchEngineFactory;
+import com.pocketgov.search.presenter.SearchPresenter;
+import com.pocketgov.storage.config.StorageConfig;
+import com.pocketgov.storage.presenter.StoragePresenter;
+import com.pocketgov.passport.ui.adapter.IDListViewAdapter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+// Implement the View interface from the contract
+public class PassportActivity extends AppCompatActivity implements PassportContract.View, SearchContract.View<PassportInfo> {
+
+    private RecyclerView recyclerView;
+    private TextView pageText;
+    private Button prevButton, nextButton, searchButton;
+    private EditText searchEditText;
+    private PassportContract.Presenter passportPresenter;
+    private SearchContract.Presenter<PassportInfo> searchPresenter;
+    private IDListViewAdapter adapter;
+
+    private int currentPage = 0; // Start from page 0 internally
+    private int totalPages;
+    private final int pageSize = 10;
+    private List<PassportInfo> fullData = new ArrayList<>(); // Holds all data loaded
+    private List<PassportInfo> displayedData = new ArrayList<>(); // Holds currently displayed data (either full or search results)
+    private boolean isShowingSearchResults = false; // Flag to track if search results are displayed
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_id);
+
+        recyclerView = findViewById(R.id.idRecyclerView);
+        pageText = findViewById(R.id.pageNumberText);
+        prevButton = findViewById(R.id.prevPageBtn);
+        nextButton = findViewById(R.id.nextPageBtn);
+        searchEditText = findViewById(R.id.searchEditText);
+        searchButton = findViewById(R.id.searchButton);
+
+        recyclerView.setLayoutManager(new GridLayoutManager(this, 4));
+        // Initialize adapter with displayedData
+        adapter = new IDListViewAdapter(displayedData);
+        recyclerView.setAdapter(adapter);
+
+        // Storage initialization (should ideally be done elsewhere, e.g., Application class)
+        StorageConfig.initialize(getApplicationContext());
+        FileStorageConfig.initialize(getApplicationContext());
+        MinioConfig.initialize(getApplicationContext());
+
+        // Instantiate StoragePresenter (Consider dependency injection)
+        StoragePresenter<List<PassportInfo>> storagePresenter = new StoragePresenter<>();
+
+        PassportTestDataUtil.initializeTestData(storagePresenter);
+
+        // Instantiate the Presenter, passing the View (this activity)
+        passportPresenter = new PassportPresenter(storagePresenter, this);
+
+        // Instantiate the Search Presenter
+        searchPresenter = new SearchPresenter<>(this, SearchEngineFactory.forPassport());
+
+        // Ask the presenter to load the data
+        passportPresenter.loadPassports();
+
+        // Setup button listeners
+        prevButton.setOnClickListener(v -> {
+            if (currentPage > 0) {
+                currentPage--;
+                updatePageDisplay();
+            }
+        });
+        nextButton.setOnClickListener(v -> {
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                updatePageDisplay();
+            }
+        });
+
+        searchButton.setOnClickListener(v -> {
+            String keyword = getSearchKeyword();
+            if (keyword.isEmpty()) {
+                // If search is cleared, show all data again
+                isShowingSearchResults = false;
+                displayedData = new ArrayList<>(fullData);
+                updatePageDisplay();
+                Toast.makeText(this, "Showing all passports", Toast.LENGTH_SHORT).show();
+            } else {
+                // Perform search using the full dataset
+                searchPresenter.performSearch(keyword, fullData);
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Detach views
+        passportPresenter.detachView();
+        searchPresenter.detachView();
+    }
+
+    // --- PassportContract.View Implementation --- //
+
+    @Override
+    public void showPassports(List<PassportInfo> passports) {
+        this.fullData = new ArrayList<>(passports); // Update the full data copy
+        // If not currently showing search results, update displayed data
+        if (!isShowingSearchResults) {
+            this.displayedData = new ArrayList<>(fullData);
+            this.totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
+            // Reset to first page or maintain current page if valid
+            if (currentPage >= totalPages && totalPages > 0) {
+                currentPage = totalPages - 1;
+            } else if (totalPages == 0) {
+                currentPage = 0;
+            }
+            updatePageDisplay();
+        }
+    }
+
+    @Override
+    public void showUpdateSuccess() {
+        Toast.makeText(this, "Passport(s) updated successfully", Toast.LENGTH_SHORT).show();
+        passportPresenter.loadPassports();
+    }
+
+    @Override
+    public void showUpdateFailure(String message) {
+        Toast.makeText(this, "Update failed: " + message, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void showDeleteSuccess() {
+        Toast.makeText(this, "Passport deleted successfully", Toast.LENGTH_SHORT).show();
+        // Trigger a reload to reflect the deletion
+        // This will also clear search results if they were shown
+        isShowingSearchResults = false;
+        passportPresenter.loadPassports();
+    }
+
+    @Override
+    public void showDeleteFailure(String message) {
+        Toast.makeText(this, "Deletion failed: " + message, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void showLoadingError(String message) {
+        Toast.makeText(this, "Error loading passports: " + message, Toast.LENGTH_LONG).show();
+        fullData.clear();
+        displayedData.clear();
+        isShowingSearchResults = false;
+        updatePageDisplay(); // Update display to show empty state
+    }
+
+    @Override
+    public void showPageNumber(int pageNumber) {
+        // This method is now primarily called by updatePageDisplay
+        if (totalPages == 0) {
+            pageText.setText("Page 0/0");
+        } else {
+            pageText.setText("Page " + pageNumber + "/" + totalPages);
+        }
+    }
+
+    @Override
+    public String getSearchKeyword() {
+        return searchEditText.getText().toString().trim();
+    }
+
+    // --- SearchContract.View<PassportInfo> Implementation --- //
+
+    @Override
+    public void showSearchResults(List<PassportInfo> results) {
+        isShowingSearchResults = true;
+        displayedData = new ArrayList<>(results);
+        currentPage = 0; // Reset to first page for search results
+        totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
+        updatePageDisplay();
+        Toast.makeText(this, results.size() + " results found", Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void showSearchError(String message) {
+        Toast.makeText(this, "Search Error: " + message, Toast.LENGTH_LONG).show();
+        // Optionally clear results or keep the previous view
+        // isShowingSearchResults = false; // Decide if error should clear results
+        // displayedData = new ArrayList<>(fullData);
+        // updatePageDisplay();
+    }
+
+    @Override
+    public void showEmptyQueryMessage() {
+        // This case is handled in the searchButton listener now
+        // Toast.makeText(this, "Please enter a search term", Toast.LENGTH_SHORT).show();
+    }
+
+
+    // --- Helper Methods --- //
+
+    /**
+     * Updates the RecyclerView to show the current page's data based on displayedData.
+     */
+    private void updatePageDisplay() {
+        // Use displayedData for pagination and adapter
+        if (displayedData.isEmpty()) {
+            adapter.updateData(new ArrayList<>());
+            totalPages = 0;
+            currentPage = 0;
+            showPageNumber(0); // Show Page 0/0
+            prevButton.setEnabled(false);
+            nextButton.setEnabled(false);
+            return;
+        }
+
+        // Recalculate total pages based on displayedData
+        totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
+        // Ensure currentPage is valid for the potentially new totalPages
+        if (currentPage >= totalPages && totalPages > 0) {
+            currentPage = totalPages - 1;
+        } else if (currentPage < 0) {
+            currentPage = 0;
+        }
+
+        int fromIndex = currentPage * pageSize;
+        // Ensure fromIndex is valid after potential currentPage adjustment
+        if (fromIndex >= displayedData.size() && !displayedData.isEmpty()) {
+             currentPage = Math.max(0, totalPages - 1); // Go to last valid page
+             fromIndex = currentPage * pageSize;
+        }
+        // Ensure fromIndex is not negative if list becomes empty during operations
+        fromIndex = Math.max(0, fromIndex);
+
+        int toIndex = Math.min(fromIndex + pageSize, displayedData.size());
+
+        // Ensure indices are valid before subList
+        if (fromIndex > toIndex || fromIndex < 0 || toIndex > displayedData.size()) {
+             Log.e("PassportActivity", "Invalid indices for subList: from=" + fromIndex + ", to=" + toIndex + ", size=" + displayedData.size());
+             // Handle error case, maybe show empty list
+             adapter.updateData(new ArrayList<>());
+             showPageNumber(0);
+             prevButton.setEnabled(false);
+             nextButton.setEnabled(false);
+             return;
+        }
+
+        List<PassportInfo> pageData = displayedData.subList(fromIndex, toIndex);
+        adapter.updateData(pageData);
+        showPageNumber(currentPage + 1); // Display 1-based page number
+
+        // Update button states based on current page and total pages of displayedData
+        prevButton.setEnabled(currentPage > 0);
+        nextButton.setEnabled(currentPage < totalPages - 1);
+    }
+}
