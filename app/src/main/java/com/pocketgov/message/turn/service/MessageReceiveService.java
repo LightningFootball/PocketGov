@@ -18,16 +18,9 @@ public class MessageReceiveService extends Service {
     private final Map<String, ValueEventListener> listeners = new HashMap<>();
     private final String loginUserId;
 
-    public interface MessageCallback {
-        void onMessageReceived(Message message);
-        void onError(String error);
-    }
 
-    private MessageCallback callback;
 
-    public void setMessageCallback(MessageCallback callback) {
-        this.callback = callback;
-    }
+
 
 
     public MessageReceiveService(String loginUserId) {
