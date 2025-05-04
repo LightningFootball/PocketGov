@@ -8,9 +8,11 @@ import com.pocketgov.search.model.exp.Exp;
 import com.pocketgov.search.model.parser.Parser;
 import com.pocketgov.search.model.accessor.SearchFieldAccessor;
 import com.pocketgov.search.model.parser.Tokenizer;
+import com.pocketgov.search.util.ValidDictionary;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.function.Function;
@@ -25,8 +27,13 @@ public class SearchEngineImpl<T> implements SearchEngine<T> {
 
     @Override
     public List<T> search(String query, List<T> list) throws Exception {
-        Tokenizer tokenizer = new Tokenizer(query);
-        Parser parser = new Parser(tokenizer);
+
+
+        ValidDictionary dict = new ValidDictionary(
+                accessor.getValidFields(), accessor.getValidTags(), accessor.setValidKeywords(list));
+
+        Tokenizer tokenizer = new Tokenizer(query, dict);
+        Parser parser = new Parser(tokenizer, dict);
         Exp exp = parser.parseExp();
 
         Stream<T> stream = list.stream().filter(item -> exp.evaluate(item, accessor));

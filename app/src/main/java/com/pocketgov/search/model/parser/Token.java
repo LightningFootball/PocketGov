@@ -28,13 +28,16 @@ public class Token {
     private final Type type;
 
     /**
+     * optional field for things like time field (e.g., expiryDate)
+     */
+    private String field;
+
+    /**
      * Token type definitions.
      */
     public enum Type {
         KEYWORD,   // plain word, e.g. "ACT"
         TAG,       // tag starting with '#', e.g. "#tax"
-        YEAR,      // numeric year from '@', e.g. "2025"
-        MONTH,     // numeric month after '-', e.g. "4"
         AND,       // logical conjunction '&'
         OR,        // logical disjunction '|'
         TIME,       // numeric time from '@', e.g. "2024-5", "2024-05"
@@ -62,8 +65,17 @@ public class Token {
      * @param type  the type of the token
      */
     public Token(String value, Type type) {
+        this(value, type, null);
+    }
+
+    public Token(String value, Type type, String field) {
         this.value = value;
         this.type = type;
+        this.field = field;
+    }
+
+    public String getField() {
+        return field;
     }
 
     /**
