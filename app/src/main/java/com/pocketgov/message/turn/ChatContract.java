@@ -21,13 +21,13 @@ public interface ChatContract {
 
     interface MessagePresenter {
         void loadInitialMessages(String receiverId);
-        void loadInitialChats(String userId);
+        void loadInitialChats();
 
         void sendMessage(MessageRequest message);
 
-        void onMessageReceived();
+        void onMessageReceived(UserState userState);
         void detachView();
-        void changeUserState(UserState userState);
+
 
     }
 

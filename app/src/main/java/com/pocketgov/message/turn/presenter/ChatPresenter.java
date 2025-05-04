@@ -1,52 +1,89 @@
 package com.pocketgov.message.turn.presenter;
 
 
+import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.message.turn.ChatContract;
+import com.pocketgov.message.turn.callback.ChatListCallback;
+import com.pocketgov.message.turn.callback.MessageCallback;
+import com.pocketgov.message.turn.callback.MessageListCallback;
+import com.pocketgov.message.turn.manager.UnreadMessageManager;
+import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
 import com.pocketgov.message.turn.model.MessageRequest;
 import com.pocketgov.message.turn.model.UserState;
 import com.pocketgov.message.turn.repository.IMessageRepository;
+import com.pocketgov.message.turn.repository.IUserRepository;
 import com.pocketgov.message.turn.repository.MessageRepository;
+import com.pocketgov.message.turn.repository.UserRepository;
 import com.pocketgov.message.turn.util.ChatIdGenerator;
 
 import java.util.List;
 
 public class ChatPresenter implements ChatContract.MessagePresenter {
     private final IMessageRepository repository;
+    private final IUserRepository userRepository;
     private final String loginUserId;
     private ChatContract.MessageView view;
-    private UserState userState = UserState.Chatview;
+    private UnreadMessageManager unreadMessageManager;
 
-    public ChatPresenter(IMessageRepository repository, String loginUserId) {
+    public ChatPresenter(Authentication authentication, ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = new MessageRepository(loginUserId);
+        this.userRepository = new UserRepository(authentication) ;
+        this.unreadMessageManager = new UnreadMessageManager(null);
+        this.view = view;
     }
 
 
     @Override
     public void loadInitialMessages(String ChatId) {
-        repository.loadInitialMessages(ChatId, new IMessageRepository.RepositoryCallback<List<Message>>() {
+        repository.loadInitialMessages(ChatId, new MessageListCallback() {
             @Override
-            public void onSuccess(List<Message> data) {
-                view.showMessageList(data);
+            public void onMessageListReceived(List<Message> messageList) {
+                view.showMessageList(messageList);
+                unreadMessageManager.clearUnread(ChatId);
+
+
             }
 
             @Override
-            public void onError(String errorMessage) {
-                view.showError(errorMessage);
+            public void onError(String error) {
+                view.showError(error);
             }
-        });
+        } );
 
     }
 
     @Override
-    public void loadInitialChats(String userId) {
+    public void loadInitialChats() {
+        repository.loadInitialChats(loginUserId, new ChatListCallback() {
+            @Override
+            public void onChatListReceived(List<Chat> chatList) {
+                view.showChatList(chatList);
+                unreadMessageManager = new UnreadMessageManager(chatList);
+            }
+
+
+
+            @Override
+            public void onError(String error) {
+                view.showError(error);
+
+            }
+
+            });
+
 
     }
 
     @Override
     public void sendMessage(MessageRequest message) {
+        if (!userRepository.doesUserExist(message.getReceiverId())) {
+            view.showError("User does not exist");
+            return;
+
+        }
         MessageDTO messageDTO = new MessageDTO();
         messageDTO.setSenderId(loginUserId);
         messageDTO.setChatIds(ChatIdGenerator.generateChatId(messageDTO.getSenderId(), messageDTO.getReceiverId()));
@@ -55,6 +92,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
             view.hideLoading();
         }
         else {
+            view.hideLoading();
             view.showError("Failed to send message");
         }
 
@@ -63,46 +101,52 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     }
 
     @Override
-    public void onMessageReceived() {
-
-        if(userState == UserState.Messageview) {
-
-        }
-        else if(userState == UserState.Chatview) {
-
-            repository.onMessageReceived(new IMessageRepository.RepositoryCallback<Message>() {
+    public void onMessageReceived(UserState userState) {
+            repository.onMessageReceived(new MessageCallback() {
                 @Override
-                public void onSuccess(Message data) {
-                    view.addMessage(data);
+                public void onMessageReceived(Message message) {
+                    if(userState == UserState.Messageview ) {
+                        if(message.getChatIds()==userState.getChatId()){
+                            view.addMessage(message);
+                        }
+                        else {
+                            unreadMessageManager.incrementUnread(message.getChatIds());
+                        }
+
+
+                    }
+                    else if(userState == UserState.Chatview) {
+                        unreadMessageManager.incrementUnread(message.getChatIds());
+                        view.updateChat(new Chat(
+                                message.getChatIds(),
+                                message.getTimestamp(),
+                                message.getContent(),
+                                message.getSenderId(),
+                                unreadMessageManager.getUnreadCount(message.getChatIds())
+                                ));
+
+
+                    }
+
                 }
 
                 @Override
-                public void onError(String errorMessage) {
-                    view.showError(errorMessage);
+                public void onError(String error) {
+                    view.showError(error);
                 }
             });
-        }
-        repository.onMessageReceived(new IMessageRepository.RepositoryCallback<Message>() {
-            @Override
-            public void onSuccess(Message data) {
-                view.addMessage(data);
-            }
 
-            @Override
-            public void onError(String errorMessage) {
-                view.showError(errorMessage);
-            }
-        });
     }
 
     @Override
     public void detachView() {
+        this.view = null;
+        this.repository.detachView();
+        this.userRepository.detachView();
+        unreadMessageManager = null;
 
     }
 
-    @Override
-    public void changeUserState(UserState userState) {
-        this.userState = userState;
-    }
+
 }
 
