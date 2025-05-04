@@ -69,27 +69,33 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
         holder.textView.setText(flatData.get(position));
         int columnIndex = position % 4;
         if (position < 4) {
+            holder.textView.setVisibility(View.VISIBLE);
+            holder.textView.setText(flatData.get(position));
             holder.textView.setBackgroundColor(0xFFE0E0E0);
             holder.textView.setTextColor(0xFF000000);
             holder.textView.setTextSize(16);
-        } else {
-            holder.textView.setBackgroundColor(0xFFFFFFFF);
-            holder.textView.setTextColor(0xFF333333);
-            holder.textView.setTextSize(14);
-        }
-
-        if (columnIndex == 3 && position >= 4) {
+            holder.buttonDetails.setVisibility(View.GONE);
+            holder.buttonUpload.setVisibility(View.GONE);
+        } else if(columnIndex == 3){
             holder.textView.setVisibility(View.GONE);
             holder.buttonDetails.setVisibility(View.VISIBLE);
             holder.buttonDetails.setText("Upload");
+            holder.buttonUpload.setVisibility(View.GONE);
 
             holder.buttonDetails.setOnClickListener(v -> {
                 if (uploadCallback != null) {
                     uploadCallback.onUploadClicked(holder.getAdapterPosition());
                 }
             });
+        }else{
+            holder.textView.setVisibility(View.VISIBLE);
+            holder.textView.setText(flatData.get(position));
+            holder.textView.setBackgroundColor(0xFFFFFFFF);
+            holder.textView.setTextColor(0xFF333333);
+            holder.textView.setTextSize(14);
+            holder.buttonDetails.setVisibility(View.GONE);
+            holder.buttonUpload.setVisibility(View.GONE);
         }
-
     }
 
     @Override

@@ -24,6 +24,8 @@ public class HomeActivity extends AppCompatActivity {
         btnGoServices.setOnClickListener(v -> {
             // Jump to ID page
             Intent intent = new Intent(HomeActivity.this, PassportActivity.class);
+            User user = (User) getIntent().getSerializableExtra("user");
+            intent.putExtra("user", user);
             startActivity(intent);
         });
 
