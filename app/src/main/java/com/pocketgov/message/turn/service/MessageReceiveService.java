@@ -6,6 +6,7 @@ import android.os.IBinder;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
+import com.pocketgov.message.turn.callback.MessageCallback;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.network.IRelayClient;
 import com.pocketgov.message.turn.network.RelayClient;
@@ -17,14 +18,17 @@ import java.util.Map;
 public class MessageReceiveService extends Service {
     private final Map<String, ValueEventListener> listeners = new HashMap<>();
     private final String loginUserId;
+    private MessageCallback messageCallback;
 
 
 
 
 
 
-    public MessageReceiveService(String loginUserId) {
+    public MessageReceiveService(String loginUserId, MessageCallback messageCallback) {
         this.loginUserId = loginUserId;
+        this.messageCallback = messageCallback;
+
 
     }
 
@@ -56,11 +60,13 @@ public class MessageReceiveService extends Service {
     }
 
     private void handleMessage(Message message) {
+        messageCallback.onMessageReceived(message);
 
 
     }
 
     private void handleError(DatabaseError error) {
+        messageCallback.onError(error.getMessage());
 
     }
 

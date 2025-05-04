@@ -30,7 +30,7 @@ public class MessageRepository implements IMessageRepository {
     public MessageRepository( String loginUserId) {
         this.loginUserId = loginUserId;
         this.relayClient = new RelayClient();
-        this.messageReceiveService = new MessageReceiveService(loginUserId);
+
     }
     public boolean sendMessage(MessageDTO messageDTO) {
         relayClient.sendMessage(messageDTO);
@@ -88,22 +88,20 @@ public class MessageRepository implements IMessageRepository {
 
     @Override
     public void onMessageReceived( MessageCallback callback) {
-        relayClient.listenToChanges("user_inbox/" + callback, new ValueEventListener() {
+        messageReceiveService= new MessageReceiveService(loginUserId, new MessageCallback() {
             @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                    Message message = snapshot.getValue(Message.class);
-                    if (message != null) {
-                        callback.onMessageReceived(message);
-                    }
-                }
+            public void onMessageReceived(Message message) {
+                callback.onMessageReceived(message);
             }
 
             @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                callback.onError(error.getMessage());
+            public void onError(String error) {
+                callback.onError(error);
             }
         });
+
+
+
     }
 
     @Override
