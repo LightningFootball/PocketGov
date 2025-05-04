@@ -10,6 +10,7 @@ import com.pocketgov.search.model.accessor.SearchFieldAccessor;
 import com.pocketgov.search.model.parser.Tokenizer;
 import com.pocketgov.search.util.ValidDictionary;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -24,7 +25,7 @@ public class SearchEngineImpl<T> implements SearchEngine<T> {
 
     public SearchEngineImpl(SearchFieldAccessor<T> accessor) {
         this.accessor = accessor;
-        errors = List.of();
+        errors = new ArrayList<>();
     }
 
     @Override
@@ -35,6 +36,10 @@ public class SearchEngineImpl<T> implements SearchEngine<T> {
                 accessor.getValidFields(), accessor.getValidTags(), accessor.setValidKeywords(list));
 
         Tokenizer tokenizer = new Tokenizer(query, dict);
+        errors.addAll(tokenizer.getErrors());
+        if(tokenizer.getTokens().isEmpty()){
+            return List.of();
+        }
         Parser parser = new Parser(tokenizer, dict);
         Exp exp = parser.parseExp();
 

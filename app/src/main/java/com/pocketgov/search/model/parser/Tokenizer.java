@@ -129,6 +129,8 @@ public class Tokenizer {
             if (last.getType() == Token.Type.AND || last.getType() == Token.Type.OR) {
                 tokens.remove(tokens.size() - 1);
             }
+        }else{
+            errors.add("Token list is empty; cannot process logical operators.");
         }
 
 
@@ -172,7 +174,8 @@ public class Tokenizer {
                     }
                     field = lowerPart.substring(prefixLength);
                     String correctedField = LevenshteinDistanceUtil.findClosest(field, dictionary.getValidFields(), 2);
-                    if (correctedField != null) {
+                    if (correctedField != null && !field.equals(correctedField)) {
+                        errors.add("Field name corrected from '" + field + "' to '" + correctedField + "'");
                         field = correctedField;
                     }
                 }
@@ -206,6 +209,10 @@ public class Tokenizer {
             }
 
             try {
+                if (!dateParts[0].matches("\\d{4}")) {
+                    errors.add("Invalid year format: '" + dateParts[0] + "'. Year must be 4-digit.");
+                    return;
+                }
                 // Construct full token string
                 StringBuilder full = new StringBuilder(dateParts[0]);
                 // If month is provided
