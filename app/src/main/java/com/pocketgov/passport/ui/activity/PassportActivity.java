@@ -1,12 +1,17 @@
 package com.pocketgov.passport.ui.activity;
 
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -25,6 +30,10 @@ import com.pocketgov.storage.config.StorageConfig;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.passport.ui.adapter.IDListViewAdapter;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,13 +53,14 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private PassportContract.Presenter passportPresenter;
     private SearchContract.Presenter<PassportInfo> searchPresenter;
     private IDListViewAdapter adapter;
-
     private int currentPage = 0; // Start from page 0 internally
     private int totalPages;
     private final int pageSize = 10;
     private List<PassportInfo> fullData = new ArrayList<>(); // Holds all data loaded
     private List<PassportInfo> displayedData = new ArrayList<>(); // Holds currently displayed data (either full or search results)
     private boolean isShowingSearchResults = false; // Flag to track if search results are displayed
+    private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
+    private int selectedRow = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -113,7 +123,14 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             } else {
                 // Perform search using the full dataset
                 searchPresenter.performSearch(keyword, fullData);
+
             }
+        });
+
+        // File upload feature in the fourth column
+        adapter.setUploadCallback(position -> {
+            selectedRow = position / 4;
+            openFileChooser();
         });
     }
 
@@ -277,4 +294,86 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         prevButton.setEnabled(currentPage > 0);
         nextButton.setEnabled(currentPage < totalPages - 1);
     }
+
+    /**
+     *  Open Android file chooser
+     */
+    private void openFileChooser() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("*/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        startActivityForResult(Intent.createChooser(intent, "Select Files"), REQUEST_CODE_UPLOAD_FILE);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == REQUEST_CODE_UPLOAD_FILE && resultCode == RESULT_OK && data != null) {
+            Uri fileUri = data.getData();
+            saveFileToAppFolder(fileUri);
+        }
+    }
+
+    /**
+     * Saves the file selected by the user (via system file picker) into the app's internal sandboxed "uploads" directory.
+     *
+     * @param uri The URI of the selected file.
+     */
+    private void saveFileToAppFolder(Uri uri) {
+        try {
+            // Open an input stream to read the contents of the selected file
+            InputStream in = getContentResolver().openInputStream(uri);
+
+            // TODO change to minio directory
+            // Create (if not exists) the app-specific directory named "uploads"
+            File destDir = new File(getExternalFilesDir(null), "uploads");
+            if (!destDir.exists()) destDir.mkdirs(); // Ensure the directory exists
+
+            // Extract the file name from the URI
+            String fileName = getFileName(uri);
+
+            // Define the destination file path within the uploads folder
+            File destFile = new File(destDir, fileName);
+
+            // Open an output stream to write the file into the destination location
+            OutputStream out = new FileOutputStream(destFile);
+
+            // Create a buffer and copy data from input to output stream
+            byte[] buffer = new byte[1024];
+            int length;
+            while ((length = in.read(buffer)) > 0) {
+                out.write(buffer, 0, length);
+            }
+
+            // Close the input and output streams
+            in.close();
+            out.close();
+
+            // Notify the user of successful upload with the file path
+            Toast.makeText(this, "File successfully uploaded to: " + destFile.getAbsolutePath(), Toast.LENGTH_SHORT).show();
+
+        } catch (Exception e) {
+            // Handle any exception during file operation and notify the user
+            e.printStackTrace();
+            Toast.makeText(this, "File upload failure: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private String getFileName(Uri uri) {
+        String result = null;
+        if (uri.getScheme().equals("content")) {
+            try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst() && cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME) >= 0) {
+                    int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    result = cursor.getString(index);
+                }
+            }
+        }
+        if (result == null) {
+            result = uri.getLastPathSegment();
+        }
+        return result;
+    }
+
 }
