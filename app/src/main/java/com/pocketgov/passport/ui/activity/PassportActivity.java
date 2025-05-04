@@ -200,12 +200,25 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     }
 
     @Override
-    public void showSearchError(String message) {
-        Toast.makeText(this, "Search Error: " + message, Toast.LENGTH_LONG).show();
+    public void showSearchError(List<PassportInfo> results, List<String> errors) {
+        isShowingSearchResults = true;
+        displayedData = new ArrayList<>(results);
+        currentPage = 0; // Reset to first page for search results
+        totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
+        updatePageDisplay();
+        Toast.makeText(this, results.size() + " results found", Toast.LENGTH_SHORT).show();
+        for (String error : errors) {
+            Toast.makeText(this, "Search Error: " + error, Toast.LENGTH_LONG).show();
+        }
         // Optionally clear results or keep the previous view
         // isShowingSearchResults = false; // Decide if error should clear results
         // displayedData = new ArrayList<>(fullData);
         // updatePageDisplay();
+    }
+
+    @Override
+    public void showSearchEmpty(List<String> message) {
+        Toast.makeText(this, "Search Error: " + message, Toast.LENGTH_LONG).show();
     }
 
     @Override
@@ -244,8 +257,8 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         int fromIndex = currentPage * pageSize;
         // Ensure fromIndex is valid after potential currentPage adjustment
         if (fromIndex >= displayedData.size() && !displayedData.isEmpty()) {
-             currentPage = Math.max(0, totalPages - 1); // Go to last valid page
-             fromIndex = currentPage * pageSize;
+            currentPage = Math.max(0, totalPages - 1); // Go to last valid page
+            fromIndex = currentPage * pageSize;
         }
         // Ensure fromIndex is not negative if list becomes empty during operations
         fromIndex = Math.max(0, fromIndex);
@@ -254,13 +267,13 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
         // Ensure indices are valid before subList
         if (fromIndex > toIndex || fromIndex < 0 || toIndex > displayedData.size()) {
-             Log.e("PassportActivity", "Invalid indices for subList: from=" + fromIndex + ", to=" + toIndex + ", size=" + displayedData.size());
-             // Handle error case, maybe show empty list
-             adapter.updateData(new ArrayList<>());
-             showPageNumber(0);
-             prevButton.setEnabled(false);
-             nextButton.setEnabled(false);
-             return;
+            Log.e("PassportActivity", "Invalid indices for subList: from=" + fromIndex + ", to=" + toIndex + ", size=" + displayedData.size());
+            // Handle error case, maybe show empty list
+            adapter.updateData(new ArrayList<>());
+            showPageNumber(0);
+            prevButton.setEnabled(false);
+            nextButton.setEnabled(false);
+            return;
         }
 
         List<PassportInfo> pageData = displayedData.subList(fromIndex, toIndex);
