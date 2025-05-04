@@ -1,23 +1,24 @@
 package com.pocketgov.tax.presenter;
 
-import com.google.gson.reflect.TypeToken;
+import com.pocketgov.repository.FileType;
+import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
+import com.pocketgov.repository.objectstorage.common.ObjectStorageRepository;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
 import com.pocketgov.storage.model.StorageType;
 import com.pocketgov.storage.presenter.StorageContract;
+import com.pocketgov.tax.model.Tax;
 import com.pocketgov.tax.model.TaxInfo;
 import com.pocketgov.tax.util.TaxContract;
-import com.pocketgov.util.IdGenerator;
 
-import java.io.File;
-import java.lang.reflect.Type;
+import java.io.IOException;
+import java.io.InputStream;
+import java.time.Instant;
 import java.time.Year;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * TaxPresenter is the implementation of the TaxContract.Presenter interface,
@@ -26,11 +27,9 @@ import java.util.stream.Collectors;
  * deleting tax records, updating tax information, and retrieving stored tax records.
  */
 public class TaxPresenter implements TaxContract.Presenter {
-
-
+    private final Tax tax;
     private final StorageContract storageContract;
-    private static final UUID TAX_INFO_UUID = IdGenerator.generateNameBasedUuid("user_tax_info_collection");
-    private static final Type TAX_LIST_TYPE = new TypeToken<List<TaxInfo>>() {}.getType();
+
 
     private TaxContract.View view; // View can be detached
 
@@ -39,10 +38,21 @@ public class TaxPresenter implements TaxContract.Presenter {
      *
      * @param storageContract the StorageContract used for storage operations
      */
-    public TaxPresenter(StorageContract storageContract) {
+    public TaxPresenter(Tax tax, StorageContract storageContract) {
+        this.tax = tax;
         this.storageContract = storageContract;
     }
 
+    /**
+     * Loads all stored TaxInfo records and passes them to the View for display.
+     */
+    @Override
+    public void loadAllTaxInfos() {
+        List<TaxInfo> allTaxInfoList = tax.getTaxInfoList();
+        if (view != null) {
+            view.showAllTaxInfo(allTaxInfoList);
+        }
+    }
 
     /**
      * Submits a new tax return by saving the provided TaxInfo to the storage.
@@ -51,23 +61,20 @@ public class TaxPresenter implements TaxContract.Presenter {
      */
     @Override
     public void submitTaxReturn(TaxInfo taxInfoToSubmit) {
-
-        StorageRequest<TaxInfo> request = new StorageRequest.Builder<TaxInfo>()
-                .operationType(OperationType.WRITE)
-                .storageType(StorageType.STRUCTURED)
-                .uuid(TAX_INFO_UUID)
-                .data(taxInfoToSubmit)
-                .build();
-
+        if(taxInfoToSubmit == null){
+            view.showError("Tax information to delete is invalid or missing.");
+        }
         try {
-            StorageResponse<TaxInfo> response = storageContract.executeRequest(request);
-            if(response.isSuccess()){
+           boolean isSubmitted = tax.saveOneTaxInfo(taxInfoToSubmit);
+            if(isSubmitted){
                 view.showSuccess("Successfully saved tax information.");
+                System.out.println("Successfully saved tax information.");
             }else{
-                view.showError("Failed to save tax information: " + response.getMessage());
+                view.showError("Failed to save tax information");
             }
         } catch (Exception e) {
             view.showError("An error occurred while saving tax information: " + e.getMessage());
+            //System.out.println("An error occurred while saving tax information: " + e.getMessage());
         }
     }
 
@@ -86,7 +93,7 @@ public class TaxPresenter implements TaxContract.Presenter {
 
         try {
             // Retrieve the current list of TaxInfo records
-            List<TaxInfo> currentTaxInfos = getAllTaxInfos();
+            List<TaxInfo> currentTaxInfos = tax.getTaxInfoList();
 
             if (currentTaxInfos.isEmpty()) {
                 // No records to delete if the list is empty
@@ -112,7 +119,7 @@ public class TaxPresenter implements TaxContract.Presenter {
             }
 
             // Save the updated list back to the storage
-            boolean isDeleted = saveAllTaxInfo(updatedList);
+            boolean isDeleted = tax.saveAllTaxInfo(updatedList);
             if(isDeleted){
                 view.showSuccess("Tax information deleted successfully.");
             }else{
@@ -127,69 +134,6 @@ public class TaxPresenter implements TaxContract.Presenter {
 
     }
 
-    /**
-     * Loads all stored TaxInfo records and passes them to the View for display.
-     */
-    @Override
-    public void loadAllTaxInfos() {
-        List<TaxInfo> allTaxInfoList = getAllTaxInfos();
-        if (view != null) {
-            view.showAllTaxInfo(allTaxInfoList);
-        }
-    }
-
-
-
-    /**
-     * Retrieves all the stored TaxInfo records from the storage.
-     *
-     * @return a list of all stored TaxInfo objects, or an empty list if no records are found
-     */
-    public List<TaxInfo> getAllTaxInfos() {
-        StorageRequest<List<TaxInfo>> request = new StorageRequest.Builder<List<TaxInfo>>()
-                .operationType(OperationType.READ)
-                .storageType(StorageType.STRUCTURED)
-                .uuid(TAX_INFO_UUID)
-                .classType(TAX_LIST_TYPE)
-                .build();
-
-        try {
-            StorageResponse<List<TaxInfo>> response = storageContract.executeRequest(request);
-
-            // Ensure response is not null and contains valid data
-            if (response != null && response.isSuccess() && response.getData() != null) {
-                return response.getData();
-            } else {
-                return Collections.emptyList();
-            }
-        } catch (Exception e) {
-            // Optionally log the exception if allowed
-            throw new RuntimeException("Failed to retrieve tax record list", e);
-        }
-    }
-
-
-    /**
-     * Saves the provided list of TaxInfo records to the storage.
-     *
-     * @param taxInfos the list of TaxInfo objects to save
-     * @return true if the operation was successful, false otherwise
-     */
-    public boolean saveAllTaxInfo(List<TaxInfo> taxInfos) {
-        StorageRequest<List<TaxInfo>> request = new StorageRequest.Builder<List<TaxInfo>>()
-                .operationType(OperationType.WRITE)
-                .storageType(StorageType.STRUCTURED)
-                .uuid(TAX_INFO_UUID)
-                .data(taxInfos)
-                .build();
-
-        try {
-            StorageResponse<List<TaxInfo>> response = storageContract.executeRequest(request);
-            return response.isSuccess();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to save tax info", e);
-        }
-    }
 
     /**
      * Loads TaxInfo records by taxpayer ID and year, and displays them in the View.
@@ -199,40 +143,12 @@ public class TaxPresenter implements TaxContract.Presenter {
      */
     @Override
     public void loadTaxInfoByUserAndYear(String taxPayerId, Year year) {
-        List<TaxInfo> taxInfos = getTaxInfoByUserAndYear(taxPayerId, year);
+        List<TaxInfo> taxInfos = tax.getTaxInfoByUserAndYear(taxPayerId, year);
         if (view != null) {
             view.showFilteredTaxInfo(taxInfos);
         }
     }
 
-    /**
-     * Retrieves a list of TaxInfo records filtered by the given taxpayer ID and year.
-     *
-     * @param taxPayerId the ID of the taxpayer to filter by
-     * @param year the tax year to filter by
-     * @return a list of TaxInfo objects matching the criteria, or an empty list if no records are found
-     */
-    public List<TaxInfo> getTaxInfoByUserAndYear(String taxPayerId, Year year) {
-        try {
-            // Get all TaxInfo list
-            List<TaxInfo> allTaxInfos = getAllTaxInfos();
-
-            if (allTaxInfos == null || allTaxInfos.isEmpty()) {
-                return Collections.emptyList();
-            }
-
-            // Filter selected TaxInfo by taxPayerId and year
-            List<TaxInfo> filteredTaxInfos = allTaxInfos.stream()
-                    .filter(taxInfo -> taxInfo != null && taxInfo.getTaxPayerId() != null
-                            && taxInfo.getTaxPayerId().equals(taxPayerId) && taxInfo.getYear() == year)
-                    .collect(Collectors.toList());
-
-            return filteredTaxInfos;
-        } catch (Exception e) {
-            System.err.println("Error while retrieving tax info: " + e.getMessage());
-            return Collections.emptyList();
-        }
-    }
 
     /**
      * Updates an existing TaxInfo record with the provided data.
@@ -248,7 +164,7 @@ public class TaxPresenter implements TaxContract.Presenter {
 
         try {
             // Retrieve the current list of stored TaxInfo objects
-            List<TaxInfo> currentTaxInfos = getAllTaxInfos();
+            List<TaxInfo> currentTaxInfos = tax.getTaxInfoList();
             if (currentTaxInfos == null || currentTaxInfos.isEmpty()) {
                 view.showError("No TaxInfo found in storage.");
             }
@@ -276,7 +192,7 @@ public class TaxPresenter implements TaxContract.Presenter {
             existingTaxInfo.setYear(taxInfoToUpdate.getYear());
 
             // Save the updated list back to storage
-            boolean isSaved = saveAllTaxInfo(currentTaxInfos);
+            boolean isSaved = tax.saveAllTaxInfo(currentTaxInfos);
             if(isSaved){
                 view.showSuccess("TaxInfo updated successfully.");
             }else{
@@ -288,6 +204,132 @@ public class TaxPresenter implements TaxContract.Presenter {
         }
     }
 
+    /**
+     * Uploads a file to the object storage system and associates it with an existing TaxInfo record.
+     *
+     * This method uploads the given input stream as a file, generates a UUID for the stored file,
+     * finds the corresponding TaxInfo entry by its recordId, and updates the entry with the new file reference.
+     *
+     * @param recordId   The UUID of the TaxInfo record to associate the uploaded file with
+     * @param inputStream The InputStream representing the file content to be uploaded
+     * @param fileName   The original name of the file
+     * @param fileSize   The size of the file in bytes
+     * @throws IOException              If an I/O error occurs during file upload
+     * @throws IllegalArgumentException If input parameters are invalid or the TaxInfo record is not found
+     */
+    @Override
+    public void uploadFile(UUID recordId, InputStream inputStream, String fileName, long fileSize) throws IOException {
+        UUID fileUuid = uploadFileToDB(inputStream, fileName, fileSize);
+        TaxInfo toUpdateTaxInfo = tax.findTaxInfoByRecordId(recordId);
+        // Update fileUuid to a new taxInfo
+        if (toUpdateTaxInfo == null) {
+            throw new IllegalArgumentException("No TaxInfo found for recordId: " + recordId);
+        }
+
+        TaxInfo updatedTaxInfo = new TaxInfo(
+                toUpdateTaxInfo.getRecordId(),
+                toUpdateTaxInfo.getTaxPayerName(),
+                toUpdateTaxInfo.getTaxPayerId(),
+                toUpdateTaxInfo.getIncomeAmount(),
+                toUpdateTaxInfo.getDeductionAmount(),
+                fileUuid,
+                toUpdateTaxInfo.getYear()
+        );
+        updateTaxInfo(updatedTaxInfo);
+    }
+
+    @Override
+    public InputStream downloadFile(UUID fileUuid) throws IOException {
+        if (fileUuid == null) {
+            throw new IllegalArgumentException("File UUID cannot be null");
+        }
+
+        //Create a storage request to download the file by its UUID
+        StorageRequest<Void> request = new StorageRequest.Builder<Void>()
+                .operationType(OperationType.READ)
+                .storageType(StorageType.UNSTRUCTURED)
+                .uuid(fileUuid)
+                .data(null)
+                .fileInfo(null)
+                .build();
+
+        StorageResponse<InputStream> response = storageContract.executeRequest(request);
+
+        // Check if the response is successful
+        if (!response.isSuccess()) {
+            throw new IOException("File download failed: " + response.getMessage());
+        }
+
+        // Return the InputStream containing the file content
+        return response.getData();
+    }
+
+    /**
+     * Uploads a file to the object storage system using the provided input stream and metadata.
+     *
+     * This method generates a random UUID for the file, constructs the associated metadata
+     * as an ObjectFileInfo, and submits the file for unstructured storage via the storage contract.
+     *
+     * @param inputStream The input stream of the file to be uploaded (must not be null)
+     * @param fileName    The original name of the file (used to determine file type, must not be null)
+     * @param fileSize    The size of the file in bytes (must be greater than 0)
+     * @return The UUID assigned to the uploaded file, used for future retrieval
+     * @throws IOException              If the storage operation fails
+     * @throws IllegalArgumentException If any parameter is invalid (null or zero size)
+     */
+    public UUID uploadFileToDB(InputStream inputStream, String fileName, long fileSize) throws IOException {
+        if (inputStream == null || fileName == null || fileSize <= 0) {
+            throw new IllegalArgumentException("Invalid parameters: input stream, file name, or file size must not be null or 0");
+        }
+        // Generate a random UUID for the file, if the file saved successfully, it becomes valid.
+        UUID fileUuid = UUID.randomUUID();
+        Instant now = Instant.now();
+        FileType fileType = getFileTypeFromName(fileName);
+        // Create a fileInfo Object
+        ObjectFileInfo fileInfo = ObjectFileInfo.builder(
+                fileUuid,
+                fileName,
+                fileSize,
+                fileType,
+                now,
+                1
+        ).build();
+        // Store to database
+        StorageRequest<InputStream> request = new StorageRequest.Builder<InputStream>()
+                .operationType(OperationType.WRITE)
+                .storageType(StorageType.UNSTRUCTURED)
+                .uuid(fileUuid)
+                .data(inputStream)
+                .fileInfo(fileInfo)
+                .build();
+
+        StorageResponse<InputStream> response = storageContract.executeRequest(request);
+        // Check if the response is successful
+        if (!response.isSuccess()) {
+            throw new IOException("File upload failed: " + response.getMessage());
+        }
+        // Return the uuid of the file
+        return fileUuid;
+    }
+
+    /**
+     * Determines the {@link FileType} based on the file extension of the given file name.
+     * This method checks common file extensions and returns the corresponding FileType enum.
+     * If the extension is unrecognized, it returns {@code null}.
+     *
+     * @param fileName The name of the file including its extension
+     * @return The corresponding {@link FileType}, or {@code null} if the type is unsupported
+     */
+    private FileType getFileTypeFromName(String fileName) {
+        String lower = fileName.toLowerCase();
+        if (lower.endsWith(".pdf")) return FileType.PDF;
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return FileType.JPG;
+        if (lower.endsWith(".png")) return FileType.PNG;
+        if (lower.endsWith(".doc") || lower.endsWith(".docx")) return FileType.DOC;
+        if (lower.endsWith(".xls") || lower.endsWith(".xlsx")) return FileType.XLS;
+
+        return null;
+    }
 
     /**
      * Detaches the view from the presenter to prevent memory leaks.

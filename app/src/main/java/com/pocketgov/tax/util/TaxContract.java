@@ -6,8 +6,11 @@ import com.pocketgov.tax.model.TaxInfo;
 import com.pocketgov.tax.model.TaxPreview;
 import com.pocketgov.tax.model.TaxRecord;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.Year;
 import java.util.List;
+import java.util.UUID;
 
 public interface TaxContract {
 
@@ -41,9 +44,15 @@ public interface TaxContract {
 
         // Find
         void loadTaxInfoByUserAndYear(String taxPayerId, Year year);
+
         // Update
         void updateTaxInfo(TaxInfo taxInfoToUpdate);
 
+        // Upload file
+        void uploadFile(UUID recordId, InputStream inputStream, String fileName, long fileSize) throws IOException;
+
+        // Download file
+        InputStream downloadFile(UUID fileUuid) throws IOException;
         void detachView();
     }
 }

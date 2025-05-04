@@ -15,12 +15,14 @@ public class TaxInfo {
     private String taxPayerId;
     private double incomeAmount;
     private double deductionAmount;
-    private File attachedFile;
+    private UUID attachedFile;
     private Year year;
 
     // Constructor
+
+
     public TaxInfo(UUID recordId, String taxPayerName, String taxPayerId,
-                   double incomeAmount, double deductionAmount, File attachedFile, Year year) {
+                   double incomeAmount, double deductionAmount, UUID attachedFile, Year year) {
         this.recordId = recordId;
         this.taxPayerName = taxPayerName;
         this.taxPayerId = taxPayerId;
@@ -50,7 +52,7 @@ public class TaxInfo {
         return deductionAmount;
     }
 
-    public File getAttachedFile() {
+    public UUID getAttachedFile() {
         return attachedFile;
     }
 
@@ -79,7 +81,7 @@ public class TaxInfo {
         this.deductionAmount = deductionAmount;
     }
 
-    public void setAttachedFile(File attachedFile) {
+    public void setAttachedFile(UUID attachedFile) {
         this.attachedFile = attachedFile;
     }
 
