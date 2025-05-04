@@ -29,6 +29,12 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
     }
     private void flattenData(List<PassportInfo> data) {
         flatData.clear();
+
+        flatData.add("First Name");
+        flatData.add("Last Name");
+        flatData.add("Passport No.");
+        flatData.add("Action");
+
         for (PassportInfo passport : data) {
             flatData.add(passport.getFirstName());
             flatData.add(passport.getLastName());
@@ -56,6 +62,15 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         holder.textView.setText(flatData.get(position));
+        if (position < 4) {
+            holder.textView.setBackgroundColor(0xFFE0E0E0);
+            holder.textView.setTextColor(0xFF000000);
+            holder.textView.setTextSize(16);
+        } else {
+            holder.textView.setBackgroundColor(0xFFFFFFFF);
+            holder.textView.setTextColor(0xFF333333);
+            holder.textView.setTextSize(14);
+        }
     }
 
     @Override
