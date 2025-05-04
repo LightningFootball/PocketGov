@@ -94,8 +94,12 @@ public class Tokenizer {
                     balance++;
                 } else if (c == ')') {
                     if (balance > 0) {
-                        tokens.add(new Token(")", Token.Type.RPAREN));
-                        balance--;
+                        if (canAddLogic) {
+                            tokens.add(new Token(")", Token.Type.RPAREN));
+                            balance--;
+                        } else {
+                            errors.add("Invalid expression: ')' cannot follow an operator");// e.g., (a&b&)c
+                        }
                     } else {
                         errors.add("Unmatched parenthesis: too many ')'");
                     }
