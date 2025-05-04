@@ -20,7 +20,7 @@ public class ProfileActivity extends AppCompatActivity {
         ImageView profilePhoto = findViewById(R.id.profile_avatar);
 
         usernameText.setText(username);
-        profilePhoto.setImageResource(R.drawable.account); //TODO: change file path, change file path in activity_profile.xml
+        profilePhoto.setImageResource(R.drawable.avatar_default); //TODO: change file path, change file path in activity_profile.xml
     }
 }
 
