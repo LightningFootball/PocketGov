@@ -38,8 +38,6 @@ public class Token {
     public enum Type {
         KEYWORD,   // plain word, e.g. "ACT"
         TAG,       // tag starting with '#', e.g. "#tax"
-        YEAR,      // numeric year from '@', e.g. "2025"
-        MONTH,     // numeric month after '-', e.g. "4"
         AND,       // logical conjunction '&'
         OR,        // logical disjunction '|'
         TIME,       // numeric time from '@', e.g. "2024-5", "2024-05"
