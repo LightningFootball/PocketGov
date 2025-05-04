@@ -30,6 +30,10 @@
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
+        <activity
+            android:name=".view.utils.FullscreenImageActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PocketGov" />
 
     </application>
     <uses-permission android:name="android.permission.INTERNET" />
