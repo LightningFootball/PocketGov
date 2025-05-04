@@ -29,6 +29,11 @@ public class AuthTestDataUtil {
     private static final Type AUTH_USER_LIST_TYPE = new TypeReference<List<User>>() {}.getType();
     private static final int NUMBER_OF_USERS = 2500; // Number of users to generate
 
+    /**
+     * Flag to force re-initialization of test data, regardless of existing data.
+     */
+    private static final boolean FORCE_REINITIALIZE = false; // Set to true to always overwrite
+
     // Private constructor to prevent instantiation
     private AuthTestDataUtil() {
         throw new IllegalStateException("Utility class");
@@ -36,40 +41,50 @@ public class AuthTestDataUtil {
 
     /**
      * Initializes the storage with sample user data using the provided StorageContract.
-     * This will overwrite any existing data associated with AUTH_USER_LIST_UUID.
+     * Checks FORCE_REINITIALIZE flag first. If false, attempts to read existing data.
+     * If data exists and matches expected size, skips initialization.
+     * Otherwise (or if FORCE_REINITIALIZE is true), generates and writes new data.
      *
      * @param storageContract The storage contract implementation to use.
-     * @return true if initialization was successful, false otherwise.
+     * @return true if initialization was successful or skipped appropriately, false otherwise.
      */
     public static boolean initializeTestData(StorageContract storageContract) {
-        // 1. Attempt to read existing data first
-        StorageRequest<List<User>> readRequest = new StorageRequest.Builder<List<User>>()
-                .operationType(OperationType.READ)
-                .storageType(StorageType.STRUCTURED)
-                .uuid(AUTH_USER_LIST_UUID)
-                .classType(AUTH_USER_LIST_TYPE)
-                .build();
+        // 1. Check the force reinitialize flag
+        if (FORCE_REINITIALIZE) {
+            System.out.println("FORCE_REINITIALIZE is true. Proceeding directly to data generation and writing for UUID: " + AUTH_USER_LIST_UUID);
+        } else {
+            // 2. Attempt to read existing data first (only if not forcing reinitialization)
+            StorageRequest<List<User>> readRequest = new StorageRequest.Builder<List<User>>()
+                    .operationType(OperationType.READ)
+                    .storageType(StorageType.STRUCTURED)
+                    .uuid(AUTH_USER_LIST_UUID)
+                    .classType(AUTH_USER_LIST_TYPE)
+                    .build();
 
-        try {
-            StorageResponse<List<User>> readResponse = storageContract.executeRequest(readRequest);
-            // If data exists and has the expected number of users, no need to initialize
-            if (readResponse.isSuccess() && readResponse.getData() != null && readResponse.getData().size() == NUMBER_OF_USERS) {
-                System.out.println("Auth test data with expected size (" + NUMBER_OF_USERS + ") already exists for UUID: " + AUTH_USER_LIST_UUID + ". Skipping initialization.");
-                return true;
-            } else if (readResponse.isSuccess() && readResponse.getData() != null) {
-                // Log if data exists but size is wrong, then proceed to overwrite
-                System.out.println("Auth test data exists for UUID: " + AUTH_USER_LIST_UUID + " but size (" + readResponse.getData().size() + ") does not match expected (" + NUMBER_OF_USERS + "). Proceeding with initialization.");
+            try {
+                StorageResponse<List<User>> readResponse = storageContract.executeRequest(readRequest);
+                // If data exists and has the expected number of users, no need to initialize
+                if (readResponse.isSuccess() && readResponse.getData() != null && readResponse.getData().size() == NUMBER_OF_USERS) {
+                    System.out.println("Auth test data with expected size (" + NUMBER_OF_USERS + ") already exists for UUID: " + AUTH_USER_LIST_UUID + ". Skipping initialization.");
+                    return true;
+                } else if (readResponse.isSuccess() && readResponse.getData() != null) {
+                    // Log if data exists but size is wrong, then proceed to overwrite
+                    System.out.println("Auth test data exists for UUID: " + AUTH_USER_LIST_UUID + " but size (" + readResponse.getData().size() + ") does not match expected (" + NUMBER_OF_USERS + "). Proceeding with initialization.");
+                } else {
+                    // Log if read was successful but data is null (e.g., file not found)
+                    System.out.println("No existing auth test data found for UUID: " + AUTH_USER_LIST_UUID + ". Proceeding with initialization.");
+                }
+                // If read failed, proceed to write (handled implicitly by falling through)
+
+            } catch (Exception e) {
+                // Log read error but proceed to write, as the goal is to ensure data exists
+                System.err.println("Exception occurred while checking existing auth test data for UUID: " + AUTH_USER_LIST_UUID + ". Proceeding with initialization. Error: " + e.getMessage());
+                // e.printStackTrace(); // Optional: uncomment for detailed debugging
             }
-            // If read failed or data is null, proceed to write (handled implicitly by falling through)
-
-        } catch (Exception e) {
-            // Log read error but proceed to write, as the goal is to ensure data exists
-            System.err.println("Exception occurred while checking existing auth test data for UUID: " + AUTH_USER_LIST_UUID + ". Proceeding with initialization.");
-            // e.printStackTrace(); // Optional: uncomment for detailed debugging
         }
 
-        // 2. If read failed, data is empty, or data size is incorrect, generate and write new data
-        System.out.println("Initializing auth test data for UUID: " + AUTH_USER_LIST_UUID);
+        // 3. Generate and write new data (if forced or if read check indicated need)
+        System.out.println("Initializing/Overwriting auth test data for UUID: " + AUTH_USER_LIST_UUID);
         List<User> userList = createSampleUserList(NUMBER_OF_USERS);
 
         StorageRequest<List<User>> writeRequest = new StorageRequest.Builder<List<User>>()
@@ -116,8 +131,13 @@ public class AuthTestDataUtil {
         User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", UUID.randomUUID());
         users.add(user2);
 
+        // Add the new fixed 'test' user
+        Credential credTest = Credential.createWithPlainTextPassword("test", "test");
+        User userTest = new User(credTest, "Test User", "https://example.com/photos/test.jpg", UUID.randomUUID());
+        users.add(userTest);
+
         // Adjust the count for random users
-        int randomUserCount = Math.max(0, count - 2);
+        int randomUserCount = Math.max(0, count - users.size()); // Subtract current size (3 fixed users)
 
         String[] domains = {"example.com", "test.org", "sample.net", "domain.io"};
         String[] firstNames = {"Alex", "Jamie", "Chris", "Taylor", "Jordan", "Morgan", "Casey", "Riley", "Skyler", "Dakota"};
