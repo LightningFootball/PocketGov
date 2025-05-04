@@ -1,5 +1,6 @@
 package com.pocketgov.view.profile;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -7,6 +8,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.pocketgov.R;
+import com.pocketgov.view.utils.FullscreenImageActivity;
 
 public class ProfileActivity extends AppCompatActivity {
     @Override
@@ -20,7 +22,13 @@ public class ProfileActivity extends AppCompatActivity {
         ImageView profilePhoto = findViewById(R.id.profile_avatar);
 
         usernameText.setText(username);
-        profilePhoto.setImageResource(R.drawable.account); //TODO: change file path, change file path in activity_profile.xml
+        profilePhoto.setImageResource(R.drawable.avatar_default); //TODO: change file path, change file path in activity_profile.xml
+
+        profilePhoto.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileActivity.this, FullscreenImageActivity.class);
+            intent.putExtra("imageResId", R.drawable.avatar_default); //TODO: change file path
+            startActivity(intent);
+        });
     }
 }
 
