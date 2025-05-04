@@ -27,14 +27,18 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     private ChatContract.MessageView view;
     private UnreadMessageManager unreadMessageManager;
 
+
     public ChatPresenter(Authentication authentication, ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = new MessageRepository(loginUserId);
         this.userRepository = new UserRepository(authentication) ;
         this.unreadMessageManager = new UnreadMessageManager(null);
         this.view = view;
-    }
 
+    }
+    public void initialize() {
+        startListeningForMessages();
+    }
 
     @Override
     public void loadInitialMessages(String ChatId) {
@@ -100,42 +104,42 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 
     }
 
-    @Override
-    public void onMessageReceived(UserState userState) {
-            repository.onMessageReceived(new MessageCallback() {
-                @Override
-                public void onMessageReceived(Message message) {
-                    if(userState == UserState.Messageview ) {
-                        if(message.getChatIds()==userState.getChatId()){
-                            view.addMessage(message);
-                        }
-                        else {
-                            unreadMessageManager.incrementUnread(message.getChatIds());
-                        }
-
-
-                    }
-                    else if(userState == UserState.Chatview) {
-                        unreadMessageManager.incrementUnread(message.getChatIds());
-                        view.updateChat(new Chat(
-                                message.getChatIds(),
-                                message.getTimestamp(),
-                                message.getContent(),
-                                message.getSenderId(),
-                                unreadMessageManager.getUnreadCount(message.getChatIds())
-                                ));
-
-
-                    }
-
+    public void startListeningForMessages() {
+        repository.onMessageReceived(new MessageCallback() {
+            @Override
+            public void onMessageReceived(Message message) {
+                UserState userState =view.getUserState();
+                if (userState == UserState.Messageview) {
+                    handleMessageViewState(message, userState);
+                } else if (userState == UserState.Chatview) {
+                    handleChatViewState(message);
                 }
+            }
 
-                @Override
-                public void onError(String error) {
-                    view.showError(error);
-                }
-            });
+            @Override
+            public void onError(String error) {
+                view.showError(error);
+            }
+        });
+    }
 
+    private void handleMessageViewState(Message message, UserState userState) {
+        if (message.getChatIds() == userState.getChatId()) {
+            view.addMessage(message);
+        } else {
+            unreadMessageManager.incrementUnread(message.getChatIds());
+        }
+    }
+
+    private void handleChatViewState(Message message) {
+        unreadMessageManager.incrementUnread(message.getChatIds());
+        view.updateChat(new Chat(
+                message.getChatIds(),
+                message.getTimestamp(),
+                message.getContent(),
+                message.getSenderId(),
+                unreadMessageManager.getUnreadCount(message.getChatIds())
+        ));
     }
 
     @Override
