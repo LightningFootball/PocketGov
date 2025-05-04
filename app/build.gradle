@@ -46,9 +46,11 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.13.1'
 
     // Simple XML Framework
-    implementation('org.simpleframework:simple-xml:2.7.1')
+    implementation('org.simpleframework:simple-xml:2.7.1') {
+        exclude group: 'com.carrotsearch.thirdparty', module: 'simple-xml-safe'
+    }
 
-    // Bcrypt 加密工具
+        // Bcrypt 加密工具
     implementation 'org.springframework.security:spring-security-crypto:6.4.5'
 
     implementation('commons-logging:commons-logging:1.3.5')
