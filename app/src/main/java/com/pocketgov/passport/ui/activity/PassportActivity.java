@@ -28,7 +28,13 @@ import com.pocketgov.passport.ui.adapter.IDListViewAdapter;
 import java.util.ArrayList;
 import java.util.List;
 
-// Implement the View interface from the contract
+/**
+ * PassportActivity handles user interface for passport infromation display.
+ * It implements PassportContract.View to interact with the presenter.
+ *
+ * @author Junling Yu
+ * @author Zerun Li
+ */
 public class PassportActivity extends AppCompatActivity implements PassportContract.View, SearchContract.View<PassportInfo> {
 
     private RecyclerView recyclerView;
