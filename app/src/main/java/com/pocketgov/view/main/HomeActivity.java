@@ -3,6 +3,8 @@ package com.pocketgov.view.main;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.ImageButton;
+
 import androidx.appcompat.app.AppCompatActivity;
 import com.pocketgov.R;
 import com.pocketgov.passport.ui.activity.PassportActivity;
@@ -16,7 +18,7 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
 
         Button btnGoServices = findViewById(R.id.btn_id);
-        Button btnGoProfile = findViewById(R.id.btn_profile);
+        ImageButton btnGoProfile = findViewById(R.id.btn_my_icon);
 
         btnGoServices.setOnClickListener(v -> {
             // Jump to ID page
@@ -27,6 +29,8 @@ public class HomeActivity extends AppCompatActivity {
         btnGoProfile.setOnClickListener(v -> {
             // Jump to Profile page
             Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
+            String username = getIntent().getStringExtra("username");
+            intent.putExtra("username", username);
             startActivity(intent);
         });
     }

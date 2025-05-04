@@ -51,7 +51,6 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         StrictMode.setThreadPolicy(newPolicy);
 
 
-
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
@@ -100,8 +99,9 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
     public void showLoginSuccess(User user) {
         // Display success message and navigate to the next screen
         Toast.makeText(this, "Login successful for " + user.getNickname(), Toast.LENGTH_SHORT).show();
-        // TODO: Replace HomeFragment.class with the actual target Activity class
-         startActivity(new Intent(this, HomeActivity.class));
+        Intent intent = new Intent(this, HomeActivity.class);
+        intent.putExtra("username", user.getNickname());
+        startActivity(intent);
         finish(); // Finish LoginActivity so the user can't navigate back to it
     }
 
