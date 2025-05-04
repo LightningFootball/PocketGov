@@ -1,6 +1,8 @@
 package com.pocketgov.authentication.model;
 
 import com.pocketgov.authentication.utils.PasswordUtil;
+
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
@@ -9,7 +11,7 @@ import java.util.Objects;
  *
  * @author Zerun Li
  */
-public final class Credential {
+public final class Credential implements Serializable {
 
     // Fields are final for immutability
     private final String username;
