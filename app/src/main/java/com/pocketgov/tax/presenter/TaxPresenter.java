@@ -219,7 +219,7 @@ public class TaxPresenter implements TaxContract.Presenter {
      */
     @Override
     public void uploadFile(UUID recordId, InputStream inputStream, String fileName, long fileSize) throws IOException {
-        UUID fileUuid = uploadFileToDB(inputStream, fileName, fileSize);
+        UUID fileUuid = tax.uploadFileToDB(inputStream, fileName, fileSize);
         TaxInfo toUpdateTaxInfo = tax.findTaxInfoByRecordId(recordId);
         // Update fileUuid to a new taxInfo
         if (toUpdateTaxInfo == null) {
@@ -264,72 +264,7 @@ public class TaxPresenter implements TaxContract.Presenter {
         return response.getData();
     }
 
-    /**
-     * Uploads a file to the object storage system using the provided input stream and metadata.
-     *
-     * This method generates a random UUID for the file, constructs the associated metadata
-     * as an ObjectFileInfo, and submits the file for unstructured storage via the storage contract.
-     *
-     * @param inputStream The input stream of the file to be uploaded (must not be null)
-     * @param fileName    The original name of the file (used to determine file type, must not be null)
-     * @param fileSize    The size of the file in bytes (must be greater than 0)
-     * @return The UUID assigned to the uploaded file, used for future retrieval
-     * @throws IOException              If the storage operation fails
-     * @throws IllegalArgumentException If any parameter is invalid (null or zero size)
-     */
-    public UUID uploadFileToDB(InputStream inputStream, String fileName, long fileSize) throws IOException {
-        if (inputStream == null || fileName == null || fileSize <= 0) {
-            throw new IllegalArgumentException("Invalid parameters: input stream, file name, or file size must not be null or 0");
-        }
-        // Generate a random UUID for the file, if the file saved successfully, it becomes valid.
-        UUID fileUuid = UUID.randomUUID();
-        Instant now = Instant.now();
-        FileType fileType = getFileTypeFromName(fileName);
-        // Create a fileInfo Object
-        ObjectFileInfo fileInfo = ObjectFileInfo.builder(
-                fileUuid,
-                fileName,
-                fileSize,
-                fileType,
-                now,
-                1
-        ).build();
-        // Store to database
-        StorageRequest<InputStream> request = new StorageRequest.Builder<InputStream>()
-                .operationType(OperationType.WRITE)
-                .storageType(StorageType.UNSTRUCTURED)
-                .uuid(fileUuid)
-                .data(inputStream)
-                .fileInfo(fileInfo)
-                .build();
 
-        StorageResponse<InputStream> response = storageContract.executeRequest(request);
-        // Check if the response is successful
-        if (!response.isSuccess()) {
-            throw new IOException("File upload failed: " + response.getMessage());
-        }
-        // Return the uuid of the file
-        return fileUuid;
-    }
-
-    /**
-     * Determines the {@link FileType} based on the file extension of the given file name.
-     * This method checks common file extensions and returns the corresponding FileType enum.
-     * If the extension is unrecognized, it returns {@code null}.
-     *
-     * @param fileName The name of the file including its extension
-     * @return The corresponding {@link FileType}, or {@code null} if the type is unsupported
-     */
-    private FileType getFileTypeFromName(String fileName) {
-        String lower = fileName.toLowerCase();
-        if (lower.endsWith(".pdf")) return FileType.PDF;
-        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return FileType.JPG;
-        if (lower.endsWith(".png")) return FileType.PNG;
-        if (lower.endsWith(".doc") || lower.endsWith(".docx")) return FileType.DOC;
-        if (lower.endsWith(".xls") || lower.endsWith(".xlsx")) return FileType.XLS;
-
-        return null;
-    }
 
     /**
      * Detaches the view from the presenter to prevent memory leaks.
