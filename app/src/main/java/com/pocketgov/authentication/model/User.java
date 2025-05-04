@@ -39,6 +39,11 @@ public class User {
     private UUID photoUuid;
 
     /**
+     * The identity of the user (e.g., government employee, citizen).
+     */
+    private UserIdentity userIdentity;
+
+    /**
      * Default constructor.
      * Required by some frameworks for instantiation (e.g., ORM, JSON deserialization).
      */
@@ -54,16 +59,31 @@ public class User {
      * @param nickname    The user's nickname.
      * @param photoUrl    The URL of the user's photo.
      * @param photoUuid   The UUID of the user's photo.
+     * @param userIdentity The identity of the user. Defaults to CITIZEN if null.
      * @throws NullPointerException if credentials is null.
      */
-    public User(Credential credentials, String nickname, String photoUrl, UUID photoUuid) {
+    public User(Credential credentials, String nickname, String photoUrl, UUID photoUuid, UserIdentity userIdentity) {
         Objects.requireNonNull(credentials, "Credentials cannot be null");
         this.username = credentials.getUsername(); // Get username from Credentials
         this.credentials = credentials;
         this.nickname = nickname;
         this.photoUrl = photoUrl;
         this.photoUuid = photoUuid;
+        // Assign default identity if null is provided
+        this.userIdentity = (userIdentity != null) ? userIdentity : UserIdentity.CITIZEN;
     }
+
+    /**
+     * Convenience constructor that defaults userIdentity to CITIZEN.
+     *
+     * @param credentials The user's credentials (containing username and hashed password). Must not be null.
+     * @param nickname    The user's nickname.
+     * @param photoUrl    The URL of the user's photo.
+     * @param photoUuid   The UUID of the user's photo.
+     */
+     public User(Credential credentials, String nickname, String photoUrl, UUID photoUuid) {
+        this(credentials, nickname, photoUrl, photoUuid, UserIdentity.CITIZEN); // Default to CITIZEN
+     }
 
     /**
      * Gets the user's username.
@@ -117,6 +137,15 @@ public class User {
      */
     public UUID getPhotoUuid() {
         return photoUuid;
+    }
+
+    /**
+     * Gets the user's identity.
+     *
+     * @return The UserIdentity enum value.
+     */
+    public UserIdentity getUserIdentity() {
+        return userIdentity;
     }
 
     /**

@@ -3,6 +3,7 @@ package com.pocketgov.authentication.utils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.pocketgov.authentication.model.Credential;
 import com.pocketgov.authentication.model.User;
+import com.pocketgov.authentication.model.UserIdentity;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -122,22 +123,25 @@ public class AuthTestDataUtil {
         List<User> users = new ArrayList<>();
         Random random = new Random();
 
-        // Add fixed user data first
+        // Add fixed user data first (Assigning identities)
         Credential cred1 = Credential.createWithPlainTextPassword("comp2100@anu.edu.au", "comp2100");
-        User user1 = new User(cred1, "COMP2100 Student", "https://example.com/photos/default.jpg", UUID.randomUUID());
+        User user1 = new User(cred1, "COMP2100 Student", "https://example.com/photos/default.jpg", UUID.randomUUID(), UserIdentity.CITIZEN);
         users.add(user1);
 
         Credential cred2 = Credential.createWithPlainTextPassword("comp6442@anu.edu.au", "comp6442");
-        User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", UUID.randomUUID());
+        User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", UUID.randomUUID(), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user2);
 
-        // Add the new fixed 'test' user
-        Credential credTest = Credential.createWithPlainTextPassword("test", "test");
-        User userTest = new User(credTest, "Test User", "https://example.com/photos/test.jpg", UUID.randomUUID());
-        users.add(userTest);
+        Credential cred3 = Credential.createWithPlainTextPassword("gov", "gov");
+        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", UUID.randomUUID(), UserIdentity.GOVERNMENT_EMPLOYEE);
+        users.add(user3);
+
+        Credential credCitizen = Credential.createWithPlainTextPassword("citizen", "citizen");
+        User user4 = new User(credCitizen, "Test User", "https://example.com/photos/test.jpg", UUID.randomUUID(), UserIdentity.CITIZEN);
+        users.add(user4);
 
         // Adjust the count for random users
-        int randomUserCount = Math.max(0, count - users.size()); // Subtract current size (3 fixed users)
+        int randomUserCount = Math.max(0, count - users.size());
 
         String[] domains = {"example.com", "test.org", "sample.net", "domain.io"};
         String[] firstNames = {"Alex", "Jamie", "Chris", "Taylor", "Jordan", "Morgan", "Casey", "Riley", "Skyler", "Dakota"};
@@ -156,8 +160,11 @@ public class AuthTestDataUtil {
             // Create credentials with plain text password (hashing happens within Credential class)
             Credential credentials = Credential.createWithPlainTextPassword(username, password);
 
-            // Create a User object
-            User user = new User(credentials, nickname, photoUrl, photoUuid);
+            // Randomly assign identity (e.g., 10% chance of being a government employee)
+            UserIdentity identity = (random.nextInt(10) == 0) ? UserIdentity.GOVERNMENT_EMPLOYEE : UserIdentity.CITIZEN;
+
+            // Create a User object with identity
+            User user = new User(credentials, nickname, photoUrl, photoUuid, identity);
             users.add(user);
         }
 
