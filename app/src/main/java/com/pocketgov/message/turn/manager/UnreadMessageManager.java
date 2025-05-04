@@ -2,11 +2,22 @@
 
 package com.pocketgov.message.turn.manager;
 
+import com.pocketgov.message.turn.model.Chat;
+
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class UnreadMessageManager {
+
     private final Map<String, Integer> unreadCounts = new HashMap<>();
+
+    public UnreadMessageManager(List<Chat> chats) {
+        for (Chat chat : chats) {
+            unreadCounts.put(chat.getChatIds(), chat.getUnreadCounts());
+        }
+
+    }
 
 
     public void incrementUnread(String chatId) {
