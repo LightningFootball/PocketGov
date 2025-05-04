@@ -28,6 +28,11 @@ public class UserRepository implements IUserRepository {
         return authentication.findUserByUsername(username).isPresent();
     }
 
+    @Override
+    public void detachView() {
+
+    }
+
 
     /**
      * Retrieves a user by their username.
@@ -38,25 +43,4 @@ public class UserRepository implements IUserRepository {
     public Optional<User> getUserByUsername(String username) {
         return authentication.findUserByUsername(username);
     }
-//    /**
-//     * Retrieves a user's UUID by their username.
-//     *
-//     * @param username The username to search for.
-//     * @return The UUID of the user if found, otherwise null.
-//     */
-//    public UUID getPhotoUuidByUsername(String username) {
-//        Optional<User> userOptional = authentication.findUserByUsername(username);
-//        return userOptional.map(User::getPhotoUuid).orElse(null);
-//    }
-//
-//    /**
-//     * Retrieves a user's photo URL by their username.
-//     *
-//     * @param username The username to search for.
-//     * @return The photo URL of the user if found, otherwise null.
-//     */
-//    public String getPhotoUrlByUsername(String username) {
-//        Optional<User> userOptional = authentication.findUserByUsername(username);
-//        return userOptional.map(User::getPhotoUrl).orElse(null);
-//    }
 }

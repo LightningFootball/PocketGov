@@ -1,5 +1,9 @@
 package com.pocketgov.message.turn.repository;
 
+import com.pocketgov.message.turn.callback.ChatListCallback;
+import com.pocketgov.message.turn.callback.MessageCallback;
+import com.pocketgov.message.turn.callback.MessageListCallback;
+import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
 import java.util.List;
@@ -7,16 +11,11 @@ import java.util.List;
 public interface IMessageRepository {
     boolean sendMessage(MessageDTO messageDTO);
 
-    void loadInitialMessages(String chatId, RepositoryCallback<List<Message>> callback);
-    void loadInitialChats(String userId, RepositoryCallback<List<Message>> callback);
+    void loadInitialMessages(String chatId, MessageListCallback callback);
+    void loadInitialChats(String userId, ChatListCallback callback);
 
-    void onMessageReceived( RepositoryCallback<Message> repositoryCallback);
-
-    public interface RepositoryCallback<T> {
-        void onSuccess(T data);
-        void onError(String errorMessage);
-    }
+    void onMessageReceived(MessageCallback callback);
 
 
-
+    void detachView();
 }
