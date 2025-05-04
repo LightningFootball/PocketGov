@@ -59,11 +59,6 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         passwordEditText = findViewById(R.id.password);
         loginButton = findViewById(R.id.login); // Initialize loginButton
 
-        // Storage initialization
-        StorageConfig.initialize(getApplicationContext());
-        FileStorageConfig.initialize(getApplicationContext());
-        MinioConfig.initialize(getApplicationContext());
-
         // Instantiate the StoragePresenter (implementation of StorageContract)
         StoragePresenter storagePresenter = new StoragePresenter<>();
 

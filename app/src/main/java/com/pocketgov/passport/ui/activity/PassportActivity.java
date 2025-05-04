@@ -79,11 +79,6 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         adapter = new IDListViewAdapter(displayedData);
         recyclerView.setAdapter(adapter);
 
-        // Storage initialization (should ideally be done elsewhere, e.g., Application class)
-        StorageConfig.initialize(getApplicationContext());
-        FileStorageConfig.initialize(getApplicationContext());
-        MinioConfig.initialize(getApplicationContext());
-
         // Instantiate StoragePresenter (Consider dependency injection)
         StoragePresenter<List<PassportInfo>> storagePresenter = new StoragePresenter<>();
 
