@@ -7,12 +7,11 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Generic implementation of SearchContract.Presenter
+ * Generic implementation of SearchContract.Presenter.
+ * Acts as the bridge between the View and the SearchEngine.
  *
- * @param <T> the type of items being searched (e.g., PassportInfo, User)
- *
+ * @param <T> the type of search result items (e.g., PassportInfo, User)
  * @author Jinrui Liu
- *
  */
 public class SearchPresenter<T> implements SearchContract.Presenter<T> {
 
@@ -30,6 +29,14 @@ public class SearchPresenter<T> implements SearchContract.Presenter<T> {
         this.searchEngine = Objects.requireNonNull(searchEngine, "SearchEngine cannot be null");
     }
 
+
+    /**
+     * Performs the search using the provided query and dataset.
+     * Validates query and handles both results and error feedback.
+     *
+     * @param query the raw input query string
+     * @param data  the list of data items to search against
+     */
     @Override
     public void performSearch(String query, List<T> data) {
         if (query == null || query.trim().isEmpty()) {
@@ -38,15 +45,20 @@ public class SearchPresenter<T> implements SearchContract.Presenter<T> {
         }
 
         try {
+            List<String> errors;
             List<T> results = searchEngine.search(query, data);
+            errors = searchEngine.getErrors();
 
+            // If results are empty but parser had errors, show empty with explanations
             if (results.isEmpty()) {
-                view.showSearchError("No results found.");
+                view.showSearchEmpty(errors);
+            } else if (!errors.isEmpty()) {
+                view.showSearchError(results, errors);
             } else {
                 view.showSearchResults(results);
             }
         } catch (Exception e) {
-            view.showSearchError("Search failed: " + e.getMessage());
+            view.showSearchEmpty(List.of("Unexpected search error: " + e.getMessage()));
         }
     }
 

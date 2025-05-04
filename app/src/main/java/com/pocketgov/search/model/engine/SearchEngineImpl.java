@@ -20,9 +20,11 @@ import java.util.function.Function;
 public class SearchEngineImpl<T> implements SearchEngine<T> {
 
     private final SearchFieldAccessor<T> accessor;
+    private List<String> errors;
 
     public SearchEngineImpl(SearchFieldAccessor<T> accessor) {
         this.accessor = accessor;
+        errors = List.of();
     }
 
     @Override
@@ -54,5 +56,7 @@ public class SearchEngineImpl<T> implements SearchEngine<T> {
 
     }
 
-
+    public List<String> getErrors() {
+        return errors;
+    }
 }

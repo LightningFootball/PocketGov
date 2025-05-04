@@ -33,6 +33,7 @@ public class AuthTestDataUtil {
     /**
      * Flag to force re-initialization of test data, regardless of existing data.
      */
+    // TODO: unbelievable bug, if this is set to true, minio can't save or load files.
     private static final boolean FORCE_REINITIALIZE = false; // Set to true to always overwrite
 
     // Private constructor to prevent instantiation
@@ -125,19 +126,19 @@ public class AuthTestDataUtil {
 
         // Add fixed user data first (Assigning identities)
         Credential cred1 = Credential.createWithPlainTextPassword("comp2100@anu.edu.au", "comp2100");
-        User user1 = new User(cred1, "COMP2100 Student", "https://example.com/photos/default.jpg", UUID.randomUUID(), UserIdentity.CITIZEN);
+        User user1 = new User(cred1, "COMP2100 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("avatar_0"), UserIdentity.CITIZEN);
         users.add(user1);
 
         Credential cred2 = Credential.createWithPlainTextPassword("comp6442@anu.edu.au", "comp6442");
-        User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", UUID.randomUUID(), UserIdentity.GOVERNMENT_EMPLOYEE);
+        User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("avatar_1"), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user2);
 
         Credential cred3 = Credential.createWithPlainTextPassword("gov", "gov");
-        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", UUID.randomUUID(), UserIdentity.GOVERNMENT_EMPLOYEE);
+        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", IdGenerator.generateNameBasedUuid("avatar_0"), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user3);
 
         Credential credCitizen = Credential.createWithPlainTextPassword("citizen", "citizen");
-        User user4 = new User(credCitizen, "Test User", "https://example.com/photos/test.jpg", UUID.randomUUID(), UserIdentity.CITIZEN);
+        User user4 = new User(credCitizen, "Test User", "https://example.com/photos/test.jpg", IdGenerator.generateNameBasedUuid("avatar_1"), UserIdentity.CITIZEN);
         users.add(user4);
 
         // Adjust the count for random users
@@ -154,8 +155,10 @@ public class AuthTestDataUtil {
             String username = (firstName.toLowerCase() + "." + lastName.toLowerCase() + random.nextInt(1000) + "@" + domains[random.nextInt(domains.length)]).replaceAll(" ", "");
             String password = "password" + random.nextInt(10000); // Simple password generation
             String nickname = firstName + " " + lastName.substring(0, 1) + ".";
-            String photoUrl = "https://example.com/photos/" + UUID.randomUUID().toString() + ".jpg";
-            UUID photoUuid = UUID.randomUUID();
+
+            String avatarName = "avatar_" + (random.nextInt(5) + 2);
+            UUID photoUuid = IdGenerator.generateNameBasedUuid(avatarName);
+            String photoUrl = "https://example.com/photos/" + photoUuid.toString() + ".jpg";
 
             // Create credentials with plain text password (hashing happens within Credential class)
             Credential credentials = Credential.createWithPlainTextPassword(username, password);

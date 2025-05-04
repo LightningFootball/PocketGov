@@ -15,6 +15,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+import java.io.InputStream;
+
 /**
  * Handles user authentication logic and manages user data.
  * Loads user data from storage upon initialization.
@@ -159,6 +161,52 @@ public class Authentication {
 
     public Optional<String> getLoggedInUserPhotoUrl() {
         return Optional.ofNullable(loggedInUser).map(User::getPhotoUrl);
+    }
+
+    /**
+     * Retrieves the photo InputStream for a given user by username.
+     *
+     * @param username The username of the user whose photo is requested.
+     * @return An Optional containing the InputStream of the photo if found and successfully retrieved,
+     *         otherwise an empty Optional.
+     */
+    public Optional<InputStream> getUserPhotoStream(String username) {
+        Optional<User> userOptional = findUserByUsername(username);
+        if (!userOptional.isPresent()) {
+            System.err.println("User not found: " + username);
+            return Optional.empty();
+        }
+
+        User user = userOptional.get();
+        UUID photoUuid = user.getPhotoUuid(); // Assuming User class has getPhotoUuid()
+
+        if (photoUuid == null) {
+            System.err.println("User " + username + " does not have a photo UUID.");
+            return Optional.empty();
+        }
+
+        StorageRequest<InputStream> readRequest = new StorageRequest.Builder<InputStream>()
+                .operationType(OperationType.READ)
+                .storageType(StorageType.UNSTRUCTURED)
+                .uuid(photoUuid)
+                // No classType needed for UNSTRUCTURED READ
+                .build();
+
+        try {
+            StorageResponse<InputStream> response = storageContract.executeRequest(readRequest);
+            if (response.isSuccess() && response.getData() != null) {
+                System.out.println("Successfully retrieved photo stream for user: " + username);
+                // Note: The caller is responsible for closing the InputStream.
+                return Optional.of(response.getData());
+            } else {
+                System.err.println("Failed to retrieve photo stream for user " + username + ": " + response.getMessage());
+                return Optional.empty();
+            }
+        } catch (Exception e) {
+            System.err.println("Exception occurred while retrieving photo stream for user " + username + " with UUID: " + photoUuid);
+            e.printStackTrace();
+            return Optional.empty();
+        }
     }
 }
 
