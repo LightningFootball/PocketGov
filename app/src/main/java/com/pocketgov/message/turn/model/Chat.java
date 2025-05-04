@@ -4,13 +4,13 @@ import java.util.List;
 import java.util.Map;
 
 public class Chat {
-    private String chatIds;
+    private String chatId;
     private long lastMessageTimestamp;
     private String lastMessageContent;
     private String lastMessageSenderId;
     private int unreadCounts;
     public Chat(String chatIds,  long lastMessageTimestamp, String lastMessageContent, String lastMessageSenderId, int unreadCounts) {
-        this.chatIds = chatIds;
+        this.chatId = chatIds;
 
         this.lastMessageTimestamp = lastMessageTimestamp;
         this.lastMessageContent = lastMessageContent;
@@ -18,8 +18,8 @@ public class Chat {
         this.unreadCounts = unreadCounts;
     }
 
-    public String getChatIds() {
-        return chatIds;
+    public void setChatIds(String chatIds) {
+        this.chatId = chatIds;
     }
 
     public long getLastMessageTimestamp() {
@@ -30,11 +30,34 @@ public class Chat {
         this.lastMessageTimestamp = lastMessageTimestamp;
     }
 
-    public void setChatIds(String chatIds) {
-        this.chatIds = chatIds;
+    public String getLastMessageContent() {
+        return lastMessageContent;
     }
 
-    public Integer getUnreadCounts() {
+    public void setLastMessageContent(String lastMessageContent) {
+        this.lastMessageContent = lastMessageContent;
+    }
+
+    public String getLastMessageSenderId() {
+        return lastMessageSenderId;
+    }
+
+    public void setLastMessageSenderId(String lastMessageSenderId) {
+        this.lastMessageSenderId = lastMessageSenderId;
+    }
+
+    public int getUnreadCounts() {
         return unreadCounts;
+    }
+
+    public void setUnreadCounts(int unreadCounts) {
+        this.unreadCounts = unreadCounts;
+    }
+
+    public String getChatId() {
+        return chatId;
+    }
+    public void setChatId(String chatId) {
+        this.chatId = chatId;
     }
 }

@@ -14,7 +14,7 @@ public class UnreadMessageManager {
 
     public UnreadMessageManager(List<Chat> chats) {
         for (Chat chat : chats) {
-            unreadCounts.put(chat.getChatIds(), chat.getUnreadCounts());
+            unreadCounts.put(chat.getChatId(), chat.getUnreadCounts());
         }
 
     }
