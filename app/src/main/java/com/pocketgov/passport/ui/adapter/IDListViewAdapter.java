@@ -18,9 +18,11 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
 
     private List<PassportInfo> passportList;
     private List<String> flatData = new ArrayList<>();
+    private String userIdentity;
 
-    public IDListViewAdapter(List<PassportInfo> data) {
+    public IDListViewAdapter(List<PassportInfo> data, String userIdentity) {
         this.passportList = data;
+        this.userIdentity = userIdentity;
         flattenData(data);
     }
 
@@ -76,25 +78,28 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
             holder.textView.setTextSize(16);
             holder.buttonDetails.setVisibility(View.GONE);
             holder.buttonUpload.setVisibility(View.GONE);
-        } else if(columnIndex == 3){
+        } else if (columnIndex == 3) {
             holder.textView.setVisibility(View.GONE);
-            holder.buttonDetails.setVisibility(View.VISIBLE);
-            holder.buttonDetails.setText("Upload");
-            holder.buttonUpload.setVisibility(View.GONE);
-
-            holder.buttonDetails.setOnClickListener(v -> {
-                if (uploadCallback != null) {
-                    uploadCallback.onUploadClicked(holder.getAdapterPosition());
-                }
-            });
-        }else{
-            holder.textView.setVisibility(View.VISIBLE);
-            holder.textView.setText(flatData.get(position));
-            holder.textView.setBackgroundColor(0xFFFFFFFF);
-            holder.textView.setTextColor(0xFF333333);
-            holder.textView.setTextSize(14);
             holder.buttonDetails.setVisibility(View.GONE);
             holder.buttonUpload.setVisibility(View.GONE);
+
+            if ("GOVERNMENT_EMPLOYEE".equals(userIdentity)) {
+                holder.buttonDetails.setVisibility(View.VISIBLE);
+                holder.buttonDetails.setText("Details");
+                holder.buttonDetails.setOnClickListener(v -> {
+                    if (detailsCallback != null) {
+                        detailsCallback.onDetailsClicked(holder.getAdapterPosition());
+                    }
+                });
+            } else {
+                holder.buttonUpload.setVisibility(View.VISIBLE);
+                holder.buttonUpload.setText("Upload");
+                holder.buttonUpload.setOnClickListener(v -> {
+                    if (uploadCallback != null) {
+                        uploadCallback.onUploadClicked(holder.getAdapterPosition());
+                    }
+                });
+            }
         }
     }
 
@@ -111,6 +116,16 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
 
     public void setUploadCallback(UploadCallback callback) {
         this.uploadCallback = callback;
+    }
+
+    public interface DetailsCallback {
+        void onDetailsClicked(int flatPosition);
+    }
+
+    private DetailsCallback detailsCallback;
+
+    public void setDetailsCallback(DetailsCallback callback) {
+        this.detailsCallback = callback;
     }
 
 }

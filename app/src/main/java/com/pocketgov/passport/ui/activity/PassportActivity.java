@@ -17,16 +17,14 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.pocketgov.R;
+import com.pocketgov.authentication.model.User;
 import com.pocketgov.passport.PassportContract;
 import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.passport.presenter.PassportPresenter;
 import com.pocketgov.passport.util.PassportTestDataUtil;
-import com.pocketgov.repository.datastructured.file.FileStorageConfig;
-import com.pocketgov.repository.objectstorage.minio.MinioConfig;
 import com.pocketgov.search.SearchContract;
 import com.pocketgov.search.model.engine.SearchEngineFactory;
 import com.pocketgov.search.presenter.SearchPresenter;
-import com.pocketgov.storage.config.StorageConfig;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.passport.ui.adapter.IDListViewAdapter;
 
@@ -65,7 +63,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_id);
+        setContentView(R.layout.activity_passport);
 
         recyclerView = findViewById(R.id.idRecyclerView);
         pageText = findViewById(R.id.pageNumberText);
@@ -75,8 +73,10 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         searchButton = findViewById(R.id.searchButton);
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 4));
+
+        User user = (User) getIntent().getSerializableExtra("user");
         // Initialize adapter with displayedData
-        adapter = new IDListViewAdapter(displayedData);
+        adapter = new IDListViewAdapter(displayedData, user.getUserIdentity().name());
         recyclerView.setAdapter(adapter);
 
         // Instantiate StoragePresenter (Consider dependency injection)
