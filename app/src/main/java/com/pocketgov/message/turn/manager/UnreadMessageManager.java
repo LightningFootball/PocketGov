@@ -3,6 +3,7 @@
 package com.pocketgov.message.turn.manager;
 
 import com.pocketgov.message.turn.model.Chat;
+import com.pocketgov.message.turn.network.RelayClient;
 
 import java.util.HashMap;
 import java.util.List;
@@ -25,7 +26,9 @@ public class UnreadMessageManager {
     }
 
 
-    public void clearUnread(String chatId) {
+    public void clearUnread(String chatId, String userId) {
+        RelayClient relayClient = new RelayClient();
+        relayClient.clearUnread(chatId,userId);
         unreadCounts.put(chatId, 0);
     }
 
@@ -37,5 +40,9 @@ public class UnreadMessageManager {
 
     public int getTotalUnreadCount() {
         return unreadCounts.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    public void detachView() {
+        unreadCounts.clear();
     }
 }

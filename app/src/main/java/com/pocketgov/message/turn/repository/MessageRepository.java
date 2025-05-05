@@ -41,46 +41,34 @@ public class MessageRepository implements IMessageRepository {
 
     @Override
     public void loadInitialMessages(String chatId, MessageListCallback callback) {
-        // Logic to load initial messages for a chat
-        relayClient.listenToChanges("messages/" + chatId, new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                List<Message> messages = new ArrayList<>();
-                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                    Message message = snapshot.getValue(Message.class);
-                    if (message != null) {
-                        messages.add(message);
-                    }
-                }
-                callback.onMessageListReceived(messages);
-            }
 
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                callback.onError(error.getMessage());
-            }
-        });
+    relayClient.getMessagesByChatId ( chatId,new MessageListCallback()  {
+    @Override
+    public void onMessageListReceived(List<Message> messageList) {
+        List<Message> messages = new ArrayList<>(messageList);
+        callback.onMessageListReceived(messages);
+
+    }
+
+    @Override
+    public void onError(String error) {
+        callback.onError(error);
+    }
+});
     }
 
     @Override
     public void loadInitialChats(String userId, ChatListCallback callback) {
         // Logic to load initial chats for a user
-        relayClient.listenToChanges("user_chats/" + userId, new ValueEventListener() {
+        relayClient.getChatsByUserId(userId,new  ChatListCallback() {
             @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                List<Chat> chats = new ArrayList<>();
-                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                    Chat chat = snapshot.getValue(Chat.class);
-                    if (chat != null) {
-                        chats.add(chat);
-                    }
-                }
+            public void onChatListReceived(List<Chat> chatList) {
+                List<Chat> chats = new ArrayList<>(chatList);
                 callback.onChatListReceived(chats);
             }
-
             @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                callback.onError(error.getMessage());
+            public void onError(String error) {
+                callback.onError(error);
             }
         });
 
@@ -106,6 +94,11 @@ public class MessageRepository implements IMessageRepository {
 
     @Override
     public void detachView() {
+        if (messageReceiveService != null) {
+            messageReceiveService.stopSelf();
+            messageReceiveService = null;
+        }
+
 
     }
 
