@@ -9,6 +9,7 @@ public class Chat {
     private String lastMessageContent;
     private String lastMessageSenderId;
     private int unreadCounts;
+//    private String chatName;
     public Chat(String chatIds,  long lastMessageTimestamp, String lastMessageContent, String lastMessageSenderId, int unreadCounts) {
         this.chatId = chatIds;
 
