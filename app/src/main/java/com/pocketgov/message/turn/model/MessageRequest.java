@@ -4,6 +4,7 @@ public class MessageRequest {
 
     private String content;      // Message content
     private String receiverId;
+    private String chatIds;
 
     public String getContent() {
         return content;
@@ -16,5 +17,13 @@ public class MessageRequest {
     public String getReceiverId() {
         return receiverId;
     }
-
+    public void setReceiverId(String receiverId) {
+        this.receiverId = receiverId;
+    }
+    public String getChatIds() {
+        return chatIds;
+    }
+    public void setChatIds(String chatIds) {
+        this.chatIds = chatIds;
+    }
 }

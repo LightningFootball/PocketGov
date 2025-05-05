@@ -26,6 +26,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     private final String loginUserId;
     private ChatContract.MessageView view;
     private UnreadMessageManager unreadMessageManager;
+    private boolean isListening = false;
 
 
     public ChatPresenter(Authentication authentication, ChatContract.MessageView view, String loginUserId) {
@@ -36,9 +37,13 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         this.view = view;
 
     }
-    public void initialize() {
-        startListeningForMessages();
-    }
+    /**
+      * Initializes the presenter by starting to listen for incoming messages.
+      * This method sets up the necessary listeners to handle real-time message updates.
+      */
+     public void initialize() {
+         startListeningForMessages();
+     }
 
     @Override
     public void loadInitialMessages(String ChatId) {
@@ -46,7 +51,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
             @Override
             public void onMessageListReceived(List<Message> messageList) {
                 view.showMessageList(messageList);
-                unreadMessageManager.clearUnread(ChatId);
+                unreadMessageManager.clearUnread(ChatId, loginUserId);
 
 
             }
@@ -56,6 +61,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
                 view.showError(error);
             }
         } );
+
 
     }
 
@@ -79,6 +85,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
             });
 
 
+
     }
 
     @Override
@@ -90,7 +97,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         }
         MessageDTO messageDTO = new MessageDTO();
         messageDTO.setSenderId(loginUserId);
-        messageDTO.setChatIds(ChatIdGenerator.generateChatId(messageDTO.getSenderId(), messageDTO.getReceiverId()));
+        messageDTO.setChatIds(message.getChatIds());
         view.showLoading();
         if(repository.sendMessage(messageDTO)) {
             view.hideLoading();
@@ -104,24 +111,28 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 
     }
 
-    public void startListeningForMessages() {
-        repository.onMessageReceived(new MessageCallback() {
-            @Override
-            public void onMessageReceived(Message message) {
-                UserState userState =view.getUserState();
-                if (userState == UserState.Messageview) {
-                    handleMessageViewState(message, userState);
-                } else if (userState == UserState.Chatview) {
-                    handleChatViewState(message);
-                }
+public void startListeningForMessages() {
+    isListening = true;
+    repository.onMessageReceived(new MessageCallback() {
+        @Override
+        public void onMessageReceived(Message message) {
+            if (!isListening) return;
+            UserState userState = view.getUserState();
+            if (userState == UserState.Messageview) {
+                handleMessageViewState(message, userState);
+            } else if (userState == UserState.Chatview) {
+                handleChatViewState(message);
             }
+        }
 
-            @Override
-            public void onError(String error) {
-                view.showError(error);
-            }
-        });
-    }
+        @Override
+        public void onError(String error) {
+            if (!isListening) return;
+            view.showError(error);
+        }
+    });
+}
+
 
     private void handleMessageViewState(Message message, UserState userState) {
         if (message.getChatIds() == userState.getChatId()) {
@@ -144,10 +155,11 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 
     @Override
     public void detachView() {
+        isListening = false;
         this.view = null;
         this.repository.detachView();
         this.userRepository.detachView();
-        unreadMessageManager = null;
+        unreadMessageManager.detachView();
 
     }
 
