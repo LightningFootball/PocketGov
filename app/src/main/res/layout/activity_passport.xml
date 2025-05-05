@@ -67,7 +67,7 @@
             android:id="@+id/prevPageBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Next" />
+            android:text="Previous" />
 
         <TextView
             android:id="@+id/pageNumberText"
@@ -82,7 +82,7 @@
             android:id="@+id/nextPageBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Previous" />
+            android:text="Next" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

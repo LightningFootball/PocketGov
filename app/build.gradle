@@ -37,21 +37,13 @@ repositories {
 dependencies {
     // MinIO Java SDK
     //implementation 'io.minio:minio:8.5.17'
-    implementation ('com.github.melkopisi:minio-java-android:8.5.5-android') {
-        exclude group: 'com.carrotsearch.thirdparty', module: 'simple-xml-safe'
-        exclude group: 'javax.xml.stream', module: 'stax-api'
-    }
-
-    // Jackson JSON 工具
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.0'
+    implementation 'com.github.melkopisi:minio-java-android:8.5.5-android'
 
     // Gson JSON 工具
     implementation 'com.google.code.gson:gson:2.13.1'
 
     // Simple XML Framework
-    implementation('org.simpleframework:simple-xml:2.7.1') {
-        exclude group: 'com.carrotsearch.thirdparty', module: 'simple-xml-safe'
-    }
+    //implementation 'org.simpleframework:simple-xml:2.7.1'
 
         // Bcrypt 加密工具
     implementation 'org.springframework.security:spring-security-crypto:6.4.5'
