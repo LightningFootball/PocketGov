@@ -70,18 +70,18 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
     public void onBindViewHolder(ViewHolder holder, int position) {
         holder.textView.setText(flatData.get(position));
         int columnIndex = position % 4;
+
+        holder.buttonDetails.setVisibility(View.GONE);
+        holder.buttonUpload.setVisibility(View.GONE);
+
         if (position < 4) {
             holder.textView.setVisibility(View.VISIBLE);
             holder.textView.setText(flatData.get(position));
             holder.textView.setBackgroundColor(0xFFE0E0E0);
             holder.textView.setTextColor(0xFF000000);
             holder.textView.setTextSize(16);
-            holder.buttonDetails.setVisibility(View.GONE);
-            holder.buttonUpload.setVisibility(View.GONE);
         } else if (columnIndex == 3) {
             holder.textView.setVisibility(View.GONE);
-            holder.buttonDetails.setVisibility(View.GONE);
-            holder.buttonUpload.setVisibility(View.GONE);
 
             if ("GOVERNMENT_EMPLOYEE".equals(userIdentity)) {
                 holder.buttonDetails.setVisibility(View.VISIBLE);
@@ -100,6 +100,12 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
                     }
                 });
             }
+        } else {
+            holder.textView.setVisibility(View.VISIBLE);
+            holder.textView.setText(flatData.get(position));
+            holder.textView.setBackgroundColor(0xFFFFFFFF);
+            holder.textView.setTextColor(0xFF333333);
+            holder.textView.setTextSize(14);
         }
     }
 

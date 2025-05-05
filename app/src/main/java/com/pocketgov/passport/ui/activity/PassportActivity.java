@@ -127,6 +127,14 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             selectedRow = position / 4;
             openFileChooser();
         });
+
+        adapter.setDetailsCallback(position -> {
+            int dataIndex = (position - 4) / 4;
+            if (dataIndex >= 0 && dataIndex < displayedData.size()) {
+                PassportInfo info = displayedData.get(dataIndex);
+                showPassportDetailsDialog(info);
+            }
+        });
     }
 
     @Override
@@ -382,6 +390,22 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             result = uri.getLastPathSegment();
         }
         return result;
+    }
+
+    private void showPassportDetailsDialog(PassportInfo passportInfo) {
+        String message = "First Name: " + passportInfo.getFirstName() + "\n" +
+                "Last Name: " + passportInfo.getLastName() + "\n" +
+                "Passport No.: " + passportInfo.getPassportNumber() + "\n" +
+                "Nationality: " + passportInfo.getNationality() + "\n" +
+                "Date of Birth: " + passportInfo.getDateOfBirth() + "\n" +
+                "Issue Date: " + passportInfo.getIssueDate() + "\n" +
+                "Expiry Date: " + passportInfo.getExpiryDate();
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Passport Details")
+                .setMessage(message)
+                .setPositiveButton("OK", null)
+                .show();
     }
 
 }
