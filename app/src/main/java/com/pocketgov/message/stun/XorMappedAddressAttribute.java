@@ -1,4 +1,4 @@
-package com.pocketgov.message.net.stun;
+package com.pocketgov.message.stun;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;

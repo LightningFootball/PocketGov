@@ -1,4 +1,4 @@
-package com.pocketgov.message.core;
+package com.pocketgov.message.stun.core;
 
 import com.pocketgov.message.stun.util.SessionInfo;
 

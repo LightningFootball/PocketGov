@@ -1,6 +1,6 @@
-package com.pocketgov.message.net;
+package com.pocketgov.message.stun.net;
 
-import com.pocketgov.message.listener.MessageListener;
+import com.pocketgov.message.stun.listener.MessageListener;
 import com.pocketgov.message.stun.util.SessionInfo;
 
 import java.net.DatagramPacket;
