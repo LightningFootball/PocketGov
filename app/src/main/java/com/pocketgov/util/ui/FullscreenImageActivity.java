@@ -1,4 +1,4 @@
-package com.pocketgov.view.utils;
+package com.pocketgov.util.ui;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;

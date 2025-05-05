@@ -17,11 +17,8 @@ import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.presenter.AuthPresenter;
 import com.pocketgov.authentication.utils.AuthTestDataUtil;
-import com.pocketgov.repository.datastructured.file.FileStorageConfig;
-import com.pocketgov.repository.objectstorage.minio.MinioConfig;
-import com.pocketgov.storage.config.StorageConfig;
 import com.pocketgov.storage.presenter.StoragePresenter;
-import com.pocketgov.view.main.HomeActivity;
+import com.pocketgov.main.ui.activity.HomeActivity;
 // TODO: Replace HomeFragment.class with the correct Activity class for navigation
 //import com.pocketgov.ui.home.HomeFragment;
 

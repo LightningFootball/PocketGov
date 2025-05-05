@@ -1,4 +1,4 @@
-package com.pocketgov.view.profile;
+package com.pocketgov.profile.ui.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.pocketgov.R;
 import com.pocketgov.authentication.model.User;
-import com.pocketgov.view.utils.FullscreenImageActivity;
+import com.pocketgov.util.ui.FullscreenImageActivity;
 
 public class ProfileActivity extends AppCompatActivity {
     @Override

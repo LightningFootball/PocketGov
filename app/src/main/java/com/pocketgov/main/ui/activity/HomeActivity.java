@@ -1,4 +1,4 @@
-package com.pocketgov.view.main;
+package com.pocketgov.main.ui.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.pocketgov.R;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.passport.ui.activity.PassportActivity;
-import com.pocketgov.view.profile.ProfileActivity;
+import com.pocketgov.profile.ui.activity.ProfileActivity;
 
 public class HomeActivity extends AppCompatActivity {
 

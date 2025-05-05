@@ -17,7 +17,7 @@
         </activity>
 
         <activity
-            android:name=".view.main.HomeActivity"
+            android:name=".main.ui.activity.HomeActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
@@ -27,12 +27,12 @@
             android:theme="@style/Theme.PocketGov" />
 
         <activity
-            android:name=".view.profile.ProfileActivity"
+            android:name=".profile.ui.activity.ProfileActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
         <activity
-            android:name=".view.utils.FullscreenImageActivity"
+            android:name=".util.ui.FullscreenImageActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
