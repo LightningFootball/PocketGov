@@ -7,53 +7,45 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Generic implementation of SearchContract.Presenter
+ * Generic implementation of SearchContract.Presenter.
+ * Acts as the bridge between the View and the SearchEngine.
  *
- * @param <T> the type of items being searched (e.g., PassportInfo, User)
- *
+ * @param <T> the type of search result items (e.g., PassportInfo, User)
  * @author Jinrui Liu
- *
  */
 public class SearchPresenter<T> implements SearchContract.Presenter<T> {
-
-    private SearchContract.View<T> view;
     private final SearchEngine<T> searchEngine;
 
-    /**
-     * Constructs a SearchPresenter.
-     *
-     * @param view the view to be updated with search results or errors
-     * @param searchEngine the engine that performs the actual search
-     */
-    public SearchPresenter(SearchContract.View<T> view, SearchEngine<T> searchEngine) {
-        this.view = Objects.requireNonNull(view, "SearchPresenter view cannot be null");
+    public SearchPresenter(SearchEngine<T> searchEngine) {
         this.searchEngine = Objects.requireNonNull(searchEngine, "SearchEngine cannot be null");
     }
 
+
+    /**
+     * Performs the search using the provided query and dataset.
+     * Validates query and handles both results and error feedback.
+     *
+     * @param query the raw input query string
+     * @param data  the list of data items to search against
+     */
     @Override
-    public void performSearch(String query, List<T> data) {
+    public List<T> performSearch(String query, List<T> data) {
         if (query == null || query.trim().isEmpty()) {
-            view.showEmptyQueryMessage();
-            return;
+            return data;
         }
 
         try {
+            List<String> errors;
             List<T> results = searchEngine.search(query, data);
+            errors = searchEngine.getErrors();
 
-            if (results.isEmpty()) {
-                view.showSearchError("No results found.");
-            } else {
-                view.showSearchResults(results);
+            if (!errors.isEmpty()) {
+                // todo: figure out how to show errors
             }
-        } catch (Exception e) {
-            view.showSearchError("Search failed: " + e.getMessage());
-        }
-    }
 
-    @Override
-    public void detachView() {
-        this.view = null; // Release the view reference
-        // Optionally, cancel any ongoing background tasks associated with the view
-        System.out.println("SearchPresenterImpl: View detached.");
+            return results;
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 }
