@@ -24,7 +24,7 @@ import java.util.List;
  *
  * <h3>3. Date Filter</h3>
  * <ul>
- *   <li>Use {@code @YYYY[-MM[-DD]]+field}</li>
+ *   <li>Use {@code @YYYY[-MM[-DD]][+field]}</li>
  *   <li>Examples: {@code @2026}, {@code @2024-03+expiryDate}, {@code @1990-12-01+dateOfBirth}</li>
  * </ul>
  *
