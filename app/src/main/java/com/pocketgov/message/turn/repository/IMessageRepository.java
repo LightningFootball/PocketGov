@@ -7,7 +7,12 @@ import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
 import java.util.List;
-
+/**
+ * The IMessageRepository interface defines the methods fro managing messages and chats.
+ * Contains methods for detaching view, which is used to clean up resources and listeners.
+ *
+ * @author Zhongwei Zhang
+ */
 public interface IMessageRepository {
     boolean sendMessage(MessageDTO messageDTO);
 

@@ -8,7 +8,11 @@ import com.pocketgov.message.turn.network.RelayClient;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+/**
+ * The UnreadMessageManager class manages the unread message counts for different chats.
+ *
+ * @author Zhongwei Zhang
+ */
 public class UnreadMessageManager {
 
     private final Map<String, Integer> unreadCounts = new HashMap<>();

@@ -8,9 +8,14 @@ import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
 
 import java.util.List;
-
+/**
+ * The IRelayClient interface defines the methods
+ * for sending messages, listening to changes, and retrieving chat and message data.
+ *
+ * @author Zhongwei Zhang
+ */
 public interface IRelayClient {
-    void sendMessage(MessageDTO messageDTO);
+    boolean sendMessage(MessageDTO messageDTO);
     void listenToChanges(String path, ValueEventListener listener);
     void removeListener(String path, ValueEventListener listener);
 

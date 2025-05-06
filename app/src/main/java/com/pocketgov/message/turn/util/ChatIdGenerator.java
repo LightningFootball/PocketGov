@@ -1,5 +1,9 @@
 package com.pocketgov.message.turn.util;
-
+/**
+ * The ChatIdGenerator class provides a method to generate a unique chat ID
+ *
+ * @author Zhongwei Zhang
+ */
 public class ChatIdGenerator {
 public static String generateChatId(String userId1, String userId2) {
     // Combine the user IDs in a consistent way

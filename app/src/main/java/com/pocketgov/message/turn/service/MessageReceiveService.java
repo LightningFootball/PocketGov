@@ -84,5 +84,8 @@ public class MessageReceiveService extends Service {
             relayClient.removeListener(entry.getKey(), entry.getValue());
         }
         listeners.clear();
+        if (messageCallback != null) {
+            messageCallback = null;
+        }
     }
 }

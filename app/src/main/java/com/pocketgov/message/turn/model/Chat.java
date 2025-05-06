@@ -3,6 +3,13 @@ package com.pocketgov.message.turn.model;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The Chat class represents a chat object with details such as chat ID,
+ * last message timestamp, content, sender ID, and unread message count.
+ *
+ * @author Zhongwei Zhang
+ */
+
 public class Chat {
     private String chatId;
     private long lastMessageTimestamp;

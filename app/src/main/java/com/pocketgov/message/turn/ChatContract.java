@@ -6,7 +6,11 @@ import com.pocketgov.message.turn.model.MessageRequest;
 import com.pocketgov.message.turn.model.UserState;
 
 import java.util.List;
-
+/**
+ * The ChatContract interface defines the contract between the View and Presenter
+ *
+ * @author Zhongwei Zhang
+ */
 public interface ChatContract {
     interface MessageView {
         void showMessageList(List<Message> messages);// 更新整个聊天列表（加载历史记录）

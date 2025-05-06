@@ -19,7 +19,13 @@ import com.pocketgov.message.turn.repository.UserRepository;
 import com.pocketgov.message.turn.util.ChatIdGenerator;
 
 import java.util.List;
-
+import java.util.Objects;
+/**
+ * The ChatPresenter class implements the MessagePresenter interface
+ * and handles the presentation logic
+ *
+ * @author Zhongwei Zhang
+ */
 public class ChatPresenter implements ChatContract.MessagePresenter {
     private final IMessageRepository repository;
     private final IUserRepository userRepository;
@@ -28,7 +34,12 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     private UnreadMessageManager unreadMessageManager;
     private boolean isListening = false;
 
-
+    /**
+     * Constructor for ChatPresenter.
+     * Authenticates the user by User repository and initializes the repository and view.
+     *
+     * @author Zhongwei Zhang
+     */
     public ChatPresenter(Authentication authentication, ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = new MessageRepository(loginUserId);
@@ -40,11 +51,17 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     /**
       * Initializes the presenter by starting to listen for incoming messages.
       * This method sets up the necessary listeners to handle real-time message updates.
+     *
+     * @author Zhongwei Zhang
       */
-     public void initialize() {
+    public void initialize() {
          startListeningForMessages();
      }
-
+    /**
+     * Loads the initial messages for a specific chat.
+     *
+     * @author Zhongwei Zhang
+     */
     @Override
     public void loadInitialMessages(String ChatId) {
         repository.loadInitialMessages(ChatId, new MessageListCallback() {
@@ -64,7 +81,11 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 
 
     }
-
+    /**
+     * Loads the initial chat list for the user.
+     *
+     * @author Zhongwei Zhang
+     */
     @Override
     public void loadInitialChats() {
         repository.loadInitialChats(loginUserId, new ChatListCallback() {
@@ -87,7 +108,11 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 
 
     }
-
+    /**
+     * Sends a message to a specific user using ChatId.
+     *
+     * @author Zhongwei Zhang
+     */
     @Override
     public void sendMessage(MessageRequest message) {
         if (!userRepository.doesUserExist(message.getReceiverId())) {
@@ -110,38 +135,50 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 
 
     }
-
-public void startListeningForMessages() {
-    isListening = true;
-    repository.onMessageReceived(new MessageCallback() {
-        @Override
-        public void onMessageReceived(Message message) {
-            if (!isListening) return;
-            UserState userState = view.getUserState();
-            if (userState == UserState.Messageview) {
-                handleMessageViewState(message, userState);
-            } else if (userState == UserState.Chatview) {
-                handleChatViewState(message);
+    /**
+     * Starts listening for incoming messages.
+     *
+     * @author Zhongwei Zhang
+     */
+    public void startListeningForMessages() {
+        isListening = true;
+        repository.onMessageReceived(new MessageCallback() {
+            @Override
+            public void onMessageReceived(Message message) {
+                if (!isListening) return;
+                UserState userState = view.getUserState();
+                if (userState == UserState.Messageview) {
+                    handleMessageViewState(message, userState);
+                } else if (userState == UserState.Chatview) {
+                    handleChatViewState(message);
+                }
             }
-        }
 
-        @Override
-        public void onError(String error) {
-            if (!isListening) return;
-            view.showError(error);
-        }
-    });
-}
+            @Override
+            public void onError(String error) {
+                if (!isListening) return;
+                view.showError(error);
+            }
+        });
+    }
 
-
+    /**
+     * Handles the message receiving logic when the user is in the message view.
+     *
+     * @author Zhongwei Zhang
+     */
     private void handleMessageViewState(Message message, UserState userState) {
-        if (message.getChatIds() == userState.getChatId()) {
+        if (Objects.equals(message.getChatIds(), userState.getChatId())) {
             view.addMessage(message);
         } else {
             unreadMessageManager.incrementUnread(message.getChatIds());
         }
     }
-
+    /**
+     * Handles the message receiving logic when the user is in the chat view.
+     *
+     * @author Zhongwei Zhang
+     */
     private void handleChatViewState(Message message) {
         unreadMessageManager.incrementUnread(message.getChatIds());
         view.updateChat(new Chat(
@@ -152,7 +189,12 @@ public void startListeningForMessages() {
                 unreadMessageManager.getUnreadCount(message.getChatIds())
         ));
     }
-
+    /**
+     * This method is called when the view is no longer needed.
+     * And cleans up the resources.
+     *
+     * @author Zhongwei Zhang
+     */
     @Override
     public void detachView() {
         isListening = false;

@@ -1,5 +1,9 @@
 package com.pocketgov.message.turn.model;
-
+/**
+ * MessageRequest class represents a request to send a message normally from view to presenter.
+ *
+ * @author Zhongwei Zhang
+ */
 public class MessageRequest {
 
     private String content;      // Message content

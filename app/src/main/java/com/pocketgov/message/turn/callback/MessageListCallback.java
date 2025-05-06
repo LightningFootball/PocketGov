@@ -3,7 +3,11 @@ package com.pocketgov.message.turn.callback;
 import com.pocketgov.message.turn.model.Message;
 
 import java.util.List;
-
+/**
+ * The MessageListCallback interface defines the callback methods for receiving message list data.
+ *
+ * @author Zhongwei Zhang
+ */
 public interface MessageListCallback {
     void onMessageListReceived(List<Message> messageList);
 

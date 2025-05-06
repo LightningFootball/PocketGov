@@ -5,7 +5,11 @@ import com.pocketgov.authentication.model.User;
 
 import java.util.Optional;
 import java.util.UUID;
-
+/**
+ * The UserRepository class is responsible for managing user-related data and operations.
+ *
+ * @author Zhongwei Zhang
+ */
 public class UserRepository implements IUserRepository {
     private final Authentication authentication;
 

@@ -4,7 +4,11 @@ import com.pocketgov.message.turn.model.Message;
 
 import java.util.HashMap;
 import java.util.Map;
-
+/**
+ * The MessageToMapForFirebase class provides a method to convert a Message object
+ *
+ * @author Zhongwei Zhang
+ */
 public class MessageToMapForFirebase {
     public static Map<String, Object> convertMessageToMap(Message message) {
         Map<String, Object> messageMap = new HashMap<>();
