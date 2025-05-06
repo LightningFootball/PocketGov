@@ -1,6 +1,17 @@
 package com.pocketgov.authentication.model;
 
+import java.io.Serializable;
 import java.util.Objects;
+import com.pocketgov.storage.model.OperationType;
+import com.pocketgov.storage.model.StorageRequest;
+import com.pocketgov.storage.model.StorageResponse;
+import com.pocketgov.storage.model.StorageType;
+import com.pocketgov.storage.presenter.StorageContract;
+
+import java.io.InputStream;
+import java.io.Serializable;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -11,7 +22,7 @@ import java.util.UUID;
  * @author Ying Chang
  * @author Zerun Li
  */
-public class User {
+public class User implements Serializable {
     /**
      * The unique username for the user. Also stored within the Credentials object.
      * Considered the primary identifier for equality checks.
@@ -218,5 +229,42 @@ public class User {
                 ", photoUrl='" + photoUrl + '\'' +
                 ", photoUuid=" + photoUuid +
                 '}';
+    }
+
+    /**
+     * Retrieves the photo InputStream for this user.
+     *
+     * @param storageContract The storage contract implementation to use for data loading.
+     * @return An Optional containing the InputStream of the photo if found and successfully retrieved,
+     *         otherwise an empty Optional.
+     */
+    public Optional<InputStream> getUserPhotoStream(StorageContract storageContract) {
+        if (this.photoUuid == null) {
+            System.err.println("User " + this.username + " does not have a photo UUID.");
+            return Optional.empty();
+        }
+
+        StorageRequest<InputStream> readRequest = new StorageRequest.Builder<InputStream>()
+                .operationType(OperationType.READ)
+                .storageType(StorageType.UNSTRUCTURED)
+                .uuid(this.photoUuid)
+                // No classType needed for UNSTRUCTURED READ
+                .build();
+
+        try {
+            StorageResponse<InputStream> response = storageContract.executeRequest(readRequest);
+            if (response.isSuccess() && response.getData() != null) {
+                System.out.println("Successfully retrieved photo stream for user: " + this.username);
+                // Note: The caller is responsible for closing the InputStream.
+                return Optional.of(response.getData());
+            } else {
+                System.err.println("Failed to retrieve photo stream for user " + this.username + ": " + response.getMessage());
+                return Optional.empty();
+            }
+        } catch (Exception e) {
+            System.err.println("Exception occurred while retrieving photo stream for user " + this.username + " with UUID: " + this.photoUuid);
+            e.printStackTrace();
+            return Optional.empty();
+        }
     }
 }
