@@ -163,7 +163,7 @@ public class Tokenizer {
             if (lowerPart.startsWith("#asc") || lowerPart.startsWith("#desc")) {
                 // Handle sorting: #asc, #asc+field, #desc+field
                 boolean isAsc = lowerPart.startsWith("#asc");
-                int prefixLength = isAsc ? 5 : 6;
+                int prefixLength = isAsc ? 4 : 5;
                 String field = "";
                 // New syntax: +field for sorting fields
                 if (lowerPart.length() > prefixLength) {
