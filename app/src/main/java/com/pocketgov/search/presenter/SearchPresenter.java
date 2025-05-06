@@ -14,18 +14,9 @@ import java.util.Objects;
  * @author Jinrui Liu
  */
 public class SearchPresenter<T> implements SearchContract.Presenter<T> {
-
-    private SearchContract.View<T> view;
     private final SearchEngine<T> searchEngine;
 
-    /**
-     * Constructs a SearchPresenter.
-     *
-     * @param view the view to be updated with search results or errors
-     * @param searchEngine the engine that performs the actual search
-     */
-    public SearchPresenter(SearchContract.View<T> view, SearchEngine<T> searchEngine) {
-        this.view = Objects.requireNonNull(view, "SearchPresenter view cannot be null");
+    public SearchPresenter(SearchEngine<T> searchEngine) {
         this.searchEngine = Objects.requireNonNull(searchEngine, "SearchEngine cannot be null");
     }
 
@@ -38,10 +29,9 @@ public class SearchPresenter<T> implements SearchContract.Presenter<T> {
      * @param data  the list of data items to search against
      */
     @Override
-    public void performSearch(String query, List<T> data) {
+    public List<T> performSearch(String query, List<T> data) {
         if (query == null || query.trim().isEmpty()) {
-            view.showEmptyQueryMessage();
-            return;
+            return data;
         }
 
         try {
@@ -49,23 +39,13 @@ public class SearchPresenter<T> implements SearchContract.Presenter<T> {
             List<T> results = searchEngine.search(query, data);
             errors = searchEngine.getErrors();
 
-            // If results are empty but parser had errors, show empty with explanations
-            if (results.isEmpty()) {
-                view.showSearchEmpty(errors);
-            } else if (!errors.isEmpty()) {
-                view.showSearchError(results, errors);
-            } else {
-                view.showSearchResults(results);
+            if (!errors.isEmpty()) {
+                // todo: figure out how to show errors
             }
-        } catch (Exception e) {
-            view.showSearchEmpty(List.of("Unexpected search error: " + e.getMessage()));
-        }
-    }
 
-    @Override
-    public void detachView() {
-        this.view = null; // Release the view reference
-        // Optionally, cancel any ongoing background tasks associated with the view
-        System.out.println("SearchPresenterImpl: View detached.");
+            return results;
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 }

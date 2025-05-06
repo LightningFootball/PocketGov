@@ -5,6 +5,9 @@ import android.util.Log;
 import com.google.gson.reflect.TypeToken;
 import com.pocketgov.passport.PassportContract; // Import the contract
 import com.pocketgov.passport.model.PassportInfo;
+import com.pocketgov.search.model.engine.SearchEngine;
+import com.pocketgov.search.model.engine.SearchEngineFactory;
+import com.pocketgov.search.presenter.SearchPresenter;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -37,6 +40,9 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
 
     private final StorageContract storageContract;
     private PassportContract.View view; // Add reference to the View
+    private List<PassportInfo> cachedPassports; // Cache for passport list
+
+    private SearchPresenter<PassportInfo> searchPresenter;
 
     /**
      * Constructor for PassportPresenter.
@@ -47,47 +53,63 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
     public PassportPresenter(StorageContract storageContract, PassportContract.View view) {
         this.storageContract = storageContract;
         this.view = view;
+        this.searchPresenter = new SearchPresenter<>(SearchEngineFactory.forPassport());
     }
 
-    /**
-     * Loads all passport information records and updates the view.
-     */
+    // Public methods
+
+    // ------- Data Control, should not call view update --------
     @Override
     public void loadPassports() {
         if (view == null) return;
 
-        StorageRequest<List<PassportInfo>> request = new StorageRequest.Builder<List<PassportInfo>>()
-                .operationType(OperationType.READ)
-                .storageType(StorageType.STRUCTURED)
-                .uuid(PASSPORT_LIST_UUID)
-                .classType(PASSPORT_LIST_TYPE)
-                .build();
-
         try {
-            StorageResponse<List<PassportInfo>> response = storageContract.executeRequest(request);
-            if (response.isSuccess() && response.getData() != null) {
-                view.showPassports(response.getData());
-            } else {
-                // If the data doesn't exist or read failed, show empty list or error
-                Log.w(TAG, "Failed to load passports or list is empty. Message: " + response.getMessage());
-                view.showPassports(Collections.emptyList()); // Show empty list
-                // Optionally, show a specific error message if the failure was significant
-                if (!response.isSuccess()) {
-                    view.showLoadingError("Failed to load passports: " + response.getMessage());
-                }
-            }
+            List<PassportInfo> passports = getAllPassportsFromStorage();
+            cachedPassports = new ArrayList<>(passports); // Cache the loaded data
         } catch (Exception e) {
             Log.e(TAG, "Exception occurred while loading passports", e);
+            cachedPassports = Collections.emptyList(); // Cache empty list on error
             view.showLoadingError("An error occurred while loading passports: " + e.getMessage());
         }
     }
 
-    /**
-     * Updates passport information. Merges the provided list with the existing data.
-     * Notifies the view about the operation result.
-     *
-     * @param passportsToUpdate A list of PassportInfo objects to add or update.
-     */
+    @Override
+    public List<PassportInfo> getAllPassports() {
+        if (cachedPassports != null) {
+            Log.d(TAG, "Returning cached passports. Size: " + cachedPassports.size());
+            return new ArrayList<>(cachedPassports); // Return a copy to prevent external modification
+        }
+        Log.d(TAG, "Cache miss. Reading passports from storage.");
+        try {
+            List<PassportInfo> passports = getAllPassportsFromStorage();
+            cachedPassports = new ArrayList<>(passports); // Cache the loaded data
+            return passports;
+        } catch (Exception e) {
+            Log.e(TAG, "Error retrieving all passports from storage", e);
+            cachedPassports = Collections.emptyList(); // Cache empty list on error
+            return Collections.emptyList(); // Return empty list on error
+        }
+    }
+
+    @Override
+    public List<PassportInfo> getFilteredPassports(String query) {
+        if (cachedPassports == null || cachedPassports.isEmpty()) {
+            return Collections.emptyList(); // Return empty list if no passports are cached
+        }
+
+        if (query == null || query.trim().isEmpty()) {
+            return new ArrayList<>(cachedPassports);
+            // todo: warning message
+        }
+
+        try {
+            return searchPresenter.performSearch(query, cachedPassports);
+        } catch (Exception e) {
+            Log.e(TAG, "Error during search operation", e);
+            return Collections.emptyList(); // Return empty list on error
+        }
+    }
+
     @Override
     public void updatePassports(List<PassportInfo> passportsToUpdate) {
         if (view == null) return;
@@ -97,8 +119,8 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
 
         try {
-            // Fetch current passports (internal call, doesn't update view directly)
-            List<PassportInfo> currentPassports = readAllPassportsInternal();
+            // Fetch current passports, prefer cache if available and valid, otherwise read internal
+            List<PassportInfo> currentPassports = (cachedPassports != null) ? new ArrayList<>(cachedPassports) : getAllPassportsFromStorage();
             Map<String, PassportInfo> passportMap = new HashMap<>();
 
             // Populate map with current passports
@@ -119,12 +141,11 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
 
             // Convert map back to list and save
             List<PassportInfo> mergedList = new ArrayList<>(passportMap.values());
-            boolean success = saveAllPassportsInternal(mergedList);
+            boolean success = saveAllPassportsToStorage(mergedList);
 
             if (success) {
+                cachedPassports = new ArrayList<>(mergedList); // Update cache
                 view.showUpdateSuccess();
-                // Optionally reload and show updated list
-                // loadPassports();
             } else {
                 view.showUpdateFailure("Failed to save updated passport list.");
             }
@@ -135,12 +156,6 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
-    /**
-     * Deletes a specific passport information record.
-     * Notifies the view about the operation result.
-     *
-     * @param passportToDelete The PassportInfo object to delete.
-     */
     @Override
     public void deletePassport(PassportInfo passportToDelete) {
         if (view == null) return;
@@ -150,7 +165,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
 
         try {
-            List<PassportInfo> currentPassports = readAllPassportsInternal();
+            List<PassportInfo> currentPassports = (cachedPassports != null) ? new ArrayList<>(cachedPassports) : getAllPassportsFromStorage();
             if (currentPassports == null || currentPassports.isEmpty()) {
                 view.showDeleteSuccess(); // List is already empty or couldn't be read
                 return;
@@ -168,11 +183,10 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
             }
 
             // Save the modified list
-            boolean success = saveAllPassportsInternal(updatedList);
+            boolean success = saveAllPassportsToStorage(updatedList);
             if (success) {
+                cachedPassports = new ArrayList<>(updatedList); // Update cache
                 view.showDeleteSuccess();
-                // Optionally reload and show updated list
-                // loadPassports();
             } else {
                 view.showDeleteFailure("Failed to save list after deleting passport.");
             }
@@ -183,22 +197,29 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
-    /**
-     * Detaches the view from the presenter.
-     */
+
+    // ------- View Control --------
+    @Override
+    public void showPassport(){
+        if (view == null) return;
+        if (cachedPassports != null && !cachedPassports.isEmpty()) {
+            view.displayPassportsInfo(cachedPassports);
+        } else {
+            view.showLoadingError("No passports available to display.");
+        }
+    }
+
     @Override
     public void detachView() {
         this.view = null; // Release the view reference
         Log.d(TAG, "View detached");
     }
 
-    // --- Internal Helper Methods for Storage Interaction --- //
 
-    /**
-     * Internal method to read all passports without updating the view.
-     * Used by update and delete operations.
-     */
-    private List<PassportInfo> readAllPassportsInternal() {
+
+    // Private methods
+
+    private List<PassportInfo> getAllPassportsFromStorage() {
         StorageRequest<List<PassportInfo>> request = new StorageRequest.Builder<List<PassportInfo>>()
                 .operationType(OperationType.READ)
                 .storageType(StorageType.STRUCTURED)
@@ -208,6 +229,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         try {
             StorageResponse<List<PassportInfo>> response = storageContract.executeRequest(request);
             if (response.isSuccess() && response.getData() != null) {
+                // Do not update cache here directly.
                 return response.getData();
             } else {
                 Log.w(TAG, "Internal read failed or data is null. Message: " + response.getMessage());
@@ -220,10 +242,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
-    /**
-     * Internal method to save the entire list of passports.
-     */
-    private boolean saveAllPassportsInternal(List<PassportInfo> passports) {
+    private boolean saveAllPassportsToStorage(List<PassportInfo> passports) {
         StorageRequest<List<PassportInfo>> request = new StorageRequest.Builder<List<PassportInfo>>()
                 .operationType(OperationType.WRITE)
                 .storageType(StorageType.STRUCTURED)
@@ -234,6 +253,9 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
             StorageResponse<List<PassportInfo>> response = storageContract.executeRequest(request);
             if (!response.isSuccess()) {
                 Log.e(TAG, "Internal save failed. Message: " + response.getMessage());
+            }
+            if (response.isSuccess()) {
+                 cachedPassports = new ArrayList<>(passports); // Update cache with the saved list
             }
             return response.isSuccess();
         } catch (Exception e) {
