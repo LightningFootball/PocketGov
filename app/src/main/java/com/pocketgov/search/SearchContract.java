@@ -3,42 +3,52 @@ package com.pocketgov.search;
 import java.util.List;
 
 /**
- * MVP Contract for Search functionality.
+ * MVP Contract for structured search functionality.
  * Defines interfaces for Search View and Presenter.
  *
+ * <p>
  * Supported Search Syntax:
+ * </p>
  *
- * 1. Keyword Search:
- *    - Type plain words for general keyword matching
- *      e.g., `passport`, `Anderson`
+ * <h3>1. Keyword Search</h3>
+ * <ul>
+ *   <li>Plain text for general keyword match</li>
+ *   <li>Example: {@code Noah}, {@code China}</li>
+ * </ul>
  *
- * 2. Tag Search:
- *    - Use # to specify tags
- *      e.g., `#expired`
+ * <h3>2. Tag Search</h3>
+ * <ul>
+ *   <li>Use {@code #} to indicate tags</li>
+ *   <li>Example: {@code #expired}, {@code #unexpired}</li>
+ * </ul>
  *
- * 3. Date Filter:
- *    - Use @ to specify a date (year, month, day), optionally followed by +field
- *      e.g., `@2025`, `@2024-03`, `@1990-12-01+expiryDate`
+ * <h3>3. Date Filter</h3>
+ * <ul>
+ *   <li>Use {@code @YYYY[-MM[-DD]]+field}</li>
+ *   <li>Examples: {@code @2026}, {@code @2024-03+expiryDate}, {@code @1990-12-01+dateOfBirth}</li>
+ * </ul>
  *
- * 4. Sorting:
- *    - Use #asc+field or #desc+field for ascending or descending sort
- *      e.g., `#asc+Firstname`, `#desc+expiryDate`
+ * <h3>4. Sorting</h3>
+ * <ul>
+ *   <li>Use {@code #asc+field} or {@code #desc+field}</li>
+ *   <li>Example: {@code #asc+firstName}, {@code #desc+expiryDate}</li>
+ * </ul>
  *
- * 5. Logical Operators:
- *    - AND: use `&` or `and` (both are supported)
- *    - OR:  use `|` or `or`
- *      e.g., `ACT & #tax`, `Noah | Smith`
+ * <h3>5. Logical Operators</h3>
+ * <ul>
+ *   <li>AND: {@code &} or {@code and}</li>
+ *   <li>OR: {@code |} or {@code or}</li>
+ *   <li>Example: {@code Noah & #expired}, {@code China or #unexpired}</li>
+ * </ul>
  *
- * 6. Grouping:
- *    - Use parentheses () to group expressions and control precedence
- *      e.g., `(ACT & #tax) | @2025+issueDate`
+ * <h3>6. Grouping</h3>
+ * <ul>
+ *   <li>Use parentheses to group conditions</li>
+ *   <li>Example: {@code (Noah & #expired) | @2026+expiryDate}</li>
+ * </ul>
  *
- * ⚠ Notes:
- * - Always use spaces to separate different tokens (except: ')','(')
- * - Date filters must use `+field` to specify the target date field
- * - Only one sorting field is allowed per query
+ * @param <T> the type of search result (e.g., PassportInfo)
  *
- * @param <T> the type of search result item (e.g., PassportInfo, User)
  * @author Jinrui Liu
  */
 public interface SearchContract<T> {
