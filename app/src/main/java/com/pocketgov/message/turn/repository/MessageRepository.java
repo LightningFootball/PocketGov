@@ -22,41 +22,64 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The MessageRepository class implements the IMessageRepository interface
+ * and handles the message sending and receiving logic.
+ *
+ * @author Zhongwei Zhang
+ */
 public class MessageRepository implements IMessageRepository {
     private final IRelayClient relayClient;
     private Service messageReceiveService;
     private final String loginUserId;
-
+    /**
+     * Constructor for MessageRepository.
+     * MessageRepository must know the login user ID to send messages.
+     *
+     * @author Zhongwei Zhang
+     */
     public MessageRepository( String loginUserId) {
         this.loginUserId = loginUserId;
         this.relayClient = new RelayClient();
 
     }
+    /**
+     * Sends a message using the RelayClient.
+     *
+     * @author Zhongwei Zhang
+     */
     public boolean sendMessage(MessageDTO messageDTO) {
-        relayClient.sendMessage(messageDTO);
-
-        // Logic to send a message
-        return true; // Assume message sent successfully
+        return relayClient.sendMessage(messageDTO);
     }
-
+    /**
+     * Loads initial messages for a given chat ID.
+     * This method retrieves the messages from the RelayClient and passes them to the callback.
+     *
+     * @author Zhongwei Zhang
+     */
     @Override
     public void loadInitialMessages(String chatId, MessageListCallback callback) {
 
-    relayClient.getMessagesByChatId ( chatId,new MessageListCallback()  {
-    @Override
-    public void onMessageListReceived(List<Message> messageList) {
-        List<Message> messages = new ArrayList<>(messageList);
-        callback.onMessageListReceived(messages);
+        relayClient.getMessagesByChatId ( chatId,new MessageListCallback()  {
+            @Override
+            public void onMessageListReceived(List<Message> messageList) {
+                List<Message> messages = new ArrayList<>(messageList);
+                callback.onMessageListReceived(messages);
 
-    }
+            }
 
-    @Override
-    public void onError(String error) {
-        callback.onError(error);
+            @Override
+            public void onError(String error) {
+                callback.onError(error);
+            }
+        });
     }
-});
-    }
-
+    /**
+     * Loads initial chats for a given user ID.
+     * This method retrieves the chats from the RelayClient and passes them to the callback.
+     *
+     * @author Zhongwei Zhang
+     */
     @Override
     public void loadInitialChats(String userId, ChatListCallback callback) {
         // Logic to load initial chats for a user
@@ -73,7 +96,12 @@ public class MessageRepository implements IMessageRepository {
         });
 
     }
-
+    /**
+     * Listens for incoming messages using the MessageReceiveService.
+     * This method sets up a callback to handle received messages.
+     *
+     * @author Zhongwei Zhang
+     */
     @Override
     public void onMessageReceived( MessageCallback callback) {
         messageReceiveService= new MessageReceiveService(loginUserId, new MessageCallback() {
@@ -91,13 +119,20 @@ public class MessageRepository implements IMessageRepository {
 
 
     }
+    /**
+     * Cleans up resources and stops the MessageReceiveService.
+     *
+     * @author Zhongwei Zhang
+     */
 
     @Override
     public void detachView() {
         if (messageReceiveService != null) {
             messageReceiveService.stopSelf();
+            messageReceiveService.onDestroy();
             messageReceiveService = null;
         }
+
 
 
     }

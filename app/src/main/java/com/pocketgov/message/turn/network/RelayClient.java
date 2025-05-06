@@ -25,7 +25,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-
+/**
+ * The RelayClient class implements the IRelayClient interface.
+ * Provides methods for sending messages, listening to changes,
+ * and retrieving chat and message data.
+ *
+ * @author Zhongwei Zhang
+ */
 public class RelayClient implements IRelayClient {
         private final DatabaseReference databaseReference;
 
@@ -33,8 +39,13 @@ public class RelayClient implements IRelayClient {
 
             this.databaseReference = FirebaseDatabase.getInstance().getReference();
         }
-
-public void sendMessage(MessageDTO messageDTO) {
+    /**
+     * Sends a message to the Firebase database.
+     * And updates the relevant nodes for the sender and receiver.
+     *
+     * @author Zhongwei Zhang
+     */
+public boolean sendMessage(MessageDTO messageDTO) {
             DatabaseReference rootRef = FirebaseDatabase.getInstance().getReference();
             String messageId = rootRef.child("messages").push().getKey();
 
@@ -65,25 +76,42 @@ public void sendMessage(MessageDTO messageDTO) {
 
                 // 更新 Firebase 数据库
                 // Update the Firebase database
-                rootRef.updateChildren(updates)
-                        .addOnSuccessListener(aVoid -> Log.d("Firebase", "Message sent successfully."))
-                        .addOnFailureListener(e -> Log.e("Firebase", "Failed to send message.", e));
+                try {
+                    Tasks.await(rootRef.updateChildren(updates));
+                    Log.d("Firebase", "Message sent successfully.");
+                    return true;
+                } catch (Exception e) {
+                    Log.e("Firebase", "Failed to send message.", e);
+                    return false;
+                }
             } else {
                 throw new IllegalStateException("Failed to generate a unique message ID.");
             }
         }
 
 
+    /**
+     * Listens for changes in the specified path in the Firebase database.
+     *
+     * @author Zhongwei Zhang
+     */
+    public void listenToChanges(String path, ValueEventListener listener) {
+        databaseReference.child(path).addValueEventListener(listener);//path is user_inbox.userId
+    }
+    /**
+     * Removes the specified listener from the Firebase database.
+     *
+     * @author Zhongwei Zhang
+     */
 
-        public void listenToChanges(String path, ValueEventListener listener) {
-            databaseReference.child(path).addValueEventListener(listener);//path is user_inbox.userId
-        }
-
-
-        public void removeListener(String path, ValueEventListener listener) {
-            databaseReference.child(path).removeEventListener(listener);
-        }
-
+    public void removeListener(String path, ValueEventListener listener) {
+        databaseReference.child(path).removeEventListener(listener);
+    }
+    /**
+     * Retrieves messages by chat ID from the Firebase database.
+     *
+     * @author Zhongwei Zhang
+     */
     @Override
     public void getMessagesByChatId(String chatId, MessageListCallback callback) {
         // 获取聊天室下的所有messageID
@@ -159,46 +187,59 @@ public void sendMessage(MessageDTO messageDTO) {
                     }
                 });
     }
+    /**
+     * Retrieves chat information by user ID from the Firebase database.
+     *
+     * @author Zhongwei Zhang
+     */
 
-@Override
-public void getChatsByUserId(String userId, ChatListCallback callback) {
-    databaseReference.child("user_chats").child(userId).addListenerForSingleValueEvent(
-            new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    List<Chat> chatList = new ArrayList<>();
-                    for (DataSnapshot chatSnapshot : snapshot.getChildren()) {
-                        // 验证规则
-                        // Validation rules
-                        if (chatSnapshot.hasChild("lastMessageTimestamp") &&
-                            chatSnapshot.hasChild("lastMessageContent") &&
-                            chatSnapshot.hasChild("lastMessageSenderId") &&
-                            chatSnapshot.hasChild("unreadcount")) {
+    @Override
+    public void getChatsByUserId(String userId, ChatListCallback callback) {
+        databaseReference.child("user_chats").child(userId).addListenerForSingleValueEvent(
+                new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        List<Chat> chatList = new ArrayList<>();
+                        for (DataSnapshot chatSnapshot : snapshot.getChildren()) {
+                            // 验证规则
+                            // Validation rules
+                            if (chatSnapshot.hasChild("lastMessageTimestamp") &&
+                                chatSnapshot.hasChild("lastMessageContent") &&
+                                chatSnapshot.hasChild("lastMessageSenderId") &&
+                                chatSnapshot.hasChild("unreadcount")) {
 
-                            Chat chat = chatSnapshot.getValue(Chat.class);
-                            if (chat != null) {
-                                chatList.add(chat);
+                                Chat chat = chatSnapshot.getValue(Chat.class);
+                                if (chat != null) {
+                                    chatList.add(chat);
+                                }
                             }
                         }
+
+                        chatList.sort((c1, c2) -> Long.compare(c2.getLastMessageTimestamp(), c1.getLastMessageTimestamp()));
+                        callback.onChatListReceived(chatList);
                     }
 
-                    chatList.sort((c1, c2) -> Long.compare(c2.getLastMessageTimestamp(), c1.getLastMessageTimestamp()));
-                    callback.onChatListReceived(chatList);
-                }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError error) {
-                    callback.onError(error.toString());
-                }
-            });
-}
-
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        callback.onError(error.toString());
+                    }
+                });
+    }
+    /**
+     * Clears the inbox for a specific user by removing all messages.
+     *
+     * @author Zhongwei Zhang
+     */
     public void clearInbox(String userId) {
             databaseReference.child("user_inbox").child(userId).removeValue()
                     .addOnSuccessListener(aVoid -> Log.d("Firebase", "Inbox cleared successfully."))
                     .addOnFailureListener(e -> Log.e("Firebase", "Failed to clear inbox.", e));
         }
-
+    /**
+     * Clears the unread message count for a specific chat and user.
+     *
+     * @author Zhongwei Zhang
+     */
     public void clearUnread(String chatId, String userId) {
         databaseReference.child("user_chats").child(userId).child(chatId).child("unreadcount").setValue(0)
                 .addOnSuccessListener(aVoid -> Log.d("Firebase", "Unread count cleared successfully."))
