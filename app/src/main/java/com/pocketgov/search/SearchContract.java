@@ -1,13 +1,7 @@
 package com.pocketgov.search;
 
-import com.pocketgov.authentication.model.User;
-import com.pocketgov.passport.model.PassportInfo;
-
 import java.util.List;
 
-import javax.annotation.Syntax;
-
-import kotlin.collections.Grouping;
 /**
  * MVP Contract for Search functionality.
  * Defines interfaces for Search View and Presenter.
@@ -53,33 +47,12 @@ public interface SearchContract<T> {
      * View interface to be implemented by the UI (e.g., Activity/Fragment).
      */
     interface View<T> {
-        /**
-         * Displays the search results when the query is successful.
-         *
-         * @param results a list of matched items
-         */
         void showSearchResults(List<T> results);
 
-        /**
-         * Displays an error message when the query is invalid or internal errors occur.
-         *
-         * @param results partial results (if any)
-         * @param message a list of error descriptions
-         */
         void showSearchError(List<T> results, List<String> message);
 
-
-        /**
-         * Called when the query is valid but yields no results.
-         *
-         * @param message explanation of why no results were found
-         */
         void showSearchEmpty(List<String> message);
 
-
-        /**
-         * Called when the search input is empty or incomplete.
-         */
         void showEmptyQueryMessage();
     }
 
@@ -93,11 +66,6 @@ public interface SearchContract<T> {
          * @param query the search query string
          * @param data  the list of all possible items to search within
          */
-        void performSearch(String query, List<T> data);
-
-        /**
-         * Called when the view is detached/destroyed.
-         */
-        void detachView();
+        List<T> performSearch(String query, List<T> data);
     }
 }

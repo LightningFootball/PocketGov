@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.util.Log;
 import android.widget.Button;
@@ -12,10 +14,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.passport.PassportContract;
@@ -23,8 +27,6 @@ import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.passport.presenter.PassportPresenter;
 import com.pocketgov.passport.util.PassportTestDataUtil;
 import com.pocketgov.search.SearchContract;
-import com.pocketgov.search.model.engine.SearchEngineFactory;
-import com.pocketgov.search.presenter.SearchPresenter;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.passport.ui.adapter.IDListViewAdapter;
 
@@ -32,8 +34,12 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * PassportActivity handles user interface for passport infromation display.
@@ -42,7 +48,7 @@ import java.util.List;
  * @author Junling Yu
  * @author Zerun Li
  */
-public class PassportActivity extends AppCompatActivity implements PassportContract.View, SearchContract.View<PassportInfo> {
+public class PassportActivity extends AppCompatActivity implements PassportContract.View {
 
     private RecyclerView recyclerView;
     private TextView pageText;
@@ -51,20 +57,30 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private PassportContract.Presenter passportPresenter;
     private SearchContract.Presenter<PassportInfo> searchPresenter;
     private IDListViewAdapter adapter;
+
     private int currentPage = 0; // Start from page 0 internally
     private int totalPages;
     private final int pageSize = 10;
-    private List<PassportInfo> fullData = new ArrayList<>(); // Holds all data loaded
-    private List<PassportInfo> displayedData = new ArrayList<>(); // Holds currently displayed data (either full or search results)
-    private boolean isShowingSearchResults = false; // Flag to track if search results are displayed
+
+    // todo: to check what is this for
     private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
     private int selectedRow = -1;
+
+    private List<PassportInfo> displayedData = new ArrayList<>(); // Holds currently displayed data (either full or search results)
+
+    // Handler and Runnable for periodic update
+    private Handler updateHandler;
+    private Runnable updateRunnable;
+    private static final long UPDATE_INTERVAL_MS = 10000;
+    private Random random = new Random();
+    private DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_passport);
 
+        // Initialize UI components
         recyclerView = findViewById(R.id.idRecyclerView);
         pageText = findViewById(R.id.pageNumberText);
         prevButton = findViewById(R.id.prevPageBtn);
@@ -74,24 +90,38 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 4));
 
+        StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
+
+        // Get current user from Intent
         User user = (User) getIntent().getSerializableExtra("user");
         // Initialize adapter with displayedData
         adapter = new IDListViewAdapter(displayedData, user.getUserIdentity().name());
         recyclerView.setAdapter(adapter);
-
-        // Instantiate StoragePresenter (Consider dependency injection)
-        StoragePresenter<List<PassportInfo>> storagePresenter = new StoragePresenter<>();
 
         PassportTestDataUtil.initializeTestData(storagePresenter);
 
         // Instantiate the Presenter, passing the View (this activity)
         passportPresenter = new PassportPresenter(storagePresenter, this);
 
-        // Instantiate the Search Presenter
-        searchPresenter = new SearchPresenter<>(this, SearchEngineFactory.forPassport());
+        // Initialize and start the periodic update task
+        updateHandler = new Handler(Looper.getMainLooper());
+        updateRunnable = new Runnable() {
+            @Override
+            public void run() {
+                addNewMockPassportData();
+                // Schedule the next run
+                updateHandler.postDelayed(this, UPDATE_INTERVAL_MS);
+            }
+        };
+        // Start the first run
+        updateHandler.post(updateRunnable);
 
-        // Ask the presenter to load the data
-        passportPresenter.loadPassports();
+
+
+        // Load initial data
+        displayPassportsInfo(passportPresenter.getAllPassports());
+
+
 
         // Setup button listeners
         prevButton.setOnClickListener(v -> {
@@ -108,17 +138,19 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         });
 
         searchButton.setOnClickListener(v -> {
-            String keyword = getSearchKeyword();
-            if (keyword.isEmpty()) {
-                // If search is cleared, show all data again
-                isShowingSearchResults = false;
-                displayedData = new ArrayList<>(fullData);
+            String query = getSearchQuery();
+            if (query.isEmpty()) {
+                displayedData = new ArrayList<>(passportPresenter.getAllPassports());
                 updatePageDisplay();
                 Toast.makeText(this, "Showing all passports", Toast.LENGTH_SHORT).show();
             } else {
-                // Perform search using the full dataset
-                searchPresenter.performSearch(keyword, fullData);
-
+                displayedData = new ArrayList<>(passportPresenter.getFilteredPassports(query));
+                updatePageDisplay();
+                if (displayedData.isEmpty()) {
+                    Toast.makeText(this, "No results found for: " + query, Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, displayedData.size() + " results found for: " + query, Toast.LENGTH_SHORT).show();
+                }
             }
         });
 
@@ -129,10 +161,16 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         });
 
         adapter.setDetailsCallback(position -> {
-            int dataIndex = (position - 4) / 4;
-            if (dataIndex >= 0 && dataIndex < displayedData.size()) {
-                PassportInfo info = displayedData.get(dataIndex);
+            int dataIndex = (position - 4) / 4; // Adjust index based on header row
+            // Calculate the actual index in the currently displayed page data
+            int pageStartIndex = currentPage * pageSize;
+            int actualDataIndex = pageStartIndex + dataIndex;
+
+            if (actualDataIndex >= 0 && actualDataIndex < displayedData.size()) {
+                PassportInfo info = displayedData.get(actualDataIndex);
                 showPassportDetailsDialog(info);
+            } else {
+                Log.e("PassportActivity", "Details button clicked for invalid index: " + actualDataIndex + " (flat position: " + position + ")");
             }
         });
     }
@@ -140,61 +178,71 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // Stop the periodic update task
+        if (updateHandler != null && updateRunnable != null) {
+            updateHandler.removeCallbacks(updateRunnable);
+        }
         // Detach views
         passportPresenter.detachView();
-        searchPresenter.detachView();
     }
 
     // --- PassportContract.View Implementation --- //
 
     @Override
-    public void showPassports(List<PassportInfo> passports) {
-        this.fullData = new ArrayList<>(passports); // Update the full data copy
-        // If not currently showing search results, update displayed data
-        if (!isShowingSearchResults) {
-            this.displayedData = new ArrayList<>(fullData);
-            this.totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
-            // Reset to first page or maintain current page if valid
-            if (currentPage >= totalPages && totalPages > 0) {
-                currentPage = totalPages - 1;
-            } else if (totalPages == 0) {
-                currentPage = 0;
-            }
-            updatePageDisplay();
+    public void displayPassportsInfo(List<PassportInfo> passports) {
+        if (getSearchQuery()!=null && !getSearchQuery().isEmpty()) {
+            // If search is active, update displayedData with filtered results
+            displayedData = new ArrayList<>(passportPresenter.getFilteredPassports(getSearchQuery()));
+        } else {
+            // Otherwise, show all passports
+            displayedData = new ArrayList<>(passports);
         }
+
+        // Recalculate total pages based on the potentially updated full data
+        this.totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
+        // Reset to first page or maintain current page if valid
+        if (currentPage >= totalPages && totalPages > 0) {
+            currentPage = totalPages - 1;
+        } else if (totalPages == 0) {
+            currentPage = 0;
+        }
+        updatePageDisplay();
     }
 
+    // todo
     @Override
     public void showUpdateSuccess() {
         Toast.makeText(this, "Passport(s) updated successfully", Toast.LENGTH_SHORT).show();
-        passportPresenter.loadPassports();
     }
 
+    // todo
     @Override
     public void showUpdateFailure(String message) {
         Toast.makeText(this, "Update failed: " + message, Toast.LENGTH_LONG).show();
     }
 
+    // todo
     @Override
     public void showDeleteSuccess() {
         Toast.makeText(this, "Passport deleted successfully", Toast.LENGTH_SHORT).show();
-        // Trigger a reload to reflect the deletion
-        // This will also clear search results if they were shown
-        isShowingSearchResults = false;
-        passportPresenter.loadPassports();
     }
 
+    // todo
     @Override
     public void showDeleteFailure(String message) {
         Toast.makeText(this, "Deletion failed: " + message, Toast.LENGTH_LONG).show();
     }
 
+    // todo
+    @Override
+    public void showLoading() {
+
+    }
+
     @Override
     public void showLoadingError(String message) {
         Toast.makeText(this, "Error loading passports: " + message, Toast.LENGTH_LONG).show();
-        fullData.clear();
         displayedData.clear();
-        isShowingSearchResults = false;
         updatePageDisplay(); // Update display to show empty state
     }
 
@@ -204,53 +252,15 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         if (totalPages == 0) {
             pageText.setText("Page 0/0");
         } else {
-            pageText.setText("Page " + pageNumber + "/" + totalPages);
+            // Ensure pageNumber is at least 1 for display
+            int displayPage = Math.max(1, pageNumber);
+            pageText.setText("Page " + displayPage + "/" + totalPages);
         }
     }
 
     @Override
-    public String getSearchKeyword() {
+    public String getSearchQuery() {
         return searchEditText.getText().toString().trim();
-    }
-
-    // --- SearchContract.View<PassportInfo> Implementation --- //
-
-    @Override
-    public void showSearchResults(List<PassportInfo> results) {
-        isShowingSearchResults = true;
-        displayedData = new ArrayList<>(results);
-        currentPage = 0; // Reset to first page for search results
-        totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
-        updatePageDisplay();
-        Toast.makeText(this, results.size() + " results found", Toast.LENGTH_SHORT).show();
-    }
-
-    @Override
-    public void showSearchError(List<PassportInfo> results, List<String> errors) {
-        isShowingSearchResults = true;
-        displayedData = new ArrayList<>(results);
-        currentPage = 0; // Reset to first page for search results
-        totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
-        updatePageDisplay();
-        Toast.makeText(this, results.size() + " results found", Toast.LENGTH_SHORT).show();
-        for (String error : errors) {
-            Toast.makeText(this, "Search Error: " + error, Toast.LENGTH_LONG).show();
-        }
-        // Optionally clear results or keep the previous view
-        // isShowingSearchResults = false; // Decide if error should clear results
-        // displayedData = new ArrayList<>(fullData);
-        // updatePageDisplay();
-    }
-
-    @Override
-    public void showSearchEmpty(List<String> message) {
-        Toast.makeText(this, "Search Error: " + message, Toast.LENGTH_LONG).show();
-    }
-
-    @Override
-    public void showEmptyQueryMessage() {
-        // This case is handled in the searchButton listener now
-        // Toast.makeText(this, "Please enter a search term", Toast.LENGTH_SHORT).show();
     }
 
 
@@ -340,59 +350,75 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         try {
             // Open an input stream to read the contents of the selected file
             InputStream in = getContentResolver().openInputStream(uri);
+            if (in == null) {
+                throw new Exception("Could not open input stream for URI: " + uri);
+            }
 
             // TODO change to minio directory
             // Create (if not exists) the app-specific directory named "uploads"
             File destDir = new File(getExternalFilesDir(null), "uploads");
-            if (!destDir.exists()) destDir.mkdirs(); // Ensure the directory exists
+            if (!destDir.exists()) {
+                if (!destDir.mkdirs()) {
+                    throw new Exception("Could not create destination directory: " + destDir.getAbsolutePath());
+                }
+            }
 
             // Extract the file name from the URI
             String fileName = getFileName(uri);
+            if (fileName == null || fileName.isEmpty()) {
+                fileName = "uploaded_file_" + System.currentTimeMillis(); // Fallback filename
+            }
 
             // Define the destination file path within the uploads folder
             File destFile = new File(destDir, fileName);
 
             // Open an output stream to write the file into the destination location
-            OutputStream out = new FileOutputStream(destFile);
-
-            // Create a buffer and copy data from input to output stream
-            byte[] buffer = new byte[1024];
-            int length;
-            while ((length = in.read(buffer)) > 0) {
-                out.write(buffer, 0, length);
+            try (OutputStream out = new FileOutputStream(destFile)) {
+                // Create a buffer and copy data from input to output stream
+                byte[] buffer = new byte[4096]; // Use a larger buffer
+                int length;
+                while ((length = in.read(buffer)) > 0) {
+                    out.write(buffer, 0, length);
+                }
             }
 
-            // Close the input and output streams
+            // Close the input stream
             in.close();
-            out.close();
 
             // Notify the user of successful upload with the file path
-            Toast.makeText(this, "File successfully uploaded to: " + destFile.getAbsolutePath(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "File successfully uploaded to: " + destFile.getAbsolutePath(), Toast.LENGTH_LONG).show(); // Longer duration
 
         } catch (Exception e) {
             // Handle any exception during file operation and notify the user
-            e.printStackTrace();
-            Toast.makeText(this, "File upload failure: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Log.e("PassportActivity", "File upload failure", e);
+            Toast.makeText(this, "File upload failure: " + e.getMessage(), Toast.LENGTH_LONG).show(); // Longer duration
         }
     }
 
     private String getFileName(Uri uri) {
         String result = null;
-        if (uri.getScheme().equals("content")) {
+        if (uri != null && "content".equals(uri.getScheme())) {
             try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
-                if (cursor != null && cursor.moveToFirst() && cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME) >= 0) {
-                    int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-                    result = cursor.getString(index);
+                if (cursor != null && cursor.moveToFirst()) {
+                    int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    if (nameIndex != -1) {
+                        result = cursor.getString(nameIndex);
+                    }
                 }
             }
         }
-        if (result == null) {
+        if (result == null && uri != null) {
             result = uri.getLastPathSegment();
+        }
+        // Sanitize filename if needed (basic example)
+        if (result != null) {
+            result = result.replaceAll("[^a-zA-Z0-9._-]+", "_");
         }
         return result;
     }
 
     private void showPassportDetailsDialog(PassportInfo passportInfo) {
+        if (passportInfo == null) return;
         String message = "First Name: " + passportInfo.getFirstName() + "\n" +
                 "Last Name: " + passportInfo.getLastName() + "\n" +
                 "Passport No.: " + passportInfo.getPassportNumber() + "\n" +
@@ -401,11 +427,71 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
                 "Issue Date: " + passportInfo.getIssueDate() + "\n" +
                 "Expiry Date: " + passportInfo.getExpiryDate();
 
-        new androidx.appcompat.app.AlertDialog.Builder(this)
+        new AlertDialog.Builder(this)
                 .setTitle("Passport Details")
                 .setMessage(message)
                 .setPositiveButton("OK", null)
                 .show();
     }
 
+    // --- Helper method to add new passport data periodically ---
+    private void addNewMockPassportData() {
+        if (passportPresenter == null) return;
+
+        // Get the current list (using the new presenter method)
+        List<PassportInfo> currentPassports = passportPresenter.getAllPassports();
+        if (currentPassports == null) {
+            currentPassports = new ArrayList<>(); // Initialize if null
+        }
+
+        // Create a new random passport
+        PassportInfo newPassport = createRandomPassport();
+
+        // Create a new list, add the new passport at the beginning
+        List<PassportInfo> updatedList = new ArrayList<>();
+        updatedList.add(newPassport);
+        updatedList.addAll(currentPassports);
+
+        // Call presenter's update method
+        // This will trigger showUpdateSuccess -> loadPassports -> showPassports -> updatePageDisplay
+        passportPresenter.updatePassports(updatedList);
+
+        Log.d("PassportActivity", "Added new passport: " + newPassport.getPassportNumber());
+    }
+
+    // --- Helper method to create a random passport (similar to TestDataUtil) ---
+    private PassportInfo createRandomPassport() {
+        String[] firstNames = {"Auto", "System", "Generated", "Test", "Demo"};
+        String[] lastNames = {"User", "Entry", "Record", "Sample", "Data"};
+        String[] nationalities = {"XYZ", "ABC", "SYS", "TST", "DEM"};
+
+        String firstName = firstNames[random.nextInt(firstNames.length)];
+        String lastName = lastNames[random.nextInt(lastNames.length)];
+        String nationality = nationalities[random.nextInt(nationalities.length)];
+        String passportNumber = "AUTO" + String.format("%06d", random.nextInt(1000000));
+
+        // Generate random dates
+        long minDayBirth = LocalDate.of(1960, 1, 1).toEpochDay();
+        long maxDayBirth = LocalDate.of(2000, 12, 31).toEpochDay();
+        long randomDayBirth = ThreadLocalRandom.current().nextLong(minDayBirth, maxDayBirth + 1);
+        LocalDate dateOfBirth = LocalDate.ofEpochDay(randomDayBirth);
+
+        long minDayIssue = dateOfBirth.plusYears(18).toEpochDay();
+        long maxDayIssue = LocalDate.now().minusDays(1).toEpochDay();
+        // Ensure issue date is not before birth date + 18 years and not in the future
+        long actualMinDayIssue = Math.max(minDayIssue, dateOfBirth.plusYears(18).toEpochDay());
+        long randomDayIssue = ThreadLocalRandom.current().nextLong(actualMinDayIssue, maxDayIssue + 1);
+        LocalDate issueDate = LocalDate.ofEpochDay(randomDayIssue);
+        LocalDate expiryDate = issueDate.plusYears(10);
+
+        return new PassportInfo(
+                firstName,
+                lastName,
+                passportNumber,
+                nationality,
+                dateOfBirth.format(dateFormatter),
+                issueDate.format(dateFormatter),
+                expiryDate.format(dateFormatter)
+        );
+    }
 }
