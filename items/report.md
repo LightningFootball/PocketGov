@@ -1,8 +1,8 @@
-# [G0 - Team Name] Report
+# [pocketgov] Report
 
 The following is a report template to help your team successfully provide all the details necessary for your report in a structured and organised manner. Please give a straightforward and concise report that best demonstrates your project. Note that a good report will give a better impression of your project to the reviewers.
 
-Note that you should have removed ALL TEMPLATE/INSTRUCTION textes in your submission (like the current sentence), otherwise it hampers the professionality in your documentation.
+
 
 *Here are some tips to write a good report:*
 
@@ -38,17 +38,26 @@ Note that you should have removed ALL TEMPLATE/INSTRUCTION textes in your submis
    - Username: comp6442@anu.edu.au	Password: comp6442 [ ] // TODO: check if done
 
 ## Team Members and Roles
-The key area(s) of responsibilities for each member
 
-| UID   |  Name  |   Role |
-|:------|:------:|-------:|
-| [uid] | [name] | [role] |
-| [uid] | [name] | [role] |
-| [uid] | [name] | [role] |
-| [uid] | [name] | [role] |
+
+| UID        |  Name  |                              Role |
+|:-----------|:------:|----------------------------------:|
+| [uid]      | [Zerun Li] |         [Document & Form Module Developing] |
+| [uid]      | [Jinrui Liu] |            [UI Module Developing] |
+| [uid]      | [Ying Chang] | [User Identity Module Developing] |
+| [uid]      | [Junling Yu] |        [Search Module Developing] |
+| [u7873779] | [Zhongwei Zhang] | [P2P Messaging Module Developing] |
 
 
 ## Summary of Individual Contributions
+
+
+1. **u7873779, Zhongwei Zhang**  I have  % contribution, as follows: <br>
+- **Code Contribution in the final App**
+    - Feature Messahe - Package message: (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message?ref_type=heads)
+    - MVP Design Pattern -  class ChatContract: [functionOne()](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java), [function2()](the-URL)
+    - ... (any other contribution in the code, including UI and data files) ... [Student class](../src/path/to/class/Student.java), ..., etc.*, [LanguageTranslator class](../src/path/to/class/LanguageTranslator.java): function1(), function2(), ... <br><br>
+
 
 Specific details of individual contribution of each member to the project.
 
@@ -87,6 +96,8 @@ Note that the core criteria of contribution is based on `code contribution` (the
 ## Application Description
 
 *[What is your application, what does it do? Include photos or diagrams if necessary]*
+PocketGov is a government service application that provides convienient access to various government services and information. It aims to enhance the user experience by offering a user-friendly interface and efficient navigation. 
+The application includes features such as document management, search functionality, and a messaging system for communication with government officials.
 
 *Here is a pet specific application example*
 
@@ -172,7 +183,11 @@ Here is a partial (short) example for the subsection `Data Structures`:*
 
 ### Design Patterns
 *[What design patterns did your team utilise? Where and why?]*
-
+1. *MVP Pattern*
+    * *Objective: used for storing xxxx for xxx feature.*
+    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
+    * *Reasons:*
+        * ...
 1. *xxx Pattern*
    * *Objective: used for storing xxxx for xxx feature.*
    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
@@ -224,6 +239,12 @@ Production Rules:
    <br>
 
 ### Custom Features
+Feature Category: P2P <br>
+1. [P2P Messaging].   (hard)
+    * Code: [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
+    * Description of your implementation: ... <br>
+      <br>
+
 Feature Category: Privacy <br>
 1. [Privacy-Request]. Description of the feature  (easy)
    * Code: [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
