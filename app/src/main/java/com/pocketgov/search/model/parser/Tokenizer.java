@@ -10,22 +10,48 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Tokenizer for structured search queries.
+ * Tokenizer is a lexical analyzer for structured search queries.
  *
  * <p>
- * Supports the following grammar tokens:
- * - '&'       → AND
- * - '|'       → OR
- * - '(' / ')' → LPAREN / RPAREN
- * - '#tag'    → TAG
- * - '@year[-month[-day]]'   → DATE
- * - keyword   → KEYWORD
+ * It processes a raw user query string and converts it into a list of {@link Token} objects,
+ * each representing a distinct syntactic unit such as a keyword, tag, operator, date filter, or sorting directive.
  * </p>
- * <p>
- * Example:
- * Input: "(ACT & #tax) | @2025-4"
- * Output tokens:
- * LPAREN "(", KEYWORD "ACT", AND "&", TAG "tax", RPAREN ")", OR "|", LPAREN "(", YEAR "2025", AND "&", MONTH "04", RPAREN ")"
+ *
+ * <h2>Supported Syntax</h2>
+ * The following token formats are recognized:
+ * <ul>
+ *   <li><b>Keyword</b> — any word not prefixed (e.g., {@code Noah})</li>
+ *   <li><b>Tag</b> — prefixed with {@code #} (e.g., {@code #expired})</li>
+ *   <li><b>Logical Operators</b> — {@code &}, {@code |}, {@code and}, {@code or}</li>
+ *   <li><b>Parentheses</b> — {@code (}, {@code )} for grouping</li>
+ *   <li><b>Date Filters</b> — prefixed with {@code @}, supporting optional field (e.g., {@code @2026-1+expiryDate})</li>
+ *   <li><b>Sorting</b> — prefixed with {@code #asc+field} or {@code #desc+field}</li>
+ * </ul>
+ *
+ * <p>For example, the query:</p>
+ * <pre>
+ *     Noah & (#expired or @2026-1+expiryDate) #desc+expiryDate
+ * </pre>
+ * will be tokenized into:
+ * <ul>
+ *   <li>KEYWORD "Noah"</li>
+ *   <li>AND "&"</li>
+ *   <li>LPAREN "("</li>
+ *   <li>TAG "expired"</li>
+ *   <li>OR "|"</li>
+ *   <li>TIME "2026-01" with field "expiryDate"</li>
+ *   <li>RPAREN ")"</li>
+ *   <li>SORT_DESC "expiryDate"</li>
+ * </ul>
+ *
+ * <h2>Features</h2>
+ * <ul>
+ *   <li>Validates logical operator placement (e.g., prevents {@code a & | b})</li>
+ *   <li>Tracks and checks parentheses balance</li>
+ *   <li>Supports fuzzy correction of field names using Levenshtein distance</li>
+ *   <li>Accumulates all lexical/structural errors into an internal error list</li>
+ *   <li>Ignores case (input is normalized to lowercase)</li>
+ * </ul>
  *
  * @author Jinrui Liu
  */
@@ -54,7 +80,9 @@ public class Tokenizer {
     }
 
     /**
-     * @return the list of tokens in order.
+     * Returns the list of parsed tokens in sequential order.
+     *
+     * @return list of Token objects representing the input query
      */
     public List<Token> getTokens() {
         return tokens;
@@ -65,12 +93,21 @@ public class Tokenizer {
             "an", "a", "the"
     );
 
+    /**
+     * Returns the list of syntax or semantic errors encountered during tokenization.
+     *
+     * @return list of human-readable error messages
+     */
     public List<String> getErrors() {
         return errors;
     }
 
+
     /**
-     * Scans the entire input and fills.
+     * Scans the entire input string and converts it into tokens.
+     * Populates both the `tokens` and `errors` lists.
+     * Handles logical operators, parentheses, tags, time fields, and keywords.
+     * Also validates parentheses balance and logical operator placement.
      */
     private void tokenizeAll() {
 
@@ -136,7 +173,16 @@ public class Tokenizer {
 
     }
 
-
+    /**
+     * Processes the buffered string fragment and classifies it into a Token.
+     * Handles:
+     * - Logical operators (and/or)
+     * - Tags (starting with #)
+     * - Date/time filters (starting with @)
+     * - Default keywords
+     *
+     * @param buffer the StringBuilder that holds the current token fragment
+     */
     private void flushBuffer(StringBuilder buffer) {
         if (buffer.length() == 0) return;
         String part = buffer.toString();

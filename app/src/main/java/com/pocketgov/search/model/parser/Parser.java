@@ -8,13 +8,36 @@ import java.util.Scanner;
 
 /**
  * A recursive descent parser for structured search expressions.
- * <p>
- * Grammar supported:
+ *
+ * <h2>Supported Grammar</h2>
  * <pre>
  *     exp   ::= term | term&exp | term|exp
- *     term  ::= KEYWORD | TAG | YEAR | MONTH | (exp)
+ *     term  ::= KEYWORD | TAG | TIME | (exp)
  * </pre>
+ *
  * <p>
+ * Sorting directives (e.g., {@code #asc+field}, {@code #desc+field}) are parsed out-of-band and stored
+ * via {@link #getSortField()} and {@link #getSortDirection()} for external use.
+ * </p>
+ *
+ * <h2>Example Input</h2>
+ * <pre>{@code
+ *     Noah & (#expired or @2026-1+expiryDate) #desc+expiryDate
+ * }</pre>
+ *
+ * <h2>Produces Expression Tree</h2>
+ * <ul>
+ *   <li>AND</li>
+ *   <ul>
+ *     <li>KEYWORD "noah"</li>
+ *     <li>OR</li>
+ *     <ul>
+ *       <li>TAG "expired"</li>
+ *       <li>TIME "2026-01" with field "expiryDate"</li>
+ *     </ul>
+ *   </ul>
+ *   <li>SORT_DESC "expiryDate"</li>
+ * </ul>
  *
  * @author Jinrui Liu
  */
@@ -28,11 +51,20 @@ public class Parser {
 
     private final ValidDictionary dictionary;
 
-
+    /**
+     * Returns the sort field extracted from the query, if specified.
+     *
+     * @return the field to be used for sorting, or an empty string if none
+     */
     public String getSortField() {
         return sortField;
     }
 
+    /**
+     * Returns the sorting direction (e.g., "asc" or "desc") extracted from the query.
+     *
+     * @return sorting direction or an empty string if none
+     */
     public String getSortDirection() {
         return sortDirection;
     }
@@ -47,7 +79,10 @@ public class Parser {
     }
 
     /**
-     * Constructs the parser using a Tokenizer.
+     * Constructs a parser instance from a tokenizer and field dictionary.
+     *
+     * @param tokenizer the tokenizer that provides the list of {@link Token}s
+     * @param dictionary the dictionary used for validating and correcting fields
      */
     public Parser(Tokenizer tokenizer, ValidDictionary dictionary) {
         this.tokens = tokenizer.getTokens();
@@ -58,10 +93,16 @@ public class Parser {
 
 
     /**
-     * Parses the full query expression from tokens.
-     * exp   ::= term | term&exp | term|exp
+     * Parses a full expression based on the defined grammar:
+     * <pre>
+     *     exp   ::= term | term&exp | term|exp
+     * </pre>
      *
-     * @return the root expression node
+     * This method builds a recursive {@link Exp} tree representing the logical structure of the query.
+     * It also captures sorting directives like {@code #asc+expiryDate} or {@code #desc+score}.
+     *
+     * @return the root expression of the query
+     * @throws IllegalProductionException if an invalid token sequence is encountered
      */
     public Exp parseExp() {
         Exp leftTerm = parseTerm();
@@ -89,8 +130,15 @@ public class Parser {
 
 
     /**
-     * Parses a term: keyword, tag, year, month, or grouped expression.
-     * term  ::= KEYWORD | TAG | YEAR | MONTH | (exp)
+     * Parses a single term, which may be a keyword, tag, time expression, or a parenthesized subexpression.
+     * This method is recursive when handling nested expressions.
+     *
+     * <pre>
+     *     term ::= KEYWORD | TAG | TIME | (exp)
+     * </pre>
+     *
+     * @return a {@link ValueExp} or nested {@link Exp} node
+     * @throws IllegalProductionException if the term is malformed or incomplete
      */
     private Exp parseTerm() {
         Token currentToken = peek();
@@ -127,7 +175,9 @@ public class Parser {
     }
 
     /**
-     * @returns current token
+     * Returns the current unprocessed token without consuming it.
+     *
+     * @return the current {@link Token}, or null if end of input is reached
      */
     private Token peek() {
         return pos < tokens.size() ? tokens.get(pos) : null;
