@@ -8,8 +8,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.util.Log;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -75,6 +77,8 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private Random random = new Random();
     private DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
 
+    private ProgressBar progressBar; // 新增 loading
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -87,8 +91,11 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         nextButton = findViewById(R.id.nextPageBtn);
         searchEditText = findViewById(R.id.searchEditText);
         searchButton = findViewById(R.id.searchButton);
+        progressBar = findViewById(R.id.progressBar); // 绑定 loading
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 4));
+
+        showLoading(); // 进入页面时先显示 loading
 
         StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
 
@@ -116,12 +123,8 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Start the first run
         updateHandler.post(updateRunnable);
 
-
-
         // Load initial data
         displayPassportsInfo(passportPresenter.getAllPassports());
-
-
 
         // Setup button listeners
         prevButton.setOnClickListener(v -> {
@@ -190,6 +193,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
     @Override
     public void displayPassportsInfo(List<PassportInfo> passports) {
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
         if (getSearchQuery()!=null && !getSearchQuery().isEmpty()) {
             // If search is active, update displayedData with filtered results
             displayedData = new ArrayList<>(passportPresenter.getFilteredPassports(getSearchQuery()));
@@ -233,14 +237,14 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         Toast.makeText(this, "Deletion failed: " + message, Toast.LENGTH_LONG).show();
     }
 
-    // todo
     @Override
     public void showLoading() {
-
+        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
     }
 
     @Override
     public void showLoadingError(String message) {
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
         Toast.makeText(this, "Error loading passports: " + message, Toast.LENGTH_LONG).show();
         displayedData.clear();
         updatePageDisplay(); // Update display to show empty state
@@ -268,55 +272,28 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
     /**
      * Updates the RecyclerView to show the current page's data based on displayedData.
+     * 优化为只加载当前页及前后三页的数据
      */
     private void updatePageDisplay() {
-        // Use displayedData for pagination and adapter
-        if (displayedData.isEmpty()) {
-            adapter.updateData(new ArrayList<>());
-            totalPages = 0;
-            currentPage = 0;
-            showPageNumber(0); // Show Page 0/0
-            prevButton.setEnabled(false);
-            nextButton.setEnabled(false);
-            return;
-        }
-
-        // Recalculate total pages based on displayedData
-        totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
-        // Ensure currentPage is valid for the potentially new totalPages
+        // 分批懒加载：只加载当前页及前后三页
+        int windowSize = 3; // 前后各3页
+        List<PassportInfo> windowData = passportPresenter.getPassportsByPageWindow(currentPage, pageSize, windowSize);
+        // 重新计算总页数
+        int total = passportPresenter.getAllPassports().size();
+        totalPages = (int) Math.ceil((double) total / pageSize);
+        // 校正当前页
         if (currentPage >= totalPages && totalPages > 0) {
             currentPage = totalPages - 1;
         } else if (currentPage < 0) {
             currentPage = 0;
         }
-
-        int fromIndex = currentPage * pageSize;
-        // Ensure fromIndex is valid after potential currentPage adjustment
-        if (fromIndex >= displayedData.size() && !displayedData.isEmpty()) {
-            currentPage = Math.max(0, totalPages - 1); // Go to last valid page
-            fromIndex = currentPage * pageSize;
-        }
-        // Ensure fromIndex is not negative if list becomes empty during operations
-        fromIndex = Math.max(0, fromIndex);
-
-        int toIndex = Math.min(fromIndex + pageSize, displayedData.size());
-
-        // Ensure indices are valid before subList
-        if (fromIndex > toIndex || fromIndex < 0 || toIndex > displayedData.size()) {
-            Log.e("PassportActivity", "Invalid indices for subList: from=" + fromIndex + ", to=" + toIndex + ", size=" + displayedData.size());
-            // Handle error case, maybe show empty list
-            adapter.updateData(new ArrayList<>());
-            showPageNumber(0);
-            prevButton.setEnabled(false);
-            nextButton.setEnabled(false);
-            return;
-        }
-
-        List<PassportInfo> pageData = displayedData.subList(fromIndex, toIndex);
+        // 计算当前页在windowData中的起止索引
+        int startPage = Math.max(0, currentPage - windowSize);
+        int fromIndex = (currentPage - startPage) * pageSize;
+        int toIndex = Math.min(fromIndex + pageSize, windowData.size());
+        List<PassportInfo> pageData = (fromIndex < toIndex && fromIndex >= 0 && toIndex <= windowData.size()) ? windowData.subList(fromIndex, toIndex) : new ArrayList<>();
         adapter.updateData(pageData);
-        showPageNumber(currentPage + 1); // Display 1-based page number
-
-        // Update button states based on current page and total pages of displayedData
+        showPageNumber(currentPage + 1);
         prevButton.setEnabled(currentPage > 0);
         nextButton.setEnabled(currentPage < totalPages - 1);
     }
