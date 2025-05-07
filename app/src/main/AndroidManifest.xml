@@ -32,7 +32,7 @@
             android:theme="@style/Theme.PocketGov" />
 
         <activity
-            android:name=".util.ui.FullscreenImageActivity"
+            android:name=".profile.view.activity.FullscreenImageActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 

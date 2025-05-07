@@ -16,7 +16,6 @@ import android.widget.Toast;
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.storage.presenter.StoragePresenter;
-import com.pocketgov.util.ui.FullscreenImageActivity;
 import com.pocketgov.profile.presenter.ProfilePresenter;
 import com.pocketgov.profile.ProfileContract;
 

@@ -36,6 +36,7 @@ public class ProfilePresenter implements ProfileContract.Presenter {
     private final User user;
     private final StoragePresenter storagePresenter;
     private Authentication authentication;
+    private Bitmap cachedProfilePhoto; // 新增：用于缓存头像的bitmap
 
     public ProfilePresenter(ProfileContract.View view, User user, StoragePresenter storagePresenter) {
         this.view = view;
@@ -49,11 +50,20 @@ public class ProfilePresenter implements ProfileContract.Presenter {
     @Override
     public void loadUserProfile() {
         view.showUsername(user.getUsername());
+        
+        // 如果缓存中已有头像，直接使用缓存
+        if (cachedProfilePhoto != null) {
+            view.showProfilePhoto(cachedProfilePhoto);
+            return;
+        }
+        
         Optional<InputStream> photoStreamOptional = user.getUserPhotoStream(storagePresenter);
         if (photoStreamOptional.isPresent()) {
             try (InputStream inputStream = photoStreamOptional.get()) {
                 Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
                 if (bitmap != null) {
+                    // 缓存解码后的bitmap
+                    cachedProfilePhoto = bitmap;
                     view.showProfilePhoto(bitmap);
                 } else {
                     view.showError("Failed to decode bitmap from stream for user: " + user.getUsername());
@@ -70,8 +80,16 @@ public class ProfilePresenter implements ProfileContract.Presenter {
 
     @Override
     public void onProfilePhotoClicked() {
-        // 打开头像上传界面
+        // 使用已缓存的头像或默认头像
         view.openFullScreenPhoto(R.drawable.avatar_default);
+    }
+    
+    /**
+     * 获取缓存的头像Bitmap
+     * @return 缓存的头像Bitmap，如果没有则返回null
+     */
+    public Bitmap getCachedProfilePhoto() {
+        return cachedProfilePhoto;
     }
     
     @Override
@@ -100,6 +118,9 @@ public class ProfilePresenter implements ProfileContract.Presenter {
                 handlePhotoUploadResult(false, "无法解码所选图片");
                 return;
             }
+            
+            // 上传前缓存bitmap
+            cachedProfilePhoto = bitmap;
             
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             bitmap.compress(Bitmap.CompressFormat.JPEG, 90, baos);

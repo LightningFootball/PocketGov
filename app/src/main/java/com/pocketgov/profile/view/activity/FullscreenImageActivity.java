@@ -1,4 +1,4 @@
-package com.pocketgov.util.ui;
+package com.pocketgov.profile.view.activity;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -37,7 +37,7 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
     private ImageView imageView;
     private int imageResId;
     private User user;
-    private ProfileContract.Presenter profilePresenter;
+    private ProfilePresenter profilePresenter;
     private boolean photoChanged = false;
 
     private ActivityResultLauncher<String> imagePickerLauncher;
@@ -74,9 +74,16 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
         if (user != null) {
             StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
             profilePresenter = new ProfilePresenter(this, user, storagePresenter);
+            
+            // 尝试加载用户头像（会同时加载到缓存）
+            profilePresenter.loadUserProfile();
         }
         
-        if (imageResId != -1) {
+        // 检查是否有缓存的头像，优先显示缓存的头像
+        if (profilePresenter != null && profilePresenter.getCachedProfilePhoto() != null) {
+            imageView.setImageBitmap(profilePresenter.getCachedProfilePhoto());
+        } else if (imageResId != -1) {
+            // 如果没有缓存，则使用传入的资源ID
             imageView.setImageResource(imageResId);
         }
 
@@ -98,7 +105,14 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
     }
 
     private void saveImageToGallery() {
-        Bitmap bitmap = BitmapFactory.decodeResource(getResources(), imageResId);
+        Bitmap bitmap;
+        
+        // 优先使用缓存的头像保存到图库
+        if (profilePresenter != null && profilePresenter.getCachedProfilePhoto() != null) {
+            bitmap = profilePresenter.getCachedProfilePhoto();
+        } else {
+            bitmap = BitmapFactory.decodeResource(getResources(), imageResId);
+        }
 
         String filename = "pocketgov_avatar_" + System.currentTimeMillis() + ".jpg";
         OutputStream fos;
