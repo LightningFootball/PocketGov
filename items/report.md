@@ -55,7 +55,7 @@ The following is a report template to help your team successfully provide all th
 1. **u7873779, Zhongwei Zhang**  I have  % contribution, as follows: <br>
 - **Code Contribution in the final App**
     - Feature Messahe - Package message: (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message?ref_type=heads)
-    - MVP Design Pattern -  class ChatContract: [functionOne()](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java), [function2()](the-URL)
+    - MVP Design Pattern -  class ChatContract: [functionOne()](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java)
     - ... (any other contribution in the code, including UI and data files) ... [Student class](../src/path/to/class/Student.java), ..., etc.*, [LanguageTranslator class](../src/path/to/class/LanguageTranslator.java): function1(), function2(), ... <br><br>
 
 
@@ -95,13 +95,9 @@ Note that the core criteria of contribution is based on `code contribution` (the
 
 ## Application Description
 
-*[What is your application, what does it do? Include photos or diagrams if necessary]*
-PocketGov is a government service application that provides convienient access to various government services and information. It aims to enhance the user experience by offering a user-friendly interface and efficient navigation. 
-The application includes features such as document management, search functionality, and a messaging system for communication with government officials.
 
-*Here is a pet specific application example*
+*PocketGov is a government service application targetting public service for individual person and companies, it provides passport request, tax service, DM for staffs, searching TODO, 
 
-*PetBook is a social media application specifically targetting pet owners... it provides... certified practitioners, such as veterians are indicated by a label next to their profile...*
 
 ### Problem Statement
 
@@ -111,6 +107,13 @@ The application includes features such as document management, search functional
 ### Application Use Cases and/or Examples
 
 *[Provide use cases and examples of people using your application. Who are the target users of your application? How do the users use your application?]*
+*Alex wants to shout out a Problem about tax policy
+1. *Alex notices there is some problem about the tax policy
+2. *He fing the staff who is handle tax policy
+3. *Bella is the staff handling tax policy
+4. *Alex send a DM to Bella about tax policy
+5. *Bella response Alex about processing 
+6. *tax issues is fixed
 
 *Here is a pet training application example*
 
@@ -146,6 +149,15 @@ The application includes features such as document management, search functional
 <hr>
 
 ## Code Design and Decisions
+
+Message
+- The MVP pattern decouples the frontend and backend code, reducing overall code complexity.
+
+- Interfaces are designed for the main classes to facilitate testing and the creation of mock classes.
+
+- Other classes return data to the presenter through custom callbacks, avoiding direct calls.
+
+- Chat and Message model is designed for data encapsulate
 
 This is an important section of your report and should include all technical decisions made. Well-written justifications will increase your marks for both the report as well as for the relevant parts (e.g., data structure). This includes, for example,
 
