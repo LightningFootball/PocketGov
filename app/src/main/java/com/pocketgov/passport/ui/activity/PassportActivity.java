@@ -41,6 +41,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -73,7 +75,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     // Handler and Runnable for periodic update
     private Handler updateHandler;
     private Runnable updateRunnable;
-    private static final long UPDATE_INTERVAL_MS = 10000;
+    private static final long UPDATE_INTERVAL_MS = 30000;
     private Random random = new Random();
     private DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
 
@@ -95,8 +97,6 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 4));
 
-        showLoading(); // 进入页面时先显示 loading
-
         StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
 
         // Get current user from Intent
@@ -105,26 +105,39 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         adapter = new IDListViewAdapter(displayedData, user.getUserIdentity().name());
         recyclerView.setAdapter(adapter);
 
-        PassportTestDataUtil.initializeTestData(storagePresenter);
+        // 清晰地显示 loading
+        showLoading();
 
-        // Instantiate the Presenter, passing the View (this activity)
+        // 实例化 Presenter
         passportPresenter = new PassportPresenter(storagePresenter, this);
 
-        // Initialize and start the periodic update task
-        updateHandler = new Handler(Looper.getMainLooper());
-        updateRunnable = new Runnable() {
-            @Override
-            public void run() {
-                addNewMockPassportData();
-                // Schedule the next run
-                updateHandler.postDelayed(this, UPDATE_INTERVAL_MS);
-            }
-        };
-        // Start the first run
-        updateHandler.post(updateRunnable);
-
-        // Load initial data
-        displayPassportsInfo(passportPresenter.getAllPassports());
+        // 使用后台线程执行耗时操作
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            // 后台线程：初始化测试数据（耗时操作）
+            PassportTestDataUtil.initializeTestData(storagePresenter);
+            
+            // 获取数据
+            List<PassportInfo> passports = passportPresenter.getAllPassports();
+            
+            // 切回主线程更新 UI
+            runOnUiThread(() -> {
+                displayPassportsInfo(passports);
+                
+                // 初始化并启动周期性更新任务
+                updateHandler = new Handler(Looper.getMainLooper());
+                updateRunnable = new Runnable() {
+                    @Override
+                    public void run() {
+                        addNewMockPassportData();
+                        // 安排下一次运行
+                        updateHandler.postDelayed(this, UPDATE_INTERVAL_MS);
+                    }
+                };
+                // 开始第一次运行
+                updateHandler.post(updateRunnable);
+            });
+        });
 
         // Setup button listeners
         prevButton.setOnClickListener(v -> {
@@ -141,20 +154,40 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         });
 
         searchButton.setOnClickListener(v -> {
-            String query = getSearchQuery();
-            if (query.isEmpty()) {
-                displayedData = new ArrayList<>(passportPresenter.getAllPassports());
-                updatePageDisplay();
-                Toast.makeText(this, "Showing all passports", Toast.LENGTH_SHORT).show();
-            } else {
-                displayedData = new ArrayList<>(passportPresenter.getFilteredPassports(query));
-                updatePageDisplay();
-                if (displayedData.isEmpty()) {
-                    Toast.makeText(this, "No results found for: " + query, Toast.LENGTH_SHORT).show();
+            final String query = getSearchQuery();
+            
+            // 显示加载动画
+            showLoading();
+            
+            // 创建后台线程进行搜索
+            ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
+            searchExecutor.execute(() -> {
+                List<PassportInfo> searchResult;
+                String message;
+                
+                if (query.isEmpty()) {
+                    // 获取所有护照
+                    searchResult = passportPresenter.getAllPassports();
+                    message = "Showing all passports";
                 } else {
-                    Toast.makeText(this, displayedData.size() + " results found for: " + query, Toast.LENGTH_SHORT).show();
+                    // 执行搜索
+                    searchResult = passportPresenter.getFilteredPassports(query);
+                    if (searchResult.isEmpty()) {
+                        message = "No results found for: " + query;
+                    } else {
+                        message = "Found " + searchResult.size() + " results for: " + query;
+                    }
                 }
-            }
+                
+                // 搜索完成，回到主线程更新 UI
+                final List<PassportInfo> finalResult = searchResult;
+                final String finalMessage = message;
+                runOnUiThread(() -> {
+                    // 更新UI显示结果
+                    displayPassportsInfo(finalResult);
+                    Toast.makeText(PassportActivity.this, finalMessage, Toast.LENGTH_SHORT).show();
+                });
+            });
         });
 
         // File upload feature in the fourth column
@@ -217,6 +250,8 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     @Override
     public void showUpdateSuccess() {
         Toast.makeText(this, "Passport(s) updated successfully", Toast.LENGTH_SHORT).show();
+        // 新增：刷新当前页面
+        displayPassportsInfo(passportPresenter.getAllPassports());
     }
 
     // todo
@@ -229,6 +264,8 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     @Override
     public void showDeleteSuccess() {
         Toast.makeText(this, "Passport deleted successfully", Toast.LENGTH_SHORT).show();
+        // 新增：刷新当前页面
+        displayPassportsInfo(passportPresenter.getAllPassports());  
     }
 
     // todo
@@ -275,24 +312,38 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
      * 优化为只加载当前页及前后三页的数据
      */
     private void updatePageDisplay() {
-        // 分批懒加载：只加载当前页及前后三页
-        int windowSize = 3; // 前后各3页
-        List<PassportInfo> windowData = passportPresenter.getPassportsByPageWindow(currentPage, pageSize, windowSize);
+        // 使用本地 displayedData 分页而非重新从 presenter 获取数据
+        if (displayedData.isEmpty()) {
+            adapter.updateData(new ArrayList<>());
+            totalPages = 0;
+            currentPage = 0;
+            showPageNumber(0);
+            prevButton.setEnabled(false);
+            nextButton.setEnabled(false);
+            return;
+        }
+
         // 重新计算总页数
-        int total = passportPresenter.getAllPassports().size();
-        totalPages = (int) Math.ceil((double) total / pageSize);
+        totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
+        
         // 校正当前页
         if (currentPage >= totalPages && totalPages > 0) {
             currentPage = totalPages - 1;
         } else if (currentPage < 0) {
             currentPage = 0;
         }
-        // 计算当前页在windowData中的起止索引
-        int startPage = Math.max(0, currentPage - windowSize);
-        int fromIndex = (currentPage - startPage) * pageSize;
-        int toIndex = Math.min(fromIndex + pageSize, windowData.size());
-        List<PassportInfo> pageData = (fromIndex < toIndex && fromIndex >= 0 && toIndex <= windowData.size()) ? windowData.subList(fromIndex, toIndex) : new ArrayList<>();
-        adapter.updateData(pageData);
+        
+        // 计算当前页的起止索引
+        int fromIndex = currentPage * pageSize;
+        int toIndex = Math.min(fromIndex + pageSize, displayedData.size());
+        
+        if (fromIndex < toIndex) {
+            List<PassportInfo> pageData = new ArrayList<>(displayedData.subList(fromIndex, toIndex));
+            adapter.updateData(pageData);
+        } else {
+            adapter.updateData(new ArrayList<>());
+        }
+        
         showPageNumber(currentPage + 1);
         prevButton.setEnabled(currentPage > 0);
         nextButton.setEnabled(currentPage < totalPages - 1);
