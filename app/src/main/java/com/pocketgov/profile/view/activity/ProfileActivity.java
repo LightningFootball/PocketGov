@@ -9,65 +9,103 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.pocketgov.R;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.util.Log;
+import android.widget.Toast;
 
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.util.ui.FullscreenImageActivity;
+import com.pocketgov.profile.presenter.ProfilePresenter;
+import com.pocketgov.profile.ProfileContract;
 
-import java.io.InputStream;
-import java.util.Optional;
+public class ProfileActivity extends AppCompatActivity implements ProfileContract.View {
+    private static final String TAG = "ProfileActivity";
+    private static final int REQUEST_CODE_PICK_IMAGE = 100;
+    
+    private ProfilePresenter presenter;
+    private TextView usernameText;
+    private ImageView profilePhoto;
+    private User user;
 
-public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
-        TextView usernameText = findViewById(R.id.profile_username);
-        ImageView profilePhoto = findViewById(R.id.profile_avatar);
+        usernameText = findViewById(R.id.profile_username);
+        profilePhoto = findViewById(R.id.profile_avatar);
 
-        // HomeActivity.java passes user object to ProfileActivity
-        User user = (User) getIntent().getSerializableExtra("user");
-        String username = user.getUsername();
-
-        usernameText.setText(username);
-
-        // Get the shared StoragePresenter instance from the Application class
+        user = (User) getIntent().getSerializableExtra("user");
         StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
+        presenter = new ProfilePresenter(this, user, storagePresenter);
+        presenter.loadUserProfile();
 
-        // Attempt to load the user's photo from storage using the shared presenter
-        Optional<InputStream> photoStreamOptional = user.getUserPhotoStream(storagePresenter);
+        profilePhoto.setOnClickListener(v -> presenter.onProfilePhotoClicked());
+    }
 
-        // TODO:The current profile photo cannot be displayed correctly because the photo was manually uploaded
-        //  via the MinIO web interface, so it lacks metadata. This causes errors during download.
-        //  A photo upload feature needs to be implemented in the future.
-        Bitmap bitmap = null;
-        if (photoStreamOptional.isPresent()) {
-            try (InputStream inputStream = photoStreamOptional.get()) {
-                bitmap = BitmapFactory.decodeStream(inputStream);
-                if (bitmap != null) {
-                    profilePhoto.setImageBitmap(bitmap);
-                } else {
-                    Log.e("ProfileActivity", "Failed to decode bitmap from stream for user: " + username);
-                    profilePhoto.setImageResource(R.drawable.avatar_default); // Fallback
-                }
-            } catch (Exception e) {
-                Log.e("ProfileActivity", "Error loading profile photo for user: " + username, e);
-                profilePhoto.setImageResource(R.drawable.avatar_default); // Fallback on error
+    @Override
+    public void showUsername(String username) {
+        usernameText.setText(username);
+    }
+
+    @Override
+    public void showProfilePhoto(Bitmap bitmap) {
+        profilePhoto.setImageBitmap(bitmap);
+    }
+
+    @Override
+    public void showDefaultPhoto() {
+        profilePhoto.setImageResource(R.drawable.avatar_default);
+    }
+
+    @Override
+    public void showError(String message) {
+        Log.e(TAG, message);
+        profilePhoto.setImageResource(R.drawable.avatar_default);
+    }
+
+    @Override
+    public void openFullScreenPhoto(int imageResId) {
+        Intent intent = new Intent(ProfileActivity.this, FullscreenImageActivity.class);
+        intent.putExtra("imageResId", imageResId);
+        intent.putExtra("user", user);
+        startActivityForResult(intent, FullscreenImageActivity.REQUEST_PHOTO_UPLOAD);
+    }
+    
+    @Override
+    public void openPhotoChooser() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("image/*");
+        startActivityForResult(Intent.createChooser(intent, "选择头像"), REQUEST_CODE_PICK_IMAGE);
+    }
+    
+    @Override
+    public void showToast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+    
+    @Override
+    public void refreshUserPhoto() {
+        presenter.loadUserProfile();
+    }
+    
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        
+        if (requestCode == REQUEST_CODE_PICK_IMAGE && resultCode == RESULT_OK && data != null) {
+            Uri selectedImageUri = data.getData();
+            if (selectedImageUri != null) {
+                presenter.uploadProfilePhoto(selectedImageUri);
             }
-        } else {
-            // If no photo stream is available, use the default avatar
-            profilePhoto.setImageResource(R.drawable.avatar_default);
+        } else if (requestCode == FullscreenImageActivity.REQUEST_PHOTO_UPLOAD && resultCode == RESULT_OK && data != null) {
+            boolean photoChanged = data.getBooleanExtra("photo_changed", false);
+            if (photoChanged) {
+                refreshUserPhoto();
+            }
         }
-
-        profilePhoto.setOnClickListener(v -> {
-            Intent intent = new Intent(ProfileActivity.this, FullscreenImageActivity.class);
-            intent.putExtra("imageResId", R.drawable.avatar_default); //TODO: change file path
-            startActivity(intent);
-        });
     }
 }
 
