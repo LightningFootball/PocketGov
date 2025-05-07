@@ -90,6 +90,8 @@ Message
 
 - Chat and Message model is designed for data encapsulate
 
+- Separate the Repository layer and Network layer to enhance architecture clarity and scalability.
+
 <hr>
 
 ### Data Structures
