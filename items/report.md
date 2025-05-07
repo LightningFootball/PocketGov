@@ -3,17 +3,6 @@
 The following is a report template to help your team successfully provide all the details necessary for your report in a structured and organised manner. Please give a straightforward and concise report that best demonstrates your project. Note that a good report will give a better impression of your project to the reviewers.
 
 
-
-*Here are some tips to write a good report:*
-
-* `Bullet points` are allowed and strongly encouraged for this report. Try to summarise and list the highlights of your project (rather than give long paragraphs).*
-
-* *Try to create `diagrams` for parts that could greatly benefit from it.*
-
-* *Try to make your report `well structured`, which is easier for the reviewers to capture the necessary information.*
-
-*We give instructions enclosed in square brackets [...] and examples for each sections to demonstrate what are expected for your project report. Note that they only provide part of the skeleton and your description should be more content-rich. Quick references about markdown by [CommonMark](https://commonmark.org/help/)*
-
 ## Table of Contents
 
 1. [Team Members and Roles](#team-members-and-roles)
@@ -32,7 +21,7 @@ The following is a report template to help your team successfully provide all th
 *Instruction: please place the CORRECT link to your firebase repository here (with comp21006442@gmail.com added as an Editor)*
 
 - Firebase Repository Link: <insert-link-to-firebase-repository OR write "I do not use Firebase"> // TODO
-   - Confirm: [ ] I have already added comp21006442@gmail.com as a Editor to the Firebase project prior to due date.
+   - Confirm: [x] I have already added comp21006442@gmail.com as a Editor to the Firebase project prior to due date.
 - Two user accounts for markers' access are usable on the app's APK (do not change the username and password unless there are exceptional circumstances. Note that they are not real e-mail addresses in use):
    - Username: comp2100@anu.edu.au	Password: comp2100 [ ] // TODO: check if done
    - Username: comp6442@anu.edu.au	Password: comp6442 [ ] // TODO: check if done
@@ -58,41 +47,6 @@ The following is a report template to help your team successfully provide all th
     - MVP Design Pattern -  class ChatContract: [functionOne()](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java)
     - ... (any other contribution in the code, including UI and data files) ... [Student class](../src/path/to/class/Student.java), ..., etc.*, [LanguageTranslator class](../src/path/to/class/LanguageTranslator.java): function1(), function2(), ... <br><br>
 
-
-Specific details of individual contribution of each member to the project.
-
-Each team member is responsible for writing **their own subsection**.
-
-A generic summary will not be acceptable and may result in a significant lose of marks.
-
-*[Summarise the contributions made by each member to the project, e.g. code implementation, code design, UI design, report writing, etc.]*
-
-*[Code Implementation. Which features did you implement? Which classes or methods was each member involved in? Provide an approximate proportion in pecentage of the contribution of each member to the whole code implementation, e.g. 30%.]*
-
-*you should ALSO provide links to the specified classes and/or functions*
-Note that the core criteria of contribution is based on `code contribution` (the technical developing of the App).
-
-*Here is an example: (Note that you should remove the entire section (e.g. "others") if it is not applicable)*
-
-1. **UID1, Name1**  I have 30% contribution, as follows: <br>
-  - **Code Contribution in the final App**
-    - Feature A1, A2, A3 - class Dummy: [Dummy.java](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java)
-    - XYZ Design Pattern -  class AnotherClass: [functionOne()](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43), [function2()](the-URL)
-    - ... (any other contribution in the code, including UI and data files) ... [Student class](../src/path/to/class/Student.java), ..., etc.*, [LanguageTranslator class](../src/path/to/class/LanguageTranslator.java): function1(), function2(), ... <br><br>
-
-  - **Code and App Design** 
-    - [What design patterns, data structures, did the involved member propose?]*
-    - [UI Design. Specify what design did the involved member propose? What tools were used for the design?]* <br><br>
-
-  - **Others**: (only if significant and significantly different from an "average contribution") 
-    - [Report Writing?] [Slides preparation?]*
-    - [You are welcome to provide anything that you consider as a contribution to the project or team.] e.g., APK, setups, firebase* <br><br>
-
-2. **UID2, Name2**  I have xx% contribution, as follows: <br>
-  - ...
-
-
-
 ## Application Description
 
 
@@ -106,7 +60,6 @@ Note that the core criteria of contribution is based on `code contribution` (the
 
 ### Application Use Cases and/or Examples
 
-*[Provide use cases and examples of people using your application. Who are the target users of your application? How do the users use your application?]*
 *Alex wants to shout out a Problem about tax policy
 1. *Alex notices there is some problem about the tax policy
 2. *He fing the staff who is handle tax policy
@@ -115,29 +68,7 @@ Note that the core criteria of contribution is based on `code contribution` (the
 5. *Bella response Alex about processing 
 6. *tax issues is fixed
 
-*Here is a pet training application example*
 
-*Molly wants to inquiry about her cat, McPurr's recent troublesome behaviour*
-1. *Molly notices that McPurr has been hostile since...*
-2. *She makes a post about... with the tag...*
-3. *Lachlan, a vet, writes a reply to Molly's post...*
-4. ...
-5. *Molly gives Lachlan's reply a 'tick' response*
-
-*Here is a map navigation application example*
-
-*Targets Users: Drivers*
-
-* *Users can use it to navigate in order to reach the destinations.*
-* *Users can learn the traffic conditions*
-* ...
-
-*Target Users: Those who want to find some good restaurants*
-
-* *Users can find nearby restaurants and the application can give recommendations*
-* ...
-
-*List all the use cases in text descriptions or create use case diagrams. Please refer to https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-use-case-diagram/ for use case diagram.*
 
 <hr> 
 
@@ -159,16 +90,6 @@ Message
 
 - Chat and Message model is designed for data encapsulate
 
-This is an important section of your report and should include all technical decisions made. Well-written justifications will increase your marks for both the report as well as for the relevant parts (e.g., data structure). This includes, for example,
-
-- Details about the parser (describe the formal grammar and language used)
-
-- Decisions made (e.g., explain why you chose one or another data structure, why you used a specific data model, etc.)
-
-- Details about the design patterns used (where in the code, justification of the choice, etc)
-
-*Please give clear and concise descriptions for each subsections of this part. It would be better to list all the concrete items for each subsection and give no more than `5` concise, crucial reasons of your design.
-
 <hr>
 
 ### Data Structures
@@ -179,8 +100,8 @@ Here is a partial (short) example for the subsection `Data Structures`:*
 
 *I used the following data structures in my project:*
 
-1. *LinkedList*
-   * *Objective: used for storing xxxx for xxx feature.*
+1. *List*
+   * *Objective: used for storing message for message feature.*
    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
    * *Reasons:*
       * *It is more efficient than Arraylist for insertion with a time complexity O(1)*
@@ -200,12 +121,16 @@ Here is a partial (short) example for the subsection `Data Structures`:*
     * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
     * *Reasons:*
         * ...
-1. *xxx Pattern*
-   * *Objective: used for storing xxxx for xxx feature.*
-   * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
-   * *Reasons:*
-      * ...
-
+2. *Factory Pattern*
+    * *Objective: used for storing xxxx for xxx feature.*
+    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
+    * *Reasons:*
+        * ...
+3. *Observer Pattern*
+    * *Objective: used for storing xxxx for xxx feature.*
+    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
+    * *Reasons:*
+        * ...
 <hr>
 
 ### Parser
@@ -237,6 +162,7 @@ Production Rules:
 *[What features have you implemented? where, how, and why?]* <br>
 *List all features you have completed in their separate categories with their featureId. THe features must be one of the basic/custom features, or an approved feature from Voice Four Feature.*
 
+
 ### Basic Features
 1. [LogIn]. Description of the feature ... (easy)
    * Code: [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
@@ -253,7 +179,7 @@ Production Rules:
 ### Custom Features
 Feature Category: P2P <br>
 1. [P2P Messaging].   (hard)
-    * Code: [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
+    * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message) and Class Y, ...
     * Description of your implementation: ... <br>
       <br>
 
@@ -299,6 +225,21 @@ Feature Category: Firebase Integration <br>
 
 2. xxx
 
+3. Tests for P2P-DM
+   - Code: [MessageRepository Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java) for the [Tokenizer Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43)
+   - *Number of test cases: ...*
+   - *Code coverage: ...*
+   - *Types of tests created and descriptions: ...*
+   
+   - Code: [RelayClient Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java) for the [Tokenizer Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43)
+   - *Number of test cases: ...*
+   - *Code coverage: ...*
+   - *Types of tests created and descriptions: ...*
+
+   - Code: [ChatPresenter Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java) for the [Tokenizer Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43)
+   - *Number of test cases: ...*
+   - *Code coverage: ...*
+   - *Types of tests created and descriptions: ...*
 ...
 
 <br> <hr>
@@ -318,6 +259,7 @@ Feature Category: Firebase Integration <br>
 
 2. *Bug 2:*
 3. ...
+4. callbacks reasorce cleaning
 
 <br> <hr>
 
@@ -330,10 +272,10 @@ Feature Category: Firebase Integration <br>
 * Your meetings should also have a reasonable date spanning across Week 6 to 11.*
 
 
-- *[Team Meeting 1](link_to_md_file.md)*
-- ...
-- ...
-- [Team Meeting 4](link_to_md_file.md)
+- *[Team Meeting 1](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-11-first-meeting.md)*
+- [Team Meeting 2](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-15-second-meeting.md)
+- [Team Meeting 3](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-20-third-meeting.md)
+- [Team Meeting 4](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-05-01-forth-meeting.md)
 - ... (Add any descriptions if needed) ...
 
 <hr>
