@@ -22,7 +22,7 @@ This design choice improves **separation of concerns**, making it easier to test
 
 Data storage is designed with a **structured and unstructured** separation:
 
-* **Structured Storage**: Handled by database models, managed through the `data` package.
+* **Structured Storage**: Handled by structured data models, managed through the `repository` package.
 * **Unstructured Storage**: Handled by `MinIO` object storage for large files and raw documents.
 * **Middleware (Storage Package)**: Acts as a bridge to determine the storage type based on data characteristics. This abstraction allows the application to seamlessly handle data across different storage types.
 
@@ -34,7 +34,7 @@ The project is divided into distinct modules for clarity and maintainability:
 * **passport**: Handles user information and verification.
 * **search**: Implements optimized search algorithms for data retrieval.
 * **storage**: Manages both structured and unstructured data interaction.
-* **ui**: Represents the graphical user interface.
+* **ui**: Represents the graphical user interface, but it's integrated into each module right now.
 
 Each module is self-contained, encapsulating its logic and dependencies to reduce coupling.
 
