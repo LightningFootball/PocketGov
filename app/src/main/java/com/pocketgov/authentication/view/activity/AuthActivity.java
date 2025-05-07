@@ -11,6 +11,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
 import com.pocketgov.authentication.AuthContract;
 import com.pocketgov.authentication.model.Authentication;
@@ -19,8 +20,6 @@ import com.pocketgov.authentication.presenter.AuthPresenter;
 import com.pocketgov.authentication.utils.AuthTestDataUtil;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.main.ui.activity.HomeActivity;
-// TODO: Replace HomeFragment.class with the correct Activity class for navigation
-//import com.pocketgov.ui.home.HomeFragment;
 
 /**
  * LoginActivity handles user interface for authentication.
@@ -36,17 +35,6 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // 抑制NetworkOnMainThreadException报错，因为项目重点不在于此。
-        StrictMode.ThreadPolicy oldPolicy = StrictMode.getThreadPolicy();
-
-        // 创建一个新的策略，允许网络操作
-        StrictMode.ThreadPolicy newPolicy = new StrictMode.ThreadPolicy.Builder(oldPolicy)
-                .permitNetwork() // 允许在主线程执行网络操作
-                .build();
-
-        // 应用新的策略
-        StrictMode.setThreadPolicy(newPolicy);
-
 
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
@@ -56,8 +44,7 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         passwordEditText = findViewById(R.id.password);
         loginButton = findViewById(R.id.login); // Initialize loginButton
 
-        // Instantiate the StoragePresenter (implementation of StorageContract)
-        StoragePresenter storagePresenter = new StoragePresenter<>();
+        StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
 
         // Ensure test data is written to storage FIRST
         AuthTestDataUtil.initializeTestData(storagePresenter);
@@ -102,7 +89,7 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         // Display login failure message
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
         // Optional: Reset button color or state if needed
-        // loginButton.setBackgroundColor(ContextCompat.getColor(LoginActivity.this, R.color.original_button_color));
+        loginButton.setBackgroundColor(ContextCompat.getColor(AuthActivity.this, R.color.button_default_color));
     }
 
     @Override
@@ -110,6 +97,6 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         // Display message indicating missing input
         Toast.makeText(this, "Missing Username or Password", Toast.LENGTH_SHORT).show();
         // Optional: Reset button color or state if needed
-        // loginButton.setBackgroundColor(ContextCompat.getColor(LoginActivity.this, R.color.original_button_color));
+        loginButton.setBackgroundColor(ContextCompat.getColor(AuthActivity.this, R.color.button_default_color));
     }
 }
