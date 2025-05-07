@@ -1,4 +1,4 @@
-package com.pocketgov.profile.ui.activity;
+package com.pocketgov.profile.view.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -14,7 +14,6 @@ import android.util.Log;
 
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.authentication.model.User;
-import com.pocketgov.storage.presenter.StorageContract;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.util.ui.FullscreenImageActivity;
 

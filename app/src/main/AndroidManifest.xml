@@ -17,17 +17,17 @@
         </activity>
 
         <activity
-            android:name=".main.ui.activity.HomeActivity"
+            android:name=".main.view.activity.HomeActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
         <activity
-            android:name=".passport.ui.activity.PassportActivity"
+            android:name=".passport.view.activity.PassportActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
         <activity
-            android:name=".profile.ui.activity.ProfileActivity"
+            android:name=".profile.view.activity.ProfileActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 

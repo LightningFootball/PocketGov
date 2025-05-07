@@ -1,4 +1,4 @@
-package com.pocketgov.passport.ui.activity;
+package com.pocketgov.passport.view.activity;
 
 import android.content.Intent;
 import android.database.Cursor;
@@ -30,7 +30,7 @@ import com.pocketgov.passport.presenter.PassportPresenter;
 import com.pocketgov.passport.util.PassportTestDataUtil;
 import com.pocketgov.search.SearchContract;
 import com.pocketgov.storage.presenter.StoragePresenter;
-import com.pocketgov.passport.ui.adapter.IDListViewAdapter;
+import com.pocketgov.passport.view.adapter.IDListViewAdapter;
 
 import java.io.File;
 import java.io.FileOutputStream;
