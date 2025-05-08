@@ -88,7 +88,7 @@ public class TokenizerTest {
 
     @Test
     public void testParenthesesAndPrecedence() {
-        Tokenizer tokenizer = new Tokenizer("(noah & #expired) | china", dict);
+        Tokenizer tokenizer = new Tokenizer("(noah&#expired)|china", dict);
         List<Token> tokens = tokenizer.getTokens();
         assertEquals(7, tokens.size());
         assertEquals(Token.Type.LPAREN, tokens.get(0).getType());

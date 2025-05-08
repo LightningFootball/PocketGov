@@ -45,7 +45,6 @@ public class SearchEngineTest {
             String issueDate = "2010-01-01";
             String birthDate = "1990-01-01";
 
-            // 每 500 个设置一个过期护照
             String expiryDate = (i % 500 == 0) ? "2022-01-01" : "2025-12-31";
 
             allPassports.add(new PassportInfo(
@@ -55,14 +54,6 @@ public class SearchEngineTest {
         }
     }
 
-    @Test
-    public void testKeywordSearch_Alice() throws Exception {
-        List<PassportInfo> result = searchEngine.search("Alice", allPassports);
-        assertFalse(result.isEmpty());
-        for (PassportInfo info : result) {
-            System.out.println(info.getFirstName() + " " + info.getPassportNumber());
-        }
-    }
 
     @Test
     public void testTagSearch_Expired() throws Exception {

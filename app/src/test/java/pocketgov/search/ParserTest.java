@@ -13,6 +13,11 @@ import java.util.Set;
 
 import static org.junit.Assert.*;
 
+/**
+ * Unit tests for {@link Parser}.
+ *
+ * @author Jinrui Liu
+ */
 public class ParserTest {
     private final ValidDictionary dict = new ValidDictionary(
             Set.of("firstName", "lastName", "expiryDate"),
