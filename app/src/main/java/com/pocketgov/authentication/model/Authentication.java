@@ -9,6 +9,7 @@ import com.pocketgov.storage.model.StorageType;
 import com.pocketgov.storage.presenter.StorageContract;
 import com.pocketgov.util.IdGenerator;
 
+import java.io.Serializable;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,7 @@ import java.util.UUID;
  *
  * @author Zerun Li
  */
-public class Authentication {
+public class Authentication implements Serializable {
     private List<User> userList = new ArrayList<>();
     private User loggedInUser = null;
     private final StorageContract storageContract;

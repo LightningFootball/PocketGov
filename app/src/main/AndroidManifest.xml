@@ -27,6 +27,16 @@
             android:theme="@style/Theme.PocketGov" />
 
         <activity
+            android:name=".message.view.activity.ChatActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PocketGov" />
+
+        <activity
+            android:name=".message.view.activity.MessageActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PocketGov" />
+
+        <activity
             android:name=".profile.view.activity.ProfileActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />

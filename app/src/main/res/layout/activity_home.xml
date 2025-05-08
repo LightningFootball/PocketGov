@@ -29,24 +29,24 @@
         android:layout_marginBottom="24dp" />
 
     <Button
-        android:id="@+id/btn_id"
+        android:id="@+id/btn_passport"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Id"
-        app:layout_constraintTop_toBottomOf="@id/home_title"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/btn_profile"
-        app:layout_constraintHorizontal_chainStyle="packed"
+        android:layout_margin="8dp"
+        android:text="Passport"
         app:layout_constraintBottom_toTopOf="@+id/btn_guide"
-        android:layout_margin="8dp" />
+        app:layout_constraintEnd_toStartOf="@id/btn_message"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/home_title" />
 
     <Button
-        android:id="@+id/btn_profile"
+        android:id="@+id/btn_message"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Vehicle"
+        android:text="Message"
         app:layout_constraintTop_toBottomOf="@id/home_title"
-        app:layout_constraintStart_toEndOf="@id/btn_id"
+        app:layout_constraintStart_toEndOf="@id/btn_passport"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toTopOf="@+id/btn_guide"
         android:layout_margin="8dp" />
@@ -56,7 +56,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="ID"
-        app:layout_constraintTop_toBottomOf="@id/btn_id"
+        app:layout_constraintTop_toBottomOf="@id/btn_passport"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/btn_contact"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -68,7 +68,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Benefit"
-        app:layout_constraintTop_toBottomOf="@id/btn_profile"
+        app:layout_constraintTop_toBottomOf="@id/btn_message"
         app:layout_constraintStart_toEndOf="@id/btn_guide"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"

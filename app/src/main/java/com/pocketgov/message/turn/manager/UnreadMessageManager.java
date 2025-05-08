@@ -14,10 +14,11 @@ public class UnreadMessageManager {
     private final Map<String, Integer> unreadCounts = new HashMap<>();
 
     public UnreadMessageManager(List<Chat> chats) {
-        for (Chat chat : chats) {
-            unreadCounts.put(chat.getChatId(), chat.getUnreadCounts());
+        if (chats != null) {
+            for (Chat chat : chats) {
+                unreadCounts.put(chat.getChatId(), chat.getUnreadCounts());
+            }
         }
-
     }
 
 
