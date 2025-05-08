@@ -13,16 +13,22 @@ import java.util.Map;
  *
  * @author Zhongwei Zhang
  */
-public class UnreadMessageManager {
+public class UnreadMessageManager implements IUnreadMessageManager {
 
     private final Map<String, Integer> unreadCounts = new HashMap<>();
 
     public UnreadMessageManager(List<Chat> chats) {
+        if(chats == null) {
+            return;
+        }
         for (Chat chat : chats) {
             unreadCounts.put(chat.getChatId(), chat.getUnreadCounts());
         }
 
     }
+    public UnreadMessageManager( ) {
+    }
+
 
 
     public void incrementUnread(String chatId) {
@@ -48,5 +54,12 @@ public class UnreadMessageManager {
 
     public void detachView() {
         unreadCounts.clear();
+    }
+
+    @Override
+    public void initializeUnreadCount(List<Chat> chatList) {
+        for (Chat chat : chatList) {
+            unreadCounts.put(chat.getChatId(), chat.getUnreadCounts());
+        }
     }
 }
