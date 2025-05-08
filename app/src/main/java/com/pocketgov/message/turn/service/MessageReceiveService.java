@@ -11,6 +11,7 @@ import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.network.IRelayClient;
 import com.pocketgov.message.turn.network.RelayClient;
 import com.pocketgov.message.turn.presenter.ChatPresenter;
+import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -60,6 +61,7 @@ public class MessageReceiveService extends Service {
     }
 
     private void handleMessage(Message message) {
+        IdEncodeAndDecode.decodeMessage(message);
         messageCallback.onMessageReceived(message);
 
 

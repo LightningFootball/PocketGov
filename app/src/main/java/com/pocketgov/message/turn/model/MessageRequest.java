@@ -14,6 +14,8 @@ public class MessageRequest {
         this.receiverId = receiverId;
         this.chatIds = chatIds;
     }
+    public MessageRequest() {
+    }
 
     public String getContent() {
         return content;

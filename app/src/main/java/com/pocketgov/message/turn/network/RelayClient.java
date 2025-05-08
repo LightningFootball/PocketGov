@@ -17,6 +17,7 @@ import com.pocketgov.message.turn.callback.MessageListCallback;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
+import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 import com.pocketgov.message.turn.util.MessageToMapForFirebase;
 
 import java.util.ArrayList;
@@ -45,49 +46,49 @@ public class RelayClient implements IRelayClient {
      *
      * @author Zhongwei Zhang
      */
-public boolean sendMessage(MessageDTO messageDTO) {
-            DatabaseReference rootRef = FirebaseDatabase.getInstance().getReference();
-            String messageId = rootRef.child("messages").push().getKey();
+    public boolean sendMessage(MessageDTO messageDTO) {
+        DatabaseReference rootRef = FirebaseDatabase.getInstance().getReference();
+        String messageId = rootRef.child("messages").push().getKey();
 
-            if (messageId != null) {
-                // 创建消息对象
-                // Create a new message object
-                Message message = new Message(
-                        messageId,
-                        messageDTO.getContent(),
-                        messageDTO.getChatIds(),
-                        messageDTO.getSenderId(),
-                        messageDTO.getReceiverId(),
-                        System.currentTimeMillis()
-                );
+        if (messageId != null) {
+            // 创建消息对象
+            // Create a new message object
+            Message message = new Message(
+                    messageId,
+                    messageDTO.getContent(),
+                    messageDTO.getChatIds(),
+                    messageDTO.getSenderId(),
+                    messageDTO.getReceiverId(),
+                    System.currentTimeMillis()
+            );
+            IdEncodeAndDecode.encodeMessage(message);
 
-                // 构建更新数据的 Map
-                // Build a map of updates
-                Map<String, Object> updates = new HashMap<>();
-                updates.put("/messages/" + messageId, MessageToMapForFirebase.convertMessageToMap(message));
-                updates.put("/chats/" + messageDTO.getChatIds() + "/" + messageId, true);
-                updates.put("/user_inbox/" + message.getReceiverId() + "/" + messageId,
+            // 构建更新数据的 Map
+            // Build a map of updates
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("/messages/" + messageId, MessageToMapForFirebase.convertMessageToMap(message));
+            updates.put("/chats/" + IdEncodeAndDecode.encode(message.getReceiverId()) + "/" + messageId, true);
+            updates.put("/user_inbox/" + message.getReceiverId() + "/" + messageId,
                     Map.of("chatId", message.getChatIds(), "timestamp", System.currentTimeMillis()));
-                updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageTimestamp", System.currentTimeMillis());
-                updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageContent", messageDTO.getContent());
-                updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageSenderId", messageDTO.getSenderId());
-                updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/unreadcount",
-                        ServerValue.increment(1));
+            updates.put("/user_chats/" + message.getReceiverId()  + "/" + messageDTO.getChatIds() + "/lastMessageTimestamp", System.currentTimeMillis());
+            updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageContent", messageDTO.getContent());
+            updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageSenderId", messageDTO.getSenderId());
+//            updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/unreadcount",
+//                    ServerValue.increment((long) 1));
 
-                // 更新 Firebase 数据库
-                // Update the Firebase database
-                try {
-                    Tasks.await(rootRef.updateChildren(updates));
+            // 更新 Firebase 数据库
+            // Update the Firebase database
+            rootRef.updateChildren(updates, (databaseError, databaseReference) -> {
+                if (databaseError == null) {
                     Log.d("Firebase", "Message sent successfully.");
-                    return true;
-                } catch (Exception e) {
-                    Log.e("Firebase", "Failed to send message.", e);
-                    return false;
+                } else {
+                    Log.e("Firebase", "Failed to send message.", databaseError.toException());
                 }
-            } else {
-                throw new IllegalStateException("Failed to generate a unique message ID.");
-            }
+            });
+            return true;
         }
+        return false;
+    }
 
 
     /**
@@ -195,7 +196,7 @@ public boolean sendMessage(MessageDTO messageDTO) {
 
     @Override
     public void getChatsByUserId(String userId, ChatListCallback callback) {
-        databaseReference.child("user_chats").child(userId).addListenerForSingleValueEvent(
+        databaseReference.child("user_chats").child(IdEncodeAndDecode.encode(userId)).addListenerForSingleValueEvent(
                 new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -241,7 +242,7 @@ public boolean sendMessage(MessageDTO messageDTO) {
      * @author Zhongwei Zhang
      */
     public void clearUnread(String chatId, String userId) {
-        databaseReference.child("user_chats").child(userId).child(chatId).child("unreadcount").setValue(0)
+        databaseReference.child("user_chats").child(userId).child(chatId).child("unreadcount").setValue(0L)
                 .addOnSuccessListener(aVoid -> Log.d("Firebase", "Unread count cleared successfully."))
                 .addOnFailureListener(e -> Log.e("Firebase", "Failed to clear unread count.", e));
     }
