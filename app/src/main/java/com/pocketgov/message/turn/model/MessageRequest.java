@@ -9,6 +9,11 @@ public class MessageRequest {
     private String content;      // Message content
     private String receiverId;
     private String chatIds;
+    public MessageRequest(String content, String receiverId, String chatIds) {
+        this.content = content;
+        this.receiverId = receiverId;
+        this.chatIds = chatIds;
+    }
 
     public String getContent() {
         return content;
