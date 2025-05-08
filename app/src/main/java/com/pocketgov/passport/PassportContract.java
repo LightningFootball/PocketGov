@@ -58,5 +58,15 @@ public interface PassportContract {
         void showPassport();
 
         void detachView();
+
+        // 新增：分页窗口加载接口
+        /**
+         * 获取以当前页为中心，窗口为windowSize的护照数据（只加载部分数据）
+         * @param currentPage 当前页（从0开始）
+         * @param pageSize 每页数量
+         * @param windowSize 窗口大小（如3表示前后各3页）
+         * @return 指定窗口内的护照数据
+         */
+        List<PassportInfo> getPassportsByPageWindow(int currentPage, int pageSize, int windowSize);
     }
 }

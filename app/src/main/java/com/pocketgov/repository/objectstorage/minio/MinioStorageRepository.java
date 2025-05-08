@@ -36,19 +36,43 @@ public class MinioStorageRepository implements ObjectStorageRepository {
     public ObjectFileInfo saveFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException {
         try {
             long partSize = 5 * 1024 * 1024; // 5MB
-            Map<String, String> headers = new HashMap<>(fileInfo.getMetadata());
-            headers.put("Content-Type", fileInfo.getType().getMimeType());
+            Map<String, String> userMetadata = new HashMap<>();
+            
+            // 所有元数据键名统一使用小写（MinIO将键名标准化为小写）
+            userMetadata.put("filename", fileInfo.getName());
+            userMetadata.put("createdtime", fileInfo.getCreatedTime().toString());
+            userMetadata.put("version", String.valueOf(fileInfo.getVersion()));
+            
+            // 添加用户自定义元数据（全部转为小写）
+            for (Map.Entry<String, String> entry : fileInfo.getMetadata().entrySet()) {
+                userMetadata.put(entry.getKey().toLowerCase(), entry.getValue());
+            }
 
             client.putObject(PutObjectArgs.builder()
                     .bucket(bucket)
                     .object(fileInfo.getUuid().toString())
                     .stream(content, fileInfo.getSize(), partSize)
-                    .headers(headers)
+                    .contentType(fileInfo.getFileType().getFileType())
+                    .userMetadata(userMetadata)
                     .build());
 
             return fileInfo;
+        } catch (io.minio.errors.ErrorResponseException e) {
+            throw new ObjectStorageException("MinIO服务器返回错误响应: " + e.errorResponse().message(), e);
+        } catch (io.minio.errors.InsufficientDataException e) {
+            throw new ObjectStorageException("从MinIO服务器读取的数据不足，可能是网络中断", e);
+        } catch (io.minio.errors.InternalException e) {
+            throw new ObjectStorageException("MinIO客户端内部错误: " + e.getMessage(), e);
+        } catch (io.minio.errors.InvalidResponseException e) {
+            throw new ObjectStorageException("MinIO服务器返回非预期响应: " + e.getMessage(), e);
+        } catch (io.minio.errors.ServerException e) {
+            throw new ObjectStorageException("MinIO服务器错误: " + e.getMessage(), e);
+        } catch (io.minio.errors.XmlParserException e) {
+            throw new ObjectStorageException("解析MinIO XML响应失败: " + e.getMessage(), e);
+        } catch (java.io.IOException e) {
+            throw new ObjectStorageException("读写文件流时发生IO异常: " + e.getMessage(), e);
         } catch (Exception e) {
-            throw new ObjectStorageException("保存文件到MinIO失败", e);
+            throw new ObjectStorageException("保存文件到MinIO失败: " + e.getMessage(), e);
         }
     }
 
@@ -59,8 +83,28 @@ public class MinioStorageRepository implements ObjectStorageRepository {
                     .bucket(bucket)
                     .object(fileId.toString())
                     .build());
+        } catch (io.minio.errors.ErrorResponseException e) {
+            if (e.errorResponse().code().equals("NoSuchKey")) {
+                throw new ObjectStorageException("文件不存在，ID: " + fileId, e);
+            } else if (e.errorResponse().code().equals("NoSuchBucket")) {
+                throw new ObjectStorageException("存储桶不存在: " + bucket, e);
+            } else {
+                throw new ObjectStorageException("MinIO服务器错误: " + e.errorResponse().message(), e);
+            }
+        } catch (io.minio.errors.InsufficientDataException e) {
+            throw new ObjectStorageException("从MinIO服务器读取的数据不足，可能是网络中断", e);
+        } catch (io.minio.errors.InternalException e) {
+            throw new ObjectStorageException("MinIO客户端内部错误: " + e.getMessage(), e);
+        } catch (io.minio.errors.InvalidResponseException e) {
+            throw new ObjectStorageException("MinIO服务器返回非预期响应: " + e.getMessage(), e);
+        } catch (io.minio.errors.ServerException e) {
+            throw new ObjectStorageException("MinIO服务器错误: " + e.getMessage(), e);
+        } catch (io.minio.errors.XmlParserException e) {
+            throw new ObjectStorageException("解析MinIO XML响应失败: " + e.getMessage(), e);
+        } catch (java.io.IOException e) {
+            throw new ObjectStorageException("读取文件流时发生IO异常: " + e.getMessage(), e);
         } catch (Exception e) {
-            throw new ObjectStorageException("从MinIO加载文件失败", e);
+            throw new ObjectStorageException("从MinIO加载文件失败: " + e.getMessage(), e);
         }
     }
 
@@ -72,17 +116,42 @@ public class MinioStorageRepository implements ObjectStorageRepository {
                     .object(fileId.toString())
                     .build());
 
-            // 从对象状态信息中提取元数据
+            // 从对象状态信息中提取元数据（MinIO返回的键名已经是小写的）
             Map<String, String> metadata = new HashMap<>(stat.userMetadata());
-            String fileName = stat.userMetadata().getOrDefault("filename", fileId.toString());
-            Instant createdTime = stat.userMetadata().containsKey("createdTime") ?
-                    Instant.parse(stat.userMetadata().get("createdTime")) : null;
-            FileType fileType = getFileTypeFromMimeType(stat.contentType());
-            String versionStr = stat.userMetadata().get("version");
-            int version = 0;
-            if (versionStr != null) {
-                version = Integer.parseInt(versionStr);
+            
+            // 获取基本元数据（使用全小写键名）
+            String fileName = metadata.getOrDefault("filename", fileId.toString());
+            
+            // 获取创建时间
+            Instant createdTime = null;
+            String createdTimeStr = metadata.get("createdtime");
+            if (createdTimeStr != null) {
+                try {
+                    createdTime = Instant.parse(createdTimeStr);
+                } catch (Exception e) {
+                    System.err.println("解析创建时间失败: " + createdTimeStr + ", 错误: " + e.getMessage());
+                }
             }
+            
+            // 如果没有创建时间，使用当前时间作为默认值
+            if (createdTime == null) {
+                createdTime = Instant.now();
+                System.out.println("使用当前时间作为创建时间的默认值");
+            }
+            
+            // 获取版本
+            int version = 1; // 默认版本为1
+            String versionStr = metadata.get("version");
+            if (versionStr != null) {
+                try {
+                    version = Integer.parseInt(versionStr);
+                } catch (NumberFormatException e) {
+                    System.err.println("解析版本号失败: " + versionStr + ", 使用默认值1");
+                }
+            }
+            
+            // 文件类型
+            FileType fileType = getFileTypeFromMimeType(stat.contentType());
 
             ObjectFileInfo fileInfo = ObjectFileInfo.builder(
                             fileId,
@@ -145,8 +214,6 @@ public class MinioStorageRepository implements ObjectStorageRepository {
         return existingFileInfo;
     }
 
-
-
     @Override
     public ObjectFileInfo updateMetadata(UUID fileId, Map<String, String> metadata) throws ObjectStorageException {
         try {
@@ -169,7 +236,7 @@ public class MinioStorageRepository implements ObjectStorageRepository {
                                 existingFile.getUuid(),
                                 existingFile.getName(),
                                 existingFile.getSize(),
-                                existingFile.getType(),
+                                existingFile.getFileType(),
                                 existingFile.getCreatedTime(),
                                 existingFile.getVersion())
                         .withModifiedTime(Instant.now())
@@ -189,7 +256,7 @@ public class MinioStorageRepository implements ObjectStorageRepository {
     // 根据MIME类型获取FileType枚举
     private FileType getFileTypeFromMimeType(String mimeType) {
         for (FileType type : FileType.values()) {
-            if (type.getMimeType().equals(mimeType)) {
+            if (type.getFileType().equals(mimeType)) {
                 return type;
             }
         }

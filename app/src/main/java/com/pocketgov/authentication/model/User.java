@@ -14,6 +14,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+// 添加SimpleXML所需的注解
+import org.simpleframework.xml.Element;
+import org.simpleframework.xml.Root;
+
 /**
  * Represents a user in the system.
  * Contains user profile information and associated credentials for authentication.
@@ -22,36 +26,43 @@ import java.util.UUID;
  * @author Ying Chang
  * @author Zerun Li
  */
+@Root(name = "user")
 public class User implements Serializable {
     /**
      * The unique username for the user. Also stored within the Credentials object.
      * Considered the primary identifier for equality checks.
      */
+    @Element(name = "username")
     private String username;
 
     /**
      * The user's credentials, containing the username and hashed password.
      */
+    @Element(name = "credentials")
     private Credential credentials;
 
     /**
      * User's nickname.
      */
+    @Element(name = "nickname", required = false)
     private String nickname;
 
     /**
      * URL for the user's profile photo.
      */
+    @Element(name = "photoUrl", required = false)
     private String photoUrl;
 
     /**
      * UUID for the user's profile photo.
      */
+    @Element(name = "photoUuid", required = false)
     private UUID photoUuid;
 
     /**
      * The identity of the user (e.g., government employee, citizen).
      */
+    @Element(name = "userIdentity")
     private UserIdentity userIdentity;
 
     /**
@@ -60,6 +71,7 @@ public class User implements Serializable {
      */
     public User() {
         // Used by frameworks or for manual object creation followed by setters.
+        this.userIdentity = UserIdentity.CITIZEN; // 设置默认值
     }
 
     /**
@@ -151,6 +163,15 @@ public class User implements Serializable {
     }
 
     /**
+     * Sets the UUID of the user's photo.
+     *
+     * @param photoUuid The new photo UUID.
+     */
+    public void setPhotoUuid(UUID photoUuid) {
+        this.photoUuid = photoUuid;
+    }
+
+    /**
      * Gets the user's identity.
      *
      * @return The UserIdentity enum value.
@@ -175,7 +196,43 @@ public class User implements Serializable {
         this.credentials = newCredentials;
     }
 
-    // No setUsername method is provided; username is treated as immutable or updated via specific services.
+    /**
+     * Sets the username.
+     * 仅供序列化/反序列化框架使用，外部应用程序不应直接调用此方法。
+     *
+     * @param username The username to set.
+     */
+    public void setUsername(String username) {
+        this.username = username;
+    }
+    
+    /**
+     * Sets the user's credentials.
+     * 仅供序列化/反序列化框架使用，外部应用程序不应直接调用此方法。
+     *
+     * @param credentials The credentials to set.
+     */
+    public void setCredentials(Credential credentials) {
+        this.credentials = credentials;
+    }
+    
+    /**
+     * Sets the user's photo URL.
+     *
+     * @param photoUrl The photo URL to set.
+     */
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
+    }
+    
+    /**
+     * Sets the user's identity.
+     *
+     * @param userIdentity The identity to set.
+     */
+    public void setUserIdentity(UserIdentity userIdentity) {
+        this.userIdentity = userIdentity;
+    }
 
     /**
      * Indicates whether some other object is "equal to" this one.

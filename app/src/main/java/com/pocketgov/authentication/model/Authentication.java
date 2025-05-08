@@ -1,6 +1,7 @@
 package com.pocketgov.authentication.model;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.pocketgov.repository.FileType;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -159,6 +160,74 @@ public class Authentication {
 
     public Optional<String> getLoggedInUserPhotoUrl() {
         return Optional.ofNullable(loggedInUser).map(User::getPhotoUrl);
+    }
+
+    /**
+     * 获取完整的用户列表
+     * 
+     * @return 当前的用户列表
+     */
+    public List<User> getUserList() {
+        return new ArrayList<>(userList); // 返回副本，避免外部修改
+    }
+    
+    /**
+     * 更新用户信息并保存到存储
+     * 
+     * @param user 更新后的用户对象
+     * @return 是否成功更新并保存
+     */
+    public boolean updateUser(User user) {
+        if (user == null || user.getUsername() == null) {
+            return false;
+        }
+        
+        // 找到并替换用户
+        for (int i = 0; i < userList.size(); i++) {
+            if (userList.get(i).getUsername().equals(user.getUsername())) {
+                userList.set(i, user);
+                
+                // 如果当前登录的是这个用户，也更新登录用户对象
+                if (loggedInUser != null && loggedInUser.getUsername().equals(user.getUsername())) {
+                    loggedInUser = user;
+                }
+                
+                // 保存更新后的用户列表
+                return saveUsersToStorage();
+            }
+        }
+        
+        return false; // 未找到用户
+    }
+    
+    /**
+     * 保存当前用户列表到存储系统
+     * 
+     * @return 是否成功保存
+     */
+    public boolean saveUsersToStorage() {
+        StorageRequest<List<User>> writeRequest = new StorageRequest.Builder<List<User>>()
+                .operationType(OperationType.WRITE)
+                .storageType(StorageType.STRUCTURED)
+                .uuid(AUTH_USER_LIST_UUID)
+                .data(userList)
+                .structuredWriteType(FileType.XML)
+                .build();
+                
+        try {
+            StorageResponse<List<User>> response = storageContract.executeRequest(writeRequest);
+            if (response.isSuccess()) {
+                System.out.println("Successfully saved " + this.userList.size() + " users to storage.");
+                return true;
+            } else {
+                System.err.println("Failed to save users to storage: " + response.getMessage());
+                return false;
+            }
+        } catch (Exception e) {
+            System.err.println("Exception occurred while saving users to storage: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
     }
 }
 

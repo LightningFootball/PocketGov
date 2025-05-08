@@ -1,9 +1,39 @@
 package com.pocketgov.storage.model;
 
+import com.pocketgov.repository.FileType;
 import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
 
 import java.lang.reflect.Type;
 import java.util.UUID;
+
+/**
+ * Use case: StorageRequest
+ * // 使用 XML 格式写入结构化数据
+ * StorageRequest<MyData> request = new StorageRequest.Builder<MyData>()
+ *     .operationType(OperationType.WRITE)
+ *     .storageType(StorageType.STRUCTURED)
+ *     .uuid(UUID.randomUUID())
+ *     .data(myData)
+ *     .structuredWriteType(FileType.XML)
+ *     .build();
+ *
+ * // 使用 JSON 格式写入结构化数据
+ * StorageRequest<MyData> request = new StorageRequest.Builder<MyData>()
+ *     .operationType(OperationType.WRITE)
+ *     .storageType(StorageType.STRUCTURED)
+ *     .uuid(UUID.randomUUID())
+ *     .data(myData)
+ *     .structuredWriteType(FileType.JSON)
+ *     .build();
+ *
+ * // 读取结构化数据（自动检测格式）
+ * StorageRequest<MyData> request = new StorageRequest.Builder<MyData>()
+ *     .operationType(OperationType.READ)
+ *     .storageType(StorageType.STRUCTURED)
+ *     .uuid(uuid)
+ *     .classType(MyData.class)
+ *     .build();
+ */
 
 /**
  * Encapsulates storage request details for both structured and unstructured data operations.
@@ -30,6 +60,8 @@ public class StorageRequest<T> {
     private final Type classType;
     // Only for UNSTRUCTURED WRITE
     private final ObjectFileInfo fileInfo;
+    // Only for STRUCTURED WRITE, specify FileType.JSON or FileType.XML
+    private final FileType structuredWriteType;
 
     /**
      * Private constructor used by the Builder to create a StorageRequest instance.
@@ -43,6 +75,7 @@ public class StorageRequest<T> {
         this.data = builder.data;
         this.classType = builder.classType;
         this.fileInfo = builder.fileInfo;
+        this.structuredWriteType = builder.structuredWriteType;
     }
 
     /**
@@ -100,6 +133,16 @@ public class StorageRequest<T> {
         return fileInfo;
     }
 
+    /**
+     * Gets the structured data write format type (JSON or XML).
+     * 
+     * @return The FileType specifying the format to use for structured data write operations,
+     *         or null if not specified (defaults to JSON)
+     */
+    public FileType getStructuredWriteType() {
+        return structuredWriteType;
+    }
+
 
     /**
      * Builder class for creating properly configured StorageRequest instances with validation.
@@ -113,6 +156,7 @@ public class StorageRequest<T> {
         private T data;
         private Type classType;
         private ObjectFileInfo fileInfo;
+        private FileType structuredWriteType;
 
         /**
          * Sets the operation type for this request.
@@ -184,6 +228,18 @@ public class StorageRequest<T> {
         }
 
         /**
+         * Sets the structured data write format type (JSON or XML).
+         * Only used for STRUCTURED WRITE operations.
+         *
+         * @param structuredWriteType The format type to use for writing structured data
+         * @return This builder instance for method chaining
+         */
+        public Builder<T> structuredWriteType(FileType structuredWriteType) {
+            this.structuredWriteType = structuredWriteType;
+            return this;
+        }
+
+        /**
          * Builds and validates a StorageRequest instance based on the current builder state.
          * Performs comprehensive validation to ensure the request is properly configured:
          * - Validates required fields are present
@@ -219,6 +275,11 @@ public class StorageRequest<T> {
                 if (fileInfo != null) {
                     throw new IllegalArgumentException("FileInfo cannot be provided for READ operations.");
                 }
+                
+                // READ operations should not have structuredWriteType
+                if (structuredWriteType != null) {
+                    throw new IllegalArgumentException("StructuredWriteType cannot be provided for READ operations.");
+                }
             }
             
             // Validate WRITE operations
@@ -232,6 +293,18 @@ public class StorageRequest<T> {
                 if (storageType == StorageType.STRUCTURED) {
                     if (fileInfo != null) {
                         throw new IllegalArgumentException("FileInfo cannot be provided for STRUCTURED WRITE operations.");
+                    }
+                    
+                    // Validate structuredWriteType if provided
+                    if (structuredWriteType != null && 
+                        structuredWriteType != FileType.JSON && 
+                        structuredWriteType != FileType.XML) {
+                        throw new IllegalArgumentException("StructuredWriteType must be either FileType.JSON or FileType.XML.");
+                    }
+                } else {
+                    // UNSTRUCTURED WRITE does not use structuredWriteType
+                    if (structuredWriteType != null) {
+                        throw new IllegalArgumentException("StructuredWriteType cannot be provided for UNSTRUCTURED operations.");
                     }
                 }
                 
@@ -256,6 +329,11 @@ public class StorageRequest<T> {
                 // DELETE operations should not have file info
                 if (fileInfo != null) {
                     throw new IllegalArgumentException("FileInfo cannot be provided for DELETE operations.");
+                }
+                
+                // DELETE operations should not have structuredWriteType
+                if (structuredWriteType != null) {
+                    throw new IllegalArgumentException("StructuredWriteType cannot be provided for DELETE operations.");
                 }
             }
 

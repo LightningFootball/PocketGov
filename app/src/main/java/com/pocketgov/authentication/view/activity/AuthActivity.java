@@ -2,7 +2,6 @@ package com.pocketgov.authentication.view.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.StrictMode;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -19,7 +18,7 @@ import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.presenter.AuthPresenter;
 import com.pocketgov.authentication.utils.AuthTestDataUtil;
 import com.pocketgov.storage.presenter.StoragePresenter;
-import com.pocketgov.main.ui.activity.HomeActivity;
+import com.pocketgov.main.view.activity.HomeActivity;
 
 /**
  * LoginActivity handles user interface for authentication.

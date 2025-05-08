@@ -1,6 +1,8 @@
 package com.pocketgov.storage.presenter;
 
+import com.pocketgov.repository.FileType;
 import com.pocketgov.repository.datastructured.common.DataStorageRepository;
+import com.pocketgov.repository.datastructured.file.FileDataStorageRepository;
 import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
 import com.pocketgov.repository.objectstorage.common.ObjectStorageException;
 import com.pocketgov.repository.objectstorage.common.ObjectStorageRepository;
@@ -60,6 +62,7 @@ public class StoragePresenter<T> implements StorageContract<T> {
         T data = request.getData();
         Type classType = request.getClassType();
         ObjectFileInfo requestFileInfo = request.getFileInfo();
+        FileType structuredWriteType = request.getStructuredWriteType();
 
         try {
             switch (storageType) {
@@ -88,8 +91,21 @@ public class StoragePresenter<T> implements StorageContract<T> {
                             if (data == null) {
                                 return StorageResponse.failure("Data must be provided for structured write operations", operationType, uuid);
                             }
-                            dataStorageRepository.write(uuid, data);
-                            return StorageResponse.successWrite("Successfully wrote structured data", uuid);
+                            
+                            // 根据是否指定了结构化数据写入格式来选择使用哪个写入方法
+                            boolean success;
+                            if (dataStorageRepository instanceof FileDataStorageRepository && structuredWriteType != null) {
+                                // 使用指定的文件格式（JSON 或 XML）
+                                FileDataStorageRepository fileRepo = (FileDataStorageRepository) dataStorageRepository;
+                                success = fileRepo.write(uuid, data, structuredWriteType);
+                            } else {
+                                // 使用默认格式（JSON）
+                                success = dataStorageRepository.write(uuid, data);
+                            }
+                            
+                            return success ?
+                                    StorageResponse.successWrite("Successfully wrote structured data", uuid) :
+                                    StorageResponse.failure("Failed to write structured data for UUID: " + uuid, operationType, uuid);
 
                         case DELETE:
                             if (uuid == null) {
