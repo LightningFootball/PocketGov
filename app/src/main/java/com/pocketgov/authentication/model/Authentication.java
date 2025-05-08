@@ -1,6 +1,7 @@
 package com.pocketgov.authentication.model;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.pocketgov.repository.FileType;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -210,6 +211,7 @@ public class Authentication {
                 .storageType(StorageType.STRUCTURED)
                 .uuid(AUTH_USER_LIST_UUID)
                 .data(userList)
+                .structuredWriteType(FileType.XML)
                 .build();
                 
         try {
