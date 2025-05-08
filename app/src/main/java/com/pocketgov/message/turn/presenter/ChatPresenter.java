@@ -6,6 +6,7 @@ import com.pocketgov.message.turn.ChatContract;
 import com.pocketgov.message.turn.callback.ChatListCallback;
 import com.pocketgov.message.turn.callback.MessageCallback;
 import com.pocketgov.message.turn.callback.MessageListCallback;
+import com.pocketgov.message.turn.manager.IUnreadMessageManager;
 import com.pocketgov.message.turn.manager.UnreadMessageManager;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
@@ -31,7 +32,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     private final IUserRepository userRepository;
     private final String loginUserId;
     private ChatContract.MessageView view;
-    private UnreadMessageManager unreadMessageManager;
+    private IUnreadMessageManager unreadMessageManager;
     private boolean isListening = false;
 
     /**
@@ -45,6 +46,29 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         this.repository = new MessageRepository(loginUserId);
         this.userRepository = new UserRepository(authentication) ;
         this.unreadMessageManager = new UnreadMessageManager(null);
+        this.view = view;
+
+    }
+    public ChatPresenter(IUserRepository userRepository, IMessageRepository messageRepository, ChatContract.MessageView view, String loginUserId) {
+        this.loginUserId = loginUserId;
+        this.repository = new MessageRepository(loginUserId);
+        this.userRepository = userRepository ;
+        this.unreadMessageManager = new UnreadMessageManager(null);
+        this.view = view;
+
+    }
+
+    /**
+     * Constructor for ChatPresenter.
+     * Initializes the repository and view.
+     *
+     * @author Zhongwei Zhang
+     */
+    public ChatPresenter(IUserRepository userRepository, IMessageRepository messageRepository, ChatContract.MessageView view, String loginUserId, IUnreadMessageManager unreadMessageManager) {
+        this.loginUserId = loginUserId;
+        this.repository = messageRepository;
+        this.userRepository = userRepository ;
+        this.unreadMessageManager = unreadMessageManager;
         this.view = view;
 
     }
@@ -92,7 +116,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
             @Override
             public void onChatListReceived(List<Chat> chatList) {
                 view.showChatList(chatList);
-                unreadMessageManager = new UnreadMessageManager(chatList);
+                unreadMessageManager.initializeUnreadCount(chatList);
             }
 
 
@@ -115,6 +139,10 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      */
     @Override
     public void sendMessage(MessageRequest message) {
+        if (message.getReceiverId() == null || message.getReceiverId().isEmpty()) {
+            view.showError("Receiver ID is empty");
+            return;
+        }
         if (!userRepository.doesUserExist(message.getReceiverId())) {
             view.showError("User does not exist");
             return;
@@ -123,6 +151,9 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         MessageDTO messageDTO = new MessageDTO();
         messageDTO.setSenderId(loginUserId);
         messageDTO.setChatIds(message.getChatIds());
+        messageDTO.setReceiverId(message.getReceiverId());
+        messageDTO.setContent(message.getContent());
+
         view.showLoading();
         if(repository.sendMessage(messageDTO)) {
             view.hideLoading();
