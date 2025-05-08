@@ -22,7 +22,7 @@ public interface DataStorageRepository {
      * @param type 数据记录的类型
      * @return 包含查询结果的Optional对象
      */
-    <T> T read(UUID uuid, Type type);
+    <T> T read(UUID uuid, java.lang.reflect.Type type);
 
     /**
      * 删除数据记录

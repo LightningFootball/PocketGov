@@ -5,19 +5,37 @@ import com.pocketgov.authentication.utils.PasswordUtil;
 import java.io.Serializable;
 import java.util.Objects;
 
+// 添加SimpleXML所需的注解
+import org.simpleframework.xml.Element;
+import org.simpleframework.xml.Root;
+
 /**
  * Represents user credential (username and hashed password).
  * This class is immutable. Use the static factory method to create instances.
  *
  * @author Zerun Li
  */
-public final class Credential implements Serializable {
+@Root(name = "credential")
+public class Credential implements Serializable {
 
-    // Fields are final for immutability
-    private final String username;
+    // Fields are no longer final to support SimpleXML serialization
+    @Element(name = "username", required = true)
+    private String username;
+    
     // Stores the HASHED password
-    private final String hashedPassword;
+    @Element(name = "hashedPassword", required = true)
+    private String hashedPassword;
 
+    /**
+     * 空构造函数，供SimpleXML使用
+     * 注意：不要直接使用此构造函数！请使用createWithPlainTextPassword方法
+     */
+    public Credential() {
+        // 仅供SimpleXML使用
+        this.username = "";
+        this.hashedPassword = "";
+    }
+    
     // Private constructor taking the final state (hashed password)
     private Credential(String username, String hashedPassword) {
         this.username = Objects.requireNonNull(username, "Username cannot be null");
@@ -58,11 +76,29 @@ public final class Credential implements Serializable {
         return username;
     }
 
-    // Optional: Getter for the hash (use with caution, maybe not needed publicly)
-    // public String getHashedPassword() {
-    //     return hashedPassword;
-    // }
-
+    /**
+     * 获取哈希密码
+     * @return 哈希密码
+     */
+    public String getHashedPassword() {
+        return hashedPassword;
+    }
+    
+    /**
+     * 设置用户名 - 仅供SimpleXML使用
+     * @param username 用户名
+     */
+    public void setUsername(String username) {
+        this.username = username;
+    }
+    
+    /**
+     * 设置哈希密码 - 仅供SimpleXML使用
+     * @param hashedPassword 哈希密码
+     */
+    public void setHashedPassword(String hashedPassword) {
+        this.hashedPassword = hashedPassword;
+    }
 
     // --- Functionality ---
 

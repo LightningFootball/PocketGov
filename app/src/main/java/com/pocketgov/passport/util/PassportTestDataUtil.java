@@ -2,6 +2,7 @@ package com.pocketgov.passport.util;
 
 import com.google.gson.reflect.TypeToken;
 import com.pocketgov.passport.model.PassportInfo;
+import com.pocketgov.repository.FileType;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -91,6 +92,7 @@ public class PassportTestDataUtil {
                 .storageType(StorageType.STRUCTURED)
                 .uuid(PASSPORT_LIST_UUID)
                 .data(samplePassports)
+                .structuredWriteType(FileType.JSON)
                 .build();
 
         try {

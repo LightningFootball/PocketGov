@@ -42,13 +42,13 @@ public enum FileType {
     MKV("video/x-matroska");
 
 
-    private final String mimeType;
+    private final String fileType;
 
-    FileType(String mimeType) {
-        this.mimeType = mimeType;
+    FileType(String fileType) {
+        this.fileType = fileType;
     }
 
-    public String getMimeType() {
-        return mimeType;
+    public String getFileType() {
+        return fileType;
     }
 }
