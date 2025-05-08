@@ -4,7 +4,6 @@ import com.pocketgov.search.model.exp.*;
 import com.pocketgov.search.util.ValidDictionary;
 
 import java.util.List;
-import java.util.Scanner;
 
 /**
  * A recursive descent parser for structured search expressions.
@@ -81,7 +80,7 @@ public class Parser {
     /**
      * Constructs a parser instance from a tokenizer and field dictionary.
      *
-     * @param tokenizer the tokenizer that provides the list of {@link Token}s
+     * @param tokenizer  the tokenizer that provides the list of {@link Token}s
      * @param dictionary the dictionary used for validating and correcting fields
      */
     public Parser(Tokenizer tokenizer, ValidDictionary dictionary) {
@@ -97,7 +96,7 @@ public class Parser {
      * <pre>
      *     exp   ::= term | term&exp | term|exp
      * </pre>
-     *
+     * <p>
      * This method builds a recursive {@link Exp} tree representing the logical structure of the query.
      * It also captures sorting directives like {@code #asc+expiryDate} or {@code #desc+score}.
      *
@@ -121,7 +120,10 @@ public class Parser {
                 sortDirection = currentToken.getType() == Token.Type.SORT_ASC ? "asc" : "desc";
                 pos++;
             } else {
-                if (currentToken.getType() == Token.Type.KEYWORD)
+                if (currentToken.getType() == Token.Type.KEYWORD || currentToken.getType() == Token.Type.TIME || currentToken.getType() == Token.Type.TAG) {
+                    Exp rightExp = parseExp(); // <exp> -> <term> & <exp>
+                    return new AndExp(leftTerm, rightExp);
+                } else
                     throw new IllegalProductionException("Unexpected token after expression: " + currentToken.getValue());
             }
         }
