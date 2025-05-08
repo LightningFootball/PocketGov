@@ -59,7 +59,7 @@ public class ObjectFileInfo {
         return size;
     }
 
-    public FileType getType() {
+    public FileType getFileType() {
         return type;
     }
 

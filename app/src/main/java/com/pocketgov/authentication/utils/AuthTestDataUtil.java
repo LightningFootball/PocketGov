@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.pocketgov.authentication.model.Credential;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.model.UserIdentity;
+import com.pocketgov.repository.FileType;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -94,8 +95,7 @@ public class AuthTestDataUtil {
                 .storageType(StorageType.STRUCTURED)
                 .uuid(AUTH_USER_LIST_UUID)
                 .data(userList)
-                // classType is generally not needed for WRITE with Gson, but doesn't hurt
-                // .classType(AUTH_USER_LIST_TYPE)
+                .structuredWriteType(FileType.XML)
                 .build();
 
         try {

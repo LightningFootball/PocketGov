@@ -148,7 +148,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
                             fileInfo.getUuid(),
                             fileInfo.getName(),
                             targetFile.length(),
-                            fileInfo.getType(),
+                            fileInfo.getFileType(),
                             fileInfo.getCreatedTime(),
                             fileInfo.getVersion() + 1
                     )
@@ -180,7 +180,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
                 existingInfo.getUuid(),
                 existingInfo.getName(),
                 existingInfo.getSize(),
-                existingInfo.getType(),
+                existingInfo.getFileType(),
                 existingInfo.getCreatedTime(),
                 existingInfo.getVersion()
         );
@@ -231,7 +231,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
             json.put("id", fileInfo.getUuid().toString());
             json.put("name", fileInfo.getName());
             json.put("size", fileInfo.getSize());
-            json.put("type", fileInfo.getType().name());
+            json.put("type", fileInfo.getFileType().name());
             json.put("createdTime", fileInfo.getCreatedTime().toString());
             json.put("version", fileInfo.getVersion());
 

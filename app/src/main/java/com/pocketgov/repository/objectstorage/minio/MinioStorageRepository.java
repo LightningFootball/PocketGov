@@ -52,13 +52,27 @@ public class MinioStorageRepository implements ObjectStorageRepository {
                     .bucket(bucket)
                     .object(fileInfo.getUuid().toString())
                     .stream(content, fileInfo.getSize(), partSize)
-                    .contentType(fileInfo.getType().getMimeType())
+                    .contentType(fileInfo.getFileType().getFileType())
                     .userMetadata(userMetadata)
                     .build());
 
             return fileInfo;
+        } catch (io.minio.errors.ErrorResponseException e) {
+            throw new ObjectStorageException("MinIO服务器返回错误响应: " + e.errorResponse().message(), e);
+        } catch (io.minio.errors.InsufficientDataException e) {
+            throw new ObjectStorageException("从MinIO服务器读取的数据不足，可能是网络中断", e);
+        } catch (io.minio.errors.InternalException e) {
+            throw new ObjectStorageException("MinIO客户端内部错误: " + e.getMessage(), e);
+        } catch (io.minio.errors.InvalidResponseException e) {
+            throw new ObjectStorageException("MinIO服务器返回非预期响应: " + e.getMessage(), e);
+        } catch (io.minio.errors.ServerException e) {
+            throw new ObjectStorageException("MinIO服务器错误: " + e.getMessage(), e);
+        } catch (io.minio.errors.XmlParserException e) {
+            throw new ObjectStorageException("解析MinIO XML响应失败: " + e.getMessage(), e);
+        } catch (java.io.IOException e) {
+            throw new ObjectStorageException("读写文件流时发生IO异常: " + e.getMessage(), e);
         } catch (Exception e) {
-            throw new ObjectStorageException("保存文件到MinIO失败", e);
+            throw new ObjectStorageException("保存文件到MinIO失败: " + e.getMessage(), e);
         }
     }
 
@@ -69,8 +83,28 @@ public class MinioStorageRepository implements ObjectStorageRepository {
                     .bucket(bucket)
                     .object(fileId.toString())
                     .build());
+        } catch (io.minio.errors.ErrorResponseException e) {
+            if (e.errorResponse().code().equals("NoSuchKey")) {
+                throw new ObjectStorageException("文件不存在，ID: " + fileId, e);
+            } else if (e.errorResponse().code().equals("NoSuchBucket")) {
+                throw new ObjectStorageException("存储桶不存在: " + bucket, e);
+            } else {
+                throw new ObjectStorageException("MinIO服务器错误: " + e.errorResponse().message(), e);
+            }
+        } catch (io.minio.errors.InsufficientDataException e) {
+            throw new ObjectStorageException("从MinIO服务器读取的数据不足，可能是网络中断", e);
+        } catch (io.minio.errors.InternalException e) {
+            throw new ObjectStorageException("MinIO客户端内部错误: " + e.getMessage(), e);
+        } catch (io.minio.errors.InvalidResponseException e) {
+            throw new ObjectStorageException("MinIO服务器返回非预期响应: " + e.getMessage(), e);
+        } catch (io.minio.errors.ServerException e) {
+            throw new ObjectStorageException("MinIO服务器错误: " + e.getMessage(), e);
+        } catch (io.minio.errors.XmlParserException e) {
+            throw new ObjectStorageException("解析MinIO XML响应失败: " + e.getMessage(), e);
+        } catch (java.io.IOException e) {
+            throw new ObjectStorageException("读取文件流时发生IO异常: " + e.getMessage(), e);
         } catch (Exception e) {
-            throw new ObjectStorageException("从MinIO加载文件失败", e);
+            throw new ObjectStorageException("从MinIO加载文件失败: " + e.getMessage(), e);
         }
     }
 
@@ -202,7 +236,7 @@ public class MinioStorageRepository implements ObjectStorageRepository {
                                 existingFile.getUuid(),
                                 existingFile.getName(),
                                 existingFile.getSize(),
-                                existingFile.getType(),
+                                existingFile.getFileType(),
                                 existingFile.getCreatedTime(),
                                 existingFile.getVersion())
                         .withModifiedTime(Instant.now())
@@ -222,7 +256,7 @@ public class MinioStorageRepository implements ObjectStorageRepository {
     // 根据MIME类型获取FileType枚举
     private FileType getFileTypeFromMimeType(String mimeType) {
         for (FileType type : FileType.values()) {
-            if (type.getMimeType().equals(mimeType)) {
+            if (type.getFileType().equals(mimeType)) {
                 return type;
             }
         }
