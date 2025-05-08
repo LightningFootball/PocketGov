@@ -13,6 +13,18 @@
         android:scaleType="fitCenter"
         android:contentDescription="Full Image"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/btn_upload_photo"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <Button
+        android:id="@+id/btn_upload_photo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="上传新头像"
+        android:textColor="@android:color/white"
+        android:backgroundTint="@color/background"
+        android:padding="16dp"
         app:layout_constraintBottom_toTopOf="@+id/btn_save_image"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -21,7 +33,7 @@
         android:id="@+id/btn_save_image"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Save Image"
+        android:text="保存到相册"
         android:textColor="@android:color/white"
         android:backgroundTint="@color/background"
         android:padding="16dp"

@@ -151,6 +151,15 @@ public class User implements Serializable {
     }
 
     /**
+     * Sets the UUID of the user's photo.
+     *
+     * @param photoUuid The new photo UUID.
+     */
+    public void setPhotoUuid(UUID photoUuid) {
+        this.photoUuid = photoUuid;
+    }
+
+    /**
      * Gets the user's identity.
      *
      * @return The UserIdentity enum value.

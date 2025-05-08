@@ -327,7 +327,7 @@ public class StorageResponse<T> {
                 .data(null)
                 .operationType(OperationType.WRITE)
                 .uuid(uuid)
-                .fileInfo(fileInfo)
+                //.fileInfo(fileInfo)
                 .build();
     }
 

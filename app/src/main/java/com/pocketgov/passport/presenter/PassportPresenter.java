@@ -197,6 +197,26 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
+    // 新增：分页窗口加载方法
+    @Override
+    public List<PassportInfo> getPassportsByPageWindow(int currentPage, int pageSize, int windowSize) {
+        // 确保缓存有数据
+        if (cachedPassports == null) {
+            cachedPassports = getAllPassports();
+        }
+        if (cachedPassports == null || cachedPassports.isEmpty()) {
+            return Collections.emptyList();
+        }
+        int total = cachedPassports.size();
+        int totalPages = (int) Math.ceil((double) total / pageSize);
+        // 计算窗口范围
+        int startPage = Math.max(0, currentPage - windowSize);
+        int endPage = Math.min(totalPages - 1, currentPage + windowSize);
+        int fromIndex = startPage * pageSize;
+        int toIndex = Math.min((endPage + 1) * pageSize, total);
+        if (fromIndex >= toIndex) return Collections.emptyList();
+        return new ArrayList<>(cachedPassports.subList(fromIndex, toIndex));
+    }
 
     // ------- View Control --------
     @Override
