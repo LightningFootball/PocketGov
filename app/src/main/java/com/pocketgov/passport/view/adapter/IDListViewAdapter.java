@@ -62,7 +62,7 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
     @Override
     public IDListViewAdapter.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.id_grid_item, parent, false);
+                .inflate(R.layout.item_grid_id, parent, false);
         return new ViewHolder(view);
     }
 
