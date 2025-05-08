@@ -80,7 +80,7 @@ public class SearchEngineImpl<T> implements SearchEngine<T> {
         if(tokenizer.getTokens().isEmpty()){
             return List.of();
         }
-        Parser parser = new Parser(tokenizer, dict);
+        Parser parser = new Parser(tokenizer.getTokens(), dict);
         Exp exp = parser.parseExp();
 
         Stream<T> stream = list.stream().filter(item -> exp.evaluate(item, accessor));

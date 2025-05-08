@@ -3,6 +3,7 @@ package com.pocketgov.search.model.parser;
 import com.pocketgov.search.model.exp.*;
 import com.pocketgov.search.util.ValidDictionary;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -80,11 +81,11 @@ public class Parser {
     /**
      * Constructs a parser instance from a tokenizer and field dictionary.
      *
-     * @param tokenizer  the tokenizer that provides the list of {@link Token}s
+     * @param tokens     the list of {@link Token}s
      * @param dictionary the dictionary used for validating and correcting fields
      */
-    public Parser(Tokenizer tokenizer, ValidDictionary dictionary) {
-        this.tokens = tokenizer.getTokens();
+    public Parser(List<Token> tokens, ValidDictionary dictionary) {
+        this.tokens = tokens;
         this.dictionary = dictionary;
         sortField = "";
         sortDirection = "";
@@ -152,26 +153,38 @@ public class Parser {
 
         Token.Type curType = currentToken.getType();
         if (curType == Token.Type.KEYWORD || curType == Token.Type.TAG || curType == Token.Type.TIME) {
+            // Handle KEYWORD, TAG, TIME
             currentToken = peek();
             pos++;
             return new ValueExp((currentToken));
         } else if (currentToken.getType() == Token.Type.LPAREN) {
+            // Handle nested parentheses
             pos++;// consume '('
-            Exp exp = parseExp();
-            currentToken = peek();
-            if (currentToken != null && currentToken.getType() == Token.Type.RPAREN) {
-                pos++; // consume ')'
-                return (exp);
-            } else {
-                throw new IllegalProductionException("Missing closing bracket");
+            List<Token> groupTokens = new ArrayList<>();
+            int pick = 1;
+            while (pick > 0) {
+                currentToken = peek();
+                if (currentToken == null)
+                    throw new IllegalProductionException("Unmatched parentheses: check '(' and ')'");
+                groupTokens.add(currentToken);
+                pos++;
+                if (currentToken.getType() == Token.Type.LPAREN) {
+                    pick++;
+                } else if (currentToken.getType() == Token.Type.RPAREN) {
+                    pick--;
+                }
             }
+            groupTokens.remove(groupTokens.size() - 1);
+            Parser groupParser = new Parser(groupTokens, this.dictionary);
+            return groupParser.parseExp();
         } else if (currentToken.getType() == Token.Type.SORT_ASC || currentToken.getType() == Token.Type.SORT_DESC) {
+            // Handle SORT_ASC / SORT_DESC
             sortField = currentToken.getValue();
             sortDirection = currentToken.getType() == Token.Type.SORT_ASC ? "asc" : "desc";
             pos++;
             return parseTerm();
         } else {
-            throw new IllegalProductionException("Expected an integer or '('");
+            throw new IllegalProductionException("Expected a term but found: " + currentToken.getValue());
         }
 
     }
