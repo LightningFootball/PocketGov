@@ -9,15 +9,16 @@ import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
-import org.junit.Before;
-import org.junit.Test;
-
-import static org.junit.Assert.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Unit tests for {@link SearchEngineImpl}.
+ *
+ * @author Jinrui Liu
+ */
 public class SearchEngineTest {
 
     private SearchEngine<PassportInfo> searchEngine;

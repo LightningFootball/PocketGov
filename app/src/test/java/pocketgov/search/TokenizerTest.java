@@ -4,6 +4,7 @@ import com.pocketgov.search.model.parser.*;
 import com.pocketgov.search.util.ValidDictionary;
 
 import org.junit.Test;
+
 import static org.junit.Assert.*;
 
 import java.util.List;
@@ -11,12 +12,14 @@ import java.util.Set;
 
 /**
  * Unit tests for {@link Tokenizer}.
+ *
+ * @author Jinrui Liu
  */
 public class TokenizerTest {
     private final ValidDictionary dict = new ValidDictionary(
             Set.of("firstName", "lastName", "expiryDate"),
             Set.of("expired", "unexpired"),
-            Set.of("noah", "smith", "china", "passport")
+            Set.of("noah", "smith", "china", "alice", "passport")
     );
 
     @Test
@@ -38,19 +41,53 @@ public class TokenizerTest {
     }
 
     @Test
-    public void testAndOrOperators() {
-        Tokenizer tokenizer = new Tokenizer("noah and #expired or china", dict);
-        List<Token> tokens = tokenizer.getTokens();
+    public void testLogicalWordsAndOr() {
+        Tokenizer tok = new Tokenizer("noah and china or smith", dict);
+        List<Token> tokens = tok.getTokens();
         assertEquals(5, tokens.size());
         assertEquals(Token.Type.KEYWORD, tokens.get(0).getType());
         assertEquals(Token.Type.AND, tokens.get(1).getType());
-        assertEquals(Token.Type.TAG, tokens.get(2).getType());
+        assertEquals(Token.Type.KEYWORD, tokens.get(2).getType());
         assertEquals(Token.Type.OR, tokens.get(3).getType());
         assertEquals(Token.Type.KEYWORD, tokens.get(4).getType());
+        assertTrue(tok.getErrors().isEmpty());
+    }
+
+
+    @Test
+    public void testSortAscNoField() {
+        Tokenizer tok = new Tokenizer("#asc", dict);
+        List<Token> tokens = tok.getTokens();
+        assertEquals(1, tokens.size());
+        assertEquals(Token.Type.SORT_ASC, tokens.get(0).getType());
+        assertEquals("", tokens.get(0).getValue());
+        assertTrue(tok.getErrors().isEmpty());
     }
 
     @Test
-    public  void testParenthesesAndPrecedence() {
+    public void testSortDescEmptyField() {
+        Tokenizer tok = new Tokenizer("#desc+", dict);
+        List<Token> tokens = tok.getTokens();
+        assertEquals(1, tokens.size());
+        assertEquals(Token.Type.SORT_DESC, tokens.get(0).getType());
+        assertEquals("", tokens.get(0).getValue());
+        assertTrue(tok.getErrors().isEmpty());
+    }
+
+
+    @Test
+    public void testSortAscMissingPlus() {
+        Tokenizer tok = new Tokenizer("#ascfirstName", dict);
+        List<Token> tokens = tok.getTokens();
+        assertEquals(1, tokens.size());
+        assertEquals(Token.Type.SORT_ASC, tokens.get(0).getType());
+        assertEquals("firstName", tokens.get(0).getValue());
+        assertTrue(tok.getErrors().stream()
+                .anyMatch(e -> e.contains("Need + after tag")));
+    }
+
+    @Test
+    public void testParenthesesAndPrecedence() {
         Tokenizer tokenizer = new Tokenizer("(noah & #expired) | china", dict);
         List<Token> tokens = tokenizer.getTokens();
         assertEquals(7, tokens.size());
@@ -61,6 +98,59 @@ public class TokenizerTest {
         assertEquals(Token.Type.RPAREN, tokens.get(4).getType());
         assertEquals(Token.Type.OR, tokens.get(5).getType());
         assertEquals(Token.Type.KEYWORD, tokens.get(6).getType());
+    }
+
+    @Test
+    public void testSortFuzzyCorrection() {
+        Tokenizer tok = new Tokenizer("#desc+fristName", dict);
+        List<Token> tokens = tok.getTokens();
+        assertEquals(1, tokens.size());
+        assertEquals(Token.Type.SORT_DESC, tokens.get(0).getType());
+        assertEquals("firstName", tokens.get(0).getValue());
+        assertTrue(tok.getErrors().stream()
+                .anyMatch(e -> e.contains("Field name corrected from 'fristname' to 'firstName'")));
+    }
+
+    @Test
+    public void testTimeNoField() {
+        Tokenizer tok = new Tokenizer("@2022-11", dict);
+        List<Token> tokens = tok.getTokens();
+        assertEquals(1, tokens.size());
+        assertEquals(Token.Type.TIME, tokens.get(0).getType());
+        assertEquals("2022-11", tokens.get(0).getValue());
+        assertNull(tokens.get(0).getField());
+        assertTrue(tok.getErrors().isEmpty());
+    }
+
+    @Test
+    public void testInvalidDateTooManyParts() {
+        Tokenizer tok = new Tokenizer("@2022-01-01-02+expiryDate", dict);
+        assertFalse(tok.getErrors().isEmpty());
+        assertTrue(tok.getErrors().stream()
+                .anyMatch(e -> e.contains("Invalid date format")));
+    }
+
+    @Test
+    public void testInvalidYearFormat() {
+        Tokenizer tok = new Tokenizer("@22-11+expiryDate", dict);
+        assertTrue(tok.getErrors().stream()
+                .anyMatch(e -> e.contains("Invalid year format")));
+    }
+
+    @Test
+    public void testMonthOutOfRange() {
+        Tokenizer tok = new Tokenizer("@2022-13+expiryDate", dict);
+        assertTrue(tok.getErrors().stream()
+                .anyMatch(e -> e.contains("Month out of range")));
+    }
+
+    @Test
+    public void testDayOutOfRange() {
+        Tokenizer tok = new Tokenizer("@2022-12-32+expiryDate", dict);
+        List<Token> tokens = tok.getTokens();
+        assertEquals("2022-12", tokens.get(0).getValue());
+        assertTrue(tok.getErrors().stream()
+                .anyMatch(e -> e.contains("Day out of range")));
     }
 
     @Test
