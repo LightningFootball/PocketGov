@@ -286,4 +286,27 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAiAssistant"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/ai_assistant_fab_text"
+        app:backgroundTint="@color/button_default_color"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:fabSize="normal" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/ai_assistant_fab_text"
+        android:textColor="@android:color/white"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        app:layout_constraintBottom_toBottomOf="@id/fabAiAssistant"
+        app:layout_constraintEnd_toEndOf="@id/fabAiAssistant"
+        app:layout_constraintStart_toStartOf="@id/fabAiAssistant"
+        app:layout_constraintTop_toTopOf="@id/fabAiAssistant" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

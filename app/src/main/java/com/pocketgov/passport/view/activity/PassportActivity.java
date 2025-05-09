@@ -26,8 +26,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.gson.Gson;
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
+import com.pocketgov.aiassitant.view.activity.AiAssistantActivity;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.passport.PassportContract;
 import com.pocketgov.passport.model.PassportInfo;
@@ -207,6 +210,10 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
                 Log.e("PassportActivity", "Details button clicked for invalid index: " + actualDataIndex + " (flat position: " + position + ")");
             }
         });
+
+        // 设置AI助手悬浮按钮点击事件
+        FloatingActionButton fabAiAssistant = findViewById(R.id.fabAiAssistant);
+        fabAiAssistant.setOnClickListener(v -> openAiAssistant());
     }
     
     // 初始化筛选控件
@@ -756,5 +763,22 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         int month = 1 + random.nextInt(12);
         int day = 1 + random.nextInt(28); // 简化处理
         return LocalDate.of(year, month, day);
+    }
+
+    /**
+     * 打开AI助手并传递护照数据
+     */
+    private void openAiAssistant() {
+        try {
+            // 创建Intent并传递护照数据标识符
+            Intent intent = new Intent(this, AiAssistantActivity.class);
+            intent.putExtra("extra_context_json", "user_passport_collection");
+            
+            // 启动AI助手Activity
+            startActivity(intent);
+        } catch (Exception e) {
+            Log.e("PassportActivity", "打开AI助手时出错", e);
+            Toast.makeText(this, "无法打开AI助手: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 }
