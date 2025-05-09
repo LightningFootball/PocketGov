@@ -5,6 +5,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -73,8 +74,8 @@ public class RelayClient implements IRelayClient {
             updates.put("/user_chats/" + message.getReceiverId()  + "/" + messageDTO.getChatIds() + "/lastMessageTimestamp", System.currentTimeMillis());
             updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageContent", messageDTO.getContent());
             updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageSenderId", messageDTO.getSenderId());
-//            updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/unreadcount",
-//                    ServerValue.increment((long) 1));
+            updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/unreadcount",
+                    ServerValue.increment( 1));
 
             // 更新 Firebase 数据库
             // Update the Firebase database
@@ -115,77 +116,58 @@ public class RelayClient implements IRelayClient {
      */
     @Override
     public void getMessagesByChatId(String chatId, MessageListCallback callback) {
-        // 获取聊天室下的所有messageID
-        // Get all message IDs under the chat room
-        databaseReference.child("chats").child(chatId).addListenerForSingleValueEvent(
-                new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot chatSnapshot) {
-                        // 存储messageID的临时集合
-                        // Temporary collection to store message IDs
-                        List<String> messageIds = new ArrayList<>();
 
-                        // 遍历聊天节点下的所有messageID键
-                        // Iterate through all message ID keys under the chat node
-                        for (DataSnapshot msgIdSnapshot : chatSnapshot.getChildren()) {
-                            messageIds.add(msgIdSnapshot.getKey());
+        databaseReference.child("chats").child(chatId).get()
+                .addOnCompleteListener(chatTask -> {
+                    if (!chatTask.isSuccessful()) {
+                        callback.onError(chatTask.getException().getMessage());
+                        return;
+                    }
+
+                    DataSnapshot chatSnapshot = chatTask.getResult();
+                    List<String> messageIds = new ArrayList<>();
+                    for (DataSnapshot msgIdSnapshot : chatSnapshot.getChildren()) {
+                        messageIds.add(msgIdSnapshot.getKey());
+                    }
+
+                    if (messageIds.isEmpty()) {
+                        callback.onMessageListReceived(new ArrayList<>());
+                        return;
+                    }
+
+
+                    List<Task<DataSnapshot>> messageTasks = new ArrayList<>();
+                    for (String messageId : messageIds) {
+                        Task<DataSnapshot> task = databaseReference.child("messages").child(messageId).get();
+                        messageTasks.add(task);
+                    }
+
+
+                    Tasks.whenAll(messageTasks).addOnCompleteListener(allMessagesTask -> {
+
+                        for (Task<DataSnapshot> task : messageTasks) {
+                            if (!task.isSuccessful()) {
+                                callback.onError(task.getException().getMessage());
+                                return;
+                            }
                         }
 
-                        // 如果没有消息直接返回空列表
-                        // If there are no messages, return an empty list
-                        if (messageIds.isEmpty()) {
-                            callback.onMessageListReceived(new ArrayList<>());
 
-                        }
-
-                        // 根据messageID集合获取完整消息内容
-                        // Get the complete message content based on the message ID collection
                         List<Message> messages = new ArrayList<>();
-                        AtomicInteger counter = new AtomicInteger(messageIds.size());
-                        Object lock = new Object();
-
-                        for (String messageId : messageIds) {
-                            databaseReference.child("messages").child(messageId)
-                                    .addListenerForSingleValueEvent(new ValueEventListener() {
-                                        @Override
-                                        public void onDataChange(@NonNull DataSnapshot messageSnapshot) {
-                                            Message message = messageSnapshot.getValue(Message.class);
-                                            if (message != null) {
-                                                // 保证线程安全地添加消息
-                                                // Ensure thread-safe addition of messages
-                                                synchronized (lock) {
-                                                    message.setMessageId(messageId);
-                                                    messages.add(message);
-                                                }
-                                            }
-
-                                            // 当所有请求都完成时
-                                            // When all requests are completed
-                                            if (counter.decrementAndGet() == 0) {
-                                                // 按时间排序（假设消息类有时间字段）
-                                                // Sort by time (assuming the message class has a time field)
-                                                Collections.sort(messages, (m1, m2) ->
-                                                        Long.compare(m1.getTimestamp(), m2.getTimestamp()));
-                                                callback.onMessageListReceived(messages);
-                                            }
-                                        }
-
-                                        @Override
-                                        public void onCancelled(@NonNull DatabaseError error) {
-                                            // 任意一个请求失败立即终止
-                                            // Terminate immediately if any request fails
-                                            callback.onError(error.toString());
-                                        }
-                                    });
+                        for (Task<DataSnapshot> task : messageTasks) {
+                            DataSnapshot snapshot = task.getResult();
+                            Message message = snapshot.getValue(Message.class);
+                            if (message != null) {
+                                message.setMessageId(snapshot.getKey());
+                                messages.add(message);
+                            }
                         }
-                    }
 
 
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        callback.onError(error.toString());
-                    }
+                        Collections.sort(messages, (m1, m2) ->
+                                Long.compare(m1.getTimestamp(), m2.getTimestamp()));
+                        callback.onMessageListReceived(messages);
+                    });
                 });
     }
     /**
@@ -193,21 +175,17 @@ public class RelayClient implements IRelayClient {
      *
      * @author Zhongwei Zhang
      */
-
     @Override
     public void getChatsByUserId(String userId, ChatListCallback callback) {
-        databaseReference.child("user_chats").child(IdEncodeAndDecode.encode(userId)).addListenerForSingleValueEvent(
-                new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+        databaseReference.child("user_chats").child(IdEncodeAndDecode.encode(userId)).get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful() && task.getResult() != null) {
                         List<Chat> chatList = new ArrayList<>();
-                        for (DataSnapshot chatSnapshot : snapshot.getChildren()) {
-                            // 验证规则
-                            // Validation rules
+                        for (DataSnapshot chatSnapshot : task.getResult().getChildren()) {
                             if (chatSnapshot.hasChild("lastMessageTimestamp") &&
-                                chatSnapshot.hasChild("lastMessageContent") &&
-                                chatSnapshot.hasChild("lastMessageSenderId") &&
-                                chatSnapshot.hasChild("unreadcount")) {
+                                    chatSnapshot.hasChild("lastMessageContent") &&
+                                    chatSnapshot.hasChild("lastMessageSenderId") &&
+                                    chatSnapshot.hasChild("unreadcount")) {
 
                                 Chat chat = chatSnapshot.getValue(Chat.class);
                                 if (chat != null) {
@@ -215,14 +193,10 @@ public class RelayClient implements IRelayClient {
                                 }
                             }
                         }
-
                         chatList.sort((c1, c2) -> Long.compare(c2.getLastMessageTimestamp(), c1.getLastMessageTimestamp()));
                         callback.onChatListReceived(chatList);
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        callback.onError(error.toString());
+                    } else {
+                        callback.onError(task.getException() != null ? task.getException().toString() : "Unknown error");
                     }
                 });
     }
