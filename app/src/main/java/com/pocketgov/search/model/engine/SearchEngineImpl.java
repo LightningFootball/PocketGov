@@ -33,6 +33,7 @@ public class SearchEngineImpl<T> implements SearchEngine<T> {
 
         ValidDictionary dict = new ValidDictionary(
                 accessor.getValidFields(), accessor.getValidTags(), accessor.setValidKeywords(list));
+//        ValidDictionary dict = new ValidDictionary(null,null,null);
 
         Tokenizer tokenizer = new Tokenizer(query, dict);
         Parser parser = new Parser(tokenizer, dict);

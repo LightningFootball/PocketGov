@@ -1,5 +1,6 @@
 package com.pocketgov.passport.view.activity;
 
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -9,9 +10,13 @@ import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.util.Log;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.ProgressBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -39,6 +44,8 @@ import java.io.OutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
@@ -62,6 +69,20 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private SearchContract.Presenter<PassportInfo> searchPresenter;
     private IDListViewAdapter adapter;
 
+    // 新增筛选控件
+    private Spinner expiryStatusSpinner;
+    private Button birthYearButton, birthMonthButton, birthDayButton, clearBirthDateButton;
+    private Button issueYearButton, issueMonthButton, issueDayButton, clearIssueDateButton;
+    private Button expiryYearButton, expiryMonthButton, expiryDayButton, clearExpiryDateButton;
+    
+    // 新增筛选状态
+    private Integer birthYear = null, birthMonth = null, birthDay = null;
+    private Integer issueYear = null, issueMonth = null, issueDay = null;
+    private Integer expiryYear = null, expiryMonth = null, expiryDay = null;
+    private String expiryStatus = null;
+    private String sortField = null;
+    private boolean sortAscending = true;
+
     private int currentPage = 0; // Start from page 0 internally
     private int totalPages;
     private final int pageSize = 10;
@@ -75,7 +96,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     // Handler and Runnable for periodic update
     private Handler updateHandler;
     private Runnable updateRunnable;
-    private static final long UPDATE_INTERVAL_MS = 30000;
+    private static final long UPDATE_INTERVAL_MS = 100000;
     private Random random = new Random();
     private DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
 
@@ -94,6 +115,9 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         searchEditText = findViewById(R.id.searchEditText);
         searchButton = findViewById(R.id.searchButton);
         progressBar = findViewById(R.id.progressBar); // 绑定 loading
+        
+        // 初始化筛选控件
+        initFilterControls();
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 4));
 
@@ -104,6 +128,13 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Initialize adapter with displayedData
         adapter = new IDListViewAdapter(displayedData, user.getUserIdentity().name());
         recyclerView.setAdapter(adapter);
+        
+        // 设置排序回调
+        adapter.setSortCallback((field, ascending) -> {
+            sortField = field;
+            sortAscending = ascending;
+            performSearch();
+        });
 
         // 清晰地显示 loading
         showLoading();
@@ -154,40 +185,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         });
 
         searchButton.setOnClickListener(v -> {
-            final String query = getSearchQuery();
-            
-            // 显示加载动画
-            showLoading();
-            
-            // 创建后台线程进行搜索
-            ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
-            searchExecutor.execute(() -> {
-                List<PassportInfo> searchResult;
-                String message;
-                
-                if (query.isEmpty()) {
-                    // 获取所有护照
-                    searchResult = passportPresenter.getAllPassports();
-                    message = "Showing all passports";
-                } else {
-                    // 执行搜索
-                    searchResult = passportPresenter.getFilteredPassports(query);
-                    if (searchResult.isEmpty()) {
-                        message = "No results found for: " + query;
-                    } else {
-                        message = "Found " + searchResult.size() + " results for: " + query;
-                    }
-                }
-                
-                // 搜索完成，回到主线程更新 UI
-                final List<PassportInfo> finalResult = searchResult;
-                final String finalMessage = message;
-                runOnUiThread(() -> {
-                    // 更新UI显示结果
-                    displayPassportsInfo(finalResult);
-                    Toast.makeText(PassportActivity.this, finalMessage, Toast.LENGTH_SHORT).show();
-                });
-            });
+            performSearch();
         });
 
         // File upload feature in the fourth column
@@ -210,6 +208,312 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             }
         });
     }
+    
+    // 初始化筛选控件
+    private void initFilterControls() {
+        // 初始化过期状态下拉框
+        expiryStatusSpinner = findViewById(R.id.expiryStatusSpinner);
+        String[] expiryStatuses = {"全部", "已过期", "未过期"};
+        ArrayAdapter<String> expiryAdapter = new ArrayAdapter<>(this, 
+                android.R.layout.simple_spinner_item, expiryStatuses);
+        expiryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        expiryStatusSpinner.setAdapter(expiryAdapter);
+        expiryStatusSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position == 0) {
+                    expiryStatus = null;
+                } else if (position == 1) {
+                    expiryStatus = "expired";
+                } else {
+                    expiryStatus = "unexpired";
+                }
+                performSearch();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                expiryStatus = null;
+            }
+        });
+        
+        // 初始化出生日期选择按钮
+        birthYearButton = findViewById(R.id.birthYearButton);
+        birthMonthButton = findViewById(R.id.birthMonthButton);
+        birthDayButton = findViewById(R.id.birthDayButton);
+        clearBirthDateButton = findViewById(R.id.clearBirthDateButton);
+        
+        birthYearButton.setOnClickListener(v -> showYearPicker(year -> {
+            birthYear = year;
+            updateDateButtonText(birthYearButton, year, "年");
+            performSearch();
+        }));
+        
+        birthMonthButton.setOnClickListener(v -> showMonthPicker(month -> {
+            birthMonth = month;
+            updateDateButtonText(birthMonthButton, month, "月");
+            performSearch();
+        }));
+        
+        birthDayButton.setOnClickListener(v -> showDayPicker(day -> {
+            birthDay = day;
+            updateDateButtonText(birthDayButton, day, "日");
+            performSearch();
+        }));
+        
+        clearBirthDateButton.setOnClickListener(v -> {
+            birthYear = null;
+            birthMonth = null;
+            birthDay = null;
+            birthYearButton.setText("年");
+            birthMonthButton.setText("月");
+            birthDayButton.setText("日");
+            performSearch();
+        });
+        
+        // 初始化发行日期选择按钮
+        issueYearButton = findViewById(R.id.issueYearButton);
+        issueMonthButton = findViewById(R.id.issueMonthButton);
+        issueDayButton = findViewById(R.id.issueDayButton);
+        clearIssueDateButton = findViewById(R.id.clearIssueDateButton);
+        
+        issueYearButton.setOnClickListener(v -> showYearPicker(year -> {
+            issueYear = year;
+            updateDateButtonText(issueYearButton, year, "年");
+            performSearch();
+        }));
+        
+        issueMonthButton.setOnClickListener(v -> showMonthPicker(month -> {
+            issueMonth = month;
+            updateDateButtonText(issueMonthButton, month, "月");
+            performSearch();
+        }));
+        
+        issueDayButton.setOnClickListener(v -> showDayPicker(day -> {
+            issueDay = day;
+            updateDateButtonText(issueDayButton, day, "日");
+            performSearch();
+        }));
+        
+        clearIssueDateButton.setOnClickListener(v -> {
+            issueYear = null;
+            issueMonth = null;
+            issueDay = null;
+            issueYearButton.setText("年");
+            issueMonthButton.setText("月");
+            issueDayButton.setText("日");
+            performSearch();
+        });
+        
+        // 初始化过期日期选择按钮
+        expiryYearButton = findViewById(R.id.expiryYearButton);
+        expiryMonthButton = findViewById(R.id.expiryMonthButton);
+        expiryDayButton = findViewById(R.id.expiryDayButton);
+        clearExpiryDateButton = findViewById(R.id.clearExpiryDateButton);
+        
+        expiryYearButton.setOnClickListener(v -> showYearPicker(year -> {
+            expiryYear = year;
+            updateDateButtonText(expiryYearButton, year, "年");
+            performSearch();
+        }));
+        
+        expiryMonthButton.setOnClickListener(v -> showMonthPicker(month -> {
+            expiryMonth = month;
+            updateDateButtonText(expiryMonthButton, month, "月");
+            performSearch();
+        }));
+        
+        expiryDayButton.setOnClickListener(v -> showDayPicker(day -> {
+            expiryDay = day;
+            updateDateButtonText(expiryDayButton, day, "日");
+            performSearch();
+        }));
+        
+        clearExpiryDateButton.setOnClickListener(v -> {
+            expiryYear = null;
+            expiryMonth = null;
+            expiryDay = null;
+            expiryYearButton.setText("年");
+            expiryMonthButton.setText("月");
+            expiryDayButton.setText("日");
+            performSearch();
+        });
+    }
+    
+    // 显示年份选择器
+    private void showYearPicker(OnYearSelectedListener listener) {
+        final Calendar calendar = Calendar.getInstance();
+        int currentYear = calendar.get(Calendar.YEAR);
+        
+        // 创建年份列表，从1900年到当前年份
+        final String[] years = new String[currentYear - 1900 + 1];
+        for(int i = 0; i <= currentYear - 1900; i++) {
+            years[i] = String.valueOf(1900 + i);
+        }
+        
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("选择年份")
+                .setItems(years, (dialog, which) -> {
+                    int selectedYear = Integer.parseInt(years[which]);
+                    listener.onYearSelected(selectedYear);
+                });
+        builder.create().show();
+    }
+    
+    // 显示月份选择器
+    private void showMonthPicker(OnMonthSelectedListener listener) {
+        final String[] months = new String[12];
+        for(int i = 0; i < 12; i++) {
+            months[i] = String.valueOf(i + 1);
+        }
+        
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("选择月份")
+                .setItems(months, (dialog, which) -> {
+                    int selectedMonth = Integer.parseInt(months[which]);
+                    listener.onMonthSelected(selectedMonth);
+                });
+        builder.create().show();
+    }
+    
+    // 显示日期选择器
+    private void showDayPicker(OnDaySelectedListener listener) {
+        final String[] days = new String[31];
+        for(int i = 0; i < 31; i++) {
+            days[i] = String.valueOf(i + 1);
+        }
+        
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("选择日")
+                .setItems(days, (dialog, which) -> {
+                    int selectedDay = Integer.parseInt(days[which]);
+                    listener.onDaySelected(selectedDay);
+                });
+        builder.create().show();
+    }
+    
+    // 更新日期按钮文本
+    private void updateDateButtonText(Button button, int value, String suffix) {
+        button.setText(value + suffix);
+    }
+    
+    // 界面选择回调接口
+    interface OnYearSelectedListener {
+        void onYearSelected(int year);
+    }
+    
+    interface OnMonthSelectedListener {
+        void onMonthSelected(int month);
+    }
+    
+    interface OnDaySelectedListener {
+        void onDaySelected(int day);
+    }
+    
+    // 执行搜索
+    private void performSearch() {
+        final String originalQuery = getSearchQuery();
+        final String processedQuery = buildSearchQuery(originalQuery);
+        
+        showLoading();
+        
+        ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
+        searchExecutor.execute(() -> {
+            List<PassportInfo> searchResult;
+            String message;
+            
+            if (processedQuery.isEmpty()) {
+                // 获取所有护照
+                searchResult = passportPresenter.getAllPassports();
+                message = "显示所有护照";
+            } else {
+                // 执行搜索
+                searchResult = passportPresenter.getFilteredPassports(processedQuery);
+                if (searchResult.isEmpty()) {
+                    message = "未找到结果：" + originalQuery;
+                } else {
+                    message = "找到 " + searchResult.size() + " 条结果：" + originalQuery;
+                }
+            }
+            
+            // 搜索完成，回到主线程更新 UI
+            final List<PassportInfo> finalResult = searchResult;
+            final String finalMessage = message;
+            runOnUiThread(() -> {
+                // 更新UI显示结果
+                displayPassportsInfo(finalResult);
+                Toast.makeText(PassportActivity.this, finalMessage, Toast.LENGTH_SHORT).show();
+            });
+        });
+    }
+    
+    // 构建搜索查询字符串
+    private String buildSearchQuery(String originalQuery) {
+        StringBuilder queryBuilder = new StringBuilder();
+        
+        // 根据原始查询是否为空来决定处理方式
+        if (originalQuery != null && !originalQuery.trim().isEmpty()) {
+            // 如果输入非空，将输入内容用括号()括起来
+            queryBuilder.append("(").append(originalQuery.trim()).append(")");
+        }
+        
+        // 添加生日搜索条件
+        if (birthYear != null || birthMonth != null || birthDay != null) {
+            queryBuilder.append(" @");
+            if (birthYear != null) {
+                queryBuilder.append(birthYear);
+            }
+            if (birthMonth != null) {
+                queryBuilder.append("-").append(String.format("%02d", birthMonth));
+            }
+            if (birthDay != null) {
+                queryBuilder.append("-").append(String.format("%02d", birthDay));
+            }
+            queryBuilder.append("+dateOfBirth");
+        }
+        
+        // 添加发行日期搜索条件
+        if (issueYear != null || issueMonth != null || issueDay != null) {
+            queryBuilder.append(" @");
+            if (issueYear != null) {
+                queryBuilder.append(issueYear);
+            }
+            if (issueMonth != null) {
+                queryBuilder.append("-").append(String.format("%02d", issueMonth));
+            }
+            if (issueDay != null) {
+                queryBuilder.append("-").append(String.format("%02d", issueDay));
+            }
+            queryBuilder.append("+issueDate");
+        }
+        
+        // 添加过期日期搜索条件
+        if (expiryYear != null || expiryMonth != null || expiryDay != null) {
+            queryBuilder.append(" @");
+            if (expiryYear != null) {
+                queryBuilder.append(expiryYear);
+            }
+            if (expiryMonth != null) {
+                queryBuilder.append("-").append(String.format("%02d", expiryMonth));
+            }
+            if (expiryDay != null) {
+                queryBuilder.append("-").append(String.format("%02d", expiryDay));
+            }
+            queryBuilder.append("+expiryDate");
+        }
+        
+        // 添加过期状态搜索条件
+        if (expiryStatus != null) {
+            queryBuilder.append(" #").append(expiryStatus);
+        }
+        
+        // 添加排序条件
+        if (sortField != null) {
+            queryBuilder.append(" #").append(sortAscending ? "asc" : "desc").append("+").append(sortField);
+        }
+        
+        return queryBuilder.toString().trim();
+    }
 
     @Override
     protected void onDestroy() {
@@ -229,7 +533,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         if (progressBar != null) progressBar.setVisibility(View.GONE);
         if (getSearchQuery()!=null && !getSearchQuery().isEmpty()) {
             // If search is active, update displayedData with filtered results
-            displayedData = new ArrayList<>(passportPresenter.getFilteredPassports(getSearchQuery()));
+            displayedData = new ArrayList<>(passportPresenter.getFilteredPassports(buildSearchQuery(getSearchQuery())));
         } else {
             // Otherwise, show all passports
             displayedData = new ArrayList<>(passports);
@@ -249,29 +553,22 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     // todo
     @Override
     public void showUpdateSuccess() {
-        Toast.makeText(this, "Passport(s) updated successfully", Toast.LENGTH_SHORT).show();
-        // 新增：刷新当前页面
-        displayPassportsInfo(passportPresenter.getAllPassports());
+        Toast.makeText(this, "Update successful", Toast.LENGTH_SHORT).show();
     }
 
-    // todo
     @Override
     public void showUpdateFailure(String message) {
-        Toast.makeText(this, "Update failed: " + message, Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "Update failed: " + message, Toast.LENGTH_SHORT).show();
     }
 
-    // todo
     @Override
     public void showDeleteSuccess() {
-        Toast.makeText(this, "Passport deleted successfully", Toast.LENGTH_SHORT).show();
-        // 新增：刷新当前页面
-        displayPassportsInfo(passportPresenter.getAllPassports());  
+        Toast.makeText(this, "Delete successful", Toast.LENGTH_SHORT).show();
     }
 
-    // todo
     @Override
     public void showDeleteFailure(String message) {
-        Toast.makeText(this, "Deletion failed: " + message, Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "Delete failed: " + message, Toast.LENGTH_SHORT).show();
     }
 
     @Override
@@ -282,244 +579,182 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     @Override
     public void showLoadingError(String message) {
         if (progressBar != null) progressBar.setVisibility(View.GONE);
-        Toast.makeText(this, "Error loading passports: " + message, Toast.LENGTH_LONG).show();
-        displayedData.clear();
-        updatePageDisplay(); // Update display to show empty state
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
     @Override
     public void showPageNumber(int pageNumber) {
-        // This method is now primarily called by updatePageDisplay
-        if (totalPages == 0) {
-            pageText.setText("Page 0/0");
-        } else {
-            // Ensure pageNumber is at least 1 for display
-            int displayPage = Math.max(1, pageNumber);
-            pageText.setText("Page " + displayPage + "/" + totalPages);
+        if (pageText != null) {
+            pageText.setText("Page " + (pageNumber + 1));
         }
     }
 
     @Override
     public String getSearchQuery() {
-        return searchEditText.getText().toString().trim();
+        if (searchEditText != null) {
+            return searchEditText.getText().toString().trim();
+        }
+        return "";
     }
 
 
-    // --- Helper Methods --- //
+    // --- Private Helper Methods --- //
 
-    /**
-     * Updates the RecyclerView to show the current page's data based on displayedData.
-     * 优化为只加载当前页及前后三页的数据
-     */
     private void updatePageDisplay() {
-        // 使用本地 displayedData 分页而非重新从 presenter 获取数据
         if (displayedData.isEmpty()) {
-            adapter.updateData(new ArrayList<>());
-            totalPages = 0;
-            currentPage = 0;
+            adapter.updateData(Collections.emptyList());
             showPageNumber(0);
-            prevButton.setEnabled(false);
-            nextButton.setEnabled(false);
             return;
         }
 
-        // 重新计算总页数
-        totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
-        
-        // 校正当前页
-        if (currentPage >= totalPages && totalPages > 0) {
-            currentPage = totalPages - 1;
-        } else if (currentPage < 0) {
-            currentPage = 0;
-        }
-        
-        // 计算当前页的起止索引
-        int fromIndex = currentPage * pageSize;
-        int toIndex = Math.min(fromIndex + pageSize, displayedData.size());
-        
-        if (fromIndex < toIndex) {
-            List<PassportInfo> pageData = new ArrayList<>(displayedData.subList(fromIndex, toIndex));
-            adapter.updateData(pageData);
-        } else {
-            adapter.updateData(new ArrayList<>());
-        }
-        
-        showPageNumber(currentPage + 1);
+        // Logic for pagination
+        int startIndex = currentPage * pageSize;
+        int endIndex = Math.min(startIndex + pageSize, displayedData.size());
+        List<PassportInfo> pageData = displayedData.subList(startIndex, endIndex);
+
+        // Update adapter with the current page's data
+        adapter.updateData(pageData);
+
+        // Update pagination controls
+        showPageNumber(currentPage);
         prevButton.setEnabled(currentPage > 0);
         nextButton.setEnabled(currentPage < totalPages - 1);
     }
 
-    /**
-     *  Open Android file chooser
-     */
     private void openFileChooser() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("*/*");
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        startActivityForResult(Intent.createChooser(intent, "Select Files"), REQUEST_CODE_UPLOAD_FILE);
+        startActivityForResult(intent, REQUEST_CODE_UPLOAD_FILE);
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-
         if (requestCode == REQUEST_CODE_UPLOAD_FILE && resultCode == RESULT_OK && data != null) {
-            Uri fileUri = data.getData();
-            saveFileToAppFolder(fileUri);
+            Uri uri = data.getData();
+            if (uri != null) {
+                saveFileToAppFolder(uri);
+            }
         }
     }
 
-    /**
-     * Saves the file selected by the user (via system file picker) into the app's internal sandboxed "uploads" directory.
-     *
-     * @param uri The URI of the selected file.
-     */
     private void saveFileToAppFolder(Uri uri) {
         try {
-            // Open an input stream to read the contents of the selected file
-            InputStream in = getContentResolver().openInputStream(uri);
-            if (in == null) {
-                throw new Exception("Could not open input stream for URI: " + uri);
-            }
-
-            // TODO change to minio directory
-            // Create (if not exists) the app-specific directory named "uploads"
-            File destDir = new File(getExternalFilesDir(null), "uploads");
-            if (!destDir.exists()) {
-                if (!destDir.mkdirs()) {
-                    throw new Exception("Could not create destination directory: " + destDir.getAbsolutePath());
-                }
-            }
-
-            // Extract the file name from the URI
             String fileName = getFileName(uri);
-            if (fileName == null || fileName.isEmpty()) {
-                fileName = "uploaded_file_" + System.currentTimeMillis(); // Fallback filename
+            File destinationFile = new File(getFilesDir(), fileName);
+
+            InputStream inputStream = getContentResolver().openInputStream(uri);
+            OutputStream outputStream = new FileOutputStream(destinationFile);
+
+            byte[] buffer = new byte[4096];
+            int bytesRead;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, bytesRead);
             }
 
-            // Define the destination file path within the uploads folder
-            File destFile = new File(destDir, fileName);
+            inputStream.close();
+            outputStream.close();
 
-            // Open an output stream to write the file into the destination location
-            try (OutputStream out = new FileOutputStream(destFile)) {
-                // Create a buffer and copy data from input to output stream
-                byte[] buffer = new byte[4096]; // Use a larger buffer
-                int length;
-                while ((length = in.read(buffer)) > 0) {
-                    out.write(buffer, 0, length);
-                }
+            Toast.makeText(this, "File saved: " + fileName, Toast.LENGTH_SHORT).show();
+
+            // Here you might want to associate the file with the specific passport ID
+            // For example, updating the database to link this file with the passport
+            if (selectedRow >= 0 && selectedRow < displayedData.size()) {
+                PassportInfo passport = displayedData.get(selectedRow);
+                // TODO: Associate file with passport (implement this logic)
             }
-
-            // Close the input stream
-            in.close();
-
-            // Notify the user of successful upload with the file path
-            Toast.makeText(this, "File successfully uploaded to: " + destFile.getAbsolutePath(), Toast.LENGTH_LONG).show(); // Longer duration
 
         } catch (Exception e) {
-            // Handle any exception during file operation and notify the user
-            Log.e("PassportActivity", "File upload failure", e);
-            Toast.makeText(this, "File upload failure: " + e.getMessage(), Toast.LENGTH_LONG).show(); // Longer duration
+            e.printStackTrace();
+            Toast.makeText(this, "Failed to save file: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 
     private String getFileName(Uri uri) {
         String result = null;
-        if (uri != null && "content".equals(uri.getScheme())) {
+        if (uri.getScheme().equals("content")) {
             try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
                 if (cursor != null && cursor.moveToFirst()) {
                     int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-                    if (nameIndex != -1) {
+                    if (nameIndex >= 0) {
                         result = cursor.getString(nameIndex);
                     }
                 }
             }
         }
-        if (result == null && uri != null) {
-            result = uri.getLastPathSegment();
-        }
-        // Sanitize filename if needed (basic example)
-        if (result != null) {
-            result = result.replaceAll("[^a-zA-Z0-9._-]+", "_");
+        if (result == null) {
+            result = uri.getPath();
+            int cut = result.lastIndexOf('/');
+            if (cut != -1) {
+                result = result.substring(cut + 1);
+            }
         }
         return result;
     }
 
     private void showPassportDetailsDialog(PassportInfo passportInfo) {
-        if (passportInfo == null) return;
-        String message = "First Name: " + passportInfo.getFirstName() + "\n" +
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Passport Details");
+
+        String details = "First Name: " + passportInfo.getFirstName() + "\n" +
                 "Last Name: " + passportInfo.getLastName() + "\n" +
-                "Passport No.: " + passportInfo.getPassportNumber() + "\n" +
+                "Passport Number: " + passportInfo.getPassportNumber() + "\n" +
                 "Nationality: " + passportInfo.getNationality() + "\n" +
                 "Date of Birth: " + passportInfo.getDateOfBirth() + "\n" +
                 "Issue Date: " + passportInfo.getIssueDate() + "\n" +
                 "Expiry Date: " + passportInfo.getExpiryDate();
 
-        new AlertDialog.Builder(this)
-                .setTitle("Passport Details")
-                .setMessage(message)
-                .setPositiveButton("OK", null)
-                .show();
+        builder.setMessage(details);
+        builder.setPositiveButton("Close", (dialog, which) -> dialog.dismiss());
+        builder.create().show();
     }
 
-    // --- Helper method to add new passport data periodically ---
     private void addNewMockPassportData() {
-        if (passportPresenter == null) return;
-
-        // Get the current list (using the new presenter method)
-        List<PassportInfo> currentPassports = passportPresenter.getAllPassports();
-        if (currentPassports == null) {
-            currentPassports = new ArrayList<>(); // Initialize if null
-        }
-
-        // Create a new random passport
-        PassportInfo newPassport = createRandomPassport();
-
-        // Create a new list, add the new passport at the beginning
-        List<PassportInfo> updatedList = new ArrayList<>();
-        updatedList.add(newPassport);
-        updatedList.addAll(currentPassports);
-
-        // Call presenter's update method
-        // This will trigger showUpdateSuccess -> loadPassports -> showPassports -> updatePageDisplay
-        passportPresenter.updatePassports(updatedList);
-
-        Log.d("PassportActivity", "Added new passport: " + newPassport.getPassportNumber());
+        // 只添加一个随机护照
+        PassportInfo randomPassport = createRandomPassport();
+        
+        // 创建只包含一个护照的列表
+        List<PassportInfo> newPassports = Collections.singletonList(randomPassport);
+        
+        // 更新护照列表
+        passportPresenter.updatePassports(newPassports);
+        
+        // 重新获取所有护照并显示
+        List<PassportInfo> updatedPassports = passportPresenter.getAllPassports();
+        runOnUiThread(() -> displayPassportsInfo(updatedPassports));
     }
 
-    // --- Helper method to create a random passport (similar to TestDataUtil) ---
     private PassportInfo createRandomPassport() {
-        String[] firstNames = {"Auto", "System", "Generated", "Test", "Demo"};
-        String[] lastNames = {"User", "Entry", "Record", "Sample", "Data"};
-        String[] nationalities = {"XYZ", "ABC", "SYS", "TST", "DEM"};
-
+        String[] firstNames = {"John", "Jane", "Alice", "Bob", "Charlie", "Diana", "Edward", "Fiona", "George", "Hannah"};
+        String[] lastNames = {"Smith", "Johnson", "Williams", "Jones", "Brown", "Davis", "Miller", "Wilson", "Moore", "Taylor"};
+        String[] nationalities = {"USA", "CAN", "GBR", "AUS", "NZL", "DEU", "FRA", "JPN", "CHN", "IND"};
+        
+        // 随机生成护照信息
         String firstName = firstNames[random.nextInt(firstNames.length)];
         String lastName = lastNames[random.nextInt(lastNames.length)];
+        String passportNumber = String.format("%c%09d", (char)('A' + random.nextInt(26)), random.nextInt(1000000000));
         String nationality = nationalities[random.nextInt(nationalities.length)];
-        String passportNumber = "AUTO" + String.format("%06d", random.nextInt(1000000));
-
-        // Generate random dates
-        long minDayBirth = LocalDate.of(1960, 1, 1).toEpochDay();
-        long maxDayBirth = LocalDate.of(2000, 12, 31).toEpochDay();
-        long randomDayBirth = ThreadLocalRandom.current().nextLong(minDayBirth, maxDayBirth + 1);
-        LocalDate dateOfBirth = LocalDate.ofEpochDay(randomDayBirth);
-
-        long minDayIssue = dateOfBirth.plusYears(18).toEpochDay();
-        long maxDayIssue = LocalDate.now().minusDays(1).toEpochDay();
-        // Ensure issue date is not before birth date + 18 years and not in the future
-        long actualMinDayIssue = Math.max(minDayIssue, dateOfBirth.plusYears(18).toEpochDay());
-        long randomDayIssue = ThreadLocalRandom.current().nextLong(actualMinDayIssue, maxDayIssue + 1);
-        LocalDate issueDate = LocalDate.ofEpochDay(randomDayIssue);
+        
+        // 随机日期生成
+        LocalDate birthDate = randomDate(1950, 2010);
+        LocalDate issueDate = randomDate(2010, 2023);
         LocalDate expiryDate = issueDate.plusYears(10);
-
+        
         return new PassportInfo(
                 firstName,
                 lastName,
                 passportNumber,
                 nationality,
-                dateOfBirth.format(dateFormatter),
+                birthDate.format(dateFormatter),
                 issueDate.format(dateFormatter),
                 expiryDate.format(dateFormatter)
         );
+    }
+    
+    private LocalDate randomDate(int startYear, int endYear) {
+        int year = startYear + random.nextInt(endYear - startYear + 1);
+        int month = 1 + random.nextInt(12);
+        int day = 1 + random.nextInt(28); // 简化处理
+        return LocalDate.of(year, month, day);
     }
 }
