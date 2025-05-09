@@ -20,16 +20,28 @@ public class IdEncodeAndDecode {
         return new String(data, StandardCharsets.UTF_8);
     }
     public static void encodeMessage(Message message) {
+        if (message == null) {
+            throw new IllegalArgumentException("Message cannot be null");
+        }
         String receiveId = message.getReceiverId();
         String senderId = message.getSenderId();
-        message.setReceiverId(IdEncodeAndDecode.encode(receiveId));
-        message.setSenderId(IdEncodeAndDecode.encode(senderId));
-
-    }
-    public static void decodeMessage(Message message) {
+        if (receiveId != null) {
+            message.setReceiverId(IdEncodeAndDecode.encode(receiveId));
+        }
+        if (senderId != null) {
+            message.setSenderId(IdEncodeAndDecode.encode(senderId));
+        }
+    }public static void decodeMessage(Message message) {
+        if (message == null) {
+            throw new IllegalArgumentException("Message cannot be null");
+        }
         String receiveId = message.getReceiverId();
         String senderId = message.getSenderId();
-        message.setReceiverId(IdEncodeAndDecode.decode(receiveId));
-        message.setSenderId(IdEncodeAndDecode.decode(senderId));
+        if (receiveId != null) {
+            message.setReceiverId(IdEncodeAndDecode.decode(receiveId));
+        }
+        if (senderId != null) {
+            message.setSenderId(IdEncodeAndDecode.decode(senderId));
+        }
     }
 }
