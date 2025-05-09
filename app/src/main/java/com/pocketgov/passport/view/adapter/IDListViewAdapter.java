@@ -19,7 +19,11 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
     private List<PassportInfo> passportList;
     private List<String> flatData = new ArrayList<>();
     private String userIdentity;
-
+    
+    // 新增排序相关属性
+    private String currentSortField = null;  // 当前排序字段
+    private boolean isAscending = true;  // 排序方向
+    
     public IDListViewAdapter(List<PassportInfo> data, String userIdentity) {
         this.passportList = data;
         this.userIdentity = userIdentity;
@@ -30,6 +34,7 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
         flattenData(data);
         notifyDataSetChanged();
     }
+    
     private void flattenData(List<PassportInfo> data) {
         flatData.clear();
 
@@ -50,12 +55,15 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
         TextView textView;
         Button buttonDetails;
         Button buttonUpload;
+        // 新增排序图标
+        TextView sortIcon;
 
         public ViewHolder(View view) {
             super(view);
             textView = view.findViewById(R.id.item_text);
             buttonDetails = view.findViewById(R.id.item_button_details);
             buttonUpload = view.findViewById(R.id.item_button_upload);
+            sortIcon = view.findViewById(R.id.sort_icon);
         }
     }
 
@@ -73,6 +81,7 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
 
         holder.buttonDetails.setVisibility(View.GONE);
         holder.buttonUpload.setVisibility(View.GONE);
+        holder.sortIcon.setVisibility(View.GONE);
 
         if (position < 4) {
             holder.textView.setVisibility(View.VISIBLE);
@@ -80,6 +89,46 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
             holder.textView.setBackgroundColor(0xFFE0E0E0);
             holder.textView.setTextColor(0xFF000000);
             holder.textView.setTextSize(16);
+            
+            // 表头项支持排序
+            String fieldName = null;
+            switch (columnIndex) {
+                case 0:
+                    fieldName = "firstName";
+                    break;
+                case 1:
+                    fieldName = "lastName";
+                    break;
+                case 2:
+                    fieldName = "passportNumber";
+                    break;
+            }
+            
+            // 仅为前三列添加排序功能
+            if (columnIndex < 3) {
+                final String finalFieldName = fieldName;
+                holder.textView.setOnClickListener(v -> {
+                    if (finalFieldName != null && sortCallback != null) {
+                        // 如果点击同一列，切换排序方向，否则使用升序
+                        if (finalFieldName.equals(currentSortField)) {
+                            isAscending = !isAscending;
+                        } else {
+                            currentSortField = finalFieldName;
+                            isAscending = true;
+                        }
+                        
+                        // 通知回调
+                        sortCallback.onSortRequested(finalFieldName, isAscending);
+                        notifyDataSetChanged();
+                    }
+                });
+                
+                // 显示排序图标
+                if (fieldName != null && fieldName.equals(currentSortField)) {
+                    holder.sortIcon.setVisibility(View.VISIBLE);
+                    holder.sortIcon.setText(isAscending ? "▲" : "▼");
+                }
+            }
         } else if (columnIndex == 3) {
             holder.textView.setVisibility(View.GONE);
 
@@ -133,6 +182,16 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
     public void setDetailsCallback(DetailsCallback callback) {
         this.detailsCallback = callback;
     }
-
+    
+    // 新增排序回调接口
+    public interface SortCallback {
+        void onSortRequested(String field, boolean ascending);
+    }
+    
+    private SortCallback sortCallback;
+    
+    public void setSortCallback(SortCallback callback) {
+        this.sortCallback = callback;
+    }
 }
 
