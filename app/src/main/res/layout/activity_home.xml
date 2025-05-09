@@ -34,154 +34,209 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_passport"
-        style="@style/Widget.MyGovPlus.Button"
-        android:layout_width="180dp"
-        android:layout_height="120dp"
-        android:layout_margin="8dp"
-        android:elevation="8dp"
-        android:text="Passport"
-        android:textColor="#000000"
-        app:backgroundTint="#ECE4F0"
-        app:icon="@drawable/passport"
-        app:iconGravity="top"
-        app:iconPadding="8dp"
-        app:iconSize="72dp"
-        app:iconTint="@null"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.017"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.32" />
-
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_message"
-        style="@style/Widget.MyGovPlus.Button"
-        android:layout_width="180dp"
-        android:layout_height="120dp"
-        android:layout_margin="8dp"
-        android:elevation="8dp"
-        android:text="Message"
-        android:textColor="#000000"
-        app:backgroundTint="#ECE4F0"
-        app:icon="@drawable/chat"
-        app:iconGravity="top"
-        app:iconPadding="8dp"
-        app:iconSize="72dp"
-        app:iconTint="@null"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.982"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.32" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_tax"
-        style="@style/Widget.MyGovPlus.Button"
-        android:layout_width="180dp"
-        android:layout_height="120dp"
-        android:layout_margin="8dp"
-        android:elevation="8dp"
-        android:text="Tax"
-        android:textColor="#000000"
-        app:backgroundTint="#ECE4F0"
-        app:icon="@drawable/calculator"
-        app:iconGravity="top"
-        app:iconPadding="8dp"
-        app:iconSize="72dp"
-        app:iconTint="@null"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.017"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.545" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_benefit"
-        style="@style/Widget.MyGovPlus.Button"
-        android:layout_width="180dp"
-        android:layout_height="120dp"
-        android:layout_margin="8dp"
-        android:elevation="8dp"
-        android:text="Benefit"
-        android:textColor="#000000"
-        app:backgroundTint="#ECE4F0"
-        app:icon="@drawable/benefit"
-        app:iconGravity="top"
-        app:iconPadding="8dp"
-        app:iconSize="72dp"
-        app:iconTint="@null"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.982"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.546" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/navButton1"
+    <!-- 主内容区域 -->
+    <FrameLayout
+        android:id="@+id/content_frame"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_margin="4dp"
-        android:text="Home"
-        android:textAllCaps="false"
-        android:textColor="@android:color/white"
-        android:textSize="12sp"
-        app:iconSize="24dp"
-        app:icon="@drawable/home"
-        app:iconGravity="top"
-        app:iconPadding="4dp"
-        app:iconTint="@android:color/white"
-        app:cornerRadius="16dp"
-        app:backgroundTint="?attr/colorPrimary"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/home_title"
+        app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp">
+        
+        <!-- 主页内容 - 四个主要功能按钮 -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_passport"
+                style="@style/Widget.MyGovPlus.Button"
+                android:layout_width="180dp"
+                android:layout_height="120dp"
+                android:layout_margin="8dp"
+                android:elevation="8dp"
+                android:text="护照"
+                android:textColor="#000000"
+                app:backgroundTint="#ECE4F0"
+                app:icon="@drawable/passport"
+                app:iconGravity="top"
+                app:iconPadding="8dp"
+                app:iconSize="72dp"
+                app:iconTint="@null"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.017"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_bias="0.15" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_message"
+                style="@style/Widget.MyGovPlus.Button"
+                android:layout_width="180dp"
+                android:layout_height="120dp"
+                android:layout_margin="8dp"
+                android:elevation="8dp"
+                android:text="消息"
+                android:textColor="#000000"
+                app:backgroundTint="#ECE4F0"
+                app:icon="@drawable/chat"
+                app:iconGravity="top"
+                app:iconPadding="8dp"
+                app:iconSize="72dp"
+                app:iconTint="@null"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.982"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_bias="0.15" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_tax"
+                style="@style/Widget.MyGovPlus.Button"
+                android:layout_width="180dp"
+                android:layout_height="120dp"
+                android:layout_margin="8dp"
+                android:elevation="8dp"
+                android:text="税务"
+                android:textColor="#000000"
+                app:backgroundTint="#ECE4F0"
+                app:icon="@drawable/calculator"
+                app:iconGravity="top"
+                app:iconPadding="8dp"
+                app:iconSize="72dp"
+                app:iconTint="@null"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.017"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_bias="0.45" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_benefit"
+                style="@style/Widget.MyGovPlus.Button"
+                android:layout_width="180dp"
+                android:layout_height="120dp"
+                android:layout_margin="8dp"
+                android:elevation="8dp"
+                android:text="福利"
+                android:textColor="#000000"
+                app:backgroundTint="#ECE4F0"
+                app:icon="@drawable/benefit"
+                app:iconGravity="top"
+                app:iconPadding="8dp"
+                app:iconSize="72dp"
+                app:iconTint="@null"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.982"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_bias="0.45" />
+                
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        
+    </FrameLayout>
+
+    <!-- 底部导航栏 -->
+    <LinearLayout
+        android:id="@+id/bottom_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:background="#FFFFFF"
+        android:elevation="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/navButton2" />
+        app:layout_constraintEnd_toEndOf="parent">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/navButton2"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_margin="4dp"
-        android:text="Messages"
-        android:textAllCaps="false"
-        android:textColor="@android:color/white"
-        android:textSize="12sp"
-        app:iconSize="24dp"
-        app:icon="@drawable/message"
-        app:iconGravity="top"
-        app:iconPadding="4dp"
-        app:iconTint="@android:color/white"
-        app:cornerRadius="16dp"
-        app:backgroundTint="?attr/colorPrimary"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@id/navButton1"
-        app:layout_constraintEnd_toStartOf="@id/navButton3" />
+        <!-- 首页 -->
+        <LinearLayout
+            android:id="@+id/nav_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/navButton3"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_margin="4dp"
-        android:text="My Account"
-        android:textAllCaps="false"
-        android:textColor="@android:color/white"
-        android:textSize="12sp"
-        app:iconSize="24dp"
-        app:icon="@drawable/person"
-        app:iconGravity="top"
-        app:iconPadding="4dp"
-        app:iconTint="@android:color/white"
-        app:cornerRadius="16dp"
-        app:backgroundTint="?attr/colorPrimary"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@id/navButton2"
-        app:layout_constraintEnd_toEndOf="parent" />
+            <ImageView
+                android:id="@+id/nav_home_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/nav_home_selector" />
+
+            <TextView
+                android:id="@+id/nav_home_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="首页"
+                android:textSize="12sp"
+                android:textColor="@color/nav_item_color_selector" />
+        </LinearLayout>
+
+        <!-- 消息 -->
+        <LinearLayout
+            android:id="@+id/nav_message"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
+
+            <ImageView
+                android:id="@+id/nav_message_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/nav_message_selector" />
+
+            <TextView
+                android:id="@+id/nav_message_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="消息"
+                android:textSize="12sp"
+                android:textColor="@color/nav_item_color_selector" />
+        </LinearLayout>
+
+        <!-- 我的 -->
+        <LinearLayout
+            android:id="@+id/nav_profile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
+
+            <ImageView
+                android:id="@+id/nav_profile_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/nav_profile_selector" />
+
+            <TextView
+                android:id="@+id/nav_profile_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="我的"
+                android:textSize="12sp"
+                android:textColor="@color/nav_item_color_selector" />
+        </LinearLayout>
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

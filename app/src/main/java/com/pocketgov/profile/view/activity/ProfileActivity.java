@@ -25,6 +25,8 @@ public class ProfileActivity extends AppCompatActivity implements ProfileContrac
     
     private ProfilePresenter presenter;
     private TextView usernameText;
+    private TextView nicknameText;
+    private TextView identityText;
     private ImageView profilePhoto;
     private User user;
 
@@ -34,6 +36,8 @@ public class ProfileActivity extends AppCompatActivity implements ProfileContrac
         setContentView(R.layout.activity_profile);
 
         usernameText = findViewById(R.id.profile_username);
+        nicknameText = findViewById(R.id.profile_nickname);
+        identityText = findViewById(R.id.profile_identity);
         profilePhoto = findViewById(R.id.profile_avatar);
 
         user = (User) getIntent().getSerializableExtra("user");
@@ -47,6 +51,22 @@ public class ProfileActivity extends AppCompatActivity implements ProfileContrac
     @Override
     public void showUsername(String username) {
         usernameText.setText(username);
+        
+        // 同时显示nickname和userIdentity
+        if (user != null) {
+            String nickname = user.getNickname();
+            if (nickname != null && !nickname.isEmpty()) {
+                nicknameText.setText(nickname);
+            } else {
+                nicknameText.setText(username); // 如果没有昵称，显示用户名
+            }
+            
+            if (user.getUserIdentity() != null) {
+                identityText.setText(user.getUserIdentity().toString());
+            } else {
+                identityText.setText("公民");
+            }
+        }
     }
 
     @Override

@@ -39,6 +39,7 @@ import com.pocketgov.passport.util.PassportTestDataUtil;
 import com.pocketgov.search.SearchContract;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.passport.view.adapter.IDListViewAdapter;
+import com.pocketgov.util.DraggableFloatingActionButton;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -212,7 +213,12 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         });
 
         // 设置AI助手悬浮按钮点击事件
-        FloatingActionButton fabAiAssistant = findViewById(R.id.fabAiAssistant);
+        DraggableFloatingActionButton fabAiAssistant = findViewById(R.id.fabAiAssistant);
+        TextView fabAiText = findViewById(R.id.fabAiText);
+        
+        // 设置跟随文本
+        fabAiAssistant.setFollowingTextView(fabAiText);
+        
         fabAiAssistant.setOnClickListener(v -> openAiAssistant());
     }
     

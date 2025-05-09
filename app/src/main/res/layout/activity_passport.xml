@@ -230,6 +230,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:layout_marginBottom="4dp">
 
             <TextView
@@ -304,10 +305,10 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <com.pocketgov.util.DraggableFloatingActionButton
         android:id="@+id/fabAiAssistant"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:layout_margin="16dp"
         android:contentDescription="@string/ai_assistant_fab_text"
         app:backgroundTint="@color/button_default_color"
@@ -316,12 +317,15 @@
         app:fabSize="normal" />
 
     <TextView
+        android:id="@+id/fabAiText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/ai_assistant_fab_text"
-        android:textColor="@android:color/white"
+        android:text="AI"
+        android:textColor="#FFFFFF"
         android:textStyle="bold"
-        android:textSize="16sp"
+        android:textSize="18sp"
+        android:elevation="16dp"
+        android:translationZ="8dp"
         app:layout_constraintBottom_toBottomOf="@id/fabAiAssistant"
         app:layout_constraintEnd_toEndOf="@id/fabAiAssistant"
         app:layout_constraintStart_toStartOf="@id/fabAiAssistant"
