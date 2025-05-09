@@ -198,10 +198,8 @@ public class RelayClient implements IRelayClient {
         Log.d("RelayClient", "getChatsByUserId called with userId: " + userId);
         String userIdEncoded = IdEncodeAndDecode.encode(userId);
         Log.d("RelayClient", "Encoded userId: " + userIdEncoded);
-        sendMessage(new MessageDTO("Hello", ChatIdGenerator.generateChatId(userId,"comp2100@anu.edu.au"), userId, "comp2100@anu.edu.au"));
-        Log.d("RelayClient", "Message sent to chatId: " + userIdEncoded);
         databaseReference.child("user_chats").child(userIdEncoded).get()
-//        databaseReference.get()
+
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful() && task.getResult() != null) {
                         Log.d("RelayClient", "Firebase task successful for userId: " + userId);
