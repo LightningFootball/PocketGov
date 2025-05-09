@@ -1,6 +1,7 @@
 package com.pocketgov.message.turn.network;
 
 
+import android.os.Build;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -80,12 +81,12 @@ public class RelayClient implements IRelayClient {
                     Map.of("chatId", message.getChatIds(), "timestamp", System.currentTimeMillis()));
             updates.put("/user_chats/" + message.getReceiverId()  + "/" + messageDTO.getChatIds() + "/lastMessageTimestamp", System.currentTimeMillis());
             updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageContent", messageDTO.getContent());
-            updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageSenderId", messageDTO.getSenderId());
+            updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/chatName", ChatIdGenerator.generateChatId(messageDTO.getSenderId(),messageDTO.getReceiverId()));
             updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/unreadcount",
                     ServerValue.increment( 1));
             updates.put("/user_chats/" + message.getSenderId()  + "/" + messageDTO.getChatIds() + "/lastMessageTimestamp", System.currentTimeMillis());
             updates.put("/user_chats/" + message.getSenderId() + "/" + messageDTO.getChatIds() + "/lastMessageContent", messageDTO.getContent());
-            updates.put("/user_chats/" + message.getSenderId() + "/" + messageDTO.getChatIds() + "/lastMessageSenderId", messageDTO.getSenderId());
+            updates.put("/user_chats/" + message.getSenderId() + "/" + messageDTO.getChatIds() + "/chatName", ChatIdGenerator.generateChatId(messageDTO.getSenderId(),messageDTO.getReceiverId()));
             updates.put("/user_chats/" + message.getSenderId() + "/" + messageDTO.getChatIds() + "/unreadcount",
                     ServerValue.increment( 0));
 
@@ -127,16 +128,20 @@ public class RelayClient implements IRelayClient {
      *
      * @author Zhongwei Zhang
      */
+
     @Override
     public void getMessagesByChatId(String chatId, MessageListCallback callback) {
         if(chatId == null || chatId.isEmpty()) {
+            Log.e("RelayClient", "Chat ID is empty");
             callback.onError("Chat ID is empty");
             return;
         }
 
+        Log.d("RelayClient", "Fetching messages for chatId: " + chatId);
         databaseReference.child("chats").child(chatId).get()
                 .addOnCompleteListener(chatTask -> {
                     if (!chatTask.isSuccessful()) {
+                        Log.e("RelayClient", "Failed to fetch chat: " + chatTask.getException().getMessage());
                         callback.onError(chatTask.getException().getMessage());
                         return;
                     }
@@ -148,27 +153,26 @@ public class RelayClient implements IRelayClient {
                     }
 
                     if (messageIds.isEmpty()) {
+                        Log.d("RelayClient", "No messages found for chatId: " + chatId);
                         callback.onMessageListReceived(new ArrayList<>());
                         return;
                     }
 
-
+                    Log.d("RelayClient", "Message IDs retrieved: " + messageIds);
                     List<Task<DataSnapshot>> messageTasks = new ArrayList<>();
                     for (String messageId : messageIds) {
                         Task<DataSnapshot> task = databaseReference.child("messages").child(messageId).get();
                         messageTasks.add(task);
                     }
 
-
                     Tasks.whenAll(messageTasks).addOnCompleteListener(allMessagesTask -> {
-
                         for (Task<DataSnapshot> task : messageTasks) {
                             if (!task.isSuccessful()) {
+                                Log.e("RelayClient", "Failed to fetch message: " + task.getException().getMessage());
                                 callback.onError(task.getException().getMessage());
                                 return;
                             }
                         }
-
 
                         List<Message> messages = new ArrayList<>();
                         for (Task<DataSnapshot> task : messageTasks) {
@@ -180,13 +184,14 @@ public class RelayClient implements IRelayClient {
                             }
                         }
 
-
+                        Log.d("RelayClient", "Messages retrieved: " + messages);
                         Collections.sort(messages, (m1, m2) ->
                                 Long.compare(m1.getTimestamp(), m2.getTimestamp()));
                         callback.onMessageListReceived(messages);
                     });
                 });
     }
+
     /**
      * Retrieves chat information by user ID from the Firebase database.
      *
@@ -198,6 +203,7 @@ public class RelayClient implements IRelayClient {
         Log.d("RelayClient", "getChatsByUserId called with userId: " + userId);
         String userIdEncoded = IdEncodeAndDecode.encode(userId);
         Log.d("RelayClient", "Encoded userId: " + userIdEncoded);
+
         databaseReference.child("user_chats").child(userIdEncoded).get()
 
                 .addOnCompleteListener(task -> {
@@ -208,13 +214,15 @@ public class RelayClient implements IRelayClient {
                         for (DataSnapshot chatSnapshot : task.getResult().getChildren()) {
                             if (chatSnapshot.hasChild("lastMessageTimestamp") &&
                                     chatSnapshot.hasChild("lastMessageContent") &&
-                                    chatSnapshot.hasChild("lastMessageSenderId") &&
+                                    chatSnapshot.hasChild("chatName") &&
                                     chatSnapshot.hasChild("unreadcount"))
                             {
 
                                 Chat chat = chatSnapshot.getValue(Chat.class);
                                 Log.d("RelayClient", "Chat retrieved: " + chat);
+
                                 if (chat != null) {
+                                    ChatIdGenerator.decodeChatIdForChat(chat);
                                     chatList.add(chat);
                                 }
                             }
