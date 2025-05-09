@@ -46,6 +46,19 @@
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
+        <!-- AI助手活动 -->
+        <activity
+            android:name=".aiassitant.view.activity.AiAssistantActivity"
+            android:exported="true"
+            android:label="Gov Assistant"
+            android:theme="@style/Theme.PocketGov"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
     </application>
     <uses-permission android:name="android.permission.INTERNET" />
 

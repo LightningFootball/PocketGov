@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.pocketgov.R;
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
+import com.pocketgov.authentication.view.activity.AuthActivity;
 import com.pocketgov.message.turn.ChatContract;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
@@ -21,6 +22,10 @@ import com.pocketgov.message.view.adapter.ChatAdapter;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * This activity load and show Chat Room List
+ * @author Junling
+ */
 public class ChatActivity extends AppCompatActivity implements ChatContract.MessageView {
 
     private RecyclerView recyclerViewChats;
@@ -44,7 +49,15 @@ public class ChatActivity extends AppCompatActivity implements ChatContract.Mess
         // Retrieve user data from intent
         user = (User) getIntent().getSerializableExtra("user");
         authentication = (Authentication) getIntent().getSerializableExtra("auth");
-        loginUserId = user.getUsername();
+        if (user != null) {
+            loginUserId = user.getUsername();
+        } else {
+            // relogin
+            Toast.makeText(this, "Invalid user info, please login", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, AuthActivity.class));
+            finish();
+            return;
+        }
 
         // Set up adapter and click listener to enter MessageActivity
         chatAdapter = new ChatAdapter(chatList, chat -> {
