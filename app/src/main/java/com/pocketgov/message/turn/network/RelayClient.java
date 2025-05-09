@@ -18,11 +18,14 @@ import com.pocketgov.message.turn.callback.MessageListCallback;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
+import com.pocketgov.message.turn.util.ChatIdGenerator;
 import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 import com.pocketgov.message.turn.util.MessageToMapForFirebase;
+import com.pocketgov.util.IdGenerator;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,9 +50,13 @@ public class RelayClient implements IRelayClient {
      *
      * @author Zhongwei Zhang
      */
+
     public boolean sendMessage(MessageDTO messageDTO) {
         DatabaseReference rootRef = FirebaseDatabase.getInstance().getReference();
+        Log.d("RelayClient", "Attempting to send message...");
         String messageId = rootRef.child("messages").push().getKey();
+        Log.d("RelayClient", "Generated messageId: " + messageId);
+
 
         if (messageId != null) {
             // 创建消息对象
@@ -68,7 +75,7 @@ public class RelayClient implements IRelayClient {
             // Build a map of updates
             Map<String, Object> updates = new HashMap<>();
             updates.put("/messages/" + messageId, MessageToMapForFirebase.convertMessageToMap(message));
-            updates.put("/chats/" + IdEncodeAndDecode.encode(message.getReceiverId()) + "/" + messageId, true);
+            updates.put("/chats/" + message.getChatIds() + "/" + messageId, true);
             updates.put("/user_inbox/" + message.getReceiverId() + "/" + messageId,
                     Map.of("chatId", message.getChatIds(), "timestamp", System.currentTimeMillis()));
             updates.put("/user_chats/" + message.getReceiverId()  + "/" + messageDTO.getChatIds() + "/lastMessageTimestamp", System.currentTimeMillis());
@@ -76,6 +83,11 @@ public class RelayClient implements IRelayClient {
             updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageSenderId", messageDTO.getSenderId());
             updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/unreadcount",
                     ServerValue.increment( 1));
+            updates.put("/user_chats/" + message.getSenderId()  + "/" + messageDTO.getChatIds() + "/lastMessageTimestamp", System.currentTimeMillis());
+            updates.put("/user_chats/" + message.getSenderId() + "/" + messageDTO.getChatIds() + "/lastMessageContent", messageDTO.getContent());
+            updates.put("/user_chats/" + message.getSenderId() + "/" + messageDTO.getChatIds() + "/lastMessageSenderId", messageDTO.getSenderId());
+            updates.put("/user_chats/" + message.getSenderId() + "/" + messageDTO.getChatIds() + "/unreadcount",
+                    ServerValue.increment( 0));
 
             // 更新 Firebase 数据库
             // Update the Firebase database
@@ -86,6 +98,7 @@ public class RelayClient implements IRelayClient {
                     Log.e("Firebase", "Failed to send message.", databaseError.toException());
                 }
             });
+
             return true;
         }
         return false;
@@ -116,6 +129,10 @@ public class RelayClient implements IRelayClient {
      */
     @Override
     public void getMessagesByChatId(String chatId, MessageListCallback callback) {
+        if(chatId == null || chatId.isEmpty()) {
+            callback.onError("Chat ID is empty");
+            return;
+        }
 
         databaseReference.child("chats").child(chatId).get()
                 .addOnCompleteListener(chatTask -> {
@@ -175,30 +192,46 @@ public class RelayClient implements IRelayClient {
      *
      * @author Zhongwei Zhang
      */
+
     @Override
     public void getChatsByUserId(String userId, ChatListCallback callback) {
-        databaseReference.child("user_chats").child(IdEncodeAndDecode.encode(userId)).get()
+        Log.d("RelayClient", "getChatsByUserId called with userId: " + userId);
+        String userIdEncoded = IdEncodeAndDecode.encode(userId);
+        Log.d("RelayClient", "Encoded userId: " + userIdEncoded);
+        sendMessage(new MessageDTO("Hello", ChatIdGenerator.generateChatId(userId,"comp2100@anu.edu.au"), userId, "comp2100@anu.edu.au"));
+        Log.d("RelayClient", "Message sent to chatId: " + userIdEncoded);
+        databaseReference.child("user_chats").child(userIdEncoded).get()
+//        databaseReference.get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful() && task.getResult() != null) {
+                        Log.d("RelayClient", "Firebase task successful for userId: " + userId);
                         List<Chat> chatList = new ArrayList<>();
+                        Log.d("RelayClient", "Number of chats retrieved: " + task.getResult().getChildrenCount());
                         for (DataSnapshot chatSnapshot : task.getResult().getChildren()) {
                             if (chatSnapshot.hasChild("lastMessageTimestamp") &&
                                     chatSnapshot.hasChild("lastMessageContent") &&
                                     chatSnapshot.hasChild("lastMessageSenderId") &&
-                                    chatSnapshot.hasChild("unreadcount")) {
+                                    chatSnapshot.hasChild("unreadcount"))
+                            {
 
                                 Chat chat = chatSnapshot.getValue(Chat.class);
+                                Log.d("RelayClient", "Chat retrieved: " + chat);
                                 if (chat != null) {
                                     chatList.add(chat);
                                 }
                             }
                         }
                         chatList.sort((c1, c2) -> Long.compare(c2.getLastMessageTimestamp(), c1.getLastMessageTimestamp()));
+                        Log.d("RelayClient", "Chat list received: " + chatList);
                         callback.onChatListReceived(chatList);
                     } else {
-                        callback.onError(task.getException() != null ? task.getException().toString() : "Unknown error");
+                        String errorMessage = task.getException() != null ? task.getException().toString() : "Unknown error";
+                        Log.e("RelayClient", "Error retrieving chats for userId: " + userId + ", Error: " + errorMessage);
+                        callback.onError(errorMessage);
                     }
                 });
+
+
     }
     /**
      * Clears the inbox for a specific user by removing all messages.
