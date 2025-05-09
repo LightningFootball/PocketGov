@@ -1,8 +1,5 @@
 package com.pocketgov.message.turn.model;
 
-import java.util.List;
-import java.util.Map;
-
 /**
  * The Chat class represents a chat object with details such as chat ID,
  * last message timestamp, content, sender ID, and unread message count.
@@ -14,23 +11,20 @@ public class Chat {
     private String chatId;
     private long lastMessageTimestamp;
     private String lastMessageContent;
-    private String lastMessageSenderId;
+    private String chatName;
     private int unreadCounts;
 //    private String chatName;
-    public Chat(String chatIds,  long lastMessageTimestamp, String lastMessageContent, String lastMessageSenderId, int unreadCounts) {
+    public Chat(String chatIds,  long lastMessageTimestamp, String lastMessageContent, String chatName, int unreadCounts) {
         this.chatId = chatIds;
 
         this.lastMessageTimestamp = lastMessageTimestamp;
         this.lastMessageContent = lastMessageContent;
-        this.lastMessageSenderId = lastMessageSenderId;
+        this.chatName = chatName;
         this.unreadCounts = unreadCounts;
     }
     public Chat() {
     }
 
-    public void setChatIds(String chatIds) {
-        this.chatId = chatIds;
-    }
 
     public long getLastMessageTimestamp() {
         return lastMessageTimestamp;
@@ -48,13 +42,11 @@ public class Chat {
         this.lastMessageContent = lastMessageContent;
     }
 
-    public String getLastMessageSenderId() {
-        return lastMessageSenderId;
+    public String getChatName() {
+        return chatName;
     }
 
-    public void setLastMessageSenderId(String lastMessageSenderId) {
-        this.lastMessageSenderId = lastMessageSenderId;
-    }
+
 
     public int getUnreadCounts() {
         return unreadCounts;
@@ -69,5 +61,8 @@ public class Chat {
     }
     public void setChatId(String chatId) {
         this.chatId = chatId;
+    }
+    public void setChatName(String chatName) {
+        this.chatName = chatName;
     }
 }
