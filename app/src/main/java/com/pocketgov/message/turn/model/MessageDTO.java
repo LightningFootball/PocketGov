@@ -9,6 +9,14 @@ public class MessageDTO {
     private String chatIds;
     private String senderId;
     private String receiverId;
+    public MessageDTO(String content, String chatIds, String senderId, String receiverId) {
+        this.content = content;
+        this.chatIds = chatIds;
+        this.senderId = senderId;
+        this.receiverId = receiverId;
+    }
+    public MessageDTO() {
+    }
 
     public void setSenderId(String loginUserId) {
         this.senderId = loginUserId;

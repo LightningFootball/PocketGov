@@ -25,6 +25,8 @@ public class Chat {
         this.lastMessageSenderId = lastMessageSenderId;
         this.unreadCounts = unreadCounts;
     }
+    public Chat() {
+    }
 
     public void setChatIds(String chatIds) {
         this.chatId = chatIds;

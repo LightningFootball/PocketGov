@@ -26,6 +26,8 @@ public class Message {
         this.timestamp = timestamp;
 
     }
+    public Message() {
+    }
 
     public void setChatIds(String chatIds) {
         this.chatIds = chatIds;
