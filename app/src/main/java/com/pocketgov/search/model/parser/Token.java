@@ -6,11 +6,37 @@ import java.util.Objects;
  * Represents a single token in a structured search query.
  *
  * <p>
- * Breaks down user input such as "ACT & #tax | ( @2025-4 )" into
- * atomic parts (tokens) that the parser can understand.
- * Each Token has:
- * - a Type to indicate its role (KEYWORD, TAG, YEAR, MONTH, AND, OR, LPAREN, RPAREN)
- * - a String value carrying the exact text (e.g. "ACT", "tax", "2025", "4")
+ * A Token is the atomic unit of meaning extracted from the user's input. It can represent a keyword,
+ * tag, logical operator, time filter, grouping symbol, or sort instruction.
+ * </p>
+ *
+ * <p>For example, the query:</p>
+ * <pre>
+ *     Noah & (#expired or @2026-1+expiryDate) #desc+expiryDate
+ * </pre>
+ * will be tokenized into:
+ * <ul>
+ *   <li>KEYWORD "Noah"</li>
+ *   <li>AND "&"</li>
+ *   <li>LPAREN "("</li>
+ *   <li>TAG "expired"</li>
+ *   <li>OR "|"</li>
+ *   <li>TIME "2026-01" with field "expiryDate"</li>
+ *   <li>RPAREN ")"</li>
+ *   <li>SORT_DESC "expiryDate"</li>
+ * </ul>
+ *
+ * <p>
+ * Each Token contains:
+ * <ul>
+ *   <li>a {@link Type} — the syntactic role (e.g., {@code KEYWORD}, {@code TIME}, {@code SORT_DESC})</li>
+ *   <li>a {@code value} — the string representation of the token</li>
+ *   <li>an optional {@code field} — only applicable for {@code TIME}</li>
+ * </ul>
+ * </p>
+ *
+ * <p>
+ * Tokens are produced by {@link Tokenizer} and consumed by a parser or evaluator to interpret the query meaning.
  * </p>
  *
  * @author Jinrui Liu
@@ -33,18 +59,48 @@ public class Token {
     private String field;
 
     /**
-     * Token type definitions.
+     * Token type definitions representing the possible elements in a structured query.
      */
     public enum Type {
-        KEYWORD,   // plain word, e.g. "ACT"
-        TAG,       // tag starting with '#', e.g. "#tax"
-        AND,       // logical conjunction '&'
-        OR,        // logical disjunction '|'
-        TIME,       // numeric time from '@', e.g. "2024-5", "2024-05"
-        LPAREN,    // left parenthesis '('
-        RPAREN,     // right parenthesis ')'
-        SORT_ASC,   // sorting type
-        SORT_DESC,   // sorting type
+        /**
+         * A generic search keyword (e.g. "Noah").
+         */
+        KEYWORD,
+        /**
+         * A tag prefixed with '#' (e.g. "#expired").
+         */
+        TAG,
+        /**
+         * Logical AND operator, represented by '&' or "and".
+         */
+        AND,
+        /**
+         * Logical OR operator, represented by '|' or "or".
+         */
+        OR,
+        /**
+         * A temporal filter(e.g. "@2025", "@2025-04", "@2025-4", "@2025-04-23"), optionally with +field( e,g. @2025-4+expiryDate).
+         */
+        TIME,
+        /**
+         * Left parenthesis, used for grouping subexpressions: '('.
+         */
+        LPAREN,
+        /**
+         * Right parenthesis: ')'.
+         */
+        RPAREN,
+        /**
+         * Sorting directive: ascending, e.g. "#asc+expiryDate".
+         */
+        SORT_ASC,
+        /**
+         * Sorting directive: descending, e.g. "#desc+firstname".
+         */
+        SORT_DESC,
+        /**
+         * no query.
+         */
         NULL,
     }
 
@@ -59,21 +115,33 @@ public class Token {
     }
 
     /**
-     * Constructs a new Token with a given value and type.
+     * Constructs a new token with a specified value and type.
      *
      * @param value the string value of the token
-     * @param type  the type of the token
+     * @param type  the {@link Type} of the token
      */
     public Token(String value, Type type) {
         this(value, type, null);
     }
 
+    /**
+     * Constructs a new token with a value, type, and associated field.
+     *
+     * @param value the string value of the token
+     * @param type  the {@link Type} of the token
+     * @param field optional field name for TIME tokens
+     */
     public Token(String value, Type type, String field) {
         this.value = value;
         this.type = type;
         this.field = field;
     }
 
+    /**
+     * Returns the associated field name, if any.
+     *
+     * @return field name or null
+     */
     public String getField() {
         return field;
     }
