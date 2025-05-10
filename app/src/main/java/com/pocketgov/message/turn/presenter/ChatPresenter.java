@@ -18,6 +18,7 @@ import com.pocketgov.message.turn.model.UserState;
 import com.pocketgov.message.turn.repository.IMessageRepository;
 import com.pocketgov.message.turn.repository.IUserRepository;
 import com.pocketgov.message.turn.repository.MessageRepository;
+import com.pocketgov.message.turn.util.ChatIdGenerator;
 import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 
 import java.util.ArrayList;
@@ -169,7 +170,10 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 //        }
         MessageDTO messageDTO = new MessageDTO();
         messageDTO.setSenderId(loginUserId);
-        messageDTO.setChatIds(message.getChatIds());
+        messageDTO.setChatIds(
+                ChatIdGenerator.encodeChatId(message.getChatIds())
+
+        );
         messageDTO.setReceiverId(message.getReceiverId());
         messageDTO.setContent(message.getContent());
 
@@ -223,15 +227,18 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     private void handleMessageViewState(Message message, UserState userState) {
 //        IdEncodeAndDecode.decodeMessage(message);
 //        view.addMessage(message);
-        if (message.getChatId().equals(userState.getChatId()) ) {
+        Log.d("ChatPresenter", "Message received in MessageViewState: " + message.getChatId()+" "+userState.getChatId());
+            if( userState.getChatId() != null) {
+                if (message.getChatId().equals(IdEncodeAndDecode.encode(userState.getChatId()) ) ) {
+                    view.addMessage(message);
+                }
+            }
 
-
-            view.addMessage(message);
 
 //        } else {
 ////            unreadMessageManager.incrementUnread(message.getChatId());
 //        }
-        }
+
     }
     /**
      * Handles the message receiving logic when the user is in the chat view.

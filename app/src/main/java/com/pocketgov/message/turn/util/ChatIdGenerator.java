@@ -15,7 +15,7 @@ public class ChatIdGenerator {
         if (userId1 == null || userId2 == null) {
             throw new IllegalArgumentException("User IDs cannot be null");
         }
-    String combinedIds = userId1.compareTo(userId2) < 0 ? userId1 +"+"+ userId2 : userId2 +"+"+ userId1;
+    String combinedIds = userId1.compareTo(userId2) < 0 ? userId1 +"_"+ userId2 : userId2 +"_"+ userId1;
     // Generate a hash of the combined IDs
         return encodeChatId(combinedIds);
     }
@@ -42,5 +42,6 @@ public class ChatIdGenerator {
         String chatId = chat.getChatName();
         String decodedChatId = decodeChatId(chatId);
         chat.setChatName(decodedChatId);
+        chat.setChatId(decodedChatId);
     }
 }
