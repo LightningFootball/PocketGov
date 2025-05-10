@@ -24,6 +24,12 @@ import com.pocketgov.message.view.adapter.MessageAdapter;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * This activity load and show message details page.
+ *
+ * @author Junling Yu, Zhongwei Zhang
+ */
+
 public class MessageActivity extends AppCompatActivity implements ChatContract.MessageView {
 
     private RecyclerView recyclerViewMessages;

@@ -16,6 +16,11 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * This Adapter load and show message data in the message page
+ *
+ * @author Junling Yu
+ */
 public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.ViewHolder> {
 
     private List<Message> messageList;
