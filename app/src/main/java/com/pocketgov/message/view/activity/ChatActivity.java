@@ -11,9 +11,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
+import com.pocketgov.authentication.utils.AuthTestDataUtil;
 import com.pocketgov.authentication.view.activity.AuthActivity;
 import com.pocketgov.message.turn.ChatContract;
 import com.pocketgov.message.turn.model.Chat;
@@ -22,6 +24,7 @@ import com.pocketgov.message.turn.model.UserState;
 import com.pocketgov.message.turn.presenter.ChatPresenter;
 import com.pocketgov.message.turn.util.ChatIdGenerator;
 import com.pocketgov.message.view.adapter.ChatAdapter;
+import com.pocketgov.storage.presenter.StoragePresenter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +32,7 @@ import java.util.Optional;
 
 /**
  * This activity load and show Chat Room List
- * @author Junling
+ * @author Junling, Zhongwei Zhang
  */
 public class ChatActivity extends AppCompatActivity implements ChatContract.MessageView {
 
@@ -49,6 +52,14 @@ public class ChatActivity extends AppCompatActivity implements ChatContract.Mess
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat);
 
+        StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
+
+        // Ensure test data is written to storage FIRST
+        AuthTestDataUtil.initializeTestData(storagePresenter);
+
+        // Instantiate the Authentication model, passing the StorageContract implementation
+        authentication = new Authentication(storagePresenter);
+
 
         editTextChatId = findViewById(R.id.editTextChatId);
         buttonGoToChat = findViewById(R.id.buttonGoToChat);
@@ -59,7 +70,7 @@ public class ChatActivity extends AppCompatActivity implements ChatContract.Mess
 
         // Retrieve user data from intent
         user = (User) getIntent().getSerializableExtra("user");
-        authentication = (Authentication) getIntent().getSerializableExtra("auth");
+//        authentication = (Authentication) getIntent().getSerializableExtra("auth");
         if (user != null) {
             loginUserId = user.getUsername();
         } else {
@@ -76,7 +87,7 @@ public class ChatActivity extends AppCompatActivity implements ChatContract.Mess
             intent.putExtra("chatId", chat.getChatId());
             Log.d("ChatActivity", "Chat ID: " + chat.getChatId());
             intent.putExtra("user", user);
-            intent.putExtra("auth", authentication);
+//            intent.putExtra("auth", authentication);
             startActivity(intent);
         });
         recyclerViewChats.setAdapter(chatAdapter);
@@ -84,18 +95,26 @@ public class ChatActivity extends AppCompatActivity implements ChatContract.Mess
 
         buttonGoToChat.setOnClickListener(v -> {
             String receiverId = editTextChatId.getText().toString().trim();
+            if(authentication!=null){
 
-//            if(authentication.findUserByUsername(receiverId).equals(Optional.empty())){
-//                Toast.makeText(this, "Invalid Name", Toast.LENGTH_SHORT).show();
-//                return;
-//            }
+                if(authentication.findUserByUsername(receiverId).equals(Optional.empty())){
+                    Toast.makeText(this, "Invalid Name", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+            if(receiverId.equals(loginUserId)){
+                Toast.makeText(this, "Invalid Name", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+
             String chatId = receiverId.compareTo(loginUserId) < 0 ? receiverId +"_"+ loginUserId : loginUserId +"_"+ receiverId;
             Log.d("ChatActivity", "Chat ID: " + chatId);
             if (!chatId.isEmpty()) {
                 Intent intent = new Intent(ChatActivity.this, MessageActivity.class);
                 intent.putExtra("chatId", chatId);
                 intent.putExtra("user", user);
-                intent.putExtra("auth", authentication);
+//                intent.putExtra("auth", authentication);
                 startActivity(intent);
             } else {
                 Toast.makeText(this, "Invalid Name", Toast.LENGTH_SHORT).show();
@@ -103,7 +122,7 @@ public class ChatActivity extends AppCompatActivity implements ChatContract.Mess
         });
 
         // Initialize presenter and load chat rooms
-        presenter = new ChatPresenter(authentication, this, loginUserId);
+        presenter = new ChatPresenter( this, loginUserId);
         presenter.loadInitialChats();  // Fetch initial chat room list
         presenter.initialize();        // Start real-time message listener
     }

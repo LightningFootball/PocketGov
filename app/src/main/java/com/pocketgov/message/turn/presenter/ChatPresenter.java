@@ -237,7 +237,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 
 
 //        } else {
-////            unreadMessageManager.incrementUnread(message.getChatId());
+//           unreadMessageManager.incrementUnread(message.getChatId());
 //        }
 
     }
@@ -257,6 +257,8 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 //                unreadMessageManager.getUnreadCount(message.getChatId())
         ));
     }
+
+
     /**
      * This method is called when the view is no longer needed.
      * And cleans up the resources.
