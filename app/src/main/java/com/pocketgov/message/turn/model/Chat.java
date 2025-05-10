@@ -14,8 +14,8 @@ public class Chat {
     private String chatName;
     private int unreadCounts;
 
-    public Chat(String chatIds,  long lastMessageTimestamp, String lastMessageContent, String chatName, int unreadCounts) {
-        this.chatId = chatIds;
+    public Chat(String chatId,  long lastMessageTimestamp, String lastMessageContent, String chatName, int unreadCounts) {
+        this.chatId = chatId;
 
         this.lastMessageTimestamp = lastMessageTimestamp;
         this.lastMessageContent = lastMessageContent;

@@ -248,10 +248,10 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     private void handleChatViewState(Message message) {
 //        unreadMessageManager.incrementUnread(message.getChatId());
         view.updateChat(new Chat(
-                message.getChatId(),
+                ChatIdGenerator.decodeChatId( message.getChatId()),
                 message.getTimestamp(),
                 message.getContent(),
-                message.getSenderId(),
+                ChatIdGenerator.decodeChatId( message.getChatId()),
                 0
 //                unreadMessageManager.getUnreadCount(message.getChatId())
         ));
