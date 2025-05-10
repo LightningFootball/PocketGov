@@ -42,6 +42,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
     // Update or insert a single chat (e.g., after new message)
     public void updateChat(Chat chat) {
         for (int i = 0; i < chatList.size(); i++) {
+
             if (chatList.get(i).getChatId().equals(chat.getChatId())) {
                 chatList.set(i, chat);
                 notifyItemChanged(i);
@@ -79,7 +80,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         Chat chat = chatList.get(position);
-        holder.textViewUsername.setText(chat.getLastMessageSenderId());
+        holder.textViewUsername.setText(chat.getChatName());
         holder.textViewTime.setText(formatTime(chat.getLastMessageTimestamp()));
         holder.textViewSummary.setText(chat.getLastMessageContent());
 
