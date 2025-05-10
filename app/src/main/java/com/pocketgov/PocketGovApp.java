@@ -25,9 +25,14 @@ import com.pocketgov.storage.presenter.StorageContract;
 
 import java.util.List;
 
+/**
+ * PocketGovApp is the main application class for the PocketGov project.
+ * It provides a global StoragePresenter instance that can be accessed throughout the application.
+ * 
+ * @author Zerun Li
+ * @author Junling Yu
+ */
 public class PocketGovApp extends Application {
-    private PassportContract.Presenter passportPresenter;
-    private SearchContract.Presenter<PassportInfo> searchPresenter;
     // Make StoragePresenter accessible globally via Application instance
     private StoragePresenter storagePresenterInstance;
 
@@ -36,26 +41,30 @@ public class PocketGovApp extends Application {
     public void onCreate() {
         super.onCreate();
 
-        // 全局设置
-        // 抑制NetworkOnMainThreadException报错，因为项目重点不在于此。
+        // Global settings
+        // Suppress NetworkOnMainThreadException error, because the project is not focused on this.
         StrictMode.ThreadPolicy oldPolicy = StrictMode.getThreadPolicy();
 
-        // 创建一个新的策略，允许网络操作
+        // Create a new policy that allows network operations
         StrictMode.ThreadPolicy newPolicy = new StrictMode.ThreadPolicy.Builder(oldPolicy)
-                .permitNetwork() // 允许在主线程执行网络操作
+                .permitNetwork() // Allow network operations on the main thread
                 .build();
 
-        // 应用新的策略
+        // Apply the new policy
         StrictMode.setThreadPolicy(newPolicy);
 
-        // Storage initialization
+
+        // Initialize the StorageConfig instance
         StorageConfig.initialize(getApplicationContext());
-        // Structured storage initialization
+
+        // Initialize the Structured storage instance
         FileStorageConfig.initialize(getApplicationContext());
-        // Object storage initialization
+
+        // Initialize the Object storage instance
         LocalStorageConfig.initialize(getApplicationContext());
         MinioConfig.initialize(getApplicationContext());
 
+        
         // Initialize the shared StoragePresenter instance
         storagePresenterInstance = new StoragePresenter<>();
     }

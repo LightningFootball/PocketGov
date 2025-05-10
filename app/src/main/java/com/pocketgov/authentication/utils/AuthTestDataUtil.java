@@ -132,9 +132,10 @@ public class AuthTestDataUtil {
         Credential cred2 = Credential.createWithPlainTextPassword("comp6442@anu.edu.au", "comp6442");
         User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("avatar_1"), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user2);
-
+        
+        // 固定用户头像uuid，用于测试。该值为通过 gov_avatar 生成的。
         Credential cred3 = Credential.createWithPlainTextPassword("gov", "gov");
-        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", IdGenerator.generateNameBasedUuid("avatar_0"), UserIdentity.GOVERNMENT_EMPLOYEE);
+        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", UUID.fromString("1bca8d21-e067-35ae-8b8c-bc5603df707e"), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user3);
 
         Credential credCitizen = Credential.createWithPlainTextPassword("citizen", "citizen");
