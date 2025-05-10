@@ -1,6 +1,8 @@
 package com.pocketgov.message.turn.presenter;
 
 
+import android.util.Log;
+
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.message.turn.ChatContract;
 import com.pocketgov.message.turn.callback.ChatListCallback;
@@ -16,8 +18,6 @@ import com.pocketgov.message.turn.model.UserState;
 import com.pocketgov.message.turn.repository.IMessageRepository;
 import com.pocketgov.message.turn.repository.IUserRepository;
 import com.pocketgov.message.turn.repository.MessageRepository;
-import com.pocketgov.message.turn.repository.UserRepository;
-import com.pocketgov.message.turn.util.ChatIdGenerator;
 import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 
 import java.util.ArrayList;
@@ -80,6 +80,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 //        this.userRepository = userRepository ;
         this.unreadMessageManager = unreadMessageManager;
         this.view = view;
+        this.unreadMessageManager= new UnreadMessageManager();
 
     }
     /**
@@ -88,6 +89,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      *
      * @author Zhongwei Zhang
       */
+
     public void initialize() {
          startListeningForMessages();
      }
@@ -98,26 +100,26 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      */
     @Override
     public void loadInitialMessages(String ChatId) {
-        repository.loadInitialMessages(ChatId, new MessageListCallback() {
-            @Override
-            public void onMessageListReceived(List<Message> messageList) {
-                List<Message> messages = new ArrayList<>();
-                for (Message message : messageList) {
-                    IdEncodeAndDecode.decodeMessage(message);
-                    messages.add(message);
-                }
-
-                view.showMessageList(messages);
-//                unreadMessageManager.clearUnread(ChatId, loginUserId);
-
-
-            }
-
-            @Override
-            public void onError(String error) {
-                view.showError(error);
-            }
-        } );
+//        repository.loadInitialMessages(ChatId, new MessageListCallback() {
+//            @Override
+//            public void onMessageListReceived(List<Message> messageList) {
+//                List<Message> messages = new ArrayList<>();
+//                for (Message message : messageList) {
+//                    IdEncodeAndDecode.decodeMessage(message);
+//                    messages.add(message);
+//                }
+//
+//                view.showMessageList(messages);
+////                unreadMessageManager.clearUnread(ChatId, loginUserId);
+//
+//
+//            }
+//
+//            @Override
+//            public void onError(String error) {
+//                view.showError(error);
+//            }
+//        } );
 
 
     }
@@ -174,7 +176,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         view.showLoading();
         if(repository.sendMessage(messageDTO)) {
             view.hideLoading();
-            view.addMessage(new Message(null, message.getContent(), message.getChatIds(), loginUserId, message.getReceiverId(),System.currentTimeMillis()));
+//            view.addMessage(new Message(null, message.getContent(), message.getChatId(), loginUserId, message.getReceiverId(),System.currentTimeMillis()));
         }
         else {
             view.hideLoading();
@@ -194,8 +196,10 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         repository.onMessageReceived(new MessageCallback() {
             @Override
             public void onMessageReceived(Message message) {
+                Log.d("ChatPresenter", "Message received: " + message.getContent());
                 if (!isListening) return;
                 UserState userState = view.getUserState();
+                Log.d("ChatPresenter", "UserState: " + userState);
                 if (userState == UserState.Messageview) {
                     handleMessageViewState(message, userState);
                 } else if (userState == UserState.Chatview) {
@@ -217,11 +221,16 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      * @author Zhongwei Zhang
      */
     private void handleMessageViewState(Message message, UserState userState) {
-        if (Objects.equals(message.getChatIds(), userState.getChatId())) {
-            IdEncodeAndDecode.decodeMessage(message);
+//        IdEncodeAndDecode.decodeMessage(message);
+//        view.addMessage(message);
+        if (message.getChatId().equals(userState.getChatId()) ) {
+
+
             view.addMessage(message);
-        } else {
-            unreadMessageManager.incrementUnread(message.getChatIds());
+
+//        } else {
+////            unreadMessageManager.incrementUnread(message.getChatId());
+//        }
         }
     }
     /**
@@ -230,13 +239,14 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      * @author Zhongwei Zhang
      */
     private void handleChatViewState(Message message) {
-        unreadMessageManager.incrementUnread(message.getChatIds());
+//        unreadMessageManager.incrementUnread(message.getChatId());
         view.updateChat(new Chat(
-                message.getChatIds(),
+                message.getChatId(),
                 message.getTimestamp(),
                 message.getContent(),
                 message.getSenderId(),
-                unreadMessageManager.getUnreadCount(message.getChatIds())
+                0
+//                unreadMessageManager.getUnreadCount(message.getChatId())
         ));
     }
     /**

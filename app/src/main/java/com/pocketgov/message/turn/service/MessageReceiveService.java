@@ -3,8 +3,17 @@ package com.pocketgov.message.turn.service;
 import android.app.Service;
 import android.content.Intent;
 import android.os.IBinder;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.google.firebase.Firebase;
+import com.google.firebase.database.ChildEventListener;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.pocketgov.message.turn.callback.MessageCallback;
 import com.pocketgov.message.turn.model.Message;
@@ -16,36 +25,61 @@ import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 import java.util.HashMap;
 import java.util.Map;
 
-public class MessageReceiveService extends Service {
+public class MessageReceiveService  {
     private final Map<String, ValueEventListener> listeners = new HashMap<>();
     private final String loginUserId;
     private MessageCallback messageCallback;
+    private  IRelayClient relayClient = new RelayClient();
 
-
-
-
-
+    private ChildEventListener dataChangeListener;
+    private DatabaseReference nodeReference;
 
     public MessageReceiveService(String loginUserId, MessageCallback messageCallback) {
-        this.loginUserId = loginUserId;
+        this.loginUserId = IdEncodeAndDecode.encode(loginUserId);
         this.messageCallback = messageCallback;
+        FirebaseDatabase database = FirebaseDatabase.getInstance();
+        nodeReference = database.getReference("user_inbox/" + this.loginUserId);
 
-
+        startListening();
     }
-
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        String userInboxPath = "user_inbox/" + loginUserId;
-        ValueEventListener listener = new ValueEventListener() {
+    public void startListening(){
+        if (dataChangeListener != null) {
+            nodeReference.removeEventListener(dataChangeListener);
+        }
+        Log.d("MessageReceiveService", "Listening to path: " + "user_inbox/" + this.loginUserId);
+        dataChangeListener = new ChildEventListener(){
             @Override
-            public void onDataChange(DataSnapshot snapshot) {
-                for (DataSnapshot child : snapshot.getChildren()) {
-                    Message message = child.getValue(Message.class);
-                    if (message != null) {
+            public void onChildAdded(DataSnapshot snapshot, String previousChildName) {
+//                for (DataSnapshot child : snapshot.getChildren()) {
+//
+//                }
+                Log.d("MessageReceiveService", "onChildAdded: " + snapshot.getKey());
+                Message message = snapshot.getValue(Message.class);
+
+
+                if(message!=null){
+                    message.setChatId((String) snapshot.child("chatId").getValue());
+
+                    if (message.getContent() != null) {
+                        Log.d("MessageReceiveService", "onChildAdded: " + message.getContent());
                         handleMessage(message);
                     }
                 }
+
+            }
+
+            @Override
+            public void onChildChanged(@NonNull DataSnapshot snapshot, @Nullable String previousChildName) {
+
+            }
+
+            @Override
+            public void onChildRemoved(@NonNull DataSnapshot snapshot) {
+
+            }
+
+            @Override
+            public void onChildMoved(@NonNull DataSnapshot snapshot, @Nullable String previousChildName) {
 
             }
 
@@ -54,11 +88,10 @@ public class MessageReceiveService extends Service {
                 handleError(error);
             }
         };
-
-        IRelayClient relayClient = new RelayClient();
-        relayClient.listenToChanges(userInboxPath, listener);
-        listeners.put(userInboxPath, listener);
+        nodeReference.addChildEventListener(dataChangeListener);
+        Log.d("MessageReceiveService", "Listening to path: " + "user_inbox/" + this.loginUserId);
     }
+
 
     private void handleMessage(Message message) {
         IdEncodeAndDecode.decodeMessage(message);
@@ -71,23 +104,13 @@ public class MessageReceiveService extends Service {
         messageCallback.onError(error.getMessage());
 
     }
-
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-
-        RelayClient relayClient = new RelayClient();
-        for (Map.Entry<String, ValueEventListener> entry : listeners.entrySet()) {
-            relayClient.removeListener(entry.getKey(), entry.getValue());
+        public void onDestroy() {
+            if (dataChangeListener != null) {
+                nodeReference.removeEventListener(dataChangeListener);
+                dataChangeListener = null;
+            }
+            if (messageCallback != null) {
+                messageCallback = null;
+            }
         }
-        listeners.clear();
-        if (messageCallback != null) {
-            messageCallback = null;
-        }
-    }
 }

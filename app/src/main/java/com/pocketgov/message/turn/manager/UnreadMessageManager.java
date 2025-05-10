@@ -27,6 +27,7 @@ public class UnreadMessageManager implements IUnreadMessageManager {
 
     }
     public UnreadMessageManager( ) {
+
     }
 
 
@@ -42,11 +43,12 @@ public class UnreadMessageManager implements IUnreadMessageManager {
         unreadCounts.put(chatId, 0);
     }
 
-
     public int getUnreadCount(String chatId) {
+        if (chatId == null) {
+            return 0;
+        }
         return unreadCounts.getOrDefault(chatId, 0);
     }
-
 
     public int getTotalUnreadCount() {
         return unreadCounts.values().stream().mapToInt(Integer::intValue).sum();
@@ -58,6 +60,9 @@ public class UnreadMessageManager implements IUnreadMessageManager {
 
     @Override
     public void initializeUnreadCount(List<Chat> chatList) {
+        if (chatList == null) {
+            return;
+        }
         for (Chat chat : chatList) {
             unreadCounts.put(chat.getChatId(), chat.getUnreadCounts());
         }

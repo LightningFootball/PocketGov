@@ -13,7 +13,7 @@ public class Chat {
     private String lastMessageContent;
     private String chatName;
     private int unreadCounts;
-//    private String chatName;
+
     public Chat(String chatIds,  long lastMessageTimestamp, String lastMessageContent, String chatName, int unreadCounts) {
         this.chatId = chatIds;
 

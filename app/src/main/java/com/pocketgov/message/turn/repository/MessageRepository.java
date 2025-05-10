@@ -30,7 +30,7 @@ import java.util.List;
  */
 public class MessageRepository implements IMessageRepository {
     private final IRelayClient relayClient;
-    private Service messageReceiveService;
+    private MessageReceiveService messageReceiveService;
     private final String loginUserId;
     /**
      * Constructor for MessageRepository.
@@ -105,6 +105,7 @@ public class MessageRepository implements IMessageRepository {
     @Override
     public void onMessageReceived( MessageCallback callback) {
         messageReceiveService= new MessageReceiveService(loginUserId, new MessageCallback() {
+
             @Override
             public void onMessageReceived(Message message) {
                 callback.onMessageReceived(message);
@@ -128,7 +129,7 @@ public class MessageRepository implements IMessageRepository {
     @Override
     public void detachView() {
         if (messageReceiveService != null) {
-            messageReceiveService.stopSelf();
+            messageReceiveService.onDestroy();
             messageReceiveService.onDestroy();
             messageReceiveService = null;
         }

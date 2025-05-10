@@ -1,15 +1,11 @@
 package com.pocketgov.message.turn.network;
 
 
-import android.os.Build;
 import android.util.Log;
-
-import androidx.annotation.NonNull;
 
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ServerValue;
@@ -22,15 +18,13 @@ import com.pocketgov.message.turn.model.MessageDTO;
 import com.pocketgov.message.turn.util.ChatIdGenerator;
 import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 import com.pocketgov.message.turn.util.MessageToMapForFirebase;
-import com.pocketgov.util.IdGenerator;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
+
 /**
  * The RelayClient class implements the IRelayClient interface.
  * Provides methods for sending messages, listening to changes,
@@ -76,9 +70,11 @@ public class RelayClient implements IRelayClient {
             // Build a map of updates
             Map<String, Object> updates = new HashMap<>();
             updates.put("/messages/" + messageId, MessageToMapForFirebase.convertMessageToMap(message));
-            updates.put("/chats/" + message.getChatIds() + "/" + messageId, true);
+            updates.put("/chats/" + message.getChatId() + "/" + messageId, true);
             updates.put("/user_inbox/" + message.getReceiverId() + "/" + messageId,
-                    Map.of("chatId", message.getChatIds(), "timestamp", System.currentTimeMillis()));
+                    MessageToMapForFirebase.convertMessageToMap(message));
+            updates.put("/user_inbox/" + message.getSenderId() + "/" + messageId,
+                    MessageToMapForFirebase.convertMessageToMap(message));
             updates.put("/user_chats/" + message.getReceiverId()  + "/" + messageDTO.getChatIds() + "/lastMessageTimestamp", System.currentTimeMillis());
             updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/lastMessageContent", messageDTO.getContent());
             updates.put("/user_chats/" + message.getReceiverId() + "/" + messageDTO.getChatIds() + "/chatName", ChatIdGenerator.generateChatId(messageDTO.getSenderId(),messageDTO.getReceiverId()));
