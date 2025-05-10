@@ -2,6 +2,9 @@ package com.pocketgov.message.view.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,10 +20,12 @@ import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.UserState;
 import com.pocketgov.message.turn.presenter.ChatPresenter;
+import com.pocketgov.message.turn.util.ChatIdGenerator;
 import com.pocketgov.message.view.adapter.ChatAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * This activity load and show Chat Room List
@@ -31,6 +36,8 @@ public class ChatActivity extends AppCompatActivity implements ChatContract.Mess
     private RecyclerView recyclerViewChats;
     private ChatAdapter chatAdapter;
     private ChatPresenter presenter;
+    private EditText editTextChatId;
+    private Button buttonGoToChat;
 
     private List<Chat> chatList = new ArrayList<>();
     private Authentication authentication;
@@ -41,6 +48,10 @@ public class ChatActivity extends AppCompatActivity implements ChatContract.Mess
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat);
+
+
+        editTextChatId = findViewById(R.id.editTextChatId);
+        buttonGoToChat = findViewById(R.id.buttonGoToChat);
 
         // Bind chat list UI
         recyclerViewChats = findViewById(R.id.recyclerViewChats);
@@ -63,11 +74,33 @@ public class ChatActivity extends AppCompatActivity implements ChatContract.Mess
         chatAdapter = new ChatAdapter(chatList, chat -> {
             Intent intent = new Intent(ChatActivity.this, MessageActivity.class);
             intent.putExtra("chatId", chat.getChatId());
+            Log.d("ChatActivity", "Chat ID: " + chat.getChatId());
             intent.putExtra("user", user);
             intent.putExtra("auth", authentication);
             startActivity(intent);
         });
         recyclerViewChats.setAdapter(chatAdapter);
+//        Log.d("ChatActivity", "Authentication: " + authentication);
+
+        buttonGoToChat.setOnClickListener(v -> {
+            String receiverId = editTextChatId.getText().toString().trim();
+
+//            if(authentication.findUserByUsername(receiverId).equals(Optional.empty())){
+//                Toast.makeText(this, "Invalid Name", Toast.LENGTH_SHORT).show();
+//                return;
+//            }
+            String chatId = receiverId.compareTo(loginUserId) < 0 ? receiverId +"_"+ loginUserId : loginUserId +"_"+ receiverId;
+            Log.d("ChatActivity", "Chat ID: " + chatId);
+            if (!chatId.isEmpty()) {
+                Intent intent = new Intent(ChatActivity.this, MessageActivity.class);
+                intent.putExtra("chatId", chatId);
+                intent.putExtra("user", user);
+                intent.putExtra("auth", authentication);
+                startActivity(intent);
+            } else {
+                Toast.makeText(this, "Invalid Name", Toast.LENGTH_SHORT).show();
+            }
+        });
 
         // Initialize presenter and load chat rooms
         presenter = new ChatPresenter(authentication, this, loginUserId);

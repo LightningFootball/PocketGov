@@ -1,6 +1,7 @@
 package com.pocketgov.message.view.activity;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -53,6 +54,7 @@ public class MessageActivity extends AppCompatActivity implements ChatContract.M
 
         // Get chat parameters from intent
         chatId = getIntent().getStringExtra("chatId");
+        Log.d("MessageActivity", "Chat ID: " + chatId);
         User user = (User) getIntent().getSerializableExtra("user");
         authentication = (Authentication) getIntent().getSerializableExtra("auth");
         String currentUserId = user.getUsername();

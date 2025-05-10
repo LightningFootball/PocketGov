@@ -33,7 +33,7 @@ public class ChatIdGenerator {
         }
         // Encode the chat ID
         byte[] encodedBytes = chatId.getBytes();
-        return Base64.getUrlEncoder().encodeToString(encodedBytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(encodedBytes);
     }
     public static void decodeChatIdForChat(Chat chat) {
         if(chat == null) {

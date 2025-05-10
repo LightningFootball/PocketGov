@@ -229,6 +229,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 //        view.addMessage(message);
         Log.d("ChatPresenter", "Message received in MessageViewState: " + message.getChatId()+" "+userState.getChatId());
             if( userState.getChatId() != null) {
+                Log.d("ChatPresenter", "Message received in MessageViewState: " + message.getChatId()+" "+IdEncodeAndDecode.encode(userState.getChatId()));
                 if (message.getChatId().equals(IdEncodeAndDecode.encode(userState.getChatId()) ) ) {
                     view.addMessage(message);
                 }
