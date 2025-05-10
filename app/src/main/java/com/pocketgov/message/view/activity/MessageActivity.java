@@ -92,7 +92,7 @@ public class MessageActivity extends AppCompatActivity implements ChatContract.M
     // Append a new message in real-time
     @Override
     public void addMessage(Message message) {
-        messageList.add(message);
+//        messageList.add(message);
         messageAdapter.addMessage(message);
         recyclerViewMessages.scrollToPosition(messageList.size() - 1);
     }
