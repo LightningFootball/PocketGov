@@ -10,11 +10,13 @@ import android.widget.TextView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 /**
- * 可拖动的浮动操作按钮
- * 支持拖拽和自动吸附停靠功能
+ * Draggable Floating Action Button
+ * Supports drag functionality and automatic edge snapping.
+ * 
+ * @author Zerun Li
  */
 public class DraggableFloatingActionButton extends FloatingActionButton {
-    private static final int MARGIN = 16; // 边缘安全距离，单位dp
+    private static final int MARGIN = 16; // Safety margin from screen edges, in dp
     
     private float lastTouchX;
     private float lastTouchY;
@@ -27,7 +29,7 @@ public class DraggableFloatingActionButton extends FloatingActionButton {
     private int buttonHeight;
     private final int margin;
     
-    // 跟随的TextView
+    // TextView that follows the button
     private TextView followingTextView;
     
     public DraggableFloatingActionButton(Context context) {
@@ -40,10 +42,10 @@ public class DraggableFloatingActionButton extends FloatingActionButton {
     
     public DraggableFloatingActionButton(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        // 将dp转换为px
+        // Convert dp to px
         margin = (int) (MARGIN * context.getResources().getDisplayMetrics().density);
         
-        // 在按钮布局完成后计算屏幕尺寸
+        // Calculate screen dimensions after layout is complete
         setOnLayoutChangeListener();
     }
     
@@ -56,7 +58,7 @@ public class DraggableFloatingActionButton extends FloatingActionButton {
                 buttonWidth = right - left;
                 buttonHeight = bottom - top;
                 
-                // 获取父视图尺寸（屏幕尺寸）
+                // Get parent view dimensions (screen dimensions)
                 ViewGroup parent = (ViewGroup) getParent();
                 if (parent != null) {
                     screenWidth = parent.getWidth();
@@ -76,31 +78,31 @@ public class DraggableFloatingActionButton extends FloatingActionButton {
         
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                // 记录初始触摸位置
+                // Record initial touch position
                 lastTouchX = event.getRawX();
                 lastTouchY = event.getRawY();
-                // 记录按钮初始位置
+                // Record initial button position
                 originalX = getX();
                 originalY = getY();
                 isDragging = false;
                 break;
                 
             case MotionEvent.ACTION_MOVE:
-                // 计算触摸点移动的距离
+                // Calculate touch point movement distance
                 float dx = event.getRawX() - lastTouchX;
                 float dy = event.getRawY() - lastTouchY;
                 
-                // 如果移动距离足够大，认为是拖动操作
+                // If movement distance is large enough, consider it a drag operation
                 if (!isDragging && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
                     isDragging = true;
                 }
                 
                 if (isDragging) {
-                    // 更新按钮位置
+                    // Update button position
                     float newX = originalX + dx;
                     float newY = originalY + dy;
                     
-                    // 确保按钮不会超出屏幕边界
+                    // Ensure the button doesn't move beyond screen boundaries
                     newX = Math.max(margin, Math.min(newX, screenWidth - buttonWidth - margin));
                     newY = Math.max(margin, Math.min(newY, screenHeight - buttonHeight - margin));
                     
@@ -113,7 +115,7 @@ public class DraggableFloatingActionButton extends FloatingActionButton {
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 if (isDragging) {
-                    // 拖动结束，执行自动吸附
+                    // Dragging ends, perform automatic snapping
                     snapToEdge();
                     isDragging = false;
                     return true;
@@ -121,32 +123,32 @@ public class DraggableFloatingActionButton extends FloatingActionButton {
                 break;
         }
         
-        // 如果不是拖动操作，交给父类处理（点击事件）
+        // If not a drag operation, let the parent class handle it (click event)
         return isDragging || super.onTouchEvent(event);
     }
     
     /**
-     * 自动吸附到最近的边缘
+     * Automatically snap to the nearest horizontal edge (left or right)
      */
     private void snapToEdge() {
         float currentX = getX();
         float currentY = getY();
         
-        // 计算到左右两边的距离
+        // Calculate distance to left and right edges
         float distanceToLeft = currentX - margin;
         float distanceToRight = (screenWidth - buttonWidth - margin) - currentX;
         
-        // 只比较左右两边的距离
+        // Compare only left and right edge distances
         float targetX;
         if (distanceToLeft <= distanceToRight) {
-            // 吸附到左边
+            // Snap to left edge
             targetX = margin;
         } else {
-            // 吸附到右边
+            // Snap to right edge
             targetX = screenWidth - buttonWidth - margin;
         }
         
-        // 保持Y轴位置不变，只在X轴方向吸附
+        // Keep Y-axis position unchanged, only snap in X-axis direction
         animate()
             .x(targetX)
             .setDuration(200)
@@ -154,19 +156,19 @@ public class DraggableFloatingActionButton extends FloatingActionButton {
     }
     
     /**
-     * 设置跟随的TextView
-     * @param textView 需要跟随移动的TextView
+     * Set a TextView to follow this button's movement
+     * @param textView TextView that should follow this button
      */
     public void setFollowingTextView(TextView textView) {
         this.followingTextView = textView;
     }
     
     /**
-     * 更新跟随TextView的位置
+     * Update the position of the following TextView to stay centered on this button
      */
     private void updateFollowingTextPosition() {
         if (followingTextView != null) {
-            // 居中定位
+            // Center the text view on the button
             followingTextView.setX(getX() + (getWidth() - followingTextView.getWidth()) / 2);
             followingTextView.setY(getY() + (getHeight() - followingTextView.getHeight()) / 2);
         }

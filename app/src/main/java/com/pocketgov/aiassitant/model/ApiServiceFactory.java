@@ -3,43 +3,45 @@ package com.pocketgov.aiassitant.model;
 import android.util.Log;
 
 /**
- * 工厂类，用于创建API服务实例
+ * Factory class for creating API service instances
+ * 
+ * @author Zerun Li
  */
 public class ApiServiceFactory {
     private static final String TAG = "ApiServiceFactory";
 
     /**
-     * 创建API服务实例
+     * Creates an API service instance
      * 
-     * @param backend 后端类型，"HuggingFace" 或 "OpenAI"
-     * @return API服务实例
+     * @param backend backend type, "HuggingFace" or "OpenAI"
+     * @return API service instance
      */
     public static IApiService createApiService(String backend) {
         if ("OpenAI".equals(backend)) {
-            Log.d(TAG, "创建OpenAI API服务");
+            Log.d(TAG, "Creating OpenAI API service");
             return new OpenAIApiService();
         } else {
-            // 默认使用HuggingFace
-            Log.d(TAG, "创建HuggingFace API服务");
+            // Default to HuggingFace
+            Log.d(TAG, "Creating HuggingFace API service");
             return new HuggingFaceApiService();
         }
     }
     
     /**
-     * 通用API回调接口
+     * Generic API callback interface
      */
     public interface ApiCallback {
         /**
-         * 当API请求成功时调用
+         * Called when API request is successful
          * 
-         * @param response 生成的响应文本
+         * @param response generated response text
          */
         void onSuccess(String response);
         
         /**
-         * 当API请求失败时调用
+         * Called when API request fails
          * 
-         * @param errorMessage 错误消息
+         * @param errorMessage error message
          */
         void onFailure(String errorMessage);
     }

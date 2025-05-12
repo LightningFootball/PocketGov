@@ -155,56 +155,68 @@ public class Authentication implements Serializable {
 
     // --- Methods to get details of the logged-in user --- //
 
+    /**
+     * Gets the nickname of the currently logged-in user.
+     * 
+     * @return An Optional containing the nickname if a user is logged in,
+     *         otherwise an empty Optional.
+     */
     public Optional<String> getLoggedInUserNickname() {
         return Optional.ofNullable(loggedInUser).map(User::getNickname);
     }
 
+    /**
+     * Gets the photo URL of the currently logged-in user.
+     * 
+     * @return An Optional containing the photo URL if a user is logged in,
+     *         otherwise an empty Optional.
+     */
     public Optional<String> getLoggedInUserPhotoUrl() {
         return Optional.ofNullable(loggedInUser).map(User::getPhotoUrl);
     }
 
     /**
-     * 获取完整的用户列表
+     * Gets the complete list of users.
      * 
-     * @return 当前的用户列表
+     * @return A copy of the current user list to prevent external modification.
      */
     public List<User> getUserList() {
-        return new ArrayList<>(userList); // 返回副本，避免外部修改
+        return new ArrayList<>(userList); // Return a copy to prevent external modification
     }
     
     /**
-     * 更新用户信息并保存到存储
+     * Updates user information and saves to storage.
      * 
-     * @param user 更新后的用户对象
-     * @return 是否成功更新并保存
+     * @param user The updated user object.
+     * @return true if the update and save were successful, false otherwise.
      */
     public boolean updateUser(User user) {
         if (user == null || user.getUsername() == null) {
             return false;
         }
         
-        // 找到并替换用户
+        // Find and replace the user
         for (int i = 0; i < userList.size(); i++) {
             if (userList.get(i).getUsername().equals(user.getUsername())) {
                 userList.set(i, user);
                 
-                // 如果当前登录的是这个用户，也更新登录用户对象
+                // Also update the logged-in user object if it's the current user
                 if (loggedInUser != null && loggedInUser.getUsername().equals(user.getUsername())) {
                     loggedInUser = user;
                 }
                 
-                // 保存更新后的用户列表
+                // Save the updated user list
                 return saveUsersToStorage();
             }
         }
         
-        return false; // 未找到用户
+        return false; // User not found
     }
     
     /**
-     * 保存当前用户列表到存储系统
+     * Saves the current user list to the storage system.
      * 
-     * @return 是否成功保存
+     * @return true if saved successfully, false otherwise.
      */
     public boolean saveUsersToStorage() {
         StorageRequest<List<User>> writeRequest = new StorageRequest.Builder<List<User>>()

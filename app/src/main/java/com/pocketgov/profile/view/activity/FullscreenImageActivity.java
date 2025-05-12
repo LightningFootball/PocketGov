@@ -29,6 +29,14 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 
+/**
+ * Activity for displaying a profile photo in fullscreen mode.
+ * Allows users to save the photo to gallery or upload a new photo.
+ * Also implements ProfileContract.View to handle photo-related UI operations.
+ *
+ * @author Junling Yu
+ * @author Zerun Li
+ */
 public class FullscreenImageActivity extends AppCompatActivity implements ProfileContract.View {
 
     public static final int REQUEST_PHOTO_UPLOAD = 200;
@@ -42,6 +50,14 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
 
     private ActivityResultLauncher<String> imagePickerLauncher;
 
+    /**
+     * Initializes the activity, sets up UI components, registers the image picker launcher,
+     * and attempts to load and display the user's profile photo.
+     *
+     * @param savedInstanceState If the activity is being re-initialized after previously 
+     *                           being shut down, this contains the data it most recently 
+     *                           supplied in onSaveInstanceState(Bundle)
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -51,63 +67,71 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
         Button saveBtn = findViewById(R.id.btn_save_image);
         Button uploadBtn = findViewById(R.id.btn_upload_photo);
 
-        // 注册图片选择结果处理器
+        // Register image picker result handler
         imagePickerLauncher = registerForActivityResult(
             new ActivityResultContracts.GetContent(),
             uri -> {
                 if (uri != null) {
-                    // 如果用户选择了图片
+                    // If user selected an image
                     if (profilePresenter != null) {
                         profilePresenter.uploadProfilePhoto(uri);
                     } else {
-                        Toast.makeText(this, "无法上传图片：ProfilePresenter 未初始化", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Unable to upload image: ProfilePresenter not initialized", Toast.LENGTH_SHORT).show();
                     }
                 }
             }
         );
 
-        // 接收传递过来的参数
+        // Receive passed parameters
         imageResId = getIntent().getIntExtra("imageResId", -1);
         user = (User) getIntent().getSerializableExtra("user");
         
-        // 创建自己的 ProfilePresenter 实例
+        // Create own ProfilePresenter instance
         if (user != null) {
             StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
             profilePresenter = new ProfilePresenter(this, user, storagePresenter);
             
-            // 尝试加载用户头像（会同时加载到缓存）
+            // Try to load user avatar (will also load into cache)
             profilePresenter.loadUserProfile();
         }
         
-        // 检查是否有缓存的头像，优先显示缓存的头像
+        // Check if there's a cached avatar, prioritize showing cached avatar
         if (profilePresenter != null && profilePresenter.getCachedProfilePhoto() != null) {
             imageView.setImageBitmap(profilePresenter.getCachedProfilePhoto());
         } else if (imageResId != -1) {
-            // 如果没有缓存，则使用传入的资源ID
+            // If no cache, use passed resource ID
             imageView.setImageResource(imageResId);
         }
 
         saveBtn.setOnClickListener(v -> saveImageToGallery());
         
         uploadBtn.setOnClickListener(v -> {
-            // 打开系统图库选择图片
+            // Open system gallery to select image
             imagePickerLauncher.launch("image/*");
         });
     }
     
+    /**
+     * Sets the result data when the activity finishes.
+     * Includes whether the profile photo has changed.
+     */
     @Override
     public void finish() {
-        // 设置结果
+        // Set result
         Intent resultIntent = new Intent();
         resultIntent.putExtra("photo_changed", photoChanged);
         setResult(RESULT_OK, resultIntent);
         super.finish();
     }
 
+    /**
+     * Saves the currently displayed profile photo to the device's gallery.
+     * Uses different approaches depending on the Android version.
+     */
     private void saveImageToGallery() {
         Bitmap bitmap;
         
-        // 优先使用缓存的头像保存到图库
+        // Prioritize using cached avatar to save to gallery
         if (profilePresenter != null && profilePresenter.getCachedProfilePhoto() != null) {
             bitmap = profilePresenter.getCachedProfilePhoto();
         } else {
@@ -142,19 +166,28 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
             fos.flush();
             fos.close();
 
-            Toast.makeText(this, "已保存到图库", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Saved to gallery", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             e.printStackTrace();
-            Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Save failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
     
-    // 实现 ProfileContract.View 接口的方法
+    // Implement ProfileContract.View interface methods
+    
+    /**
+     * Not implemented as username display is not needed in fullscreen mode.
+     */
     @Override
     public void showUsername(String username) {
-        // 不需要实现
+        // Not needed to implement
     }
 
+    /**
+     * Displays the profile photo using the provided bitmap.
+     *
+     * @param bitmap The bitmap to display
+     */
     @Override
     public void showProfilePhoto(Bitmap bitmap) {
         if (bitmap != null) {
@@ -162,31 +195,54 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
         }
     }
 
+    /**
+     * Shows a default profile photo when no user photo is available.
+     */
     @Override
     public void showDefaultPhoto() {
         imageView.setImageResource(R.drawable.avatar_default);
     }
 
+    /**
+     * Displays an error message as a toast.
+     *
+     * @param message The error message to display
+     */
     @Override
     public void showError(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
+    /**
+     * Not implemented as the activity is already in fullscreen mode.
+     */
     @Override
     public void openFullScreenPhoto(int imageResId) {
-        // 不需要实现，已经在全屏模式
+        // Not needed to implement, already in fullscreen mode
     }
 
+    /**
+     * Not implemented as photo choosing is handled by the upload button.
+     */
     @Override
     public void openPhotoChooser() {
-        // 由 uploadBtn 按钮点击事件处理
+        // Handled by uploadBtn click event
     }
 
+    /**
+     * Shows a toast message to the user.
+     *
+     * @param message The message to display
+     */
     @Override
     public void showToast(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
+    /**
+     * Refreshes the displayed profile photo and marks that a change has occurred.
+     * The change flag will be returned to the calling activity.
+     */
     @Override
     public void refreshUserPhoto() {
         photoChanged = true;

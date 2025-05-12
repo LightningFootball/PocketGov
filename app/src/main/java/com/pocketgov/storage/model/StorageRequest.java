@@ -8,7 +8,7 @@ import java.util.UUID;
 
 /**
  * Use case: StorageRequest
- * // 使用 XML 格式写入结构化数据
+ * // Writing structured data with XML format
  * StorageRequest<MyData> request = new StorageRequest.Builder<MyData>()
  *     .operationType(OperationType.WRITE)
  *     .storageType(StorageType.STRUCTURED)
@@ -17,7 +17,7 @@ import java.util.UUID;
  *     .structuredWriteType(FileType.XML)
  *     .build();
  *
- * // 使用 JSON 格式写入结构化数据
+ * // Writing structured data with JSON format
  * StorageRequest<MyData> request = new StorageRequest.Builder<MyData>()
  *     .operationType(OperationType.WRITE)
  *     .storageType(StorageType.STRUCTURED)
@@ -26,7 +26,7 @@ import java.util.UUID;
  *     .structuredWriteType(FileType.JSON)
  *     .build();
  *
- * // 读取结构化数据（自动检测格式）
+ * // Reading structured data (auto-detect format)
  * StorageRequest<MyData> request = new StorageRequest.Builder<MyData>()
  *     .operationType(OperationType.READ)
  *     .storageType(StorageType.STRUCTURED)

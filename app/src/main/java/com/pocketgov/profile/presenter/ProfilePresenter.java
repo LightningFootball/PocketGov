@@ -29,6 +29,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Implementation of the ProfileContract.Presenter interface.
+ * Manages user profile data, including profile photo upload and retrieval.
+ * Acts as the intermediary between View and data sources.
+ *
+ * @author Zerun Li
+ */
 public class ProfilePresenter implements ProfileContract.Presenter {
     private static final String TAG = "ProfilePresenter";
     
@@ -36,22 +43,33 @@ public class ProfilePresenter implements ProfileContract.Presenter {
     private final User user;
     private final StoragePresenter storagePresenter;
     private Authentication authentication;
-    private Bitmap cachedProfilePhoto; // 新增：用于缓存头像的bitmap
+    private Bitmap cachedProfilePhoto; // Added: bitmap for caching the profile photo
 
+    /**
+     * Constructor for ProfilePresenter
+     * 
+     * @param view The view interface implementation
+     * @param user The user whose profile is being managed
+     * @param storagePresenter The storage presenter for data operations
+     */
     public ProfilePresenter(ProfileContract.View view, User user, StoragePresenter storagePresenter) {
         this.view = view;
         this.user = user;
         this.storagePresenter = storagePresenter;
-        // 创建Authentication实例
+        // Create Authentication instance
         this.authentication = new Authentication(storagePresenter);
         this.authentication.initialize();
     }
 
+    /**
+     * Loads and displays user profile information, including username and profile photo.
+     * Uses cached photo if available, otherwise retrieves from storage.
+     */
     @Override
     public void loadUserProfile() {
         view.showUsername(user.getUsername());
         
-        // 如果缓存中已有头像，直接使用缓存
+        // If profile photo is already cached, use it directly
         if (cachedProfilePhoto != null) {
             view.showProfilePhoto(cachedProfilePhoto);
             return;
@@ -62,7 +80,7 @@ public class ProfilePresenter implements ProfileContract.Presenter {
             try (InputStream inputStream = photoStreamOptional.get()) {
                 Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
                 if (bitmap != null) {
-                    // 缓存解码后的bitmap
+                    // Cache the decoded bitmap
                     cachedProfilePhoto = bitmap;
                     view.showProfilePhoto(bitmap);
                 } else {
@@ -78,48 +96,58 @@ public class ProfilePresenter implements ProfileContract.Presenter {
         }
     }
 
+    /**
+     * Handles user click on profile photo by opening fullscreen view.
+     * Currently opens the default avatar resource regardless of cached photo.
+     */
     @Override
     public void onProfilePhotoClicked() {
-        // 使用已缓存的头像或默认头像
+        // Use cached profile photo or default avatar
         view.openFullScreenPhoto(R.drawable.avatar_default);
     }
     
     /**
-     * 获取缓存的头像Bitmap
-     * @return 缓存的头像Bitmap，如果没有则返回null
+     * Get the cached profile photo bitmap
+     * @return The cached profile photo bitmap, or null if not available
      */
     public Bitmap getCachedProfilePhoto() {
         return cachedProfilePhoto;
     }
     
+    /**
+     * Uploads a new profile photo from the provided image URI.
+     * Compresses the image, creates appropriate metadata, and saves to storage.
+     * 
+     * @param imageUri URI of the selected image
+     */
     @Override
     public void uploadProfilePhoto(Uri imageUri) {
         try {
-            // 获取标准化的头像文件名
+            // Get standardized avatar filename
             String fileName = user.getUsername() + "_avatar";
             
-            // 使用文件名生成固定的UUID
+            // Generate fixed UUID from filename
             UUID photoUuid = IdGenerator.generateNameBasedUuid(fileName);
             
-            // 从Uri获取InputStream
+            // Get InputStream from Uri
             ContentResolver contentResolver = ((android.content.Context) view).getContentResolver();
             InputStream inputStream = contentResolver.openInputStream(imageUri);
             
             if (inputStream == null) {
-                handlePhotoUploadResult(false, "无法读取所选图片");
+                handlePhotoUploadResult(false, "Unable to read selected image");
                 return;
             }
             
-            // 将图片压缩为JPEG格式
+            // Compress image to JPEG format
             Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
             inputStream.close();
             
             if (bitmap == null) {
-                handlePhotoUploadResult(false, "无法解码所选图片");
+                handlePhotoUploadResult(false, "Unable to decode selected image");
                 return;
             }
             
-            // 上传前缓存bitmap
+            // Cache bitmap before upload
             cachedProfilePhoto = bitmap;
             
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -127,27 +155,27 @@ public class ProfilePresenter implements ProfileContract.Presenter {
             byte[] imageData = baos.toByteArray();
             ByteArrayInputStream bais = new ByteArrayInputStream(imageData);
             
-            // 创建元数据，确保包含ObjectFileInfo必需的字段
+            // Create metadata, ensuring all required ObjectFileInfo fields are included
             Map<String, String> metadata = new HashMap<>();
-            // 统一使用小写键名
+            // Use lowercase key names consistently
             metadata.put("filename", fileName);
             metadata.put("createdtime", Instant.now().toString());
             metadata.put("version", "1");
             metadata.put("username", user.getUsername());
             metadata.put("filetype", "avatar");
             
-            // 创建ObjectFileInfo对象
+            // Create ObjectFileInfo object
             ObjectFileInfo fileInfo = ObjectFileInfo.builder(
                     photoUuid,
                     fileName,
                     imageData.length,
                     FileType.JPEG,
-                    Instant.now(), // createdTime必须非空
-                    1)            // version必须大于0
+                    Instant.now(), // createdTime must not be null
+                    1)            // version must be greater than 0
                     .withMetadata(metadata)
                     .build();
             
-            // 创建存储请求
+            // Create storage request
             StorageRequest<InputStream> uploadRequest = new StorageRequest.Builder<InputStream>()
                     .operationType(OperationType.WRITE)
                     .storageType(StorageType.UNSTRUCTURED)
@@ -156,23 +184,30 @@ public class ProfilePresenter implements ProfileContract.Presenter {
                     .fileInfo(fileInfo)
                     .build();
             
-            // 执行上传请求
+            // Execute upload request
             StorageResponse<InputStream> response = storagePresenter.executeRequest(uploadRequest);
             
             if (response.isSuccess()) {
-                // 更新用户对象中的头像UUID
+                // Update avatar UUID in user object
                 updateUserPhotoUuid(photoUuid);
-                handlePhotoUploadResult(true, "头像上传成功");
+                handlePhotoUploadResult(true, "Profile photo uploaded successfully");
             } else {
-                handlePhotoUploadResult(false, "头像上传失败: " + response.getMessage());
+                handlePhotoUploadResult(false, "Failed to upload profile photo: " + response.getMessage());
             }
             
         } catch (Exception e) {
-            Log.e(TAG, "上传头像时发生异常", e);
-            handlePhotoUploadResult(false, "上传头像时发生错误: " + e.getMessage());
+            Log.e(TAG, "Exception occurred while uploading profile photo", e);
+            handlePhotoUploadResult(false, "Error uploading profile photo: " + e.getMessage());
         }
     }
     
+    /**
+     * Handles the result of a photo upload operation.
+     * Refreshes the view if successful and shows a toast message.
+     * 
+     * @param success Whether the upload was successful
+     * @param message Result message to display to user
+     */
     @Override
     public void handlePhotoUploadResult(boolean success, String message) {
         if (success) {
@@ -182,41 +217,46 @@ public class ProfilePresenter implements ProfileContract.Presenter {
     }
     
     /**
-     * 更新用户对象中的头像UUID，并保存到存储
+     * Update the profile photo UUID in user object and save to storage.
+     * Also updates the current user instance to reflect changes immediately.
      * 
-     * @param photoUuid 新的头像UUID
+     * @param photoUuid The new profile photo UUID
      */
     private void updateUserPhotoUuid(UUID photoUuid) {
         try {
-            // 1. 查找用户
+            // 1. Find user
             Optional<User> foundUser = authentication.findUserByUsername(user.getUsername());
             if (!foundUser.isPresent()) {
-                Log.e(TAG, "未找到用户: " + user.getUsername());
+                Log.e(TAG, "User not found: " + user.getUsername());
                 return;
             }
             
-            // 2. 更新用户头像UUID
+            // 2. Update user photo UUID
             User updatedUser = foundUser.get();
             updatedUser.setPhotoUuid(photoUuid);
             
-            // 3. 保存更新后的用户信息
+            // 3. Save updated user information
             boolean success = authentication.updateUser(updatedUser);
             
             if (success) {
-                Log.d(TAG, "用户 " + user.getUsername() + " 的头像UUID已更新为: " + photoUuid);
+                Log.d(TAG, "User " + user.getUsername() + " photo UUID updated to: " + photoUuid);
                 
-                // 同时更新当前user对象，以便在当前会话中显示新头像
+                // Also update current user object to display new photo in current session
                 user.setPhotoUuid(photoUuid);
             } else {
-                Log.e(TAG, "保存用户信息失败: " + user.getUsername());
+                Log.e(TAG, "Failed to save user information: " + user.getUsername());
             }
         } catch (Exception e) {
-            Log.e(TAG, "更新用户头像时发生异常", e);
+            Log.e(TAG, "Exception occurred while updating user photo", e);
         }
     }
     
     /**
-     * 从Uri获取文件名
+     * Extract filename from a given URI.
+     * 
+     * @param uri The URI to extract filename from
+     * @param contentResolver ContentResolver to use for content URI resolution
+     * @return The extracted filename or null if not found
      */
     private String getFileName(Uri uri, ContentResolver contentResolver) {
         try {
@@ -234,7 +274,7 @@ public class ProfilePresenter implements ProfileContract.Presenter {
                 return uri.getLastPathSegment();
             }
         } catch (Exception e) {
-            Log.e(TAG, "获取文件名失败", e);
+            Log.e(TAG, "Failed to get filename", e);
         }
         return null;
     }

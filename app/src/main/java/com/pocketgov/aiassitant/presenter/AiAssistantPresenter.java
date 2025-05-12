@@ -13,12 +13,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 实现AI助手的Presenter层逻辑
+ * Implements the Presenter layer logic for AI assistant
+ * 
+ * @author Zerun Li
  */
 public class AiAssistantPresenter implements AiassitantContract.Presenter {
     private static final String TAG = "AiAssistantPresenter";
     
-    // 静态变量，用于选择后端类型："HuggingFace" 或 "OpenAI"
+    // Static variable to select backend type: "HuggingFace" or "OpenAI"
     public static String AI_BACKEND = "OpenAI";
     
     private AiassitantContract.View view;
@@ -27,24 +29,24 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
     private final Handler mainHandler;
     
     /**
-     * 创建新的AiAssistantPresenter实例
+     * Creates a new AiAssistantPresenter instance
      */
     public AiAssistantPresenter() {
-        // 使用工厂类创建API服务实例
+        // Use factory class to create API service instance
         this.apiService = ApiServiceFactory.createApiService(AI_BACKEND);
         this.mainHandler = new Handler(Looper.getMainLooper());
         
-        // 添加默认的欢迎消息
+        // Add default welcome message
         addAiMessage("What can I help you with today?");
         
-        // 检查API配置
+        // Check API configuration
         checkApiConfiguration();
     }
     
     @Override
     public void attachView(AiassitantContract.View view) {
         this.view = view;
-        // 初始显示所有消息
+        // Initially display all messages
         if (view != null) {
             view.displayMessages(messages);
         }
@@ -58,34 +60,34 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
     @Override
     public void initChat(String contextJson) {
         if (contextJson == null || contextJson.isEmpty()) {
-            Log.w(TAG, "初始化聊天时没有提供上下文JSON");
+            Log.w(TAG, "No context JSON provided when initializing chat");
             return;
         }
         
-        // 构造初始系统消息
-        String systemPrompt = "你是一个政府服务助手，依据背景信息回答我的问题，并拒绝回答不相关问题。记住这个背景信息：" + contextJson;
+        // Construct initial system message
+        String systemPrompt = "You are a government service assistant. Answer my questions based on the background information, and refuse to answer unrelated questions. Remember this background information: " + contextJson;
         
-        // 发送系统消息到API
+        // Send system message to API
         apiService.sendMessage(systemPrompt, new ApiServiceFactory.ApiCallback() {
             @Override
             public void onSuccess(String response) {
-                // 系统消息不显示在UI中，仅用于设置上下文
-                Log.d(TAG, "上下文设置成功");
+                // System message is not displayed in UI, only used to set context
+                Log.d(TAG, "Context set successfully");
             }
             
             @Override
             public void onFailure(String errorMessage) {
-                String logMessage = "设置上下文失败: " + errorMessage;
-                String uiMessage = "初始化聊天失败: " + errorMessage;
+                String logMessage = "Failed to set context: " + errorMessage;
+                String uiMessage = "Failed to initialize chat: " + errorMessage;
                 
                 Log.e(TAG, logMessage);
                 
-                // 添加详细的错误信息到UI
+                // Add detailed error message to UI
                 if (view != null) {
                     view.showError(uiMessage);
                     
-                    // 可选：添加一条AI消息显示错误信息，让用户看到
-                    addAiMessage("抱歉，初始化聊天失败。错误信息：" + errorMessage);
+                    // Optional: Add an AI message displaying the error for the user to see
+                    addAiMessage("Sorry, chat initialization failed. Error: " + errorMessage);
                 }
             }
         });
@@ -97,25 +99,25 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
             return;
         }
         
-        // 先添加用户消息到UI
+        // First add user message to UI
         final ChatMessage userMessage = ChatMessage.createUserMessage(messageText);
         addMessage(userMessage);
         
-        // 清空输入框并显示加载状态
+        // Clear input and show loading state
         if (view != null) {
             view.clearInput();
             view.showLoading();
         }
         
-        // 发送消息到API
+        // Send message to API
         apiService.sendMessage(messageText, new ApiServiceFactory.ApiCallback() {
             @Override
             public void onSuccess(final String response) {
                 mainHandler.post(() -> {
-                    // 添加AI响应到UI
+                    // Add AI response to UI
                     addAiMessage(response);
                     
-                    // 隐藏加载状态
+                    // Hide loading state
                     if (view != null) {
                         view.hideLoading();
                     }
@@ -132,23 +134,23 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
     }
     
     /**
-     * 处理API调用失败
+     * Handle API call failure
      * 
-     * @param errorMessage 错误信息
+     * @param errorMessage error message
      */
     private void handleApiFailure(String errorMessage) {
-        // 记录详细错误到日志
-        String logMessage = "获取回复失败: " + errorMessage;
+        // Log detailed error
+        String logMessage = "Failed to get response: " + errorMessage;
         Log.e(TAG, logMessage);
         
-        // 显示错误消息给用户
-        String uiErrorMessage = "获取回复失败: " + errorMessage;
+        // Show error message to user
+        String uiErrorMessage = "Failed to get response: " + errorMessage;
         if (view != null) {
             view.showError(uiErrorMessage);
             view.hideLoading();
             
-            // 添加错误消息作为AI回复，这样用户可以在聊天界面中看到详细的错误信息
-            addAiMessage("抱歉，我无法回复您的消息。错误信息：" + errorMessage);
+            // Add error message as AI reply so user can see detailed error in chat interface
+            addAiMessage("Sorry, I couldn't respond to your message. Error: " + errorMessage);
         }
     }
     
@@ -158,9 +160,9 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
     }
     
     /**
-     * 添加消息到列表并更新UI
+     * Add message to list and update UI
      * 
-     * @param message 要添加的消息
+     * @param message message to add
      */
     private void addMessage(ChatMessage message) {
         messages.add(message);
@@ -170,9 +172,9 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
     }
     
     /**
-     * 添加AI消息的便捷方法
+     * Convenience method to add AI message
      * 
-     * @param content 消息内容
+     * @param content message content
      */
     private void addAiMessage(String content) {
         ChatMessage aiMessage = ChatMessage.createAiMessage(content);
@@ -180,9 +182,9 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
     }
     
     /**
-     * 显示错误消息
+     * Show error message
      * 
-     * @param errorMessage 错误消息
+     * @param errorMessage error message
      */
     private void showError(String errorMessage) {
         Log.e(TAG, errorMessage);
@@ -192,26 +194,26 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
     }
     
     /**
-     * 检查API配置
+     * Check API configuration
      */
     private void checkApiConfiguration() {
         if ("HuggingFace".equals(AI_BACKEND)) {
-            // 获取HuggingFace API密钥
+            // Get HuggingFace API key
             String apiKey = com.pocketgov.aiassitant.model.HuggingFaceConfig.getApiKey();
             
-            // 如果API密钥为空，记录警告
+            // If API key is empty, log warning
             if (apiKey == null || apiKey.trim().isEmpty()) {
-                Log.w(TAG, "警告：Hugging Face API密钥未设置。请在设置中配置有效的API密钥。");
-                addAiMessage("警告：我需要一个有效的Hugging Face API密钥才能正常工作。请在设置中配置API密钥。");
+                Log.w(TAG, "Warning: Hugging Face API key is not set. Please configure a valid API key in settings.");
+                addAiMessage("Warning: I need a valid Hugging Face API key to work properly. Please configure an API key in settings.");
             }
         } else if ("OpenAI".equals(AI_BACKEND)) {
-            // 获取OpenAI API密钥
+            // Get OpenAI API key
             String apiKey = com.pocketgov.aiassitant.model.OpenAIConfig.getApiKey();
             
-            // 如果API密钥为空，记录警告
+            // If API key is empty, log warning
             if (apiKey == null || apiKey.trim().isEmpty()) {
-                Log.w(TAG, "警告：OpenAI API密钥未设置。请在设置中配置有效的API密钥。");
-                addAiMessage("警告：我需要一个有效的OpenAI API密钥才能正常工作。请在设置中配置API密钥。");
+                Log.w(TAG, "Warning: OpenAI API key is not set. Please configure a valid API key in settings.");
+                addAiMessage("Warning: I need a valid OpenAI API key to work properly. Please configure an API key in settings.");
             }
         }
     }

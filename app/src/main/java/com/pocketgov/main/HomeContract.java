@@ -3,11 +3,13 @@ package com.pocketgov.main;
 import android.graphics.Bitmap;
 
 /**
- * 契约类定义了View和Presenter之间的交互接口
+ * Contract class that defines the interaction interfaces between View and Presenter
+ *
+ * @author  Zerun Li
  */
 public interface HomeContract {
     /**
-     * View接口，定义UI相关的操作，由Activity实现
+     * View interface, defines UI-related operations, implemented by Activity
      */
     interface View {
         void showProfilePhoto(Bitmap bitmap);
@@ -16,7 +18,7 @@ public interface HomeContract {
     }
 
     /**
-     * Presenter接口，定义业务逻辑相关的操作，由HomePresenter实现
+     * Presenter interface, defines business logic operations, implemented by HomePresenter
      */
     interface Presenter {
         void loadUserProfile();

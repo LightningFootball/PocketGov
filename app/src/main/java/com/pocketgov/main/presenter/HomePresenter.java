@@ -12,6 +12,12 @@ import com.pocketgov.storage.presenter.StoragePresenter;
 import java.io.InputStream;
 import java.util.Optional;
 
+/**
+ * Home screen presenter that implements the business logic
+ * for loading and displaying user profile information
+ *
+ * @author Zerun Li
+ */
 public class HomePresenter implements HomeContract.Presenter {
     private static final String TAG = "HomePresenter";
     
@@ -22,12 +28,22 @@ public class HomePresenter implements HomeContract.Presenter {
 
     private Bitmap cachedProfilePhoto;
 
+    /**
+     * Constructor for HomePresenter
+     * 
+     * @param view the view interface implementation
+     * @param user the current user object
+     * @param storagePresenter the storage presenter instance for accessing user data
+     */
     public HomePresenter(HomeContract.View view, User user, StoragePresenter storagePresenter) {
         this.view = view;
         this.user = user;
         this.storagePresenter = storagePresenter;
     }
 
+    /**
+     * Loads the user profile photo from storage or uses cached version if available
+     */
     @Override
     public void loadUserProfile() {
         // If the cached profile photo exists, use it directly
@@ -58,13 +74,17 @@ public class HomePresenter implements HomeContract.Presenter {
         }
     }
 
+    /**
+     * Handles profile photo click events
+     * Note: The actual click handling is implemented in the Activity
+     */
     @Override
     public void onProfilePhotoClicked() {
         // The processing of clicking the profile photo is implemented in the Activity
     }
     
     /**
-     * Get the cached profile photo bitmap
+     * Returns the cached profile photo bitmap
      * @return The cached profile photo bitmap, or null if it doesn't exist
      */
     public Bitmap getCachedProfilePhoto() {

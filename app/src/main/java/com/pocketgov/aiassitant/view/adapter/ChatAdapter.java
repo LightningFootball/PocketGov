@@ -20,11 +20,13 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 适配器用于在RecyclerView中显示聊天消息
+ * Adapter for displaying chat messages in a RecyclerView
+ * 
+ * @author Zerun Li
  */
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHolder> {
     
-    // 视图类型常量
+    // View type constants
     private static final int VIEW_TYPE_USER = 1;
     private static final int VIEW_TYPE_AI = 2;
     
@@ -33,9 +35,9 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
     private final SimpleDateFormat timeFormat;
     
     /**
-     * 创建新的ChatAdapter实例
+     * Creates a new ChatAdapter instance
      * 
-     * @param context 上下文
+     * @param context context
      */
     public ChatAdapter(Context context) {
         this.context = context;
@@ -44,9 +46,9 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
     }
     
     /**
-     * 添加新消息并通知视图更新
+     * Adds a new message and notifies view update
      * 
-     * @param message 要添加的消息
+     * @param message message to add
      */
     public void addMessage(ChatMessage message) {
         this.messages.add(message);
@@ -54,9 +56,9 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
     }
     
     /**
-     * 设置消息列表并通知数据集变化
+     * Sets the message list and notifies data set change
      * 
-     * @param messages 消息列表
+     * @param messages message list
      */
     public void setMessages(List<ChatMessage> messages) {
         this.messages.clear();
@@ -77,7 +79,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
     public MessageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         
-        // 根据消息类型选择不同的布局
+        // Select different layout based on message type
         View view;
         if (viewType == VIEW_TYPE_USER) {
             view = inflater.inflate(R.layout.item_user_message, parent, false);
@@ -92,14 +94,14 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
     public void onBindViewHolder(@NonNull MessageViewHolder holder, int position) {
         ChatMessage message = messages.get(position);
         
-        // 设置消息内容
+        // Set message content
         holder.messageTextView.setText(message.getContent());
         
-        // 设置时间戳
+        // Set timestamp
         String formattedTime = timeFormat.format(new Date(message.getTimestamp()));
         holder.timeTextView.setText(formattedTime);
         
-        // 根据消息类型设置气泡样式
+        // Set bubble style based on message type
         int bubbleColor;
         if (message.isUserMessage()) {
             bubbleColor = context.getResources().getColor(R.color.user_message_bg);
@@ -115,7 +117,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
     }
     
     /**
-     * 消息ViewHolder
+     * Message ViewHolder
      */
     static class MessageViewHolder extends RecyclerView.ViewHolder {
         final TextView messageTextView;

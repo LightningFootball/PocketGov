@@ -1,10 +1,12 @@
 package com.pocketgov.aiassitant.model;
 
 /**
- * 表示聊天中的消息
+ * Represents a message in the chat conversation
+ * 
+ * @author Zerun Li
  */
 public class ChatMessage {
-    // 消息类型：用户消息或AI消息
+    // Message type: user message or AI message
     public enum MessageType {
         USER,
         AI
@@ -16,12 +18,12 @@ public class ChatMessage {
     private long timestamp;
 
     /**
-     * 创建新的聊天消息
+     * Creates a new chat message
      * 
-     * @param messageId 消息ID
-     * @param content 消息内容
-     * @param type 消息类型 (USER 或 AI)
-     * @param timestamp 消息时间戳
+     * @param messageId message ID
+     * @param content message content
+     * @param type message type (USER or AI)
+     * @param timestamp message timestamp
      */
     public ChatMessage(String messageId, String content, MessageType type, long timestamp) {
         this.messageId = messageId;
@@ -31,10 +33,10 @@ public class ChatMessage {
     }
 
     /**
-     * 创建用户消息的快捷方法
+     * Convenience method to create a user message
      * 
-     * @param content 消息内容
-     * @return 用户类型的消息对象
+     * @param content message content
+     * @return message object of USER type
      */
     public static ChatMessage createUserMessage(String content) {
         return new ChatMessage(
@@ -46,10 +48,10 @@ public class ChatMessage {
     }
 
     /**
-     * 创建AI消息的快捷方法
+     * Convenience method to create an AI message
      * 
-     * @param content 消息内容
-     * @return AI类型的消息对象
+     * @param content message content
+     * @return message object of AI type
      */
     public static ChatMessage createAiMessage(String content) {
         return new ChatMessage(

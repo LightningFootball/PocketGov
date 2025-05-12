@@ -17,45 +17,47 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 工具类，用于初始化OpenAI API配置
+ * Utility class for initializing OpenAI API configuration
+ * 
+ * @author Zerun Li
  */
 public class OpenAIConfigUtil {
     private static final String TAG = "OpenAIConfigUtil";
     
-    // 为API配置文件生成基于名称的UUID
+    // Generate a name-based UUID for the API configuration file
     private static final UUID OPENAI_CONFIG_UUID = IdGenerator.generateNameBasedUuid("openai_api_config");
     
-    // 用于JSON序列化/反序列化的类型
+    // Type for JSON serialization/deserialization
     private static final Type CONFIG_MAP_TYPE = new TypeToken<Map<String, Object>>() {}.getType();
     
-    // 是否强制重新初始化，不管配置是否已存在
+    // Whether to force reinitialization regardless of whether the configuration exists
     private static final boolean FORCE_REINITIALIZE = true;
     
-    // OpenAI API配置
+    // OpenAI API configuration
     public static final String DEFAULT_API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/";
     public static final String DEFAULT_API_KEY = "AIzaSyDJiVrVEhbezIFzOHa2vM2YMs0NQ24qMJ0";
     public static final String DEFAULT_MODEL_ID = "gemini-2.0-flash";
     public static final int DEFAULT_MAX_TOKENS = 500;
     public static final double DEFAULT_TEMPERATURE = 0.7;
     
-    // 私有构造函数防止实例化
+    // Private constructor to prevent instantiation
     private OpenAIConfigUtil() {
-        throw new IllegalStateException("工具类不应被实例化");
+        throw new IllegalStateException("Utility class should not be instantiated");
     }
     
     /**
-     * 初始化OpenAI API配置
-     * 如果配置不存在或者FORCE_REINITIALIZE为true，则写入默认配置
+     * Initializes OpenAI API configuration
+     * Writes default configuration if the configuration doesn't exist or FORCE_REINITIALIZE is true
      * 
-     * @param storageContract Storage合约实现
-     * @return 初始化是否成功
+     * @param storageContract Storage contract implementation
+     * @return Whether the initialization was successful
      */
     public static boolean initializeOpenAIConfig(StorageContract storageContract) {
-        // 检查是否需要强制重新初始化
+        // Check whether to force reinitialization
         if (FORCE_REINITIALIZE) {
-            Log.d(TAG, "强制重新初始化设置为true，直接进行配置写入，UUID: " + OPENAI_CONFIG_UUID);
+            Log.d(TAG, "Force reinitialization is set to true, proceeding with configuration writing, UUID: " + OPENAI_CONFIG_UUID);
         } else {
-            // 尝试读取现有配置
+            // Try to read existing configuration
             StorageRequest<Map<String, Object>> readRequest = new StorageRequest.Builder<Map<String, Object>>()
                     .operationType(OperationType.READ)
                     .storageType(StorageType.STRUCTURED)
@@ -65,24 +67,24 @@ public class OpenAIConfigUtil {
                     
             try {
                 StorageResponse<Map<String, Object>> readResponse = storageContract.executeRequest(readRequest);
-                // 如果配置已存在且包含所有必要字段，则不需要初始化
+                // If the configuration already exists and contains all necessary fields, initialization is not needed
                 if (readResponse.isSuccess() && readResponse.getData() != null && isValidConfig(readResponse.getData())) {
-                    Log.d(TAG, "OpenAI API配置已存在，UUID: " + OPENAI_CONFIG_UUID + "。跳过初始化。");
+                    Log.d(TAG, "OpenAI API configuration already exists, UUID: " + OPENAI_CONFIG_UUID + ". Skipping initialization.");
                     return true;
                 } else if (readResponse.isSuccess() && readResponse.getData() != null) {
-                    // 配置存在但不完整，进行重写
-                    Log.d(TAG, "OpenAI API配置存在但不完整，UUID: " + OPENAI_CONFIG_UUID + "。进行初始化。");
+                    // Configuration exists but is incomplete, rewrite it
+                    Log.d(TAG, "OpenAI API configuration exists but is incomplete, UUID: " + OPENAI_CONFIG_UUID + ". Proceeding with initialization.");
                 } else {
-                    // 配置不存在，进行写入
-                    Log.d(TAG, "未找到OpenAI API配置，UUID: " + OPENAI_CONFIG_UUID + "。进行初始化。");
+                    // Configuration does not exist, write it
+                    Log.d(TAG, "OpenAI API configuration not found, UUID: " + OPENAI_CONFIG_UUID + ". Proceeding with initialization.");
                 }
             } catch (Exception e) {
-                Log.e(TAG, "检查OpenAI API配置时出错，UUID: " + OPENAI_CONFIG_UUID + "。进行初始化。错误: " + e.getMessage());
+                Log.e(TAG, "Error checking OpenAI API configuration, UUID: " + OPENAI_CONFIG_UUID + ". Proceeding with initialization. Error: " + e.getMessage());
             }
         }
         
-        // 生成并写入默认配置
-        Log.d(TAG, "初始化/覆盖OpenAI API配置，UUID: " + OPENAI_CONFIG_UUID);
+        // Generate and write default configuration
+        Log.d(TAG, "Initializing/overwriting OpenAI API configuration, UUID: " + OPENAI_CONFIG_UUID);
         Map<String, Object> defaultConfig = createDefaultConfig();
         
         StorageRequest<Map<String, Object>> writeRequest = new StorageRequest.Builder<Map<String, Object>>()
@@ -96,23 +98,23 @@ public class OpenAIConfigUtil {
         try {
             StorageResponse<Map<String, Object>> writeResponse = storageContract.executeRequest(writeRequest);
             if (!writeResponse.isSuccess()) {
-                Log.e(TAG, "初始化OpenAI API配置失败: " + writeResponse.getMessage());
+                Log.e(TAG, "Failed to initialize OpenAI API configuration: " + writeResponse.getMessage());
             } else {
-                Log.d(TAG, "成功写入OpenAI API配置，UUID: " + OPENAI_CONFIG_UUID);
+                Log.d(TAG, "Successfully wrote OpenAI API configuration, UUID: " + OPENAI_CONFIG_UUID);
             }
             return writeResponse.isSuccess();
         } catch (Exception e) {
-            Log.e(TAG, "初始化OpenAI API配置写入时出错，UUID: " + OPENAI_CONFIG_UUID);
+            Log.e(TAG, "Error writing OpenAI API configuration, UUID: " + OPENAI_CONFIG_UUID);
             e.printStackTrace();
             return false;
         }
     }
     
     /**
-     * 检查配置是否包含所有必要字段
+     * Checks if the configuration contains all necessary fields
      * 
-     * @param config 配置Map
-     * @return 配置是否有效
+     * @param config Configuration Map
+     * @return Whether the configuration is valid
      */
     private static boolean isValidConfig(Map<String, Object> config) {
         return config.containsKey("apiUrl") && 
@@ -123,9 +125,9 @@ public class OpenAIConfigUtil {
     }
     
     /**
-     * 创建默认配置Map
+     * Creates default configuration Map
      * 
-     * @return 包含默认配置的Map
+     * @return Map containing default configuration
      */
     private static Map<String, Object> createDefaultConfig() {
         Map<String, Object> config = new HashMap<>();
@@ -138,10 +140,10 @@ public class OpenAIConfigUtil {
     }
     
     /**
-     * 读取OpenAI API配置
+     * Reads OpenAI API configuration
      * 
-     * @param storageContract Storage合约实现
-     * @return 配置Map，如果读取失败则返回默认配置
+     * @param storageContract Storage contract implementation
+     * @return Configuration Map, returns default configuration if reading fails
      */
     public static Map<String, Object> readOpenAIConfig(StorageContract storageContract) {
         StorageRequest<Map<String, Object>> readRequest = new StorageRequest.Builder<Map<String, Object>>()
@@ -157,10 +159,10 @@ public class OpenAIConfigUtil {
                 return readResponse.getData();
             }
         } catch (Exception e) {
-            Log.e(TAG, "读取OpenAI API配置时出错: " + e.getMessage());
+            Log.e(TAG, "Error reading OpenAI API configuration: " + e.getMessage());
         }
         
-        // 如果读取失败，返回默认配置
+        // If reading fails, return default configuration
         return createDefaultConfig();
     }
 } 

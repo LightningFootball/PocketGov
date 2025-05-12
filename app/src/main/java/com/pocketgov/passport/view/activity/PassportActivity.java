@@ -57,11 +57,18 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * PassportActivity handles user interface for passport infromation display.
+ * PassportActivity handles user interface for passport information display.
  * It implements PassportContract.View to interact with the presenter.
+ * Features include:
+ * - Displaying a paginated list of passports
+ * - Filtering passports by various criteria
+ * - Sorting passport data
+ * - Viewing passport details
+ * - File upload functionality
+ * - AI assistant integration
  *
- * @author Junling Yu
  * @author Zerun Li
+ * @author Junling Yu
  */
 public class PassportActivity extends AppCompatActivity implements PassportContract.View {
 
@@ -73,13 +80,13 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private SearchContract.Presenter<PassportInfo> searchPresenter;
     private IDListViewAdapter adapter;
 
-    // 新增筛选控件
+    // Filter controls
     private Spinner expiryStatusSpinner;
     private Button birthYearButton, birthMonthButton, birthDayButton, clearBirthDateButton;
     private Button issueYearButton, issueMonthButton, issueDayButton, clearIssueDateButton;
     private Button expiryYearButton, expiryMonthButton, expiryDayButton, clearExpiryDateButton;
     
-    // 新增筛选状态
+    // Filter state
     private Integer birthYear = null, birthMonth = null, birthDay = null;
     private Integer issueYear = null, issueMonth = null, issueDay = null;
     private Integer expiryYear = null, expiryMonth = null, expiryDay = null;
@@ -91,7 +98,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private int totalPages;
     private final int pageSize = 10;
 
-    // todo: to check what is this for
+    // File upload handling
     private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
     private int selectedRow = -1;
 
@@ -104,7 +111,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private Random random = new Random();
     private DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
 
-    private ProgressBar progressBar; // 新增 loading
+    private ProgressBar progressBar; // Loading indicator
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -118,9 +125,9 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         nextButton = findViewById(R.id.nextPageBtn);
         searchEditText = findViewById(R.id.searchEditText);
         searchButton = findViewById(R.id.searchButton);
-        progressBar = findViewById(R.id.progressBar); // 绑定 loading
+        progressBar = findViewById(R.id.progressBar); // Bind loading indicator
         
-        // 初始化筛选控件
+        // Initialize filter controls
         initFilterControls();
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 4));
@@ -133,43 +140,43 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         adapter = new IDListViewAdapter(displayedData, user.getUserIdentity().name());
         recyclerView.setAdapter(adapter);
         
-        // 设置排序回调
+        // Set sort callback
         adapter.setSortCallback((field, ascending) -> {
             sortField = field;
             sortAscending = ascending;
             performSearch();
         });
 
-        // 清晰地显示 loading
+        // Show loading indicator
         showLoading();
 
-        // 实例化 Presenter
+        // Initialize presenter
         passportPresenter = new PassportPresenter(storagePresenter, this);
 
-        // 使用后台线程执行耗时操作
+        // Use background thread for time-consuming operations
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
-            // 后台线程：初始化测试数据（耗时操作）
+            // Background thread: initialize test data (time-consuming operation)
             PassportTestDataUtil.initializeTestData(storagePresenter);
             
-            // 获取数据
+            // Get data
             List<PassportInfo> passports = passportPresenter.getAllPassports();
             
-            // 切回主线程更新 UI
+            // Switch back to main thread to update UI
             runOnUiThread(() -> {
                 displayPassportsInfo(passports);
                 
-                // 初始化并启动周期性更新任务
+                // Initialize and start periodic update task
                 updateHandler = new Handler(Looper.getMainLooper());
                 updateRunnable = new Runnable() {
                     @Override
                     public void run() {
                         addNewMockPassportData();
-                        // 安排下一次运行
+                        // Schedule next run
                         updateHandler.postDelayed(this, UPDATE_INTERVAL_MS);
                     }
                 };
-                // 开始第一次运行
+                // Start first run
                 updateHandler.post(updateRunnable);
             });
         });
@@ -212,21 +219,23 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             }
         });
 
-        // 设置AI助手悬浮按钮点击事件
+        // Set up AI assistant floating button click event
         DraggableFloatingActionButton fabAiAssistant = findViewById(R.id.fabAiAssistant);
         TextView fabAiText = findViewById(R.id.fabAiText);
         
-        // 设置跟随文本
+        // Set following text
         fabAiAssistant.setFollowingTextView(fabAiText);
         
         fabAiAssistant.setOnClickListener(v -> openAiAssistant());
     }
     
-    // 初始化筛选控件
+    /**
+     * Initializes all filter control UI elements
+     */
     private void initFilterControls() {
-        // 初始化过期状态下拉框
+        // Initialize expiry status dropdown
         expiryStatusSpinner = findViewById(R.id.expiryStatusSpinner);
-        String[] expiryStatuses = {"全部", "已过期", "未过期"};
+        String[] expiryStatuses = {"All", "Expired", "Unexpired"};
         ArrayAdapter<String> expiryAdapter = new ArrayAdapter<>(this, 
                 android.R.layout.simple_spinner_item, expiryStatuses);
         expiryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -250,7 +259,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             }
         });
         
-        // 初始化出生日期选择按钮
+        // Initialize birth date selection buttons
         birthYearButton = findViewById(R.id.birthYearButton);
         birthMonthButton = findViewById(R.id.birthMonthButton);
         birthDayButton = findViewById(R.id.birthDayButton);
@@ -258,19 +267,19 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         
         birthYearButton.setOnClickListener(v -> showYearPicker(year -> {
             birthYear = year;
-            updateDateButtonText(birthYearButton, year, "年");
+            updateDateButtonText(birthYearButton, year, "Y");
             performSearch();
         }));
         
         birthMonthButton.setOnClickListener(v -> showMonthPicker(month -> {
             birthMonth = month;
-            updateDateButtonText(birthMonthButton, month, "月");
+            updateDateButtonText(birthMonthButton, month, "M");
             performSearch();
         }));
         
         birthDayButton.setOnClickListener(v -> showDayPicker(day -> {
             birthDay = day;
-            updateDateButtonText(birthDayButton, day, "日");
+            updateDateButtonText(birthDayButton, day, "D");
             performSearch();
         }));
         
@@ -278,13 +287,13 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             birthYear = null;
             birthMonth = null;
             birthDay = null;
-            birthYearButton.setText("年");
-            birthMonthButton.setText("月");
-            birthDayButton.setText("日");
+            birthYearButton.setText("Year");
+            birthMonthButton.setText("Month");
+            birthDayButton.setText("Day");
             performSearch();
         });
         
-        // 初始化发行日期选择按钮
+        // Initialize issue date selection buttons
         issueYearButton = findViewById(R.id.issueYearButton);
         issueMonthButton = findViewById(R.id.issueMonthButton);
         issueDayButton = findViewById(R.id.issueDayButton);
@@ -292,19 +301,19 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         
         issueYearButton.setOnClickListener(v -> showYearPicker(year -> {
             issueYear = year;
-            updateDateButtonText(issueYearButton, year, "年");
+            updateDateButtonText(issueYearButton, year, "Y");
             performSearch();
         }));
         
         issueMonthButton.setOnClickListener(v -> showMonthPicker(month -> {
             issueMonth = month;
-            updateDateButtonText(issueMonthButton, month, "月");
+            updateDateButtonText(issueMonthButton, month, "M");
             performSearch();
         }));
         
         issueDayButton.setOnClickListener(v -> showDayPicker(day -> {
             issueDay = day;
-            updateDateButtonText(issueDayButton, day, "日");
+            updateDateButtonText(issueDayButton, day, "D");
             performSearch();
         }));
         
@@ -312,13 +321,13 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             issueYear = null;
             issueMonth = null;
             issueDay = null;
-            issueYearButton.setText("年");
-            issueMonthButton.setText("月");
-            issueDayButton.setText("日");
+            issueYearButton.setText("Year");
+            issueMonthButton.setText("Month");
+            issueDayButton.setText("Day");
             performSearch();
         });
         
-        // 初始化过期日期选择按钮
+        // Initialize expiry date selection buttons
         expiryYearButton = findViewById(R.id.expiryYearButton);
         expiryMonthButton = findViewById(R.id.expiryMonthButton);
         expiryDayButton = findViewById(R.id.expiryDayButton);
@@ -326,19 +335,19 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         
         expiryYearButton.setOnClickListener(v -> showYearPicker(year -> {
             expiryYear = year;
-            updateDateButtonText(expiryYearButton, year, "年");
+            updateDateButtonText(expiryYearButton, year, "Y");
             performSearch();
         }));
         
         expiryMonthButton.setOnClickListener(v -> showMonthPicker(month -> {
             expiryMonth = month;
-            updateDateButtonText(expiryMonthButton, month, "月");
+            updateDateButtonText(expiryMonthButton, month, "M");
             performSearch();
         }));
         
         expiryDayButton.setOnClickListener(v -> showDayPicker(day -> {
             expiryDay = day;
-            updateDateButtonText(expiryDayButton, day, "日");
+            updateDateButtonText(expiryDayButton, day, "D");
             performSearch();
         }));
         
@@ -346,26 +355,30 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             expiryYear = null;
             expiryMonth = null;
             expiryDay = null;
-            expiryYearButton.setText("年");
-            expiryMonthButton.setText("月");
-            expiryDayButton.setText("日");
+            expiryYearButton.setText("Year");
+            expiryMonthButton.setText("Month");
+            expiryDayButton.setText("Day");
             performSearch();
         });
     }
     
-    // 显示年份选择器
+    /**
+     * Shows a year picker dialog
+     * 
+     * @param listener Callback for when a year is selected
+     */
     private void showYearPicker(OnYearSelectedListener listener) {
         final Calendar calendar = Calendar.getInstance();
         int currentYear = calendar.get(Calendar.YEAR);
         
-        // 创建年份列表，从1900年到当前年份
+        // Create year list from 1900 to current year
         final String[] years = new String[currentYear - 1900 + 1];
         for(int i = 0; i <= currentYear - 1900; i++) {
             years[i] = String.valueOf(1900 + i);
         }
         
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("选择年份")
+        builder.setTitle("Select Year")
                 .setItems(years, (dialog, which) -> {
                     int selectedYear = Integer.parseInt(years[which]);
                     listener.onYearSelected(selectedYear);
@@ -373,7 +386,11 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         builder.create().show();
     }
     
-    // 显示月份选择器
+    /**
+     * Shows a month picker dialog
+     * 
+     * @param listener Callback for when a month is selected
+     */
     private void showMonthPicker(OnMonthSelectedListener listener) {
         final String[] months = new String[12];
         for(int i = 0; i < 12; i++) {
@@ -381,7 +398,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         }
         
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("选择月份")
+        builder.setTitle("Select Month")
                 .setItems(months, (dialog, which) -> {
                     int selectedMonth = Integer.parseInt(months[which]);
                     listener.onMonthSelected(selectedMonth);
@@ -389,7 +406,11 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         builder.create().show();
     }
     
-    // 显示日期选择器
+    /**
+     * Shows a day picker dialog
+     * 
+     * @param listener Callback for when a day is selected
+     */
     private void showDayPicker(OnDaySelectedListener listener) {
         final String[] days = new String[31];
         for(int i = 0; i < 31; i++) {
@@ -397,7 +418,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         }
         
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("选择日")
+        builder.setTitle("Select Day")
                 .setItems(days, (dialog, which) -> {
                     int selectedDay = Integer.parseInt(days[which]);
                     listener.onDaySelected(selectedDay);
@@ -405,25 +426,41 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         builder.create().show();
     }
     
-    // 更新日期按钮文本
+    /**
+     * Updates the text of a date button
+     * 
+     * @param button The button to update
+     * @param value The value to display
+     * @param suffix The suffix to append (Y/M/D)
+     */
     private void updateDateButtonText(Button button, int value, String suffix) {
         button.setText(value + suffix);
     }
     
-    // 界面选择回调接口
+    /**
+     * Interface for year selection callback
+     */
     interface OnYearSelectedListener {
         void onYearSelected(int year);
     }
     
+    /**
+     * Interface for month selection callback
+     */
     interface OnMonthSelectedListener {
         void onMonthSelected(int month);
     }
     
+    /**
+     * Interface for day selection callback
+     */
     interface OnDaySelectedListener {
         void onDaySelected(int day);
     }
     
-    // 执行搜索
+    /**
+     * Performs a search based on the current filter criteria
+     */
     private void performSearch() {
         final String originalQuery = getSearchQuery();
         final String processedQuery = buildSearchQuery(originalQuery);
@@ -436,41 +473,46 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             String message;
             
             if (processedQuery.isEmpty()) {
-                // 获取所有护照
+                // Get all passports
                 searchResult = passportPresenter.getAllPassports();
-                message = "显示所有护照";
+                message = "Showing all passports";
             } else {
-                // 执行搜索
+                // Execute search
                 searchResult = passportPresenter.getFilteredPassports(processedQuery);
                 if (searchResult.isEmpty()) {
-                    message = "未找到结果：" + originalQuery;
+                    message = "No results found for: " + originalQuery;
                 } else {
-                    message = "找到 " + searchResult.size() + " 条结果：" + originalQuery;
+                    message = "Found " + searchResult.size() + " results for: " + originalQuery;
                 }
             }
             
-            // 搜索完成，回到主线程更新 UI
+            // Search complete, return to main thread to update UI
             final List<PassportInfo> finalResult = searchResult;
             final String finalMessage = message;
             runOnUiThread(() -> {
-                // 更新UI显示结果
+                // Update UI with results
                 displayPassportsInfo(finalResult);
                 Toast.makeText(PassportActivity.this, finalMessage, Toast.LENGTH_SHORT).show();
             });
         });
     }
     
-    // 构建搜索查询字符串
+    /**
+     * Builds a search query string based on all the filter criteria
+     * 
+     * @param originalQuery The original text entered in the search box
+     * @return A formatted search query string
+     */
     private String buildSearchQuery(String originalQuery) {
         StringBuilder queryBuilder = new StringBuilder();
         
-        // 根据原始查询是否为空来决定处理方式
+        // Process original query if not empty
         if (originalQuery != null && !originalQuery.trim().isEmpty()) {
-            // 如果输入非空，将输入内容用括号()括起来
+            // Wrap input in parentheses if non-empty
             queryBuilder.append("(").append(originalQuery.trim()).append(")");
         }
         
-        // 添加生日搜索条件
+        // Add birth date search conditions
         if (birthYear != null || birthMonth != null || birthDay != null) {
             queryBuilder.append(" @");
             if (birthYear != null) {
@@ -485,7 +527,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             queryBuilder.append("+dateOfBirth");
         }
         
-        // 添加发行日期搜索条件
+        // Add issue date search conditions
         if (issueYear != null || issueMonth != null || issueDay != null) {
             queryBuilder.append(" @");
             if (issueYear != null) {
@@ -500,7 +542,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             queryBuilder.append("+issueDate");
         }
         
-        // 添加过期日期搜索条件
+        // Add expiry date search conditions
         if (expiryYear != null || expiryMonth != null || expiryDay != null) {
             queryBuilder.append(" @");
             if (expiryYear != null) {
@@ -515,12 +557,12 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             queryBuilder.append("+expiryDate");
         }
         
-        // 添加过期状态搜索条件
+        // Add expiry status search conditions
         if (expiryStatus != null) {
             queryBuilder.append(" #").append(expiryStatus);
         }
         
-        // 添加排序条件
+        // Add sort conditions
         if (sortField != null) {
             queryBuilder.append(" #").append(sortAscending ? "asc" : "desc").append("+").append(sortField);
         }
@@ -563,7 +605,6 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         updatePageDisplay();
     }
 
-    // todo
     @Override
     public void showUpdateSuccess() {
         Toast.makeText(this, "Update successful", Toast.LENGTH_SHORT).show();
@@ -613,6 +654,9 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
     // --- Private Helper Methods --- //
 
+    /**
+     * Updates the display with current page data
+     */
     private void updatePageDisplay() {
         if (displayedData.isEmpty()) {
             adapter.updateData(Collections.emptyList());
@@ -634,6 +678,9 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         nextButton.setEnabled(currentPage < totalPages - 1);
     }
 
+    /**
+     * Opens the file chooser for uploading documents
+     */
     private void openFileChooser() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("*/*");
@@ -651,6 +698,11 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         }
     }
 
+    /**
+     * Saves a file from a URI to the app's internal storage
+     * 
+     * @param uri The URI of the file to save
+     */
     private void saveFileToAppFolder(Uri uri) {
         try {
             String fileName = getFileName(uri);
@@ -683,6 +735,12 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         }
     }
 
+    /**
+     * Gets the file name from a URI
+     * 
+     * @param uri The URI to get the file name from
+     * @return The file name
+     */
     private String getFileName(Uri uri) {
         String result = null;
         if (uri.getScheme().equals("content")) {
@@ -705,6 +763,11 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         return result;
     }
 
+    /**
+     * Shows a dialog with passport details
+     * 
+     * @param passportInfo The passport to show details for
+     */
     private void showPassportDetailsDialog(PassportInfo passportInfo) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Passport Details");
@@ -722,33 +785,41 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         builder.create().show();
     }
 
+    /**
+     * Adds a new randomly generated passport to the data
+     */
     private void addNewMockPassportData() {
-        // 只添加一个随机护照
+        // Only add one random passport
         PassportInfo randomPassport = createRandomPassport();
         
-        // 创建只包含一个护照的列表
+        // Create a list with just one passport
         List<PassportInfo> newPassports = Collections.singletonList(randomPassport);
         
-        // 更新护照列表
+        // Update passport list
         passportPresenter.updatePassports(newPassports);
         
-        // 重新获取所有护照并显示
+        // Retrieve all passports and display
         List<PassportInfo> updatedPassports = passportPresenter.getAllPassports();
         runOnUiThread(() -> displayPassportsInfo(updatedPassports));
     }
 
+    /**
+     * Creates a random passport with mock data
+     * 
+     * @return A randomly generated PassportInfo
+     */
     private PassportInfo createRandomPassport() {
         String[] firstNames = {"John", "Jane", "Alice", "Bob", "Charlie", "Diana", "Edward", "Fiona", "George", "Hannah"};
         String[] lastNames = {"Smith", "Johnson", "Williams", "Jones", "Brown", "Davis", "Miller", "Wilson", "Moore", "Taylor"};
         String[] nationalities = {"USA", "CAN", "GBR", "AUS", "NZL", "DEU", "FRA", "JPN", "CHN", "IND"};
         
-        // 随机生成护照信息
+        // Generate random passport information
         String firstName = firstNames[random.nextInt(firstNames.length)];
         String lastName = lastNames[random.nextInt(lastNames.length)];
         String passportNumber = String.format("%c%09d", (char)('A' + random.nextInt(26)), random.nextInt(1000000000));
         String nationality = nationalities[random.nextInt(nationalities.length)];
         
-        // 随机日期生成
+        // Generate random dates
         LocalDate birthDate = randomDate(1950, 2010);
         LocalDate issueDate = randomDate(2010, 2023);
         LocalDate expiryDate = issueDate.plusYears(10);
@@ -764,27 +835,34 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         );
     }
     
+    /**
+     * Generates a random date between the given years
+     * 
+     * @param startYear The start year (inclusive)
+     * @param endYear The end year (inclusive)
+     * @return A random LocalDate
+     */
     private LocalDate randomDate(int startYear, int endYear) {
         int year = startYear + random.nextInt(endYear - startYear + 1);
         int month = 1 + random.nextInt(12);
-        int day = 1 + random.nextInt(28); // 简化处理
+        int day = 1 + random.nextInt(28); // Simplified approach
         return LocalDate.of(year, month, day);
     }
 
     /**
-     * 打开AI助手并传递护照数据
+     * Opens the AI assistant and passes passport data
      */
     private void openAiAssistant() {
         try {
-            // 创建Intent并传递护照数据标识符
+            // Create Intent and pass passport data identifier
             Intent intent = new Intent(this, AiAssistantActivity.class);
             intent.putExtra("extra_context_json", "user_passport_collection");
             
-            // 启动AI助手Activity
+            // Start AI Assistant Activity
             startActivity(intent);
         } catch (Exception e) {
-            Log.e("PassportActivity", "打开AI助手时出错", e);
-            Toast.makeText(this, "无法打开AI助手: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Log.e("PassportActivity", "Error opening AI assistant", e);
+            Toast.makeText(this, "Cannot open AI assistant: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 }

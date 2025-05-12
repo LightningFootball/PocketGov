@@ -4,22 +4,24 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * 用于管理OpenAI兼容API的配置
- * 使用SharedPreferences存储和检索运行时配置值
+ * Configuration manager for OpenAI-compatible API
+ * Uses SharedPreferences to store and retrieve runtime configuration values
+ * 
+ * @author Zerun Li
  */
 public class OpenAIConfig {
     private static final String PREFS_NAME = "openai_config";
     
-    // 配置键
+    // Configuration keys
     private static final String KEY_API_URL = "apiUrl";
     private static final String KEY_API_KEY = "apiKey";
     private static final String KEY_MODEL_ID = "modelId";
     private static final String KEY_MAX_TOKENS = "maxTokens";
     private static final String KEY_TEMPERATURE = "temperature";
     
-    // 默认值
+    // Default values
     private static final String DEFAULT_API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/";
-    private static final String DEFAULT_API_KEY = ""; // 应该从安全存储中获取或需要用户输入
+    private static final String DEFAULT_API_KEY = ""; // Should be retrieved from secure storage or user input
     private static final String DEFAULT_MODEL_ID = "gemini-2.0-flash";
     private static final int DEFAULT_MAX_TOKENS = 500;
     private static final double DEFAULT_TEMPERATURE = 0.7;
@@ -27,10 +29,10 @@ public class OpenAIConfig {
     private static SharedPreferences prefs;
     
     /**
-     * 使用应用程序上下文初始化OpenAIConfig
-     * 此方法应在应用程序启动时调用一次
+     * Initializes OpenAIConfig with the application context
+     * This method should be called once during application startup
      * 
-     * @param context 应用程序上下文
+     * @param context The application context
      */
     public static void initialize(Context context) {
         prefs = context.getApplicationContext()
@@ -38,9 +40,9 @@ public class OpenAIConfig {
     }
     
     /**
-     * 获取API URL
+     * Gets the API URL
      * 
-     * @return API URL字符串
+     * @return API URL string
      */
     public static String getApiUrl() {
         validateInitialization();
@@ -48,16 +50,16 @@ public class OpenAIConfig {
     }
     
     /**
-     * 获取API密钥
+     * Gets the API key
      * 
-     * @return API密钥字符串
+     * @return API key string
      */
     public static String getApiKey() {
         validateInitialization();
-        // 首先尝试从SharedPreferences获取API密钥
+        // First try to get API key from SharedPreferences
         String apiKey = prefs.getString(KEY_API_KEY, null);
         
-        // 如果SharedPreferences中没有保存API密钥，则使用OpenAIConfigUtil中定义的默认值
+        // If API key is not saved in SharedPreferences, use the default value defined in OpenAIConfigUtil
         if (apiKey == null || apiKey.isEmpty()) {
             apiKey = com.pocketgov.aiassitant.util.OpenAIConfigUtil.DEFAULT_API_KEY;
         }
@@ -66,9 +68,9 @@ public class OpenAIConfig {
     }
     
     /**
-     * 获取模型ID
+     * Gets the model ID
      * 
-     * @return 模型ID字符串
+     * @return Model ID string
      */
     public static String getModelId() {
         validateInitialization();
@@ -76,9 +78,9 @@ public class OpenAIConfig {
     }
     
     /**
-     * 获取最大令牌数
+     * Gets the maximum number of tokens
      * 
-     * @return 最大令牌数
+     * @return Maximum number of tokens
      */
     public static int getMaxTokens() {
         validateInitialization();
@@ -86,9 +88,9 @@ public class OpenAIConfig {
     }
     
     /**
-     * 获取温度参数
+     * Gets the temperature parameter
      * 
-     * @return 温度参数值
+     * @return Temperature parameter value
      */
     public static float getTemperature() {
         validateInitialization();
@@ -96,13 +98,13 @@ public class OpenAIConfig {
     }
     
     /**
-     * 更新配置
+     * Updates the configuration
      * 
      * @param apiUrl API URL
-     * @param apiKey API密钥
-     * @param modelId 模型ID
-     * @param maxTokens 最大令牌数
-     * @param temperature 温度参数
+     * @param apiKey API key
+     * @param modelId Model ID
+     * @param maxTokens Maximum number of tokens
+     * @param temperature Temperature parameter
      */
     public static void updateConfiguration(String apiUrl, String apiKey, String modelId, 
                                           int maxTokens, float temperature) {
@@ -117,13 +119,13 @@ public class OpenAIConfig {
     }
     
     /**
-     * 验证OpenAIConfig已被初始化
+     * Validates that OpenAIConfig has been initialized
      * 
-     * @throws IllegalStateException 如果未调用initialize()方法
+     * @throws IllegalStateException if initialize() method has not been called
      */
     private static void validateInitialization() {
         if (prefs == null) {
-            throw new IllegalStateException("OpenAIConfig未初始化。请先调用initialize(Context)方法。");
+            throw new IllegalStateException("OpenAIConfig has not been initialized. Please call initialize(Context) first.");
         }
     }
 } 
