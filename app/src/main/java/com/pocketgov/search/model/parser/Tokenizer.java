@@ -166,7 +166,7 @@ public class Tokenizer {
             if (last.getType() == Token.Type.AND || last.getType() == Token.Type.OR) {
                 tokens.remove(tokens.size() - 1);
             }
-        }else{
+        } else {
             errors.add("Token list is empty; cannot process logical operators.");
         }
 
@@ -219,6 +219,7 @@ public class Tokenizer {
                         errors.add("Need + after tag.");
                     }
                     field = lowerPart.substring(prefixLength);
+                    // fuzzy match
                     String correctedField = LevenshteinDistanceUtil.findClosest(field, dictionary.getValidFields(), 2);
                     if (correctedField != null && !field.equals(correctedField)) {
                         errors.add("Field name corrected from '" + field + "' to '" + correctedField + "'");
@@ -228,7 +229,14 @@ public class Tokenizer {
                 tokens.add(new Token(field, isAsc ? Token.Type.SORT_ASC : Token.Type.SORT_DESC));
             } else {
                 // Handle tag
-                tokens.add(new Token(lowerPart.substring(1), Token.Type.TAG));
+                String tagString = lowerPart.substring(1);
+                // fuzzy match
+                String correctedField = LevenshteinDistanceUtil.findClosest(tagString, dictionary.getValidTags(), 2);
+                if (correctedField != null && !tagString.equals(correctedField)) {
+                    errors.add("Field name corrected from '" + tagString + "' to '" + correctedField + "'");
+                    tagString = correctedField;
+                }
+                tokens.add(new Token(tagString, Token.Type.TAG));
                 canAddLogic = true;
             }
         } else if (lowerPart.startsWith("@")) {
@@ -287,6 +295,12 @@ public class Tokenizer {
             }
         } else {
             // Default: treat as keyword
+            // fuzzy match
+            String correctedField = LevenshteinDistanceUtil.findClosest(lowerPart, dictionary.getValidKeywords(), 2);
+            if (correctedField != null && !lowerPart.equals(correctedField)) {
+                errors.add("Field name corrected from '" + lowerPart + "' to '" + correctedField + "'");
+                lowerPart = correctedField;
+            }
             tokens.add(new Token(lowerPart, Token.Type.KEYWORD));
             canAddLogic = true;
         }

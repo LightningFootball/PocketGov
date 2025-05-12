@@ -78,21 +78,21 @@ public class ValueExp extends Exp {
 
         switch (token.getType()) {
             case KEYWORD: {
-                boolean foundExact = accessor.getSearchableFields(obj).stream()
-                        .anyMatch(field -> field.toLowerCase().contains(value));
-                if (foundExact) return true;
-                String closest = LevenshteinDistanceUtil.findClosest(value, accessor.getValidKeywords(), 2);
-                if (closest == null)
-                    return false;
                 return accessor.getSearchableFields(obj).stream()
-                        .anyMatch(field -> field.toLowerCase().contains(closest));
+                        .anyMatch(field -> field.toLowerCase().contains(value));
+//                if (foundExact) return true;
+//                String closest = LevenshteinDistanceUtil.findClosest(value, accessor.getValidKeywords(), 2);
+//                if (closest == null)
+//                    return false;
+//                return accessor.getSearchableFields(obj).stream()
+//                        .anyMatch(field -> field.toLowerCase().contains(closest));
             }
             case TAG: {
                 Function<T, String> getter = accessor.getFieldGetter("expiryDate");
                 if (getter == null) return false;
                 String expiryDate = getter.apply(obj);
-                String closest = LevenshteinDistanceUtil.findClosest(value, accessor.getValidTags(), 3);
-                return evaluateTag(expiryDate, closest);
+//                String closest = LevenshteinDistanceUtil.findClosest(value, accessor.getValidTags(), 3);
+                return evaluateTag(expiryDate, value);
             }
             case TIME: {
                 String field = token.getField();
