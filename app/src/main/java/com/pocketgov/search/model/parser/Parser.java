@@ -12,7 +12,7 @@ import java.util.stream.Stream;
  *
  * <h2>Supported Grammar</h2>
  * <pre>
- *     exp   ::= term | term&exp | term|exp
+ *     exp   ::= term | term AND term | term OR term
  *     term  ::= KEYWORD | TAG | TIME | (exp)
  * </pre>
  *
