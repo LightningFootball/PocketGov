@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@android:color/white">
 
-    <!-- 上半部分：头像区域 -->
+    <!-- Upper section: Avatar area -->
     <androidx.cardview.widget.CardView
         android:id="@+id/card_view_header"
         android:layout_width="match_parent"
@@ -43,7 +43,7 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.cardview.widget.CardView>
 
-    <!-- 下半部分：用户信息 -->
+    <!-- Lower section: User information -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -65,12 +65,12 @@
                 android:layout_height="wrap_content"
                 android:padding="24dp">
 
-                <!-- Nickname - 加粗显示在最上方 -->
+                <!-- Nickname - Bold display at the top -->
                 <TextView
                     android:id="@+id/profile_nickname"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="用户昵称"
+                    android:text="User Nickname"
                     android:textColor="#333333"
                     android:textSize="24sp"
                     android:textStyle="bold"
@@ -78,20 +78,20 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
-                <!-- Username - 显示在nickname下方 -->
+                <!-- Username - Display below nickname -->
                 <TextView
                     android:id="@+id/profile_username"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="用户名"
+                    android:text="Username"
                     android:textColor="#666666"
                     android:textSize="18sp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/profile_nickname" />
 
-                <!-- UserIdentity - 显示在username下方 -->
+                <!-- UserIdentity - Display below username -->
                 <TextView
                     android:id="@+id/profile_identity"
                     android:layout_width="wrap_content"
@@ -100,7 +100,7 @@
                     android:background="@drawable/identity_label_background"
                     android:paddingHorizontal="16dp"
                     android:paddingVertical="4dp"
-                    android:text="公民"
+                    android:text="Citizen"
                     android:textColor="#FFFFFF"
                     android:textSize="14sp"
                     app:layout_constraintEnd_toEndOf="parent"

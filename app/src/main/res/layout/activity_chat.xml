@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- 输入区域 -->
+    <!-- Input area -->
     <LinearLayout
         android:id="@+id/inputLayout"
         android:layout_width="match_parent"
@@ -29,7 +29,7 @@
             android:text="Go" />
     </LinearLayout>
 
-    <!-- 聊天室列表 -->
+    <!-- Chat room list -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewChats"
         android:layout_width="0dp"
