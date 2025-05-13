@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:padding="8dp">
 
-    <!-- Sender id -->
+    <!-- Sender identifier -->
     <TextView
         android:id="@+id/textViewSender"
         android:layout_width="0dp"
@@ -19,7 +19,7 @@
         app:layout_constraintEnd_toStartOf="@id/textViewTimestamp"
         app:layout_constraintHorizontal_bias="0"/>
 
-    <!-- Time  -->
+    <!-- Timestamp -->
     <TextView
         android:id="@+id/textViewTimestamp"
         android:layout_width="wrap_content"
@@ -30,7 +30,7 @@
         app:layout_constraintTop_toTopOf="@id/textViewSender"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- Message content -->
+    <!-- Message content text -->
     <TextView
         android:id="@+id/textViewContent"
         android:layout_width="0dp"

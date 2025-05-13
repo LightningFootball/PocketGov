@@ -34,7 +34,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- 主内容区域 -->
+    <!-- Main content area -->
     <FrameLayout
         android:id="@+id/content_frame"
         android:layout_width="0dp"
@@ -45,7 +45,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="16dp">
         
-        <!-- 主页内容 - 四个主要功能按钮 -->
+        <!-- Home content - four main function buttons -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
@@ -57,7 +57,7 @@
                 android:layout_height="120dp"
                 android:layout_margin="8dp"
                 android:elevation="8dp"
-                android:text="护照"
+                android:text="Passport"
                 android:textColor="#000000"
                 app:backgroundTint="#ECE4F0"
                 app:icon="@drawable/passport"
@@ -79,7 +79,7 @@
                 android:layout_height="120dp"
                 android:layout_margin="8dp"
                 android:elevation="8dp"
-                android:text="消息"
+                android:text="Message"
                 android:textColor="#000000"
                 app:backgroundTint="#ECE4F0"
                 app:icon="@drawable/chat"
@@ -101,7 +101,7 @@
                 android:layout_height="120dp"
                 android:layout_margin="8dp"
                 android:elevation="8dp"
-                android:text="税务"
+                android:text="Tax"
                 android:textColor="#000000"
                 app:backgroundTint="#ECE4F0"
                 app:icon="@drawable/calculator"
@@ -123,7 +123,7 @@
                 android:layout_height="120dp"
                 android:layout_margin="8dp"
                 android:elevation="8dp"
-                android:text="福利"
+                android:text="Benefits"
                 android:textColor="#000000"
                 app:backgroundTint="#ECE4F0"
                 app:icon="@drawable/benefit"
@@ -142,7 +142,7 @@
         
     </FrameLayout>
 
-    <!-- 底部导航栏 -->
+    <!-- Bottom navigation bar -->
     <LinearLayout
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
@@ -154,7 +154,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- 首页 -->
+        <!-- Home -->
         <LinearLayout
             android:id="@+id/nav_home"
             android:layout_width="0dp"
@@ -177,12 +177,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="首页"
+                android:text="Home"
                 android:textSize="12sp"
                 android:textColor="@color/nav_item_color_selector" />
         </LinearLayout>
 
-        <!-- 消息 -->
+        <!-- Messages -->
         <LinearLayout
             android:id="@+id/nav_message"
             android:layout_width="0dp"
@@ -205,12 +205,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="消息"
+                android:text="Messages"
                 android:textSize="12sp"
                 android:textColor="@color/nav_item_color_selector" />
         </LinearLayout>
 
-        <!-- 我的 -->
+        <!-- Profile -->
         <LinearLayout
             android:id="@+id/nav_profile"
             android:layout_width="0dp"
@@ -233,7 +233,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="我的"
+                android:text="Profile"
                 android:textSize="12sp"
                 android:textColor="@color/nav_item_color_selector" />
         </LinearLayout>

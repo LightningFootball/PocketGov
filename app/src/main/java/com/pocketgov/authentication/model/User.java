@@ -23,8 +23,8 @@ import org.simpleframework.xml.Root;
  * Contains user profile information and associated credentials for authentication.
  * The username is treated as the primary identifier and is generally immutable after creation.
  *
- * @author Ying Chang
  * @author Zerun Li
+ * @author Ying Chang
  */
 @Root(name = "user")
 public class User implements Serializable {
@@ -71,7 +71,7 @@ public class User implements Serializable {
      */
     public User() {
         // Used by frameworks or for manual object creation followed by setters.
-        this.userIdentity = UserIdentity.CITIZEN; // 设置默认值
+        this.userIdentity = UserIdentity.CITIZEN; // Set default value
     }
 
     /**
@@ -198,7 +198,7 @@ public class User implements Serializable {
 
     /**
      * Sets the username.
-     * 仅供序列化/反序列化框架使用，外部应用程序不应直接调用此方法。
+     * For use by serialization/deserialization frameworks only. External applications should not call this method directly.
      *
      * @param username The username to set.
      */
@@ -208,7 +208,7 @@ public class User implements Serializable {
     
     /**
      * Sets the user's credentials.
-     * 仅供序列化/反序列化框架使用，外部应用程序不应直接调用此方法。
+     * For use by serialization/deserialization frameworks only. External applications should not call this method directly.
      *
      * @param credentials The credentials to set.
      */

@@ -18,8 +18,10 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 
 /**
- * 提供与OpenAI/Gemini API通信的服务
- * 使用OpenAI兼容接口访问Google Gemini API
+ * Service for communicating with OpenAI/Gemini API
+ * Uses OpenAI-compatible interface to access Google Gemini API
+ * 
+ * @author Zerun Li
  */
 public class OpenAIApiService implements IApiService {
     private static final String TAG = "OpenAIApiService";
@@ -31,66 +33,66 @@ public class OpenAIApiService implements IApiService {
     private final String modelId;
     
     /**
-     * 创建新的OpenAIApiService实例
+     * Creates a new instance of OpenAIApiService
      */
     public OpenAIApiService() {
-        // 创建带有超时设置的OkHttpClient
+        // Create OkHttpClient with timeout settings
         this.client = new OkHttpClient.Builder()
                 .connectTimeout(60, TimeUnit.SECONDS)
                 .writeTimeout(60, TimeUnit.SECONDS)
                 .readTimeout(60, TimeUnit.SECONDS)
                 .build();
         
-        // 从配置中获取API设置
+        // Get API settings from configuration
         this.apiUrl = OpenAIConfig.getApiUrl() + "chat/completions";
         this.apiKey = OpenAIConfig.getApiKey();
         this.modelId = OpenAIConfig.getModelId();
         
-        // 日志记录API配置信息（不包含具体API密钥值）
+        // Log API configuration information (without the actual API key value)
         Log.d(TAG, "API URL: " + apiUrl);
         Log.d(TAG, "Model ID: " + modelId);
-        Log.d(TAG, "API Key已设置: " + (apiKey != null && !apiKey.isEmpty()));
+        Log.d(TAG, "API Key is set: " + (apiKey != null && !apiKey.isEmpty()));
     }
     
     /**
-     * 发送消息到OpenAI/Gemini API
+     * Sends a message to the OpenAI/Gemini API
      * 
-     * @param message 要发送的消息内容
-     * @param callback 处理响应的回调
+     * @param message The message content to send
+     * @param callback The callback to handle the response
      */
     @Override
     public void sendMessage(String message, final ApiServiceFactory.ApiCallback callback) {
         try {
-            // 创建消息数组
+            // Create messages array
             JSONArray messagesArray = new JSONArray();
             
-            // 添加系统消息
+            // Add system message
             JSONObject systemMessage = new JSONObject();
             systemMessage.put("role", "system");
             systemMessage.put("content", "You are a helpful assistant.");
             messagesArray.put(systemMessage);
             
-            // 添加用户消息
+            // Add user message
             JSONObject userMessage = new JSONObject();
             userMessage.put("role", "user");
             userMessage.put("content", message);
             messagesArray.put(userMessage);
             
-            // 创建主JSONObject
+            // Create main JSONObject
             JSONObject jsonBody = new JSONObject();
             jsonBody.put("model", modelId);
             jsonBody.put("messages", messagesArray);
             jsonBody.put("max_tokens", OpenAIConfig.getMaxTokens());
             jsonBody.put("temperature", OpenAIConfig.getTemperature());
             
-            // 转换为字符串
+            // Convert to string
             String jsonString;
             try {
                 jsonString = jsonBody.toString();
-                Log.d(TAG, "生成的JSON请求体: " + jsonString);
+                Log.d(TAG, "Generated JSON request body: " + jsonString);
             } catch (StackOverflowError e) {
-                Log.e(TAG, "生成JSON字符串时发生栈溢出错误", e);
-                callback.onFailure("构建JSON请求失败: 栈溢出错误");
+                Log.e(TAG, "Stack overflow error occurred when generating JSON string", e);
+                callback.onFailure("Failed to build JSON request: Stack overflow error");
                 return;
             }
             
@@ -106,8 +108,8 @@ public class OpenAIApiService implements IApiService {
             client.newCall(request).enqueue(new Callback() {
                 @Override
                 public void onFailure(Call call, IOException e) {
-                    Log.e(TAG, "API请求失败", e);
-                    callback.onFailure("网络请求失败: " + e.getMessage());
+                    Log.e(TAG, "API request failed", e);
+                    callback.onFailure("Network request failed: " + e.getMessage());
                 }
                 
                 @Override
@@ -117,20 +119,20 @@ public class OpenAIApiService implements IApiService {
                         try {
                             if (response.body() != null) {
                                 errorBody = response.body().string();
-                                Log.e(TAG, "API错误响应体: " + errorBody);
+                                Log.e(TAG, "API error response body: " + errorBody);
                             }
                         } catch (IOException e) {
-                            Log.e(TAG, "读取错误响应体失败", e);
+                            Log.e(TAG, "Failed to read error response body", e);
                         }
-                        String detailedError = "API错误: " + response.code() + " " + response.message();
+                        String detailedError = "API Error: " + response.code() + " " + response.message();
                         
-                        // 根据状态码提供更具体的错误信息
+                        // Provide more specific error information based on status code
                         if (response.code() == 401) {
-                            detailedError += "\n可能原因: API密钥无效或未设置";
+                            detailedError += "\nPossible cause: Invalid or unset API key";
                         } else if (response.code() == 404) {
-                            detailedError += "\n可能原因: API端点错误";
+                            detailedError += "\nPossible cause: API endpoint error";
                         } else if (response.code() == 429) {
-                            detailedError += "\n可能原因: 超出API速率限制";
+                            detailedError += "\nPossible cause: API rate limit exceeded";
                         }
                         
                         if (!errorBody.isEmpty()) {
@@ -140,16 +142,16 @@ public class OpenAIApiService implements IApiService {
                                     if (errorJson.get("error") instanceof JSONObject) {
                                         JSONObject error = errorJson.getJSONObject("error");
                                         if (error.has("message")) {
-                                            detailedError += "\n错误详情: " + error.getString("message");
+                                            detailedError += "\nError details: " + error.getString("message");
                                         }
                                     } else {
-                                        detailedError += "\n错误详情: " + errorJson.getString("error");
+                                        detailedError += "\nError details: " + errorJson.getString("error");
                                     }
                                 } else {
-                                    detailedError += "\n错误响应: " + errorBody;
+                                    detailedError += "\nError response: " + errorBody;
                                 }
                             } catch (JSONException e) {
-                                detailedError += "\n错误响应: " + errorBody;
+                                detailedError += "\nError response: " + errorBody;
                             }
                         }
                         Log.e(TAG, detailedError);
@@ -159,10 +161,10 @@ public class OpenAIApiService implements IApiService {
                     
                     try {
                         String responseBody = response.body().string();
-                        Log.d(TAG, "API响应: " + responseBody);
+                        Log.d(TAG, "API response: " + responseBody);
                         JSONObject jsonResponse = new JSONObject(responseBody);
                         
-                        // 解析OpenAI/Gemini API响应
+                        // Parse OpenAI/Gemini API response
                         JSONArray choicesArray = jsonResponse.getJSONArray("choices");
                         if (choicesArray.length() > 0) {
                             JSONObject firstChoice = choicesArray.getJSONObject(0);
@@ -170,17 +172,17 @@ public class OpenAIApiService implements IApiService {
                             String content = messageObj.getString("content");
                             callback.onSuccess(content);
                         } else {
-                            callback.onFailure("API返回的响应为空");
+                            callback.onFailure("API returned empty response");
                         }
                     } catch (JSONException e) {
-                        Log.e(TAG, "解析API响应失败", e);
-                        callback.onFailure("解析响应失败: " + e.getMessage());
+                        Log.e(TAG, "Failed to parse API response", e);
+                        callback.onFailure("Failed to parse response: " + e.getMessage());
                     }
                 }
             });
         } catch (JSONException e) {
-            Log.e(TAG, "构建JSON请求失败", e);
-            callback.onFailure("构建请求失败: " + e.getMessage());
+            Log.e(TAG, "Failed to build JSON request", e);
+            callback.onFailure("Failed to build request: " + e.getMessage());
         }
     }
 } 

@@ -14,35 +14,67 @@ import com.pocketgov.passport.model.PassportInfo;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Adapter for displaying a list of passport information in a RecyclerView.
+ * This adapter supports displaying passport data in a grid layout with 4 columns.
+ * Features include:
+ * - Header row for column titles
+ * - Sortable columns (first name, last name, passport number)
+ * - Action buttons for details or upload based on user identity
+ * - Callbacks for sorting, upload, and viewing details
+ *
+ * @author Junling Yu
+ * @author Zerun Li
+ */
 public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.ViewHolder> {
 
     private List<PassportInfo> passportList;
     private List<String> flatData = new ArrayList<>();
     private String userIdentity;
     
-    // 新增排序相关属性
-    private String currentSortField = null;  // 当前排序字段
-    private boolean isAscending = true;  // 排序方向
+    // Sorting related properties
+    private String currentSortField = null;  // Current field for sorting
+    private boolean isAscending = true;  // Sort direction
     
+    /**
+     * Constructor for the adapter
+     *
+     * @param data The list of passport information to display
+     * @param userIdentity The identity of the current user, determines available actions
+     */
     public IDListViewAdapter(List<PassportInfo> data, String userIdentity) {
         this.passportList = data;
         this.userIdentity = userIdentity;
         flattenData(data);
     }
 
+    /**
+     * Updates the data displayed in the adapter
+     *
+     * @param data New list of passport information to display
+     */
     public void updateData(List<PassportInfo> data){
         flattenData(data);
         notifyDataSetChanged();
     }
     
+    /**
+     * Converts the passport list into a flat list suitable for the grid layout.
+     * Each passport generates 4 entries (first name, last name, passport number, action).
+     * The first row contains column headers.
+     *
+     * @param data The list of passport information to flatten
+     */
     private void flattenData(List<PassportInfo> data) {
         flatData.clear();
 
+        // Add header row
         flatData.add("First Name");
         flatData.add("Last Name");
         flatData.add("Passport No.");
         flatData.add("Action");
 
+        // Add data rows
         for (PassportInfo passport : data) {
             flatData.add(passport.getFirstName());
             flatData.add(passport.getLastName());
@@ -51,11 +83,14 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
         }
     }
 
+    /**
+     * ViewHolder class for the adapter items
+     */
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView textView;
         Button buttonDetails;
         Button buttonUpload;
-        // 新增排序图标
+        // Sort indicator
         TextView sortIcon;
 
         public ViewHolder(View view) {
@@ -79,18 +114,20 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
         holder.textView.setText(flatData.get(position));
         int columnIndex = position % 4;
 
+        // Hide all views initially
         holder.buttonDetails.setVisibility(View.GONE);
         holder.buttonUpload.setVisibility(View.GONE);
         holder.sortIcon.setVisibility(View.GONE);
 
         if (position < 4) {
+            // Header row styling
             holder.textView.setVisibility(View.VISIBLE);
             holder.textView.setText(flatData.get(position));
             holder.textView.setBackgroundColor(0xFFE0E0E0);
             holder.textView.setTextColor(0xFF000000);
             holder.textView.setTextSize(16);
             
-            // 表头项支持排序
+            // Set up sorting for header columns
             String fieldName = null;
             switch (columnIndex) {
                 case 0:
@@ -104,12 +141,12 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
                     break;
             }
             
-            // 仅为前三列添加排序功能
+            // Add sorting functionality for the first three columns
             if (columnIndex < 3) {
                 final String finalFieldName = fieldName;
                 holder.textView.setOnClickListener(v -> {
                     if (finalFieldName != null && sortCallback != null) {
-                        // 如果点击同一列，切换排序方向，否则使用升序
+                        // Toggle sort direction if clicking the same column, otherwise use ascending
                         if (finalFieldName.equals(currentSortField)) {
                             isAscending = !isAscending;
                         } else {
@@ -117,22 +154,24 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
                             isAscending = true;
                         }
                         
-                        // 通知回调
+                        // Notify callback
                         sortCallback.onSortRequested(finalFieldName, isAscending);
                         notifyDataSetChanged();
                     }
                 });
                 
-                // 显示排序图标
+                // Show sort indicator for the current sort column
                 if (fieldName != null && fieldName.equals(currentSortField)) {
                     holder.sortIcon.setVisibility(View.VISIBLE);
                     holder.sortIcon.setText(isAscending ? "▲" : "▼");
                 }
             }
         } else if (columnIndex == 3) {
+            // Action column - show either details or upload button
             holder.textView.setVisibility(View.GONE);
 
             if ("GOVERNMENT_EMPLOYEE".equals(userIdentity)) {
+                // Government employees can view details
                 holder.buttonDetails.setVisibility(View.VISIBLE);
                 holder.buttonDetails.setText("Details");
                 holder.buttonDetails.setOnClickListener(v -> {
@@ -141,6 +180,7 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
                     }
                 });
             } else {
+                // Regular users can upload documents
                 holder.buttonUpload.setVisibility(View.VISIBLE);
                 holder.buttonUpload.setText("Upload");
                 holder.buttonUpload.setOnClickListener(v -> {
@@ -150,6 +190,7 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
                 });
             }
         } else {
+            // Data cell styling
             holder.textView.setVisibility(View.VISIBLE);
             holder.textView.setText(flatData.get(position));
             holder.textView.setBackgroundColor(0xFFFFFFFF);
@@ -163,33 +204,62 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
         return flatData.size();
     }
 
+    /**
+     * Interface for handling upload button clicks
+     */
     public interface UploadCallback {
         void onUploadClicked(int flatPosition);
     }
 
     private UploadCallback uploadCallback;
 
+    /**
+     * Sets the callback for upload button clicks
+     *
+     * @param callback The callback to invoke when upload is clicked
+     */
     public void setUploadCallback(UploadCallback callback) {
         this.uploadCallback = callback;
     }
 
+    /**
+     * Interface for handling details button clicks
+     */
     public interface DetailsCallback {
         void onDetailsClicked(int flatPosition);
     }
 
     private DetailsCallback detailsCallback;
 
+    /**
+     * Sets the callback for details button clicks
+     *
+     * @param callback The callback to invoke when details is clicked
+     */
     public void setDetailsCallback(DetailsCallback callback) {
         this.detailsCallback = callback;
     }
     
-    // 新增排序回调接口
+    /**
+     * Interface for handling sort requests
+     */
     public interface SortCallback {
+        /**
+         * Called when a sort is requested
+         * 
+         * @param field The field to sort by
+         * @param ascending True for ascending order, false for descending
+         */
         void onSortRequested(String field, boolean ascending);
     }
     
     private SortCallback sortCallback;
     
+    /**
+     * Sets the callback for sort requests
+     *
+     * @param callback The callback to invoke when sorting is requested
+     */
     public void setSortCallback(SortCallback callback) {
         this.sortCallback = callback;
     }

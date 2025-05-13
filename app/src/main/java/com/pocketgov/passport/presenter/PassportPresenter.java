@@ -26,8 +26,9 @@ import java.util.stream.Collectors;
 
 /**
  * Implementation of the PassportContract.Presenter interface.
- * Interacts with the storage layer (via StorageContract) and the View (via PassportContract.View)
- * to manage PassportInfo data.
+ * Handles business logic for passport management, including loading, filtering, updating,
+ * and deleting passport information. This class interacts with the storage layer 
+ * (via StorageContract) and the View (via PassportContract.View) to manage PassportInfo data.
  *
  * @author Zerun Li
  */
@@ -58,7 +59,10 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
 
     // Public methods
 
-    // ------- Data Control, should not call view update --------
+    /**
+     * Loads passport data from storage and updates the cache.
+     * This method does not update the view directly.
+     */
     @Override
     public void loadPassports() {
         if (view == null) return;
@@ -73,6 +77,11 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
+    /**
+     * Retrieves all passports, either from cache or from storage if cache is empty.
+     * 
+     * @return A list of all passports
+     */
     @Override
     public List<PassportInfo> getAllPassports() {
         if (cachedPassports != null) {
@@ -91,6 +100,13 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
+    /**
+     * Returns a filtered list of passports based on the search query.
+     * Uses the search presenter to perform the actual search.
+     * 
+     * @param query The search query string
+     * @return A filtered list of passports matching the query
+     */
     @Override
     public List<PassportInfo> getFilteredPassports(String query) {
         if (cachedPassports == null || cachedPassports.isEmpty()) {
@@ -110,6 +126,13 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
+    /**
+     * Updates the passport list with new or modified passport information.
+     * This method merges the provided passports with the existing ones,
+     * using passport number as the unique identifier.
+     * 
+     * @param passportsToUpdate List of passports to add or update
+     */
     @Override
     public void updatePassports(List<PassportInfo> passportsToUpdate) {
         if (view == null) return;
@@ -156,6 +179,12 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
+    /**
+     * Deletes a passport from the list.
+     * The passport is identified by its passport number.
+     * 
+     * @param passportToDelete The passport to delete
+     */
     @Override
     public void deletePassport(PassportInfo passportToDelete) {
         if (view == null) return;
@@ -197,10 +226,19 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
-    // 新增：分页窗口加载方法
+    /**
+     * Retrieves a subset of passports based on pagination parameters.
+     * This method implements a windowed pagination approach, returning
+     * passports within a window around the current page.
+     *
+     * @param currentPage The current page number (0-based)
+     * @param pageSize The number of items per page
+     * @param windowSize The number of pages before and after the current page to include
+     * @return A list of passports within the specified window
+     */
     @Override
     public List<PassportInfo> getPassportsByPageWindow(int currentPage, int pageSize, int windowSize) {
-        // 确保缓存有数据
+        // Ensure cache has data
         if (cachedPassports == null) {
             cachedPassports = getAllPassports();
         }
@@ -209,7 +247,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
         int total = cachedPassports.size();
         int totalPages = (int) Math.ceil((double) total / pageSize);
-        // 计算窗口范围
+        // Calculate window range
         int startPage = Math.max(0, currentPage - windowSize);
         int endPage = Math.min(totalPages - 1, currentPage + windowSize);
         int fromIndex = startPage * pageSize;
@@ -218,7 +256,10 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         return new ArrayList<>(cachedPassports.subList(fromIndex, toIndex));
     }
 
-    // ------- View Control --------
+    /**
+     * Displays the cached passports in the view.
+     * If no passports are available, shows an error message.
+     */
     @Override
     public void showPassport(){
         if (view == null) return;
@@ -229,16 +270,24 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
+    /**
+     * Detaches the view from this presenter.
+     * Should be called when the activity is destroyed to prevent memory leaks.
+     */
     @Override
     public void detachView() {
         this.view = null; // Release the view reference
         Log.d(TAG, "View detached");
     }
 
-
-
     // Private methods
 
+    /**
+     * Retrieves all passports from storage.
+     * 
+     * @return A list of all passports from storage
+     * @throws RuntimeException if the operation fails
+     */
     private List<PassportInfo> getAllPassportsFromStorage() {
         StorageRequest<List<PassportInfo>> request = new StorageRequest.Builder<List<PassportInfo>>()
                 .operationType(OperationType.READ)
@@ -262,6 +311,13 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
         }
     }
 
+    /**
+     * Saves all passports to storage.
+     * 
+     * @param passports The list of passports to save
+     * @return true if the operation was successful, false otherwise
+     * @throws RuntimeException if the operation fails
+     */
     private boolean saveAllPassportsToStorage(List<PassportInfo> passports) {
         StorageRequest<List<PassportInfo>> request = new StorageRequest.Builder<List<PassportInfo>>()
                 .operationType(OperationType.WRITE)

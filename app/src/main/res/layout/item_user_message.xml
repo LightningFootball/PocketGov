@@ -6,7 +6,7 @@
     android:paddingTop="8dp"
     android:paddingBottom="8dp">
 
-    <!-- 空白视图，占据左侧空间 -->
+    <!-- Space view to occupy left area -->
     <Space
         android:id="@+id/space_left"
         android:layout_width="0dp"
@@ -17,7 +17,7 @@
         app:layout_constraintWidth_percent="0.25"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- 消息气泡卡片 -->
+    <!-- Message bubble card -->
     <androidx.cardview.widget.CardView
         android:id="@+id/card_message"
         android:layout_width="0dp"
@@ -37,7 +37,7 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <!-- 消息内容 -->
+            <!-- Message content -->
             <TextView
                 android:id="@+id/text_message_content"
                 android:layout_width="match_parent"
@@ -45,7 +45,7 @@
                 android:textColor="@android:color/white"
                 android:textSize="16sp" />
 
-            <!-- 时间戳 -->
+            <!-- Timestamp -->
             <TextView
                 android:id="@+id/text_message_time"
                 android:layout_width="wrap_content"

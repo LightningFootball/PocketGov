@@ -22,6 +22,13 @@ import com.pocketgov.profile.view.activity.ProfileActivity;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.google.android.material.button.MaterialButton;
 
+/**
+ * Home screen activity that implements the main user interface
+ * and navigation for the application
+ *
+ * @author Zerun Li
+ * @author Junling Yu
+ */
 public class HomeActivity extends AppCompatActivity implements HomeContract.View {
     private static final String TAG = "HomeActivity";
     
@@ -29,15 +36,15 @@ public class HomeActivity extends AppCompatActivity implements HomeContract.View
     private ImageButton btnMyIcon;
     private User user;
     
-    // 底部导航栏组件
+    // Bottom navigation components
     private LinearLayout navHome, navMessage, navProfile;
     private ImageView navHomeIcon, navMessageIcon, navProfileIcon;
     private TextView navHomeText, navMessageText, navProfileText;
     
-    // 主要功能按钮
+    // Main feature buttons
     private MaterialButton btnPassport, btnMessage, btnTax, btnBenefit;
     
-    // 当前选中的导航项
+    // Currently selected navigation item
     private LinearLayout currentSelectedNav;
 
     @Override
@@ -47,34 +54,34 @@ public class HomeActivity extends AppCompatActivity implements HomeContract.View
 
         btnMyIcon = findViewById(R.id.btn_my_icon);
         
-        // 初始化主要功能按钮
+        // Initialize main feature buttons
         initMainButtons();
         
-        // 初始化底部导航栏组件
+        // Initialize bottom navigation components
         initBottomNavigation();
 
-        // 获取用户对象和StoragePresenter
+        // Get user object and StoragePresenter
         user = (User) getIntent().getSerializableExtra("user");
         StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
         
-        // 创建HomePresenter并加载用户头像
+        // Create HomePresenter and load user avatar
         presenter = new HomePresenter(this, user, storagePresenter);
         presenter.loadUserProfile();
 
-        // 右上角头像点击事件
+        // Profile icon click event
         btnMyIcon.setOnClickListener(v -> {
-            // 跳转到Profile页面
+            // Navigate to Profile page
             Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
             intent.putExtra("user", user);
             startActivity(intent);
         });
         
-        // 默认选中首页
+        // Select home tab by default
         selectNavItem(navHome);
     }
     
     /**
-     * 初始化主要功能按钮
+     * Initializes the main feature buttons and their click listeners
      */
     private void initMainButtons() {
         btnPassport = findViewById(R.id.btn_passport);
@@ -82,37 +89,37 @@ public class HomeActivity extends AppCompatActivity implements HomeContract.View
         btnTax = findViewById(R.id.btn_tax);
         btnBenefit = findViewById(R.id.btn_benefit);
         
-        // 护照按钮点击事件
+        // Passport button click event
         btnPassport.setOnClickListener(v -> {
-            // 跳转到护照页面
+            // Navigate to passport page
             Intent intent = new Intent(HomeActivity.this, PassportActivity.class);
             intent.putExtra("user", user);
             startActivity(intent);
         });
         
-        // 消息按钮点击事件
+        // Message button click event
         btnMessage.setOnClickListener(v -> {
-            // 跳转到聊天页面
+            // Navigate to chat page
             Intent intent = new Intent(HomeActivity.this, ChatActivity.class);
             intent.putExtra("user", user);
             startActivity(intent);
         });
         
-        // 税务和福利按钮暂无功能
+        // Tax and benefit buttons are not implemented yet
         btnTax.setOnClickListener(v -> {
-            Log.d(TAG, "税务功能暂未实现");
+            Log.d(TAG, "Tax feature not implemented yet");
         });
         
         btnBenefit.setOnClickListener(v -> {
-            Log.d(TAG, "福利功能暂未实现");
+            Log.d(TAG, "Benefit feature not implemented yet");
         });
     }
     
     /**
-     * 初始化底部导航栏
+     * Initializes the bottom navigation bar and its click listeners
      */
     private void initBottomNavigation() {
-        // 找到底部导航栏组件
+        // Find bottom navigation components
         navHome = findViewById(R.id.nav_home);
         navMessage = findViewById(R.id.nav_message);
         navProfile = findViewById(R.id.nav_profile);
@@ -125,15 +132,15 @@ public class HomeActivity extends AppCompatActivity implements HomeContract.View
         navMessageText = findViewById(R.id.nav_message_text);
         navProfileText = findViewById(R.id.nav_profile_text);
         
-        // 设置点击事件
+        // Set click events
         navHome.setOnClickListener(v -> {
             selectNavItem(navHome);
-            // 首页不需要跳转，因为当前就是首页
+            // No navigation needed for home as we're already on home screen
         });
         
         navMessage.setOnClickListener(v -> {
             selectNavItem(navMessage);
-            // 跳转到Chat页面
+            // Navigate to Chat page
             Intent intent = new Intent(HomeActivity.this, ChatActivity.class);
             intent.putExtra("user", user);
             startActivity(intent);
@@ -141,7 +148,7 @@ public class HomeActivity extends AppCompatActivity implements HomeContract.View
         
         navProfile.setOnClickListener(v -> {
             selectNavItem(navProfile);
-            // 跳转到Profile页面
+            // Navigate to Profile page
             Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
             intent.putExtra("user", user);
             startActivity(intent);
@@ -149,20 +156,20 @@ public class HomeActivity extends AppCompatActivity implements HomeContract.View
     }
     
     /**
-     * 选中导航栏项目
-     * @param navItem 要选中的导航项
+     * Selects a navigation item and updates the UI accordingly
+     * @param navItem The navigation item to select
      */
     private void selectNavItem(LinearLayout navItem) {
-        // 如果已经选中，不做任何操作
+        // If already selected, do nothing
         if (currentSelectedNav == navItem) {
             return;
         }
         
-        // 取消之前选中的项
+        // Deselect previous item
         if (currentSelectedNav != null) {
             currentSelectedNav.setSelected(false);
             
-            // 找到对应的图标和文字，取消选中状态
+            // Find corresponding icon and text, and deselect them
             if (currentSelectedNav == navHome) {
                 navHomeIcon.setSelected(false);
                 navHomeText.setSelected(false);
@@ -175,11 +182,11 @@ public class HomeActivity extends AppCompatActivity implements HomeContract.View
             }
         }
         
-        // 选中当前项
+        // Select current item
         navItem.setSelected(true);
         currentSelectedNav = navItem;
         
-        // 找到对应的图标和文字，设置选中状态
+        // Find corresponding icon and text, and select them
         if (navItem == navHome) {
             navHomeIcon.setSelected(true);
             navHomeText.setSelected(true);
@@ -195,22 +202,33 @@ public class HomeActivity extends AppCompatActivity implements HomeContract.View
     @Override
     protected void onResume() {
         super.onResume();
-        // 当从其他界面返回时，重新加载用户头像
+        // Reload user avatar when returning from other screens
         if (presenter != null) {
             presenter.loadUserProfile();
         }
     }
 
+    /**
+     * Shows the user's profile photo
+     * @param bitmap The bitmap image to display
+     */
     @Override
     public void showProfilePhoto(Bitmap bitmap) {
         btnMyIcon.setImageBitmap(bitmap);
     }
 
+    /**
+     * Shows the default profile photo when user's photo is not available
+     */
     @Override
     public void showDefaultPhoto() {
         btnMyIcon.setImageResource(R.drawable.avatar_default);
     }
 
+    /**
+     * Shows an error message and displays the default photo
+     * @param message The error message to log
+     */
     @Override
     public void showError(String message) {
         Log.e(TAG, message);

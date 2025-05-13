@@ -4,22 +4,24 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * 用于管理HuggingFace API的配置
- * 使用SharedPreferences存储和检索运行时配置值
+ * Configuration manager for the Hugging Face API
+ * Uses SharedPreferences to store and retrieve runtime configuration values
+ * 
+ * @author Zerun Li
  */
 public class HuggingFaceConfig {
     private static final String PREFS_NAME = "huggingface_config";
     
-    // 配置键
+    // Configuration keys
     private static final String KEY_API_URL = "apiUrl";
     private static final String KEY_API_KEY = "apiKey";
     private static final String KEY_MODEL_ID = "modelId";
     private static final String KEY_MAX_LENGTH = "maxLength";
     private static final String KEY_TEMPERATURE = "temperature";
     
-    // 默认值
+    // Default values
     private static final String DEFAULT_API_URL = "https://api-inference.huggingface.co/models/";
-    private static final String DEFAULT_API_KEY = ""; // 应该从安全存储中获取或需要用户输入
+    private static final String DEFAULT_API_KEY = ""; // Should be retrieved from secure storage or user input
     private static final String DEFAULT_MODEL_ID = "gpt2";
     private static final int DEFAULT_MAX_LENGTH = 500;
     private static final double DEFAULT_TEMPERATURE = 0.7;
@@ -27,10 +29,10 @@ public class HuggingFaceConfig {
     private static SharedPreferences prefs;
     
     /**
-     * 使用应用程序上下文初始化HuggingFaceConfig
-     * 此方法应在应用程序启动时调用一次
+     * Initializes HuggingFaceConfig with the application context
+     * This method should be called once during application startup
      * 
-     * @param context 应用程序上下文
+     * @param context The application context
      */
     public static void initialize(Context context) {
         prefs = context.getApplicationContext()
@@ -38,9 +40,9 @@ public class HuggingFaceConfig {
     }
     
     /**
-     * 获取API URL
+     * Gets the API URL
      * 
-     * @return API URL字符串
+     * @return API URL string
      */
     public static String getApiUrl() {
         validateInitialization();
@@ -48,16 +50,16 @@ public class HuggingFaceConfig {
     }
     
     /**
-     * 获取API密钥
+     * Gets the API key
      * 
-     * @return API密钥字符串
+     * @return API key string
      */
     public static String getApiKey() {
         validateInitialization();
-        // 首先尝试从SharedPreferences获取API密钥
+        // First try to get API key from SharedPreferences
         String apiKey = prefs.getString(KEY_API_KEY, null);
         
-        // 如果SharedPreferences中没有保存API密钥，则使用HuggingFaceConfigUtil中定义的默认值
+        // If API key is not saved in SharedPreferences, use the default value defined in HuggingFaceConfigUtil
         if (apiKey == null || apiKey.isEmpty()) {
             apiKey = com.pocketgov.aiassitant.util.HuggingFaceConfigUtil.DEFAULT_API_KEY;
         }
@@ -66,9 +68,9 @@ public class HuggingFaceConfig {
     }
     
     /**
-     * 获取模型ID
+     * Gets the model ID
      * 
-     * @return 模型ID字符串
+     * @return Model ID string
      */
     public static String getModelId() {
         validateInitialization();
@@ -76,9 +78,9 @@ public class HuggingFaceConfig {
     }
     
     /**
-     * 获取最大输出长度
+     * Gets the maximum output length
      * 
-     * @return 最大输出长度
+     * @return Maximum output length
      */
     public static int getMaxLength() {
         validateInitialization();
@@ -86,9 +88,9 @@ public class HuggingFaceConfig {
     }
     
     /**
-     * 获取温度参数
+     * Gets the temperature parameter
      * 
-     * @return 温度参数值
+     * @return Temperature parameter value
      */
     public static float getTemperature() {
         validateInitialization();
@@ -96,13 +98,13 @@ public class HuggingFaceConfig {
     }
     
     /**
-     * 更新配置
+     * Updates the configuration
      * 
      * @param apiUrl API URL
-     * @param apiKey API密钥
-     * @param modelId 模型ID
-     * @param maxLength 最大长度
-     * @param temperature 温度参数
+     * @param apiKey API key
+     * @param modelId Model ID
+     * @param maxLength Maximum length
+     * @param temperature Temperature parameter
      */
     public static void updateConfiguration(String apiUrl, String apiKey, String modelId, 
                                           int maxLength, float temperature) {
@@ -117,13 +119,13 @@ public class HuggingFaceConfig {
     }
     
     /**
-     * 验证HuggingFaceConfig已被初始化
+     * Validates that HuggingFaceConfig has been initialized
      * 
-     * @throws IllegalStateException 如果未调用initialize()方法
+     * @throws IllegalStateException if initialize() method has not been called
      */
     private static void validateInitialization() {
         if (prefs == null) {
-            throw new IllegalStateException("HuggingFaceConfig未初始化。请先调用initialize(Context)方法。");
+            throw new IllegalStateException("HuggingFaceConfig has not been initialized. Please call initialize(Context) first.");
         }
     }
 } 

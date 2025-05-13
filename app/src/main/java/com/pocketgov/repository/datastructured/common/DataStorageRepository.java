@@ -4,30 +4,37 @@ import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
- * 定义结构化数据存储操作接口
- * 该接口规定了对数据记录进行基本CRUD操作的方法
+ * Defines the structured data storage operation interface
+ * This interface specifies methods for basic CRUD operations on data records
+ * in the structured data storage system.
+ * 
+ * @author Zerun Li
  */
 public interface DataStorageRepository {
 
     /**
-     * 保存数据
-     * @param data 要保存的数据
-     * @return 保存成功返回true，否则返回false
+     * Save data to the structured storage
+     * 
+     * @param uuid Unique identifier for the data record
+     * @param data Data object to be saved
+     * @return true if save operation was successful, otherwise false
      */
-    <T> boolean write(UUID uuid,T data);
+    <T> boolean write(UUID uuid, T data);
 
     /**
-     * 根据键读取数据记录
-     * @param uuid 数据记录的唯一标识
-     * @param type 数据记录的类型
-     * @return 包含查询结果的Optional对象
+     * Read data record by its unique identifier
+     * 
+     * @param uuid Unique identifier for the data record
+     * @param type Runtime type information for the data record
+     * @return The requested data object of type T, or null if not found
      */
     <T> T read(UUID uuid, java.lang.reflect.Type type);
 
     /**
-     * 删除数据记录
-     * @param key 要删除的数据记录的键
-     * @return 删除成功返回true，否则返回false
+     * Delete data record from storage
+     * 
+     * @param key Unique identifier for the data record to be deleted
+     * @return true if delete operation was successful, otherwise false
      */
     boolean delete(UUID key);
 }

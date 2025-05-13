@@ -1,15 +1,17 @@
 package com.pocketgov.aiassitant.model;
 
 /**
- * API服务接口，定义所有AI模型API服务的通用方法
+ * API service interface defining common methods for all AI model API services
+ * 
+ * @author Zerun Li
  */
 public interface IApiService {
     
     /**
-     * 发送消息到API
+     * Send message to API
      * 
-     * @param message 要发送的消息内容
-     * @param callback 处理响应的回调
+     * @param message content of the message to be sent
+     * @param callback callback to handle the response
      */
     void sendMessage(String message, ApiServiceFactory.ApiCallback callback);
 } 

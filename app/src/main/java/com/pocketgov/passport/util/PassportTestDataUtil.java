@@ -20,34 +20,55 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Utility class for initializing passport test data.
+ * Utility class for generating and managing passport test data.
+ * This class provides methods to initialize the storage with sample passport data
+ * and handles checking for existing data before writing new data.
  * 
  * @author Zerun Li
  */
 public class PassportTestDataUtil {
 
+    /**
+     * UUID for the passport collection in storage.
+     * This is a fixed, deterministic UUID based on the passport collection name.
+     */
     private static final UUID PASSPORT_LIST_UUID = IdGenerator.generateNameBasedUuid("user_passport_collection");
+    
+    /**
+     * Type token for deserializing the list of PassportInfo objects.
+     */
     private static final Type PASSPORT_LIST_TYPE = new TypeToken<List<PassportInfo>>() {}.getType();
+    
+    /**
+     * The number of passport records to generate for the test data.
+     */
     private static final int NUMBER_OF_PASSPORTS = 2500;
     
     /**
      * Flag to force re-initialization of test data, regardless of existing data.
+     * When set to true, existing data will be overwritten during initialization.
      */
     private static final boolean FORCE_REINITIALIZE = false; // Set to true to always overwrite
 
-    // Private constructor to prevent instantiation
+    /**
+     * Private constructor to prevent instantiation of this utility class.
+     * 
+     * @throws IllegalStateException if an attempt is made to instantiate this class
+     */
     private PassportTestDataUtil() {
         throw new IllegalStateException("Utility class");
     }
 
     /**
      * Initializes the storage with sample passport data.
-     * Checks FORCE_REINITIALIZE flag first. If false, attempts to read existing data.
-     * If data exists and is not empty, skips initialization.
-     * Otherwise (or if FORCE_REINITIALIZE is true), generates and writes new data.
+     * The method follows these steps:
+     * 1. Checks FORCE_REINITIALIZE flag first. If true, generates and writes new data.
+     * 2. If FORCE_REINITIALIZE is false, attempts to read existing data.
+     * 3. If data exists and has the expected number of passports, skips initialization.
+     * 4. Otherwise, generates and writes new data.
      *
-     * @param storageContract The storage contract implementation to use.
-     * @return true if initialization was successful or skipped appropriately, false otherwise.
+     * @param storageContract The storage contract implementation to use for data operations
+     * @return true if initialization was successful or properly skipped, false otherwise
      */
     public static boolean initializeTestData(StorageContract storageContract) {
         // 1. Check the force reinitialize flag
@@ -111,9 +132,16 @@ public class PassportTestDataUtil {
     }
 
     /**
-     * Creates a list of sample PassportInfo objects.
+     * Creates a list of sample PassportInfo objects with randomized data.
+     * The method generates random:
+     * - First and last names from predefined lists
+     * - Passport numbers in format "P" followed by 8 random digits
+     * - Nationalities from a predefined list
+     * - Birth dates between 1950 and 2005
+     * - Issue dates after the person's 18th birthday but before current date
+     * - Expiry dates 10 years after issue date
      *
-     * @return A list containing 2500 randomly generated passport data entries.
+     * @return A list containing NUMBER_OF_PASSPORTS randomly generated passport data entries
      */
     private static List<PassportInfo> createSamplePassportList() {
         List<PassportInfo> passports = new ArrayList<>();

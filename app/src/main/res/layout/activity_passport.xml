@@ -74,7 +74,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="出生日期:"
+                android:text="Birth Date:"
                 android:layout_marginEnd="8dp"
                 android:textSize="14sp"/>
 
@@ -87,7 +87,7 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="年"
+                    android:text="Year"
                     android:textSize="12sp"
                     android:layout_marginEnd="4dp"/>
 
@@ -96,7 +96,7 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="月"
+                    android:text="Month"
                     android:textSize="12sp"
                     android:layout_marginEnd="4dp"/>
 
@@ -105,7 +105,7 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="日"
+                    android:text="Day"
                     android:textSize="12sp"/>
 
                 <Button
@@ -128,7 +128,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="发行日期:"
+                android:text="Issue Date:"
                 android:layout_marginEnd="8dp"
                 android:textSize="14sp"/>
 
@@ -141,7 +141,7 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="年"
+                    android:text="Year"
                     android:textSize="12sp"
                     android:layout_marginEnd="4dp"/>
 
@@ -150,7 +150,7 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="月"
+                    android:text="Month"
                     android:textSize="12sp"
                     android:layout_marginEnd="4dp"/>
 
@@ -159,7 +159,7 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="日"
+                    android:text="Day"
                     android:textSize="12sp"/>
 
                 <Button
@@ -182,7 +182,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="过期日期:"
+                android:text="Expiry Date:"
                 android:layout_marginEnd="8dp"
                 android:textSize="14sp"/>
 
@@ -195,7 +195,7 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="年"
+                    android:text="Year"
                     android:textSize="12sp"
                     android:layout_marginEnd="4dp"/>
 
@@ -204,7 +204,7 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="月"
+                    android:text="Month"
                     android:textSize="12sp"
                     android:layout_marginEnd="4dp"/>
 
@@ -213,7 +213,7 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="日"
+                    android:text="Day"
                     android:textSize="12sp"/>
 
                 <Button
@@ -236,7 +236,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="过期状态:"
+                android:text="Expiry Status:"
                 android:layout_marginEnd="8dp"
                 android:textSize="14sp"/>
 

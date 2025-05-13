@@ -5,7 +5,7 @@ import com.pocketgov.authentication.utils.PasswordUtil;
 import java.io.Serializable;
 import java.util.Objects;
 
-// 添加SimpleXML所需的注解
+// Add SimpleXML required annotations
 import org.simpleframework.xml.Element;
 import org.simpleframework.xml.Root;
 
@@ -27,11 +27,11 @@ public class Credential implements Serializable {
     private String hashedPassword;
 
     /**
-     * 空构造函数，供SimpleXML使用
-     * 注意：不要直接使用此构造函数！请使用createWithPlainTextPassword方法
+     * Empty constructor for SimpleXML use.
+     * Note: Do not use this constructor directly! Use createWithPlainTextPassword method instead.
      */
     public Credential() {
-        // 仅供SimpleXML使用
+        // For SimpleXML use only
         this.username = "";
         this.hashedPassword = "";
     }
@@ -72,29 +72,37 @@ public class Credential implements Serializable {
 
     // --- Getters ---
 
+    /**
+     * Gets the username.
+     * 
+     * @return The username
+     */
     public String getUsername() {
         return username;
     }
 
     /**
-     * 获取哈希密码
-     * @return 哈希密码
+     * Gets the hashed password.
+     * 
+     * @return The hashed password
      */
     public String getHashedPassword() {
         return hashedPassword;
     }
     
     /**
-     * 设置用户名 - 仅供SimpleXML使用
-     * @param username 用户名
+     * Sets the username - for SimpleXML use only.
+     * 
+     * @param username The username
      */
     public void setUsername(String username) {
         this.username = username;
     }
     
     /**
-     * 设置哈希密码 - 仅供SimpleXML使用
-     * @param hashedPassword 哈希密码
+     * Sets the hashed password - for SimpleXML use only.
+     * 
+     * @param hashedPassword The hashed password
      */
     public void setHashedPassword(String hashedPassword) {
         this.hashedPassword = hashedPassword;
@@ -115,6 +123,12 @@ public class Credential implements Serializable {
         return PasswordUtil.checkPassword(plainTextPassword, this.hashedPassword);
     }
 
+    /**
+     * Compares this credential with another object for equality.
+     *
+     * @param o The object to compare with
+     * @return true if the objects are equal, false otherwise
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -124,11 +138,22 @@ public class Credential implements Serializable {
                 Objects.equals(hashedPassword, that.hashedPassword);
     }
 
+    /**
+     * Returns a hash code value for this credential.
+     *
+     * @return A hash code value
+     */
     @Override
     public int hashCode() {
         return Objects.hash(username, hashedPassword);
     }
 
+    /**
+     * Returns a string representation of this credential.
+     * Note: The hash password is hidden for security reasons.
+     *
+     * @return A string representation
+     */
     @Override
     public String toString() {
         return "Credentials{" +

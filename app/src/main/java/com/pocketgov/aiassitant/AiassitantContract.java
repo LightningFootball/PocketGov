@@ -5,88 +5,90 @@ import com.pocketgov.aiassitant.model.ChatMessage;
 import java.util.List;
 
 /**
- * 定义AI助手功能的View和Presenter之间的契约
+ * Defines the contract between View and Presenter for AI assistant functionality
+ * 
+ * @author Zerun Li
  */
 public interface AiassitantContract {
 
     /**
-     * 定义View层可用的操作
+     * Defines operations available to the View layer
      */
     interface View {
         /**
-         * 显示消息列表
-         * @param messages 消息列表
+         * Display message list
+         * @param messages list of messages
          */
         void displayMessages(List<ChatMessage> messages);
 
         /**
-         * 添加新消息到UI
-         * @param message 新消息
+         * Add new message to UI
+         * @param message new message
          */
         void addMessage(ChatMessage message);
 
         /**
-         * 显示加载状态
+         * Show loading state
          */
         void showLoading();
 
         /**
-         * 隐藏加载状态
+         * Hide loading state
          */
         void hideLoading();
 
         /**
-         * 显示错误信息
-         * @param errorMessage 错误信息
+         * Show error message
+         * @param errorMessage error message
          */
         void showError(String errorMessage);
 
         /**
-         * 清空输入框
+         * Clear input field
          */
         void clearInput();
 
         /**
-         * 启用发送按钮
+         * Enable send button
          */
         void enableSendButton();
 
         /**
-         * 禁用发送按钮
+         * Disable send button
          */
         void disableSendButton();
     }
 
     /**
-     * 定义Presenter层可用的操作
+     * Defines operations available to the Presenter layer
      */
     interface Presenter {
         /**
-         * 设置View
-         * @param view View接口
+         * Set View
+         * @param view View interface
          */
         void attachView(View view);
 
         /**
-         * 分离View
+         * Detach View
          */
         void detachView();
 
         /**
-         * 初始化聊天
-         * @param contextJson 背景上下文JSON
+         * Initialize chat
+         * @param contextJson context JSON for background
          */
         void initChat(String contextJson);
 
         /**
-         * 发送用户消息
-         * @param messageText 用户消息文本
+         * Send user message
+         * @param messageText user message text
          */
         void sendUserMessage(String messageText);
 
         /**
-         * 获取所有消息
-         * @return 消息列表
+         * Get all messages
+         * @return list of messages
          */
         List<ChatMessage> getAllMessages();
     }

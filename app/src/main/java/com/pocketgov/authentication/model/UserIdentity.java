@@ -1,7 +1,9 @@
 package com.pocketgov.authentication.model;
 
 /**
- * Enum representing the identity of a user.
+ * Enum representing the identity of a user in the system.
+ * 
+ * @author Zerun Li
  */
 public enum UserIdentity {
     /**
@@ -15,11 +17,11 @@ public enum UserIdentity {
     CITIZEN;
     
     /**
-     * 将字符串转换为UserIdentity枚举
-     * 由SimpleXML框架调用
+     * Converts a string to UserIdentity enum.
+     * Called by SimpleXML framework.
      * 
-     * @param value 字符串值
-     * @return 对应的UserIdentity枚举，默认为CITIZEN
+     * @param value The string value
+     * @return The corresponding UserIdentity enum, defaulting to CITIZEN
      */
     public static UserIdentity fromValue(String value) {
         if (value == null) {

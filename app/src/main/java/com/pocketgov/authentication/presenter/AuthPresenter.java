@@ -8,6 +8,9 @@ import java.util.Objects;
 
 /**
  * Implementation of the Authentication Presenter contract.
+ * Handles the communication between the View and the Authentication model.
+ * 
+ * @author Zerun Li
  */
 public class AuthPresenter implements AuthContract.Presenter {
     private final Authentication authenticationModel;
@@ -15,14 +18,23 @@ public class AuthPresenter implements AuthContract.Presenter {
 
     /**
      * Constructs the presenter.
+     * 
      * @param view The view associated with this presenter.
      * @param authenticationModel The authentication model (logic handler).
+     * @throws NullPointerException if either view or authenticationModel is null
      */
     public AuthPresenter(AuthContract.View view, Authentication authenticationModel) {
         this.view = Objects.requireNonNull(view, "View cannot be null in constructor");
         this.authenticationModel = Objects.requireNonNull(authenticationModel, "Authentication model cannot be null");
     }
 
+    /**
+     * Authenticates a user with the provided credentials.
+     * Shows appropriate messages on the view based on authentication result.
+     * 
+     * @param username The username entered by the user.
+     * @param password The password entered by the user.
+     */
     @Override
     public void authenticate(String username, String password) {
         // Ensure view is still attached
@@ -56,6 +68,10 @@ public class AuthPresenter implements AuthContract.Presenter {
         }
     }
 
+    /**
+     * Detaches the view from the presenter.
+     * Called when the view is destroyed to prevent memory leaks.
+     */
     @Override
     public void detachView() {
         this.view = null; // Release the view reference

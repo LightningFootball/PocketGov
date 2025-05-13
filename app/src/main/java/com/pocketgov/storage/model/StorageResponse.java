@@ -26,7 +26,7 @@ public class StorageResponse<T> {
     private final UUID uuid;
     // for READ only
     private final T data;
-    // for UNSTRUCTURED READ only
+    // for UNSTRUCTURED READ or WRITE
     private final ObjectFileInfo fileInfo;
 
     /**
@@ -38,7 +38,7 @@ public class StorageResponse<T> {
      * @param data The returned data (for READ operations)
      * @param operationType The type of operation that was performed
      * @param uuid The unique identifier of the resource
-     * @param fileInfo File metadata (for unstructured READ operations)
+     * @param fileInfo File metadata (for unstructured READ or WRITE operations)
      */
     private StorageResponse(boolean success, String message, T data, OperationType operationType, UUID uuid, ObjectFileInfo fileInfo) {
         this.success = success;
@@ -71,6 +71,7 @@ public class StorageResponse<T> {
      * Returns the data from a READ operation. This will be null for WRITE and DELETE operations.
      *
      * @return The retrieved data for READ operations, or null for other operations
+     * @throws IllegalStateException If attempting to retrieve data from a failed operation
      */
     public T getData() {
         if (!success){
@@ -98,13 +99,14 @@ public class StorageResponse<T> {
     }
 
     /**
-     * Returns the file metadata for unstructured READ operations.
+     * Returns the file metadata for unstructured data operations.
      *
-     * @return The file metadata for unstructured data, or null for structured data operations
+     * @return The file metadata for unstructured data operations
+     * @throws IllegalStateException If attempting to retrieve file info for non-READ/WRITE operations
      */
     public ObjectFileInfo getFileInfo() {
-        if (operationType!=OperationType.READ){
-            throw new IllegalStateException("FileInfo is only available for READ operations.");
+        if (operationType != OperationType.READ && operationType != OperationType.WRITE) {
+            throw new IllegalStateException("FileInfo is only available for READ or WRITE operations.");
         }
         return fileInfo;
     }
@@ -185,7 +187,8 @@ public class StorageResponse<T> {
         }
 
         /**
-         * Sets the file metadata. Should only be used for unstructured READ operations.
+         * Sets the file metadata. Should only be used for unstructured READ operations
+         * or for WRITE operations with unstructured data.
          *
          * @param fileInfo Metadata about the file for unstructured storage
          * @return This builder for method chaining
@@ -201,7 +204,8 @@ public class StorageResponse<T> {
          * Validates that:
          * 1. Required fields are present (operationType, message, UUID)
          * 2. Data is only provided for READ operations
-         * 3. FileInfo is only provided for unstructured READ operations
+         * 3. FileInfo is only provided for unstructured READ operations (data is InputStream for unstructured)
+         *    or for WRITE operations with unstructured data
          * 4. Successful READ operations must have non-null data
          *
          * @return A validated, immutable StorageResponse object
@@ -209,7 +213,7 @@ public class StorageResponse<T> {
          * @throws IllegalArgumentException If field combinations are invalid
          */
         public StorageResponse<T> build() {
-            // 1. 验证必选项：success, message, OperationType, UUID
+            // 1. Validate required fields: success, message, OperationType, UUID
             if (operationType == null) {
                 throw new IllegalStateException("OperationType must be set for StorageResponse.");
             }
@@ -220,19 +224,23 @@ public class StorageResponse<T> {
                 throw new IllegalStateException("UUID must be set for StorageResponse.");
             }
 
-            // 2. 验证 data 只在读取操作时可用
+            // 2. Validate that data is only available for READ operations
             if (operationType != OperationType.READ && data != null) {
                 throw new IllegalArgumentException("Data can only be provided for READ operations.");
             }
 
-            // 3. 验证 fileInfo 只在非结构化读取时可用（数据是InputStream表示非结构化读取）
+            // 3. Validate that fileInfo is only available for unstructured READ operations (data is InputStream for unstructured)
+            // or for WRITE operations with unstructured data
             if (fileInfo != null) {
-                if (operationType != OperationType.READ || !(data instanceof java.io.InputStream)) {
+                if (operationType != OperationType.READ && operationType != OperationType.WRITE) {
+                    throw new IllegalArgumentException("FileInfo can only be provided for READ or WRITE operations.");
+                }
+                if (operationType == OperationType.READ && !(data instanceof java.io.InputStream)) {
                     throw new IllegalArgumentException("FileInfo can only be provided for unstructured READ operations.");
                 }
             }
 
-            // 4. 如果是成功的读取操作，验证 data 不为空
+            // 4. Validate that data is not null for successful READ operations
             if (operationType == OperationType.READ && success && data == null) {
                 throw new IllegalArgumentException("Data cannot be null for successful READ operations.");
             }
@@ -327,7 +335,7 @@ public class StorageResponse<T> {
                 .data(null)
                 .operationType(OperationType.WRITE)
                 .uuid(uuid)
-                //.fileInfo(fileInfo)
+                .fileInfo(fileInfo)
                 .build();
     }
 

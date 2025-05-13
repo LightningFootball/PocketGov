@@ -4,6 +4,7 @@ import com.pocketgov.authentication.model.User;
 
 /**
  * Defines the contract between the View and the Presenter for the Authentication feature.
+ * This follows the MVP (Model-View-Presenter) pattern.
  * 
  * @author Zerun Li
  */
@@ -48,7 +49,8 @@ public interface AuthContract {
         void authenticate(String username, String password);
 
         /**
-         * Called when the view is destroyed to clean up resources (optional but good practice).
+         * Called when the view is destroyed to clean up resources.
+         * This is good practice to prevent memory leaks.
          */
         void detachView();
 

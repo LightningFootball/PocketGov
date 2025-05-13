@@ -92,14 +92,14 @@ public class StoragePresenter<T> implements StorageContract<T> {
                                 return StorageResponse.failure("Data must be provided for structured write operations", operationType, uuid);
                             }
                             
-                            // 根据是否指定了结构化数据写入格式来选择使用哪个写入方法
+                            // Select which write method to use based on whether a structured data write format is specified
                             boolean success;
                             if (dataStorageRepository instanceof FileDataStorageRepository && structuredWriteType != null) {
-                                // 使用指定的文件格式（JSON 或 XML）
+                                // Use the specified file format (JSON or XML)
                                 FileDataStorageRepository fileRepo = (FileDataStorageRepository) dataStorageRepository;
                                 success = fileRepo.write(uuid, data, structuredWriteType);
                             } else {
-                                // 使用默认格式（JSON）
+                                // Use the default format (JSON)
                                 success = dataStorageRepository.write(uuid, data);
                             }
                             
@@ -133,8 +133,9 @@ public class StoragePresenter<T> implements StorageContract<T> {
                             }
                             Optional<ObjectFileInfo> fileInfoOpt = objectStorageRepository.getFileInfo(uuid);
                             if (!fileInfoOpt.isPresent()) {
-                                // Consider closing inputStream if opened successfully but metadata failed?
-                                // For now, return failure indicating metadata issue.
+                                // In this case, we've successfully opened the file stream but can't get its metadata.
+                                // We could consider closing the inputStream here to avoid resource leaks,
+                                // but for now we'll just return a failure response.
                                 return StorageResponse.failure("Unable to retrieve file metadata for UUID: " + uuid, operationType, uuid);
                             }
                             return (StorageResponse<T>) StorageResponse.successRead("Successfully read unstructured data", inputStream, uuid, fileInfoOpt.get());

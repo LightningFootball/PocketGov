@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     tools:context=".aiassitant.view.activity.AiAssistantActivity">
 
-    <!-- 顶部工具栏 -->
+    <!-- Top toolbar -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
         app:title="Gov Assistant"
         app:titleTextColor="@android:color/white" />
 
-    <!-- 消息列表 -->
+    <!-- Message list -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_messages"
         android:layout_width="match_parent"
@@ -30,7 +30,7 @@
         app:layout_constraintBottom_toTopOf="@id/layout_input"
         app:layout_constraintTop_toBottomOf="@id/toolbar" />
 
-    <!-- 加载进度指示器 -->
+    <!-- Loading progress indicator -->
     <ProgressBar
         android:id="@+id/progress_loading"
         android:layout_width="wrap_content"
@@ -41,7 +41,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/recycler_messages" />
 
-    <!-- 输入区域 -->
+    <!-- Input area -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layout_input"
         android:layout_width="match_parent"
@@ -50,13 +50,13 @@
         android:padding="8dp"
         app:layout_constraintBottom_toBottomOf="parent">
 
-        <!-- 消息输入框 -->
+        <!-- Message input field -->
         <EditText
             android:id="@+id/edit_message"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:background="@android:color/white"
-            android:hint="输入消息..."
+            android:hint="Enter message..."
             android:inputType="textMultiLine"
             android:maxLines="4"
             android:minHeight="48dp"
@@ -66,14 +66,14 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- 发送按钮 -->
+        <!-- Send button -->
         <ImageButton
             android:id="@+id/button_send"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="发送"
+            android:contentDescription="Send"
             android:src="@android:drawable/ic_menu_send"
             android:tint="@color/colorPrimary"
             android:visibility="gone"

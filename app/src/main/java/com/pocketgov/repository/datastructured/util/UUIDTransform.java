@@ -5,15 +5,32 @@ import org.simpleframework.xml.transform.Transform;
 import java.util.UUID;
 
 /**
- * UUID的XML转换器，支持UUID和字符串之间的转换
- * 注意：必须是public类，才能被SimpleXML访问
+ * XML Transformer for UUID class
+ * Supports conversion between UUID objects and strings
+ * Note: Must be a public class to be accessible by SimpleXML
+ *
+ * @author Zerun Li
  */
 public class UUIDTransform implements Transform<UUID> {
+    /**
+     * Convert string to UUID object
+     *
+     * @param value String representation of a UUID
+     * @return UUID object
+     * @throws Exception If parsing fails
+     */
     @Override
     public UUID read(String value) throws Exception {
         return UUID.fromString(value);
     }
 
+    /**
+     * Convert UUID object to string
+     *
+     * @param uuid UUID object to convert
+     * @return String representation of the UUID
+     * @throws Exception If conversion fails
+     */
     @Override
     public String write(UUID uuid) throws Exception {
         return uuid.toString();

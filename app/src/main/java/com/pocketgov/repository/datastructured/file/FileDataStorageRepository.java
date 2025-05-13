@@ -56,12 +56,16 @@ import com.pocketgov.repository.datastructured.util.UserIdentityTransform;
 import com.pocketgov.authentication.model.UserIdentity;
 
 /**
- * 文件存储实现，支持 JSON 和 XML 格式
+ * File storage implementation, supporting JSON and XML formats
+ * This class provides methods to store and retrieve structured data 
+ * in file format.
+ *
+ * @author Zerun Li
  */
 public class FileDataStorageRepository implements DataStorageRepository {
     private static final String TAG = "FileDataStorageRepo";
 
-    // 控制使用哪个对象存储库的常量 (true: MinIO, false: Local)
+    // Constants to control which object storage repository to use (true: MinIO, false: Local)
     private static final boolean USE_MINIO_STORAGE = true;
 
     private final Context context;
@@ -70,34 +74,56 @@ public class FileDataStorageRepository implements DataStorageRepository {
     private final ObjectStorageRepository objectStorage;
     
     /**
-     * ArrayList的XML包装类，用于解决SimpleXML无法直接序列化ArrayList的问题
-     * @param <T> 列表元素类型
+     * XML wrapper for ArrayList to solve SimpleXML's inability to directly serialize ArrayLists
+     * 
+     * @param <T> Type of list elements
+     * @author Zerun Li
      */
     @Root(name = "list")
     public static class ArrayListWrapper<T> {
         @ElementList(inline = true, entry = "item", required = false)
-        private ArrayList<T> items;  // 不使用final，让SimpleXML可以修改
+        private ArrayList<T> items;  // Not using final to allow SimpleXML to modify it
 
+        /**
+         * Default constructor required by SimpleXML
+         */
         public ArrayListWrapper() {
             this.items = new ArrayList<>();
         }
 
+        /**
+         * Constructor with items
+         * 
+         * @param items The ArrayList to wrap
+         */
         public ArrayListWrapper(ArrayList<T> items) {
             this.items = items != null ? items : new ArrayList<>();
         }
 
+        /**
+         * Get the wrapped items
+         * 
+         * @return The ArrayList of items
+         */
         public ArrayList<T> getItems() {
             return items;
         }
         
+        /**
+         * Set the items in the wrapper
+         * 
+         * @param items The ArrayList to set
+         */
         public void setItems(ArrayList<T> items) {
             this.items = items != null ? items : new ArrayList<>();
         }
     }
 
     /**
-     * 特定类型的List包装类，用于处理需要特殊处理的元素类型
-     * @param <T> 元素类型
+     * Typed list wrapper for elements that need special handling
+     * 
+     * @param <T> Element type
+     * @author Zerun Li
      */
     @Root(name = "list")
     public static class TypedListWrapper<T> {
@@ -106,40 +132,69 @@ public class FileDataStorageRepository implements DataStorageRepository {
         @ElementList(inline = true, entry = "item", required = false)
         private ArrayList<T> items;
         
+        /**
+         * Constructor with type
+         * 
+         * @param type The class type of elements
+         */
         public TypedListWrapper(Class<T> type) {
             this.type = type;
             this.items = new ArrayList<>();
         }
         
+        /**
+         * Constructor with type and items
+         * 
+         * @param type The class type of elements
+         * @param items The ArrayList to wrap
+         */
         public TypedListWrapper(Class<T> type, ArrayList<T> items) {
             this.type = type;
             this.items = items != null ? items : new ArrayList<>();
         }
         
+        /**
+         * Get the wrapped items
+         * 
+         * @return The ArrayList of items
+         */
         public ArrayList<T> getItems() {
             return items;
         }
         
+        /**
+         * Set the items in the wrapper
+         * 
+         * @param items The ArrayList to set
+         */
         public void setItems(ArrayList<T> items) {
             this.items = items != null ? items : new ArrayList<>();
         }
         
+        /**
+         * Get the element type
+         * 
+         * @return The class type of elements
+         */
         public Class<T> getType() {
             return type;
         }
     }
 
     /**
-     * XML预处理器，在反序列化前进行一些预处理操作
+     * XML preprocessor for handling issues before deserialization
+     * 
+     * @author Zerun Li
      */
     private static class XmlPreprocessor {
         /**
-         * 尝试识别和修复XML内容中的问题
-         * @param xmlContent XML内容
-         * @return 修复后的XML内容
+         * Attempts to identify and fix issues in XML content
+         * 
+         * @param xmlContent The XML content to process
+         * @return Fixed XML content
          */
         public static String preprocess(String xmlContent) {
-            // 如果检测到Credential相关的标签但没有适当的根元素，尝试添加
+            // If Credential related tags are detected but no proper root element, try to add one
             if (xmlContent.contains("<Credential>") && !xmlContent.contains("<Root>")) {
                 return wrapWithRoot(xmlContent);
             }
@@ -147,7 +202,10 @@ public class FileDataStorageRepository implements DataStorageRepository {
         }
         
         /**
-         * 用Root标签包装XML内容
+         * Wraps XML content with Root tags
+         * 
+         * @param xmlContent The XML content to wrap
+         * @return Wrapped XML content
          */
         private static String wrapWithRoot(String xmlContent) {
             return "<Root>" + xmlContent + "</Root>";
@@ -155,91 +213,104 @@ public class FileDataStorageRepository implements DataStorageRepository {
     }
 
     /**
-     * 专门处理User和Credential类型的反序列化
+     * Special handler for User and Credential type deserialization
+     * 
+     * @param <T> The type to deserialize to
+     * @param xmlBytes The XML bytes to deserialize
+     * @param type The target type
+     * @return Deserialized object or null if special handling fails
+     * @author Zerun Li
      */
     @SuppressWarnings("unchecked")
     private <T> T deserializeSpecialTypes(byte[] xmlBytes, java.lang.reflect.Type type) {
         try {
-            // 将XML转换为文本
+            // Convert XML to text
             String xmlContent = new String(xmlBytes, StandardCharsets.UTF_8);
             
-            // 预处理XML内容
+            // Preprocess XML content
             xmlContent = XmlPreprocessor.preprocess(xmlContent);
             
-            // 检查是否是特殊类型的列表
+            // Check if it's a list of special types
             if (type instanceof ParameterizedType) {
                 ParameterizedType paramType = (ParameterizedType) type;
                 java.lang.reflect.Type rawType = paramType.getRawType();
                 
-                // 如果是List或ArrayList，获取元素类型
+                // If it's a List or ArrayList, get the element type
                 if ((rawType.equals(List.class) || rawType.equals(ArrayList.class)) 
                         && paramType.getActualTypeArguments().length > 0) {
                     java.lang.reflect.Type elemType = paramType.getActualTypeArguments()[0];
                     String typeName = elemType.toString();
                     
-                    // 检查元素类型
+                    // Check element type
                     if (typeName.contains("Credential")) {
-                        // 将XML转换为JSON，此处可根据实际需要扩展
+                        // Try to handle using JSON conversion
                         try {
-                            Log.d(TAG, "尝试使用JSON处理Credential列表");
+                            Log.d(TAG, "Attempting to process Credential list using JSON");
                             return safeFromJson(xmlContent, type);
                         } catch (Exception e) {
-                            Log.w(TAG, "JSON处理Credential列表失败: " + e.getMessage());
+                            Log.w(TAG, "JSON processing of Credential list failed: " + e.getMessage());
                         }
                     }
                 }
             }
             
-            // 默认返回null，表示无法用特殊方式处理
+            // Return null by default, indicating unable to process with special handling
             return null;
         } catch (Exception e) {
-            Log.e(TAG, "特殊类型反序列化失败: " + e.getMessage(), e);
+            Log.e(TAG, "Special type deserialization failed: " + e.getMessage(), e);
             return null;
         }
     }
 
+    /**
+     * Constructor for FileDataStorageRepository
+     * Initializes GSON and XML serializers and configures the object storage
+     * 
+     * @throws IllegalStateException if storage configurations are not initialized
+     * @author Zerun Li
+     */
     public FileDataStorageRepository() {
         try {
-            // 检查文件存储配置是否已初始化
+            // Check if file storage config is initialized
             FileStorageConfig.getDataDirectory();
-            // 确保本地存储配置已初始化 (LocalStorageRepository 需要)
+            // Ensure local storage config is initialized (required for LocalStorageRepository)
             LocalStorageConfig.getBaseDirectory();
-            // 如果使用 MinIO，确保 MinIO 配置已初始化
+            // If using MinIO, ensure MinIO config is initialized
             if (USE_MINIO_STORAGE) {
-                MinioConfig.getEndpoint(); // 调用一个需要初始化的方法来触发检查
+                MinioConfig.getEndpoint(); // Call a method that requires initialization to trigger check
             }
         } catch (IllegalStateException e) {
-            throw new IllegalStateException("使用 FileDataStorageRepository 前必须先初始化相关存储配置 (FileStorageConfig, LocalStorageConfig, MinioConfig)", e);
+            throw new IllegalStateException("Storage configurations (FileStorageConfig, LocalStorageConfig, MinioConfig) must be initialized before using FileDataStorageRepository", e);
         }
 
-        // 初始化GSON序列化工具
+        // Initialize GSON serialization tool
         this.gson = new GsonBuilder()
-                .registerTypeAdapter(Instant.class, new InstantTypeAdapter()) // JSON适配器
+                .registerTypeAdapter(Instant.class, new InstantTypeAdapter()) // JSON adapter
                 .registerTypeAdapter(UUID.class, new UUIDTypeAdapter())
                 .setPrettyPrinting()
                 .create();
 
         try {
-            // 初始化 Simple XML Serializer，添加自定义转换器
+            // Initialize Simple XML Serializer with custom converters
             RegistryMatcher matcher = new RegistryMatcher();
             matcher.bind(UUID.class, UUIDTransform.class);
             matcher.bind(Instant.class, InstantTransform.class);
-            matcher.bind(UserIdentity.class, UserIdentityTransform.class); // 注册UserIdentity转换器
+            matcher.bind(UserIdentity.class, UserIdentityTransform.class); // Register UserIdentity transformer
             
-            // 使用TreeStrategy替代默认策略，更好地处理复杂类型
+            // Use TreeStrategy instead of the default for better handling of complex types
             Strategy strategy = new TreeStrategy();
             this.xmlSerializer = new Persister(strategy, matcher);
             
-            Log.i(TAG, "SimpleXML Serializer初始化成功，已注册UUID、Instant和UserIdentity转换器，使用TreeStrategy策略");
+            Log.i(TAG, "SimpleXML Serializer initialized successfully with UUID, Instant, and UserIdentity transformers using TreeStrategy");
         } catch (Exception e) {
-            Log.e(TAG, "SimpleXML Serializer初始化失败", e);
-            throw new RuntimeException("SimpleXML初始化失败", e);
+            Log.e(TAG, "SimpleXML Serializer initialization failed", e);
+            throw new RuntimeException("SimpleXML initialization failed", e);
         }
 
-        // 获取应用上下文
+        // Get application context
         this.context = FileStorageConfig.getContext();
 
-        // 根据常量选择初始化对象存储
+        // Initialize object storage based on constant
         if (USE_MINIO_STORAGE) {
             this.objectStorage = new MinioStorageRepository();
             Log.i(TAG, "Using MinioStorageRepository");
@@ -251,38 +322,41 @@ public class FileDataStorageRepository implements DataStorageRepository {
 
     @Override
     public <T> boolean write(UUID uuid, T data) {
-        return write(uuid, data, FileType.JSON); // 默认使用JSON格式
+        return write(uuid, data, FileType.JSON); // Default to JSON format
     }
 
     /**
-     * 将数据写入存储，并指定使用的数据格式
+     * Write data to storage with specified format
      * 
-     * @param uuid 数据唯一标识
-     * @param data 要存储的数据
-     * @param fileType 存储格式（FileType.JSON 或 FileType.XML）
-     * @return 操作是否成功
+     * @param <T> Type of data to store
+     * @param uuid Unique identifier for the data
+     * @param data Data to store
+     * @param fileType Storage format (FileType.JSON or FileType.XML)
+     * @return true if operation was successful, false otherwise
+     * @throws IllegalArgumentException if data is null or format is not supported
+     * @author Zerun Li
      */
     public <T> boolean write(UUID uuid, T data, FileType fileType) {
         if (data == null) {
-            throw new IllegalArgumentException("数据不能为空");
+            throw new IllegalArgumentException("Data cannot be null");
         }
         
         if (fileType != FileType.JSON && fileType != FileType.XML) {
-            throw new IllegalArgumentException("结构化数据只支持 JSON 或 XML 格式");
+            throw new IllegalArgumentException("Structured data only supports JSON or XML formats");
         }
 
         boolean isXml = (fileType == FileType.XML);
         
-        // XML序列化前检查
+        // Check before XML serialization
         if (isXml && !isXmlSerializable(data)) {
-            Log.w(TAG, "检测到对象可能无法使用SimpleXML序列化，自动切换为JSON格式");
+            Log.w(TAG, "Detected object that may not be serializable with SimpleXML, automatically switching to JSON format");
             isXml = false;
             fileType = FileType.JSON;
         }
         
         String fileExtension = isXml ? ".xml" : ".json";
         String filePath = FileStorageConfig.getDataDirectory() + File.separator + uuid.toString() + fileExtension;
-        File file = new File(filePath); // 主要用于获取文件名
+        File file = new File(filePath); // Mainly used to get the filename
 
         ByteArrayOutputStream baos = null;
         Writer writer = null;
@@ -292,75 +366,75 @@ public class FileDataStorageRepository implements DataStorageRepository {
             baos = new ByteArrayOutputStream();
             
             if (isXml) {
-                // 使用 Simple XML 序列化
+                // Use Simple XML for serialization
                 writer = new OutputStreamWriter(baos, StandardCharsets.UTF_8);
                 
                 if (data instanceof ArrayList) {
                     try {
-                        // 将ArrayList包装后再序列化
+                        // Wrap ArrayList before serialization
                         ArrayListWrapper<?> wrapper = new ArrayListWrapper<>((ArrayList<?>) data);
                         xmlSerializer.write(wrapper, writer);
-                        Log.d(TAG, "成功将ArrayList序列化为XML，UUID: " + uuid);
+                        Log.d(TAG, "Successfully serialized ArrayList as XML, UUID: " + uuid);
                     } catch (Exception e) {
-                        Log.e(TAG, "ArrayList XML序列化失败: " + e.getMessage(), e);
+                        Log.e(TAG, "ArrayList XML serialization failed: " + e.getMessage(), e);
                         throw e;
                     }
                 } else {
                     try {
-                        // 其他类型直接序列化
+                        // Directly serialize other types
                         xmlSerializer.write(data, writer);
-                        Log.d(TAG, "成功将数据序列化为XML，UUID: " + uuid);
+                        Log.d(TAG, "Successfully serialized data as XML, UUID: " + uuid);
                     } catch (Exception e) {
-                        Log.e(TAG, "XML序列化失败，类型: " + data.getClass().getName() + ", 错误: " + e.getMessage(), e);
+                        Log.e(TAG, "XML serialization failed, type: " + data.getClass().getName() + ", error: " + e.getMessage(), e);
                         throw e;
                     }
                 }
                 
-                writer.flush(); // 确保所有数据都写入
+                writer.flush(); // Ensure all data is written
                 dataBytes = baos.toByteArray();
             } else {
-                // 使用 Gson 序列化
+                // Use Gson for serialization
                 try {
-                    // 使用安全的方式序列化数据
+                    // Use safe method to serialize data
                     String jsonData;
                     if (data instanceof ArrayList) {
-                        // 对ArrayList等集合类型特殊处理
+                        // Special handling for ArrayList and collection types
                         if (((ArrayList<?>) data).isEmpty()) {
-                            jsonData = "[]"; // 空数组
+                            jsonData = "[]"; // Empty array
                         } else {
-                            // 针对ArrayList，使用类型标记
+                            // For ArrayList, use type token
                             jsonData = gson.toJson(data);
                         }
                     } else {
-                        // 普通对象序列化
+                        // Serialize normal objects
                         jsonData = gson.toJson(data); 
                     }
                     dataBytes = jsonData.getBytes(StandardCharsets.UTF_8);
-                    Log.d(TAG, "成功将数据序列化为JSON，UUID: " + uuid);
+                    Log.d(TAG, "Successfully serialized data as JSON, UUID: " + uuid);
                 } catch (Exception e) {
-                    Log.e(TAG, "JSON序列化失败，类型: " + data.getClass().getName() + ", 错误: " + e.getMessage(), e);
+                    Log.e(TAG, "JSON serialization failed, type: " + data.getClass().getName() + ", error: " + e.getMessage(), e);
                     throw e;
                 }
             }
 
             ObjectFileInfo fileInfo = ObjectFileInfo.builder(
                     uuid,
-                    file.getName(), // 使用带扩展名的文件名
+                    file.getName(), // Use filename with extension
                     dataBytes.length,
-                    fileType, // 使用传入的文件类型
+                    fileType, // Use provided file type
                     Instant.now(),
-                    1) // 初始版本为 1
+                    1) // Initial version is 1
                     .withModifiedTime(Instant.now())
                     .build();
 
             objectStorage.saveFile(fileInfo, new ByteArrayInputStream(dataBytes));
-            Log.i(TAG, "数据写入成功，UUID: " + uuid + "，格式: " + fileExtension);
+            Log.i(TAG, "Data write successful, UUID: " + uuid + ", format: " + fileExtension);
             return true;
         } catch (ObjectStorageException e) {
-            Log.e(TAG, "写入数据失败 (对象存储异常): " + uuid, e);
+            Log.e(TAG, "Data write failed (object storage exception): " + uuid, e);
             return false;
         } catch (Exception e) {
-            Log.e(TAG, "写入数据失败 (序列化异常): " + uuid, e);
+            Log.e(TAG, "Data write failed (serialization exception): " + uuid, e);
             e.printStackTrace();
             return false;
         } finally {
@@ -372,7 +446,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
                     baos.close();
                 }
             } catch (Exception e) {
-                Log.w(TAG, "关闭流失败", e);
+                Log.w(TAG, "Failed to close streams", e);
             }
         }
     }
@@ -380,54 +454,54 @@ public class FileDataStorageRepository implements DataStorageRepository {
     @Override
     public <T> T read(UUID uuid, java.lang.reflect.Type type) {
         if (uuid == null) {
-            Log.e(TAG, "读取失败: UUID为null");
+            Log.e(TAG, "Read failed: UUID is null");
             return null;
         }
         
         if (type == null) {
-            Log.e(TAG, "读取失败: 类型为null");
+            Log.e(TAG, "Read failed: Type is null");
             return null;
         }
 
-        // 注意：SimpleXML通常需要Class<T>而不是Type
+        // Note: SimpleXML typically requires Class<T> rather than Type
         if (!(type instanceof Class<?>) && type.toString().contains("ArrayList")) {
-            Log.d(TAG, "检测到ArrayList类型，将使用特殊处理: " + type);
+            Log.d(TAG, "Detected ArrayList type, will use special handling: " + type);
         } else if (!(type instanceof Class<?>)) {
-            Log.w(TAG, "SimpleXML可能无法处理复杂泛型类型: " + type);
+            Log.w(TAG, "SimpleXML may not handle complex generic types: " + type);
         }
 
-        Log.d(TAG, "尝试读取数据，UUID: " + uuid);
+        Log.d(TAG, "Attempting to read data, UUID: " + uuid);
         
         InputStream inputStream = null;
         Reader reader = null;
         
         try {
-            // 先获取文件信息，判断文件类型
+            // First get file info to determine file type
             Optional<ObjectFileInfo> fileInfoOpt = objectStorage.getFileInfo(uuid);
             if (!fileInfoOpt.isPresent()) {
-                Log.e(TAG, "无法获取文件信息: " + uuid);
+                Log.e(TAG, "Unable to get file info: " + uuid);
                 return null;
             }
             
             ObjectFileInfo fileInfo = fileInfoOpt.get();
             FileType fileType = fileInfo.getFileType();
             
-            // 判断是否是有效的结构化数据类型
+            // Check if it's a valid structured data type
             boolean isXml = (fileType == FileType.XML);
             boolean isJson = (fileType == FileType.JSON);
             
             if (!isXml && !isJson) {
-                Log.e(TAG, "不支持的文件类型: " + fileType + " 对于 UUID: " + uuid);
+                Log.e(TAG, "Unsupported file type: " + fileType + " for UUID: " + uuid);
                 return null;
             }
             
             inputStream = objectStorage.loadFile(uuid);
             if (inputStream == null) {
-                Log.e(TAG, "无法读取文件内容: " + uuid);
+                Log.e(TAG, "Unable to read file content: " + uuid);
                 return null;
             }
 
-            // 检查是否请求的是List<User>或List<Credential>类型
+            // Check if requesting List<User> or List<Credential> type
             boolean isCredentialList = false;
             boolean isUserList = false;
             
@@ -442,116 +516,116 @@ public class FileDataStorageRepository implements DataStorageRepository {
                     isCredentialList = typeName.contains("Credential");
                     isUserList = typeName.contains("User");
                     
-                    Log.d(TAG, "检测到列表类型: " + typeName);
+                    Log.d(TAG, "Detected list type: " + typeName);
                 }
             }
 
             T data;
-            // 如果是XML格式且要读取的是Credential列表，尝试先转换为JSON再处理
+            // If XML format and reading Credential list, try to convert to JSON first
             if (isXml && isCredentialList) {
-                Log.w(TAG, "检测到读取Credential列表的XML文件，尝试先转换为JSON格式处理");
-                // 读取整个XML内容
+                Log.w(TAG, "Detected reading Credential list from XML file, trying to process via JSON format");
+                // Read entire XML content
                 byte[] xmlBytes = readAllBytes(inputStream);
                 
                 try {
-                    // 尝试使用JSON处理
+                    // Try using JSON processing
                     String xmlContent = new String(xmlBytes, StandardCharsets.UTF_8);
-                    // 这里可能需要从XML到JSON的转换逻辑，暂时使用JSON反序列化
+                    // This might need XML to JSON conversion logic, currently using JSON deserialization
                     data = gson.fromJson(xmlContent, type);
-                    Log.d(TAG, "成功通过JSON方式反序列化Credential列表，UUID: " + uuid);
+                    Log.d(TAG, "Successfully deserialized Credential list via JSON, UUID: " + uuid);
                     return data;
                 } catch (Exception e) {
-                    Log.w(TAG, "使用JSON处理XML中的Credential列表失败，尝试标准XML处理: " + e.getMessage());
+                    Log.w(TAG, "JSON processing of XML Credential list failed, trying standard XML handling: " + e.getMessage());
                     inputStream = new ByteArrayInputStream(xmlBytes);
                 }
             }
             
             if (isXml) {
                 try {
-                    // 将inputStream转换为字节数组，以便可能需要多次读取
+                    // Convert inputStream to byte array for possible multiple reads
                     byte[] xmlBytes = readAllBytes(inputStream);
                     
-                    // 使用 Simple XML 反序列化
+                    // Use Simple XML for deserialization
                     if (type instanceof Class<?>) {
-                        // 对于普通类，直接反序列化
+                        // For regular classes, deserialize directly
                         @SuppressWarnings("unchecked")
                         Class<T> clazz = (Class<T>) type;
                         data = xmlSerializer.read(clazz, new ByteArrayInputStream(xmlBytes));
-                        Log.d(TAG, "成功从XML反序列化数据，UUID: " + uuid);
+                        Log.d(TAG, "Successfully deserialized data from XML, UUID: " + uuid);
                     } else if (type instanceof ParameterizedType) {
-                        // 处理泛型类型
+                        // Handle generic types
                         ParameterizedType paramType = (ParameterizedType) type;
                         java.lang.reflect.Type rawType = paramType.getRawType();
                         
-                        // 检查是否是List或ArrayList
+                        // Check if it's List or ArrayList
                         if (rawType.equals(List.class) || rawType.equals(ArrayList.class)) {
                             try {
-                                // 使用辅助方法处理List类型
+                                // Use helper method to handle List types
                                 data = (T) deserializeList(new ByteArrayInputStream(xmlBytes), paramType);
-                                Log.d(TAG, "成功从XML反序列化泛型List，UUID: " + uuid);
+                                Log.d(TAG, "Successfully deserialized generic List from XML, UUID: " + uuid);
                             } catch (Exception e) {
-                                // 尝试解析错误信息，检查是否是Credential相关错误
+                                // Try to parse error message, check if Credential related error
                                 if (e.getMessage() != null && e.getMessage().contains("Credential")) {
-                                    Log.w(TAG, "检测到Credential反序列化错误，尝试转换策略");
-                                    // 尝试使用JSON格式
+                                    Log.w(TAG, "Detected Credential deserialization error, trying conversion strategy");
+                                    // Try using JSON format
                                     String xmlContent = new String(xmlBytes, StandardCharsets.UTF_8);
                                     try {
                                         data = safeFromJson(xmlContent, type);
                                         if (data != null) {
-                                            Log.d(TAG, "使用JSON方式成功反序列化，UUID: " + uuid);
+                                            Log.d(TAG, "Successfully deserialized using JSON conversion, UUID: " + uuid);
                                             return data;
                                         }
                                     } catch (Exception jsonEx) {
-                                        Log.e(TAG, "JSON转换尝试也失败: " + jsonEx.getMessage(), jsonEx);
+                                        Log.e(TAG, "JSON conversion attempt also failed: " + jsonEx.getMessage(), jsonEx);
                                     }
                                 }
-                                Log.e(TAG, "List反序列化失败: " + e.getMessage(), e);
+                                Log.e(TAG, "List deserialization failed: " + e.getMessage(), e);
                                 throw e;
                             }
                         } else {
-                            Log.e(TAG, "不支持的参数化泛型类型: " + type);
-                            throw new UnsupportedOperationException("不支持的参数化泛型类型: " + type);
+                            Log.e(TAG, "Unsupported parameterized generic type: " + type);
+                            throw new UnsupportedOperationException("Unsupported parameterized generic type: " + type);
                         }
                     } else {
-                        Log.e(TAG, "不支持的类型: " + type + " (" + type.getClass().getName() + ")");
-                        throw new UnsupportedOperationException("不支持的类型: " + type);
+                        Log.e(TAG, "Unsupported type: " + type + " (" + type.getClass().getName() + ")");
+                        throw new UnsupportedOperationException("Unsupported type: " + type);
                     }
                 } catch (Exception e) {
-                    Log.e(TAG, "XML反序列化失败，类型: " + type + ", 错误: " + e.getMessage(), e);
+                    Log.e(TAG, "XML deserialization failed, type: " + type + ", error: " + e.getMessage(), e);
                     throw e;
                 }
             } else if (isJson) {
                 try {
-                    // 使用 Gson 反序列化
+                    // Use Gson for deserialization
                     byte[] jsonBytes = readAllBytes(inputStream);
                     String jsonContent = new String(jsonBytes, StandardCharsets.UTF_8);
                     reader = new InputStreamReader(new ByteArrayInputStream(jsonBytes), StandardCharsets.UTF_8);
                     
-                    // 使用安全的JSON反序列化
+                    // Use safe JSON deserialization
                     data = safeFromJson(jsonContent, type);
                     if (data != null) {
-                        Log.d(TAG, "成功从JSON反序列化数据，UUID: " + uuid);
+                        Log.d(TAG, "Successfully deserialized data from JSON, UUID: " + uuid);
                     } else {
-                        Log.w(TAG, "JSON反序列化返回null，UUID: " + uuid);
+                        Log.w(TAG, "JSON deserialization returned null, UUID: " + uuid);
                     }
                 } catch (Exception e) {
-                    Log.e(TAG, "JSON反序列化失败，类型: " + type + ", 错误: " + e.getMessage(), e);
+                    Log.e(TAG, "JSON deserialization failed, type: " + type + ", error: " + e.getMessage(), e);
                     throw e;
                 }
             } else {
-                throw new IllegalArgumentException("不支持的文件类型: " + fileType);
+                throw new IllegalArgumentException("Unsupported file type: " + fileType);
             }
             
             return data;
 
         } catch (ObjectStorageException e) {
-            Log.e(TAG, "读取文件时出错 (对象存储异常): " + uuid, e);
+            Log.e(TAG, "Error reading file (object storage exception): " + uuid, e);
             return null;
         } catch (JsonSyntaxException | JsonIOException e) {
-            Log.e(TAG, "JSON处理错误: " + uuid, e);
+            Log.e(TAG, "JSON processing error: " + uuid, e);
             return null;
         } catch (Exception e) {
-            Log.e(TAG, "读取数据时发生错误: " + uuid, e);
+            Log.e(TAG, "Error occurred while reading data: " + uuid, e);
             e.printStackTrace();
             return null;
         } finally {
@@ -563,7 +637,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
                     inputStream.close();
                 }
             } catch (Exception e) {
-                Log.w(TAG, "关闭流失败", e);
+                Log.w(TAG, "Failed to close streams", e);
             }
         }
     }
@@ -571,39 +645,47 @@ public class FileDataStorageRepository implements DataStorageRepository {
     @Override
     public boolean delete(UUID uuid) {
         if (uuid == null) {
-            Log.e(TAG, "删除失败: UUID为null");
+            Log.e(TAG, "Delete failed: UUID is null");
             return false;
         }
         
         try {
-            // 检查文件是否存在
+            // Check if file exists
             if (objectStorage.fileExists(uuid)) {
-                // 执行删除
+                // Perform deletion
                 boolean deleted = objectStorage.deleteFile(uuid);
-                Log.d(TAG, "删除文件结果，UUID: " + uuid + "，结果: " + deleted);
+                Log.d(TAG, "File deletion result, UUID: " + uuid + ", result: " + deleted);
                 return deleted;
             } else {
-                Log.w(TAG, "文件不存在，无法删除: " + uuid);
+                Log.w(TAG, "File does not exist, cannot delete: " + uuid);
                 return false;
             }
         } catch (ObjectStorageException e) {
-            Log.e(TAG, "删除文件时出错: " + uuid, e);
+            Log.e(TAG, "Error deleting file: " + uuid, e);
             return false;
         }
     }
 
     // --- Gson Type Adapters ---
     /**
-     * Instant类型的JSON适配器
+     * JSON adapter for Instant type
+     * 
+     * @author Zerun Li
      */
     private static class InstantTypeAdapter implements com.google.gson.JsonSerializer<Instant>,
                                                     com.google.gson.JsonDeserializer<Instant> {
+        /**
+         * Serialize Instant to JSON
+         */
         @Override
         public com.google.gson.JsonElement serialize(Instant src, java.lang.reflect.Type typeOfSrc,
                                                   com.google.gson.JsonSerializationContext context) {
             return new com.google.gson.JsonPrimitive(src.toString());
         }
 
+        /**
+         * Deserialize Instant from JSON
+         */
         @Override
         public Instant deserialize(com.google.gson.JsonElement json, java.lang.reflect.Type typeOfT,
                                  com.google.gson.JsonDeserializationContext context)
@@ -613,16 +695,24 @@ public class FileDataStorageRepository implements DataStorageRepository {
     }
 
     /**
-     * UUID类型的JSON适配器
+     * JSON adapter for UUID type
+     * 
+     * @author Zerun Li
      */
     private static class UUIDTypeAdapter implements com.google.gson.JsonSerializer<UUID>,
             com.google.gson.JsonDeserializer<UUID> {
+        /**
+         * Serialize UUID to JSON
+         */
         @Override
         public com.google.gson.JsonElement serialize(UUID src, java.lang.reflect.Type typeOfSrc,
                                                      com.google.gson.JsonSerializationContext context) {
             return new com.google.gson.JsonPrimitive(src.toString());
         }
 
+        /**
+         * Deserialize UUID from JSON
+         */
         @Override
         public UUID deserialize(com.google.gson.JsonElement json, java.lang.reflect.Type typeOfT,
                                 com.google.gson.JsonDeserializationContext context)
@@ -631,7 +721,14 @@ public class FileDataStorageRepository implements DataStorageRepository {
         }
     }
 
-    // 添加一个辅助方法读取全部字节数据
+    /**
+     * Helper method to read all bytes from an input stream
+     * 
+     * @param inputStream The input stream to read from
+     * @return Byte array containing all data
+     * @throws Exception If reading fails
+     * @author Zerun Li
+     */
     private byte[] readAllBytes(InputStream inputStream) throws Exception {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         int bytesRead;
@@ -645,58 +742,68 @@ public class FileDataStorageRepository implements DataStorageRepository {
         return buffer.toByteArray();
     }
 
-    // 修改deserializeList方法，完善对不同类型泛型列表的支持
+    /**
+     * Enhanced deserialize method to support different generic list types
+     * 
+     * @param <T> The return type
+     * @param <E> The list element type
+     * @param inputStream The input stream containing serialized data
+     * @param paramType The parameterized type information
+     * @return Deserialized ArrayList
+     * @throws Exception If deserialization fails
+     * @author Zerun Li
+     */
     @SuppressWarnings("unchecked")
     private <T, E> ArrayList<E> deserializeList(InputStream inputStream, ParameterizedType paramType) throws Exception {
         try {
-            // 读取全部XML内容
+            // Read all XML content
             byte[] xmlBytes = readAllBytes(inputStream);
             
-            // 获取元素类型
+            // Get element type
             java.lang.reflect.Type[] typeArguments = paramType.getActualTypeArguments();
             if (typeArguments.length == 0) {
-                Log.w(TAG, "无法获取泛型参数类型");
-                throw new IllegalArgumentException("无法获取List元素类型");
+                Log.w(TAG, "Unable to get generic parameter type");
+                throw new IllegalArgumentException("Unable to get List element type");
             }
             
             java.lang.reflect.Type elementType = typeArguments[0];
             String elemTypeName = elementType.toString();
-            Log.d(TAG, "尝试反序列化类型: " + elemTypeName);
+            Log.d(TAG, "Attempting to deserialize type: " + elemTypeName);
             
-            // 检查是否需要特殊处理Credential类型
+            // Check if special handling is needed for Credential type
             if (elemTypeName.contains("Credential")) {
-                Log.d(TAG, "检测到Credential类型，尝试使用JSON处理");
+                Log.d(TAG, "Detected Credential type, attempting to use JSON processing");
                 String xmlContent = new String(xmlBytes, StandardCharsets.UTF_8);
                 ArrayList<E> jsonResult = (ArrayList<E>) safeFromJson(xmlContent, paramType);
                 if (jsonResult != null) {
-                    Log.d(TAG, "使用JSON成功处理Credential列表");
+                    Log.d(TAG, "Successfully processed Credential list using JSON");
                     return jsonResult;
                 }
             }
             
-            // 从XML读取为通用ArrayList
+            // Read from XML as generic ArrayList
             try {
                 ArrayListWrapper<?> wrapper = xmlSerializer.read(ArrayListWrapper.class, new ByteArrayInputStream(xmlBytes));
                 if (wrapper == null) {
-                    Log.w(TAG, "XML反序列化失败: ArrayListWrapper为null");
+                    Log.w(TAG, "XML deserialization failed: ArrayListWrapper is null");
                     return new ArrayList<>();
                 }
                 
                 ArrayList<?> genericList = wrapper.getItems();
                 
-                // 如果列表为空，直接返回
+                // If list is empty, return directly
                 if (genericList == null || genericList.isEmpty()) {
-                    Log.d(TAG, "反序列化的列表为空");
+                    Log.d(TAG, "Deserialized list is empty");
                     return new ArrayList<>();
                 }
                 
-                // 获取元素类型和实际列表元素类型进行比较
+                // Compare element type and actual list element type
                 Object firstElement = genericList.get(0);
                 
                 if (firstElement != null) {
-                    Log.d(TAG, "List元素类型: " + elementType + ", 实际元素类型: " + firstElement.getClass().getName());
+                    Log.d(TAG, "List element type: " + elementType + ", actual element type: " + firstElement.getClass().getName());
                     
-                    // 检查元素是否为预期类型
+                    // Check if element is of expected type
                     String expectedTypeName = elementType.toString();
                     if (expectedTypeName.contains(".")) {
                         expectedTypeName = expectedTypeName.substring(expectedTypeName.lastIndexOf('.') + 1);
@@ -707,23 +814,23 @@ public class FileDataStorageRepository implements DataStorageRepository {
                     
                     String actualTypeName = firstElement.getClass().getSimpleName();
                     if (!actualTypeName.equals(expectedTypeName)) {
-                        Log.w(TAG, "警告：实际元素类型(" + actualTypeName + ")与预期类型(" + expectedTypeName + ")不匹配");
+                        Log.w(TAG, "Warning: Actual element type (" + actualTypeName + ") does not match expected type (" + expectedTypeName + ")");
                     }
                 } else {
-                    Log.d(TAG, "List元素类型: " + elementType + ", 实际元素为null");
+                    Log.d(TAG, "List element type: " + elementType + ", actual element is null");
                 }
                 
                 return (ArrayList<E>) genericList;
             } catch (Exception e) {
-                Log.e(TAG, "SimpleXML反序列化列表失败: " + e.getMessage(), e);
+                Log.e(TAG, "SimpleXML list deserialization failed: " + e.getMessage(), e);
                 
-                // 尝试读取XML内容
+                // Try to read XML content
                 String xmlContent = new String(xmlBytes, StandardCharsets.UTF_8);
-                Log.d(TAG, "XML内容预览: " + (xmlContent.length() > 100 ? xmlContent.substring(0, 100) + "..." : xmlContent));
+                Log.d(TAG, "XML preview: " + (xmlContent.length() > 100 ? xmlContent.substring(0, 100) + "..." : xmlContent));
                 
-                // 检查是否缺少根元素
+                // Check if missing root element
                 if (!xmlContent.trim().startsWith("<") || !xmlContent.contains("<list>")) {
-                    Log.w(TAG, "尝试修复缺少根元素的XML");
+                    Log.w(TAG, "Attempting to fix XML missing root element");
                     xmlContent = "<list>" + xmlContent + "</list>";
                     xmlBytes = xmlContent.getBytes(StandardCharsets.UTF_8);
                     
@@ -731,89 +838,103 @@ public class FileDataStorageRepository implements DataStorageRepository {
                         ArrayListWrapper<?> wrapper = xmlSerializer.read(ArrayListWrapper.class, new ByteArrayInputStream(xmlBytes));
                         if (wrapper != null) {
                             ArrayList<?> genericList = wrapper.getItems();
-                            Log.d(TAG, "使用修复的XML成功反序列化");
+                            Log.d(TAG, "Successfully deserialized using fixed XML");
                             return (ArrayList<E>) genericList;
                         }
                     } catch (Exception ex) {
-                        Log.e(TAG, "修复XML后仍反序列化失败: " + ex.getMessage(), ex);
+                        Log.e(TAG, "Deserialization still failed after fixing XML: " + ex.getMessage(), ex);
                     }
                 }
                 
-                // 尝试使用JSON进行反序列化
+                // Try using JSON for deserialization
                 try {
                     ArrayList<E> result = (ArrayList<E>) safeFromJson(xmlContent, paramType);
                     if (result != null) {
-                        Log.d(TAG, "使用JSON成功反序列化");
+                        Log.d(TAG, "Successfully deserialized using JSON");
                         return result;
                     }
                 } catch (Exception jsonEx) {
-                    Log.e(TAG, "JSON反序列化也失败: " + jsonEx.getMessage(), jsonEx);
+                    Log.e(TAG, "JSON deserialization also failed: " + jsonEx.getMessage(), jsonEx);
                 }
                 
                 throw e;
             }
         } catch (Exception e) {
-            Log.e(TAG, "deserializeList失败: " + e.getMessage(), e);
+            Log.e(TAG, "deserializeList failed: " + e.getMessage(), e);
             throw e;
         }
     }
     
     /**
-     * 在写入XML数据前检查对象的可序列化性
-     * @param data 要检查的对象
-     * @return 如果对象可以被SimpleXML序列化则返回true
+     * Check if an object can be serialized to XML before writing
+     * 
+     * @param data Object to check
+     * @return true if object can be serialized by SimpleXML
+     * @author Zerun Li
      */
     private boolean isXmlSerializable(Object data) {
         if (data == null) {
             return false;
         }
         
-        // 检查是否是基本数据集合类型
+        // Check if it's a basic collection type
         if (data instanceof ArrayList) {
             ArrayList<?> list = (ArrayList<?>) data;
             if (list.isEmpty()) {
-                return true; // 空列表可以序列化
+                return true; // Empty lists can be serialized
             }
             
-            // 检查第一个元素是否可序列化
+            // Check if first element is serializable
             Object firstItem = list.get(0);
             if (firstItem == null) {
-                return true; // null元素可以序列化
+                return true; // null elements can be serialized
             }
             
             return hasDefaultConstructor(firstItem.getClass());
         }
         
-        // 检查类是否有无参构造函数
+        // Check if class has a no-args constructor
         Class<?> clazz = data.getClass();
         return hasDefaultConstructor(clazz);
     }
     
     /**
-     * 检查类是否有无参构造函数
+     * Check if a class has a no-args constructor
+     * 
+     * @param clazz Class to check
+     * @return true if class has a no-args constructor
+     * @author Zerun Li
      */
     private boolean hasDefaultConstructor(Class<?> clazz) {
         try {
-            // 尝试获取无参构造函数
+            // Try to get no-args constructor
             clazz.getDeclaredConstructor();
             return true;
         } catch (NoSuchMethodException e) {
-            Log.w(TAG, "类 " + clazz.getName() + " 缺少无参构造函数，可能无法通过SimpleXML序列化");
+            Log.w(TAG, "Class " + clazz.getName() + " lacks a no-args constructor, may not be serializable through SimpleXML");
             return false;
         }
     }
 
-    // 使用Gson安全地反序列化JSON到泛型类型
+    /**
+     * Safely deserialize JSON to generic type
+     * 
+     * @param <T> The type to deserialize to
+     * @param json JSON string to deserialize
+     * @param type Target type information
+     * @return Deserialized object or null if deserialization fails
+     * @author Zerun Li
+     */
     @SuppressWarnings("unchecked")
     private <T> T safeFromJson(String json, java.lang.reflect.Type type) {
         try {
-            // 对于空JSON，直接处理
+            // Handle empty JSON directly
             if (json == null || json.trim().isEmpty() || json.equals("null")) {
-                Log.w(TAG, "JSON为空，返回null");
+                Log.w(TAG, "JSON is empty, returning null");
                 return null;
             }
             
-            // 检查JSON是否为数组格式，但type不是集合类型
+            // Check if JSON is array format but type is not a collection
             boolean isJsonArray = json.trim().startsWith("[");
             boolean isCollectionType = false;
             
@@ -824,23 +945,23 @@ public class FileDataStorageRepository implements DataStorageRepository {
                                   ArrayList.class.isAssignableFrom((Class<?>) rawType);
             }
             
-            // 如果JSON是数组但type不是集合类型，需要特殊处理
+            // Special handling needed if JSON is array but type is not collection
             if (isJsonArray && !isCollectionType) {
-                Log.w(TAG, "JSON是数组但请求的类型不是集合: " + type);
-                // 可以返回null或尝试转换第一个元素
+                Log.w(TAG, "JSON is array but requested type is not a collection: " + type);
+                // Can return null or try to convert first element
                 return null;
             }
             
-            // 使用TypeToken处理泛型
+            // Use TypeToken to handle generics
             if (type instanceof ParameterizedType) {
-                Log.d(TAG, "使用TypeToken处理泛型类型: " + type);
+                Log.d(TAG, "Using TypeToken to handle generic type: " + type);
                 return gson.fromJson(json, type);
             }
             
-            // 普通类型
+            // Normal type
             return gson.fromJson(json, type);
         } catch (Exception e) {
-            Log.e(TAG, "JSON反序列化失败: " + e.getMessage(), e);
+            Log.e(TAG, "JSON deserialization failed: " + e.getMessage(), e);
             return null;
         }
     }
