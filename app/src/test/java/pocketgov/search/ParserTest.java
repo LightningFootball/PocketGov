@@ -77,6 +77,21 @@ public class ParserTest {
         Parser parser = new Parser(tokenizer.getTokens(), dict);
         Exp exp = parser.parseExp();
         assertEquals("(a & (b & c))", exp.show());
+
+        tokenizer = new Tokenizer("a(b c)", dict);
+        parser = new Parser(tokenizer.getTokens(), dict);
+        exp = parser.parseExp();
+        assertEquals("(a & (b & c))", exp.show());
+
+        tokenizer = new Tokenizer("a(b|c)", dict);
+        parser = new Parser(tokenizer.getTokens(), dict);
+        exp = parser.parseExp();
+        assertEquals("(a & (b | c))", exp.show());
+
+        tokenizer = new Tokenizer("(b|c)a", dict);
+        parser = new Parser(tokenizer.getTokens(), dict);
+        exp = parser.parseExp();
+        assertEquals("((b | c) & a)", exp.show());
     }
 
     @Test
