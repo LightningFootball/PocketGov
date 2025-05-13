@@ -33,13 +33,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="输入消息" />
+            android:hint="@string/hint_enter_message" />
 
         <!-- Send button -->
         <Button
             android:id="@+id/buttonSend"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="发送" />
+            android:text="@string/button_send" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout> 

@@ -16,7 +16,7 @@
         android:theme="@style/ThemeOverlay.AppCompat.ActionBar"
         app:layout_constraintTop_toTopOf="parent"
         app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
-        app:title="Gov Assistant"
+        app:title="@string/title_gov_assistant"
         app:titleTextColor="@android:color/white" />
 
     <!-- Message list -->
@@ -56,7 +56,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:background="@android:color/white"
-            android:hint="Enter message..."
+            android:hint="@string/hint_enter_message_ai"
             android:inputType="textMultiLine"
             android:maxLines="4"
             android:minHeight="48dp"
@@ -73,7 +73,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Send"
+            android:contentDescription="@string/content_description_send"
             android:src="@android:drawable/ic_menu_send"
             android:tint="@color/colorPrimary"
             android:visibility="gone"

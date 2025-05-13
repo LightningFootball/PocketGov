@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- 输入区域 -->
+    <!-- Input Area -->
     <LinearLayout
         android:id="@+id/inputLayout"
         android:layout_width="match_parent"
@@ -20,16 +20,16 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="输入接收者用户名" />
+            android:hint="@string/hint_enter_recipient_username" />
 
         <Button
             android:id="@+id/buttonGoToChat"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="开始聊天" />
+            android:text="@string/button_start_chat" />
     </LinearLayout>
 
-    <!-- 聊天室列表 -->
+    <!-- Chat Room List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewChats"
         android:layout_width="0dp"

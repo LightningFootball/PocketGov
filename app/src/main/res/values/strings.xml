@@ -15,4 +15,74 @@
     <string name="title_dashboard">Dashboard</string>
     <string name="title_notifications">Notifications</string>
     <string name="ai_assistant_fab_text">AI</string>
+    
+    <!-- Font family definitions -->
+    <string name="font_family_regular">sans-serif</string>
+    <string name="font_family_medium">sans-serif-medium</string>
+    <string name="font_family_light">sans-serif-light</string>
+
+    <!-- Passport Activity Strings -->
+    <string name="title_id_list">ID List</string>
+    <string name="hint_search_keyword">Search Keyword</string>
+    <string name="button_search">Search</string>
+    <string name="label_birth_date">Birth Date:</string>
+    <string name="button_year">Year</string>
+    <string name="button_month">Month</string>
+    <string name="button_day">Day</string>
+    <string name="button_clear">×</string>
+    <string name="label_issue_date">Issue Date:</string>
+    <string name="label_expiry_date">Expiry Date:</string>
+    <string name="label_expiry_status">Expiry Status:</string>
+    <string name="content_description_id_list">ID List</string>
+    <string name="button_previous">Previous</string>
+    <string name="text_page_number">Page 1</string>
+    <string name="button_next">Next</string>
+
+    <!-- Fullscreen Image Activity Strings -->
+    <string name="content_description_full_image">Full Image</string>
+    <string name="button_upload_new_avatar">Upload New Avatar</string>
+    <string name="button_save_to_gallery">Save to Gallery</string>
+
+    <!-- Profile Activity Strings -->
+    <string name="placeholder_user_nickname">User Nickname</string>
+    <string name="placeholder_username">Username</string>
+    <string name="label_citizen_identity">Citizen</string>
+
+    <!-- Home Fragment Strings -->
+    <string name="button_passport">Passport</string>
+    <string name="button_message">Message</string>
+    <string name="button_tax">Tax</string>
+    <string name="button_benefits">Benefits</string>
+
+    <!-- Chat List Fragment Strings -->
+    <string name="hint_enter_recipient_username">Enter recipient username</string>
+    <string name="button_start_chat">Start Chat</string>
+
+    <!-- Home Activity Strings -->
+    <string name="nav_title_home">Home</string>
+    <string name="nav_title_messages">Messages</string>
+
+    <!-- New strings for fragment_profile.xml -->
+    <string name="nav_title_profile">Profile</string>
+
+    <!-- Profile Fragment Strings -->
+    <string name="placeholder_fragment_user_nickname">User Nickname</string>
+    <string name="placeholder_fragment_username">Username</string>
+    <string name="label_fragment_citizen_identity">Citizen</string>
+
+    <!-- Chat Fragment Strings -->
+    <string name="hint_enter_message">Enter message</string>
+    <string name="button_send">Send</string>
+
+    <!-- Chat Activity Strings -->
+    <string name="hint_enter_receiver_name">Enter Receiver Name</string>
+    <string name="button_go">Go</string>
+
+    <!-- AI Assistant Activity Strings -->
+    <string name="title_gov_assistant">Gov Assistant</string>
+    <string name="hint_enter_message_ai">Enter message...</string>
+    <string name="content_description_send">Send</string>
+    
+    <!-- Profile Image Description -->
+    <string name="desc_profile_avatar">Profile Avatar</string>
 </resources>

@@ -7,7 +7,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -38,7 +38,7 @@ public class HomeFragment extends Fragment implements HomeContract.View {
     private static final String ARG_USER = "user";
     
     private HomePresenter presenter;
-    private ImageButton btnMyIcon;
+    private ImageView btnMyIcon;
     private MaterialButton btnPassport, btnMessage, btnTax, btnBenefit;
     private User user;
     

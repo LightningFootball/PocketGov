@@ -17,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.chip.Chip;
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
 import com.pocketgov.authentication.model.User;
@@ -38,9 +39,9 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
     private static final String ARG_USER = "user";
     
     private ProfilePresenter presenter;
-    private TextView usernameText;
     private TextView nicknameText;
-    private TextView identityText;
+    private TextView usernameText;
+    private Chip identityText;
     private ImageView profilePhoto;
     private User user;
 
@@ -117,7 +118,7 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
             if (user.getUserIdentity() != null) {
                 identityText.setText(user.getUserIdentity().toString());
             } else {
-                identityText.setText("Citizen");
+                identityText.setText(R.string.label_fragment_citizen_identity);
             }
         }
     }

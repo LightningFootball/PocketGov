@@ -6,132 +6,167 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <ImageButton
-        android:id="@+id/btn_my_icon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+    <!-- Guidelines used to define screen boundaries -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.05" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_end"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.95" />
+
+    <!-- Replace ImageButton with CardView containing ImageView for circular avatar -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/avatar_card"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:layout_margin="16dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:src="@drawable/avatar_default"
-        android:scaleType="centerCrop"
-        app:shapeAppearanceOverlay="@style/CircleImageView"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.044"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.007" />
+        app:cardCornerRadius="24dp"
+        app:cardElevation="4dp"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintWidth_percent="0.12"
+        app:layout_constraintStart_toStartOf="@id/guideline_start"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/btn_my_icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/profile_avatar_background"
+            android:scaleType="centerCrop"
+            android:src="@drawable/avatar_default"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground" />
+    </androidx.cardview.widget.CardView>
 
     <TextView
         android:id="@+id/home_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Welcome to PocketGov"
+        android:text="@string/app_name"
         android:textSize="20sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Home content - four main function buttons -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/home_content"
-        android:layout_width="match_parent"
+    <!-- Function button grid using percentage-based positioning -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_horizontal_center"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.5" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_vertical_center"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.5" />
+
+    <!-- First row, left-top button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_passport"
+        style="@style/Widget.PocketGov.Button"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
+        android:elevation="8dp"
+        android:text="@string/button_passport"
+        android:textColor="#000000"
+        app:backgroundTint="#ECE4F0"
+        app:icon="@drawable/passport"
+        app:iconGravity="top"
+        app:iconPadding="8dp"
+        app:iconSize="64dp"
+        app:iconTint="@null"
+        app:layout_constraintWidth_percent="0.42"
+        app:layout_constraintHeight_percent="0.18"
         app:layout_constraintTop_toBottomOf="@id/home_title"
+        app:layout_constraintBottom_toTopOf="@id/guideline_horizontal_center"
+        app:layout_constraintStart_toStartOf="@id/guideline_start"
+        app:layout_constraintEnd_toStartOf="@id/guideline_vertical_center"
+        app:layout_constraintVertical_bias="0.7"
+        app:layout_constraintHorizontal_bias="0.3" />
+
+    <!-- First row, right-top button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_message"
+        style="@style/Widget.PocketGov.Button"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:elevation="8dp"
+        android:text="@string/button_message"
+        android:textColor="#000000"
+        app:backgroundTint="#ECE4F0"
+        app:icon="@drawable/chat"
+        app:iconGravity="top"
+        app:iconPadding="8dp"
+        app:iconSize="64dp"
+        app:iconTint="@null"
+        app:layout_constraintWidth_percent="0.42"
+        app:layout_constraintHeight_percent="0.18"
+        app:layout_constraintTop_toBottomOf="@id/home_title"
+        app:layout_constraintBottom_toTopOf="@id/guideline_horizontal_center"
+        app:layout_constraintStart_toStartOf="@id/guideline_vertical_center" 
+        app:layout_constraintEnd_toEndOf="@id/guideline_end"
+        app:layout_constraintVertical_bias="0.7"
+        app:layout_constraintHorizontal_bias="0.7" />
+
+    <!-- Second row, left-bottom button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_tax"
+        style="@style/Widget.PocketGov.Button"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:elevation="8dp"
+        android:text="@string/button_tax"
+        android:textColor="#000000"
+        app:backgroundTint="#ECE4F0"
+        app:icon="@drawable/calculator"
+        app:iconGravity="top"
+        app:iconPadding="8dp"
+        app:iconSize="64dp"
+        app:iconTint="@null"
+        app:layout_constraintWidth_percent="0.42"
+        app:layout_constraintHeight_percent="0.18"
+        app:layout_constraintTop_toBottomOf="@id/guideline_horizontal_center"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-        
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_passport"
-            style="@style/Widget.MyGovPlus.Button"
-            android:layout_width="180dp"
-            android:layout_height="120dp"
-            android:layout_margin="8dp"
-            android:elevation="8dp"
-            android:text="Passport"
-            android:textColor="#000000"
-            app:backgroundTint="#ECE4F0"
-            app:icon="@drawable/passport"
-            app:iconGravity="top"
-            app:iconPadding="8dp"
-            app:iconSize="72dp"
-            app:iconTint="@null"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.017"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.15" />
+        app:layout_constraintStart_toStartOf="@id/guideline_start"
+        app:layout_constraintEnd_toStartOf="@id/guideline_vertical_center"
+        app:layout_constraintVertical_bias="0.3"
+        app:layout_constraintHorizontal_bias="0.3" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_message"
-            style="@style/Widget.MyGovPlus.Button"
-            android:layout_width="180dp"
-            android:layout_height="120dp"
-            android:layout_margin="8dp"
-            android:elevation="8dp"
-            android:text="Message"
-            android:textColor="#000000"
-            app:backgroundTint="#ECE4F0"
-            app:icon="@drawable/chat"
-            app:iconGravity="top"
-            app:iconPadding="8dp"
-            app:iconSize="72dp"
-            app:iconTint="@null"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.982"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.15" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_tax"
-            style="@style/Widget.MyGovPlus.Button"
-            android:layout_width="180dp"
-            android:layout_height="120dp"
-            android:layout_margin="8dp"
-            android:elevation="8dp"
-            android:text="Tax"
-            android:textColor="#000000"
-            app:backgroundTint="#ECE4F0"
-            app:icon="@drawable/calculator"
-            app:iconGravity="top"
-            app:iconPadding="8dp"
-            app:iconSize="72dp"
-            app:iconTint="@null"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.017"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.45" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_benefit"
-            style="@style/Widget.MyGovPlus.Button"
-            android:layout_width="180dp"
-            android:layout_height="120dp"
-            android:layout_margin="8dp"
-            android:elevation="8dp"
-            android:text="Benefits"
-            android:textColor="#000000"
-            app:backgroundTint="#ECE4F0"
-            app:icon="@drawable/benefit"
-            app:iconGravity="top"
-            app:iconPadding="8dp"
-            app:iconSize="72dp"
-            app:iconTint="@null"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.982"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.45" />
+    <!-- Second row, right-bottom button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_benefit"
+        style="@style/Widget.PocketGov.Button"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:elevation="8dp"
+        android:text="@string/button_benefits"
+        android:textColor="#000000"
+        app:backgroundTint="#ECE4F0"
+        app:icon="@drawable/benefit"
+        app:iconGravity="top"
+        app:iconPadding="8dp"
+        app:iconSize="64dp"
+        app:iconTint="@null"
+        app:layout_constraintWidth_percent="0.42"
+        app:layout_constraintHeight_percent="0.18"
+        app:layout_constraintTop_toBottomOf="@id/guideline_horizontal_center"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="@id/guideline_vertical_center"
+        app:layout_constraintEnd_toEndOf="@id/guideline_end"
+        app:layout_constraintVertical_bias="0.3"
+        app:layout_constraintHorizontal_bias="0.7" />
             
-    </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.constraintlayout.widget.ConstraintLayout> 
