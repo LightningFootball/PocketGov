@@ -31,10 +31,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Fragment版本的聊天界面，支持在容器中嵌入使用
- * 可以取代原来的MessageActivity
+ * Chat interface implemented as a Fragment, supporting embedded usage in containers
+ * Can replace the original MessageActivity
  * 
+ * Original by:
  * @author Junling Yu, Zhongwei Zhang
+ * 
+ * Refined by:
+ * @author Zerun Li
  */
 public class ChatFragment extends Fragment implements ChatContract.MessageView {
 
@@ -56,11 +60,11 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
     private final List<Message> messageList = new ArrayList<>();
 
     /**
-     * 创建ChatFragment的静态方法
+     * Static method to create a new ChatFragment instance
      * 
-     * @param chatId 聊天ID
-     * @param user 当前用户
-     * @return ChatFragment实例
+     * @param chatId The ID of the chat
+     * @param user The current user
+     * @return A new ChatFragment instance
      */
     public static ChatFragment newInstance(String chatId, User user) {
         ChatFragment fragment = new ChatFragment();
@@ -85,12 +89,12 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_chat, container, false);
 
-        // 绑定UI元素
+        // Bind UI elements
         recyclerViewMessages = view.findViewById(R.id.recyclerViewMessages);
         editTextMessage = view.findViewById(R.id.editTextMessage);
         buttonSend = view.findViewById(R.id.buttonSend);
 
-        // 设置RecyclerView
+        // Set RecyclerView
         messageAdapter = new MessageAdapter(messageList);
         recyclerViewMessages.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerViewMessages.setAdapter(messageAdapter);
@@ -103,24 +107,24 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
         super.onViewCreated(view, savedInstanceState);
 
         if (chatId == null || user == null) {
-            showError("无效的聊天信息");
+            showError("Invalid chat information");
             return;
         }
 
-        // 从宿主Activity获取Authentication
+        // Get Authentication from host activity
         if (fragmentAdapter != null) {
             authentication = fragmentAdapter.getAuthentication();
         }
 
         String currentUserId = user.getUsername();
-        Log.d(TAG, "聊天ID: " + chatId + ", 用户ID: " + currentUserId);
+        Log.d(TAG, "Chat ID: " + chatId + ", User ID: " + currentUserId);
 
-        // 初始化presenter并加载消息历史
+        // Initialize presenter and load message history
         presenter = new ChatPresenter(authentication, this, currentUserId);
         presenter.loadInitialMessages(chatId);
-        presenter.initialize(); // 启用实时消息更新
+        presenter.initialize(); // Enable real-time message updates
 
-        // 发送按钮逻辑
+        // Send button logic
         buttonSend.setOnClickListener(v -> {
             String content = editTextMessage.getText().toString().trim();
             if (!content.isEmpty()) {
@@ -129,7 +133,7 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
                 messageRequest.setContent(content);
                 messageRequest.setReceiverId(getReceiverIdFromChatId(chatId, currentUserId));
                 presenter.sendMessage(messageRequest);
-                editTextMessage.setText(""); // 发送后清空输入框
+                editTextMessage.setText(""); // Clear input after sending
             }
         });
     }
@@ -137,12 +141,12 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
     @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
-        // 尝试获取ChatFragmentAdapter实例
+        // Try to get ChatFragmentAdapter instance
         if (context instanceof ChatFragmentAdapter) {
             fragmentAdapter = (ChatFragmentAdapter) context;
             authentication = fragmentAdapter.getAuthentication();
         } else {
-            Log.e(TAG, "宿主Activity必须实现ChatFragmentAdapter接口");
+            Log.e(TAG, "Host activity must implement ChatFragmentAdapter interface");
         }
     }
 
@@ -153,22 +157,22 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
     }
 
     /**
-     * 设置Authentication对象，允许在Fragment创建后注入认证信息
+     * Set the Authentication object, allowing injection of authentication information after Fragment creation
      * 
-     * @param authentication 认证对象
+     * @param authentication The authentication object
      */
     public void setAuthentication(Authentication authentication) {
         this.authentication = authentication;
         if (presenter != null) {
-            // 如果presenter已经创建，可能需要更新它的Authentication
-            // 这取决于presenter的实现方式
+            // If presenter is already created, it may need to update its Authentication
+            // This depends on the presenter's implementation
         }
     }
 
     /**
-     * 设置FragmentAdapter，允许在Fragment创建后注入Adapter
+     * Set the FragmentAdapter, allowing injection of Adapter after Fragment creation
      * 
-     * @param adapter ChatFragmentAdapter实例
+     * @param adapter ChatFragmentAdapter instance
      */
     public void setFragmentAdapter(ChatFragmentAdapter adapter) {
         this.fragmentAdapter = adapter;
@@ -177,7 +181,7 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
         }
     }
 
-    // 显示初始完整消息列表
+    // Display initial complete message list
     @Override
     public void showMessageList(List<Message> messages) {
         messageList.clear();
@@ -186,27 +190,27 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
         recyclerViewMessages.scrollToPosition(messageList.size() - 1);
     }
 
-    // 添加一条新消息（实时接收）
+    // Add a new message (real-time receiving)
     @Override
     public void addMessage(Message message) {
         messageAdapter.addMessage(message);
         recyclerViewMessages.scrollToPosition(messageList.size() - 1);
         
-        // 通知宿主Activity收到了新消息
+        // Notify host Activity that a new message has been received
         if (fragmentAdapter != null) {
             fragmentAdapter.onNewMessageReceived(chatId);
         }
     }
 
-    // 在此Fragment中不使用的方法
+    // Methods not used in this Fragment
     @Override public void showChatList(List<Chat> chats) {}
     @Override public void updateChat(Chat chat) {}
 
-    // 加载指示器（未实现）
+    // Loading indicators (not implemented)
     @Override public void showLoading() {}
     @Override public void hideLoading() {}
 
-    // 显示错误消息
+    // Display error message
     @Override
     public void showError(String error) {
         if (getContext() != null) {
@@ -214,21 +218,21 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
         }
     }
 
-    // 向presenter报告当前屏幕状态
+    // Report current screen state to presenter
     @Override
     public UserState getUserState() {
         UserState.Messageview.setChatId(chatId);
         return UserState.Messageview;
     }
 
-    // 从chatId格式提取接收者ID（例如，user1_user2）
+    // Extract receiver ID from chatId format (e.g., user1_user2)
     private String getReceiverIdFromChatId(String chatId, String currentUserId) {
         String[] ids = chatId.split("_");
         if (ids.length != 2) return null;
         return ids[0].equals(currentUserId) ? ids[1] : ids[0];
     }
 
-    // 清理presenter以避免内存泄漏
+    // Clean up presenter to avoid memory leaks
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -237,7 +241,7 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
             presenter.detachView();
         }
         
-        // 通知宿主Activity聊天已关闭
+        // Notify host Activity that chat has been closed
         if (fragmentAdapter != null) {
             fragmentAdapter.onChatClosed(chatId);
         }

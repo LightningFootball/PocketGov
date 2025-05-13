@@ -36,10 +36,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Fragment版本的聊天室列表界面，支持在容器中嵌入使用
- * 可以取代原来的ChatActivity
+ * Fragment version of the chat list interface, supporting embedded usage in containers
+ * Can replace the original ChatActivity
  * 
+ * Original by:
  * @author Junling Yu, Zhongwei Zhang
+ * 
+ * Refined by:
+ * @author Zerun Li
  */
 public class ChatListFragment extends Fragment implements ChatContract.MessageView {
 
@@ -60,17 +64,17 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
     private OnChatSelectedListener chatSelectedListener;
 
     /**
-     * 聊天选择监听器，用于通知宿主Activity打开特定聊天
+     * Chat selection listener, used to notify the host Activity to open a specific chat
      */
     public interface OnChatSelectedListener {
         void onChatSelected(String chatId, User user);
     }
 
     /**
-     * 创建ChatListFragment的静态方法
+     * Static method to create a ChatListFragment
      * 
-     * @param user 当前用户
-     * @return ChatListFragment实例
+     * @param user Current user
+     * @return ChatListFragment instance
      */
     public static ChatListFragment newInstance(User user) {
         ChatListFragment fragment = new ChatListFragment();
@@ -96,7 +100,7 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
         editTextChatId = view.findViewById(R.id.editTextChatId);
         buttonGoToChat = view.findViewById(R.id.buttonGoToChat);
 
-        // 绑定聊天列表UI
+        // Bind chat list UI
         recyclerViewChats = view.findViewById(R.id.recyclerViewChats);
         recyclerViewChats.setLayoutManager(new LinearLayoutManager(getContext()));
 
@@ -109,21 +113,21 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
 
         StoragePresenter storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
 
-        // 确保测试数据首先写入存储
+        // Ensure test data is written to storage first
         AuthTestDataUtil.initializeTestData(storagePresenter);
 
-        // 实例化Authentication模型，传递StorageContract实现
+        // Instantiate Authentication model, passing StorageContract implementation
         authentication = new Authentication(storagePresenter);
 
         if (user != null) {
             loginUserId = user.getUsername();
         } else {
-            // 显示错误
-            Toast.makeText(requireContext(), "无效的用户信息，请重新登录", Toast.LENGTH_SHORT).show();
+            // Show error
+            Toast.makeText(requireContext(), "Invalid user information, please login again", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // 设置适配器和点击监听器以进入聊天
+        // Set adapter and click listener to enter chat
         chatAdapter = new ChatAdapter(chatList, chat -> {
             if (chatSelectedListener != null) {
                 chatSelectedListener.onChatSelected(chat.getChatId(), user);
@@ -135,28 +139,28 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
             String receiverId = editTextChatId.getText().toString().trim();
             if (authentication != null) {
                 if (authentication.findUserByUsername(receiverId).equals(Optional.empty())) {
-                    Toast.makeText(requireContext(), "无效的用户名", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Invalid username", Toast.LENGTH_SHORT).show();
                     return;
                 }
             }
             if (receiverId.equals(loginUserId)) {
-                Toast.makeText(requireContext(), "无效的用户名", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Invalid username", Toast.LENGTH_SHORT).show();
                 return;
             }
 
             String chatId = receiverId.compareTo(loginUserId) < 0 ? receiverId + "_" + loginUserId : loginUserId + "_" + receiverId;
-            Log.d(TAG, "聊天ID: " + chatId);
+            Log.d(TAG, "Chat ID: " + chatId);
             if (!chatId.isEmpty() && chatSelectedListener != null) {
                 chatSelectedListener.onChatSelected(chatId, user);
             } else {
-                Toast.makeText(requireContext(), "无效的用户名", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Invalid username", Toast.LENGTH_SHORT).show();
             }
         });
 
-        // 初始化presenter并加载聊天室
+        // Initialize presenter and load chat rooms
         presenter = new ChatPresenter(this, loginUserId);
-        presenter.loadInitialChats(); // 获取初始聊天室列表
-        presenter.initialize(); // 启动实时消息监听器
+        presenter.loadInitialChats(); // Get initial chat list
+        presenter.initialize(); // Start real-time message listener
     }
 
     @Override
@@ -165,7 +169,7 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
         try {
             chatSelectedListener = (OnChatSelectedListener) context;
         } catch (ClassCastException e) {
-            throw new ClassCastException(context + " 必须实现OnChatSelectedListener");
+            throw new ClassCastException(context + " must implement OnChatSelectedListener");
         }
     }
 
@@ -175,7 +179,7 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
         chatSelectedListener = null;
     }
 
-    // 显示完整的聊天列表
+    // Display the complete chat list
     @Override
     public void showChatList(List<Chat> chats) {
         chatList.clear();
@@ -183,37 +187,37 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
         chatAdapter.updateChatList(chats);
     }
 
-    // 更新单个聊天项目（例如，最后一条消息或未读计数更改）
+    // Update a single chat item (e.g., last message or unread count change)
     @Override
     public void updateChat(Chat chat) {
         chatAdapter.updateChat(chat);
     }
 
-    // 在此屏幕中未使用（聊天室列表）
+    // Not used on this screen (chat list)
     @Override
     public void showMessageList(List<Message> messages) {}
     @Override
     public void addMessage(Message message) {}
 
-    // 向presenter报告当前屏幕类型
+    // Report current screen type to presenter
     @Override
     public UserState getUserState() {
         return UserState.Chatview;
     }
 
-    // 错误显示
+    // Error display
     @Override
     public void showError(String error) {
         Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
     }
 
-    // 这里未使用加载指示器
+    // Loading indicators not used here
     @Override
     public void showLoading() {}
     @Override
     public void hideLoading() {}
 
-    // 清理presenter以避免内存泄漏
+    // Clean up presenter to avoid memory leaks
     @Override
     public void onDestroyView() {
         super.onDestroyView();

@@ -27,6 +27,10 @@ import com.pocketgov.storage.presenter.StoragePresenter;
  * Home screen fragment that implements the main user interface
  * with app main features
  *
+ * Original by:
+ * @author Zerun Li, Junling Yu
+ * 
+ * Refined by:
  * @author Zerun Li
  */
 public class HomeFragment extends Fragment implements HomeContract.View {

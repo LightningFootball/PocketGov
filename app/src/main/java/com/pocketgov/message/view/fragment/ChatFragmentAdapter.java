@@ -3,31 +3,35 @@ package com.pocketgov.message.view.fragment;
 import com.pocketgov.authentication.model.Authentication;
 
 /**
- * ChatFragment与宿主Activity之间的通信接口
- * 宿主Activity需要实现此接口以提供认证信息
+ * Communication interface between ChatFragment and host Activity
+ * Host Activity needs to implement this interface to provide authentication information
  * 
+ * Original by:
  * @author Junling Yu, Zhongwei Zhang
+ * 
+ * Refined by:
+ * @author Zerun Li
  */
 public interface ChatFragmentAdapter {
     
     /**
-     * 获取认证对象
+     * Get authentication object
      * 
-     * @return Authentication实例
+     * @return Authentication instance
      */
     Authentication getAuthentication();
     
     /**
-     * 当用户关闭聊天窗口时的回调
+     * Callback when user closes chat window
      * 
-     * @param chatId 关闭的聊天ID
+     * @param chatId ID of the closed chat
      */
     void onChatClosed(String chatId);
     
     /**
-     * 当收到新消息时的回调
+     * Callback when a new message is received
      * 
-     * @param chatId 收到消息的聊天ID
+     * @param chatId ID of the chat receiving the message
      */
     void onNewMessageReceived(String chatId);
 } 
