@@ -11,9 +11,27 @@ import java.util.stream.Stream;
  * A recursive descent parser for structured search expressions.
  *
  * <h2>Supported Grammar</h2>
+ *
  * <pre>
- *     exp   ::= term | term AND term | term OR term
- *     term  ::= KEYWORD | TAG | TIME | (exp)
+ *
+ * final    ::= sort exp | exp sort | exp
+ * exp       ::= term | term AND term | term OR term
+ * term      ::= keyword | tag | time | ( exp )
+ * sort      ::= #asc+field | #desc+field
+ * keyword   ::= string
+ * tag       ::= #string
+ * time      ::= @date | @date+field
+ * field     ::= string
+ * date      ::= year | year-month | year-month-day
+ * year      ::= digitdigitdigitdigit
+ * month     ::= 0nonzero | nonzero | 10 | 11 | 12
+ * day       ::= 0nonzero | nonzero | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31
+ * nonzero   ::= 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+ * digit     ::= 0 | nonzero
+ * string    ::= letter string | letter
+ * letter    ::= [a-zA-Z0-9_]
+ *
+ *
  * </pre>
  *
  * <p>
