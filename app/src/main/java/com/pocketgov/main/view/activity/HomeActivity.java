@@ -264,6 +264,9 @@ public class HomeActivity extends AppCompatActivity implements
         // Update references
         activeChatFragment = chatFragment;
         activeFragment = chatFragment;
+        
+        // Set the current chat ID
+        currentChatId = chatId;
     }
     
     /**
@@ -331,6 +334,9 @@ public class HomeActivity extends AppCompatActivity implements
     public void onBackPressed() {
         // If chat fragment is active, go back to chat list
         if (activeFragment == activeChatFragment) {
+            // 重置聊天状态，确保可以再次打开聊天
+            currentChatId = null;
+            activeChatFragment = null;
             showChatListFragment();
             return;
         }
@@ -370,7 +376,6 @@ public class HomeActivity extends AppCompatActivity implements
      */
     @Override
     public void onChatSelected(String chatId, User user) {
-        currentChatId = chatId;
         showChatFragment(chatId);
     }
     

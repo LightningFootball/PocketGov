@@ -37,7 +37,8 @@
     <color name="button_pressed_color">@color/md_theme_primaryContainer</color>
     <color name="background">@color/md_theme_background</color>
     <color name="button_default_color">@color/md_theme_primary</color>
-    <color name="user_message_bg">#E8F0FE</color> <!-- Gentle blue background -->
+    <color name="user_message_bg">#E8F0FE</color> <!-- Gentle blue background for my messages -->
     <color name="ai_message_bg">@color/md_theme_surfaceVariant</color>
+    <color name="other_user_message_bg">#F1F3F4</color> <!-- Light gray for other users' messages -->
     <color name="colorPrimary">@color/md_theme_primary</color>
 </resources>

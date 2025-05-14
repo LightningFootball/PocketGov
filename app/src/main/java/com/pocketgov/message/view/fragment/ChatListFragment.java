@@ -7,16 +7,19 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
 import com.pocketgov.R;
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.authentication.model.Authentication;
@@ -53,11 +56,14 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
     private RecyclerView recyclerViewChats;
     private ChatAdapter chatAdapter;
     private ChatPresenter presenter;
-    private EditText editTextChatId;
-    private Button buttonGoToChat;
+    private TextInputEditText editTextChatId;
+    private MaterialButton buttonGoToChat;
+    private TextView textNoChats;
+    private Toolbar chatListToolbar;
 
     private List<Chat> chatList = new ArrayList<>();
     private Authentication authentication;
+    private StoragePresenter storagePresenter;
     private String loginUserId;
     private User user;
     
@@ -97,10 +103,13 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_chat_list, container, false);
 
+        // 查找视图
         editTextChatId = view.findViewById(R.id.editTextChatId);
         buttonGoToChat = view.findViewById(R.id.buttonGoToChat);
+        textNoChats = view.findViewById(R.id.textNoChats);
+        chatListToolbar = view.findViewById(R.id.chatListToolbar);
 
-        // Bind chat list UI
+        // 绑定聊天列表 UI
         recyclerViewChats = view.findViewById(R.id.recyclerViewChats);
         recyclerViewChats.setLayoutManager(new LinearLayoutManager(getContext()));
 
@@ -111,13 +120,15 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        StoragePresenter storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
+        // 获取StoragePresenter实例
+        storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
 
         // Ensure test data is written to storage first
         AuthTestDataUtil.initializeTestData(storagePresenter);
 
         // Instantiate Authentication model, passing StorageContract implementation
         authentication = new Authentication(storagePresenter);
+        authentication.initialize(); // 确保初始化Authentication
 
         if (user != null) {
             loginUserId = user.getUsername();
@@ -128,23 +139,35 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
         }
 
         // Set adapter and click listener to enter chat
-        chatAdapter = new ChatAdapter(chatList, chat -> {
-            if (chatSelectedListener != null) {
-                chatSelectedListener.onChatSelected(chat.getChatId(), user);
-            }
-        });
+        chatAdapter = new ChatAdapter(
+            chatList, 
+            chat -> {
+                if (chatSelectedListener != null) {
+                    chatSelectedListener.onChatSelected(chat.getChatId(), user);
+                }
+            },
+            authentication,         // 传递Authentication实例
+            storagePresenter,       // 传递StoragePresenter实例
+            loginUserId,            // 传递当前用户ID
+            requireContext()        // 传递Context
+        );
         recyclerViewChats.setAdapter(chatAdapter);
 
         buttonGoToChat.setOnClickListener(v -> {
             String receiverId = editTextChatId.getText().toString().trim();
+            if (receiverId.isEmpty()) {
+                Toast.makeText(requireContext(), "Please enter a valid username", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            
             if (authentication != null) {
                 if (authentication.findUserByUsername(receiverId).equals(Optional.empty())) {
-                    Toast.makeText(requireContext(), "Invalid username", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "User does not exist", Toast.LENGTH_SHORT).show();
                     return;
                 }
             }
             if (receiverId.equals(loginUserId)) {
-                Toast.makeText(requireContext(), "Invalid username", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Cannot chat with yourself", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -152,8 +175,9 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
             Log.d(TAG, "Chat ID: " + chatId);
             if (!chatId.isEmpty() && chatSelectedListener != null) {
                 chatSelectedListener.onChatSelected(chatId, user);
+                editTextChatId.setText(""); // 清空输入框
             } else {
-                Toast.makeText(requireContext(), "Invalid username", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Cannot create chat", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -185,12 +209,25 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
         chatList.clear();
         chatList.addAll(chats);
         chatAdapter.updateChatList(chats);
+        
+        // 显示或隐藏"无聊天记录"提示
+        if (chats.isEmpty()) {
+            textNoChats.setVisibility(View.VISIBLE);
+            recyclerViewChats.setVisibility(View.GONE);
+        } else {
+            textNoChats.setVisibility(View.GONE);
+            recyclerViewChats.setVisibility(View.VISIBLE);
+        }
     }
 
     // Update a single chat item (e.g., last message or unread count change)
     @Override
     public void updateChat(Chat chat) {
         chatAdapter.updateChat(chat);
+        
+        // 确保聊天列表可见
+        textNoChats.setVisibility(View.GONE);
+        recyclerViewChats.setVisibility(View.VISIBLE);
     }
 
     // Not used on this screen (chat list)

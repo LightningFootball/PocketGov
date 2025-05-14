@@ -8,14 +8,17 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.textfield.TextInputEditText;
 import com.pocketgov.R;
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
@@ -48,8 +51,10 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
 
     private RecyclerView recyclerViewMessages;
     private MessageAdapter messageAdapter;
-    private EditText editTextMessage;
+    private TextInputEditText editTextMessage;
     private Button buttonSend;
+    private TextView textViewChatTitle;
+    private Toolbar chatToolbar;
 
     private ChatPresenter presenter;
     private String chatId;
@@ -93,9 +98,12 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
         recyclerViewMessages = view.findViewById(R.id.recyclerViewMessages);
         editTextMessage = view.findViewById(R.id.editTextMessage);
         buttonSend = view.findViewById(R.id.buttonSend);
+        textViewChatTitle = view.findViewById(R.id.textViewChatTitle);
+        chatToolbar = view.findViewById(R.id.chatToolbar);
 
-        // Set RecyclerView
-        messageAdapter = new MessageAdapter(messageList);
+        // Set RecyclerView with updated adapter
+        String currentUserId = user != null ? user.getUsername() : "";
+        messageAdapter = new MessageAdapter(getContext(), messageList, currentUserId);
         recyclerViewMessages.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerViewMessages.setAdapter(messageAdapter);
 
@@ -118,6 +126,9 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
 
         String currentUserId = user.getUsername();
         Log.d(TAG, "Chat ID: " + chatId + ", User ID: " + currentUserId);
+
+        // 设置聊天标题
+        setChatTitle(chatId, currentUserId);
 
         // Initialize presenter and load message history
         presenter = new ChatPresenter(authentication, this, currentUserId);
@@ -244,6 +255,18 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
         // Notify host Activity that chat has been closed
         if (fragmentAdapter != null) {
             fragmentAdapter.onChatClosed(chatId);
+        }
+    }
+
+    /**
+     * 设置聊天标题，显示对方的ID
+     */
+    private void setChatTitle(String chatId, String currentUserId) {
+        String receiverId = getReceiverIdFromChatId(chatId, currentUserId);
+        if (receiverId != null) {
+            textViewChatTitle.setText(receiverId);
+        } else {
+            textViewChatTitle.setText(R.string.chat_title_default);
         }
     }
 } 
