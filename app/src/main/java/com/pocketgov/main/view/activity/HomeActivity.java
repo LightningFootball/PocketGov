@@ -3,6 +3,8 @@ package com.pocketgov.main.view.activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageButton;
@@ -85,46 +87,82 @@ public class HomeActivity extends AppCompatActivity implements
         // Initialize bottom navigation components
         initBottomNavigation();
 
-        // Get user object and StoragePresenter
+        // Get user object
         user = (User) getIntent().getSerializableExtra("user");
-        storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
-        authentication = new Authentication(storagePresenter);
-        
-        if (savedInstanceState == null) {
-            // Initialize all fragments
-            initializeFragments();
-        }
-        
-        // Default select home tab
-        selectNavItem(navHome);
+
+        // Asynchronously initialize StoragePresenter and Authentication
+        new Thread(() -> {
+            storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
+            authentication = new Authentication(storagePresenter);
+
+            // Update UI on the main thread after initialization
+            runOnUiThread(() -> {
+                if (savedInstanceState == null) {
+                    // Initialize fragments: home immediately, others delayed
+                    initializeFragments();
+                }
+                // Note: onRestoreInstanceState handles fragment restoration if savedInstanceState is not null.
+                // Authentication and storagePresenter are now available for restored fragments.
+
+                // Default select home tab visually.
+                // Actual fragment shown is determined by initializeFragments or onRestoreInstanceState.
+                selectNavItem(navHome);
+            });
+        }).start();
     }
     
     /**
-     * Initialize all fragments and add them to fragment manager
+     * Initialize all fragments and add them to fragment manager.
+     * HomeFragment is initialized immediately. ChatListFragment and ProfileFragment are initialized with a delay.
      */
     private void initializeFragments() {
-        // Create fragments
+        // Create and show homeFragment immediately
         homeFragment = HomeFragment.newInstance(user);
-        chatListFragment = ChatListFragment.newInstance(user);
-        profileFragment = ProfileFragment.newInstance(user);
-        
-        // Begin transaction
+
         FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
-        
-        // Add all fragments but only show the home fragment
         transaction.add(R.id.fragment_container, homeFragment, FRAGMENT_HOME);
-        transaction.add(R.id.fragment_container, chatListFragment, FRAGMENT_CHAT_LIST);
-        transaction.add(R.id.fragment_container, profileFragment, FRAGMENT_PROFILE);
-        
-        // Hide all except home fragment
-        transaction.hide(chatListFragment);
-        transaction.hide(profileFragment);
-        
-        // Complete the transaction
+        // homeFragment will be shown as it's set to activeFragment
         transaction.commit();
-        
+
         // Set the active fragment
         activeFragment = homeFragment;
+
+        // Delay initialization of other fragments
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            // Check if activity is still valid
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+
+            FragmentManager fm = getSupportFragmentManager();
+            FragmentTransaction delayedTransaction = fm.beginTransaction();
+            boolean transactionNeeded = false;
+
+            // Initialize chatListFragment if not already present
+            if (fm.findFragmentByTag(FRAGMENT_CHAT_LIST) == null) {
+                // Create and assign to member variable only if we are truly creating it now
+                ChatListFragment newChatListFragment = ChatListFragment.newInstance(user);
+                delayedTransaction.add(R.id.fragment_container, newChatListFragment, FRAGMENT_CHAT_LIST).hide(newChatListFragment);
+                // Assign to member variable after adding, so it's managed by FragmentManager
+                this.chatListFragment = newChatListFragment;
+                transactionNeeded = true;
+            }
+
+            // Initialize profileFragment if not already present
+            if (fm.findFragmentByTag(FRAGMENT_PROFILE) == null) {
+                ProfileFragment newProfileFragment = ProfileFragment.newInstance(user);
+                delayedTransaction.add(R.id.fragment_container, newProfileFragment, FRAGMENT_PROFILE).hide(newProfileFragment);
+                this.profileFragment = newProfileFragment;
+                transactionNeeded = true;
+            }
+
+            if (transactionNeeded) {
+                // Using commit instead of commitAllowingStateLoss, assuming activity state is managed.
+                // If "IllegalStateException: Can not perform this action after onSaveInstanceState" occurs,
+                // this might need to be re-evaluated for specific lifecycle race conditions.
+                delayedTransaction.commit();
+            }
+        }, 500); // Delay of 500ms, can be adjusted
     }
     
     /**
@@ -209,12 +247,15 @@ public class HomeActivity extends AppCompatActivity implements
      * Shows the home fragment
      */
     private void showHomeFragment() {
-        // If fragment is not created yet (e.g., after configuration change)
+        // If fragment is not created yet (e.g., after configuration change or if not yet initialized)
         if (homeFragment == null) {
-            homeFragment = HomeFragment.newInstance(user);
-            addFragmentIfNeeded(homeFragment, FRAGMENT_HOME);
+            homeFragment = (HomeFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_HOME);
+            if (homeFragment == null) { // Still null, create and add it
+                homeFragment = HomeFragment.newInstance(user);
+                addFragmentIfNeeded(homeFragment, FRAGMENT_HOME); // This adds and hides
+            }
         } else {
-            // Refresh the user profile data
+            // Refresh the user profile data if fragment already exists
             homeFragment.refreshUserProfile();
         }
         
@@ -225,10 +266,13 @@ public class HomeActivity extends AppCompatActivity implements
      * Shows the chat list fragment
      */
     private void showChatListFragment() {
-        // If fragment is not created yet (e.g., after configuration change)
+        // If fragment is not created yet (e.g., after configuration change or before delayed init)
         if (chatListFragment == null) {
-            chatListFragment = ChatListFragment.newInstance(user);
-            addFragmentIfNeeded(chatListFragment, FRAGMENT_CHAT_LIST);
+            chatListFragment = (ChatListFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_CHAT_LIST);
+            if (chatListFragment == null) { // Still null, create and add it
+                chatListFragment = ChatListFragment.newInstance(user);
+                addFragmentIfNeeded(chatListFragment, FRAGMENT_CHAT_LIST);
+            }
         }
         
         showFragment(chatListFragment);
@@ -273,10 +317,13 @@ public class HomeActivity extends AppCompatActivity implements
      * Shows the profile fragment
      */
     private void showProfileFragment() {
-        // If fragment is not created yet (e.g., after configuration change)
+        // If fragment is not created yet (e.g., after configuration change or before delayed init)
         if (profileFragment == null) {
-            profileFragment = ProfileFragment.newInstance(user);
-            addFragmentIfNeeded(profileFragment, FRAGMENT_PROFILE);
+            profileFragment = (ProfileFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_PROFILE);
+            if (profileFragment == null) { // Still null, create and add it
+                profileFragment = ProfileFragment.newInstance(user);
+                addFragmentIfNeeded(profileFragment, FRAGMENT_PROFILE);
+            }
         }
         
         showFragment(profileFragment);
