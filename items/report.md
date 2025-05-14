@@ -109,9 +109,8 @@ Message
 
 
 ### 2.Parser
-### <u>Grammar(s)</u>
 The search query parser is based on a context-free grammar (CFG) defined to handle logical expressions and sorting directives. The grammar structure is as follows:
-**Production Rules:**
+#### Production Rules:
 
     ```
     <final>    ::= <sort> <exp> | <exp> <sort> | <exp>
@@ -131,7 +130,7 @@ The search query parser is based on a context-free grammar (CFG) defined to hand
     <string>   ::= <letter> <string> | <letter>
     <letter>   ::= [a-zA-Z0-9_]
     ```
-**Reasons:**
+#### Reasons:
   - Supports nested logical expressions using a recursive descent parsing strategy, ensuring correct precedence and associativity.
   - Separation of `term` and `exp` ensures modular parsing logic, facilitating code reuse and reducing complexity.
   - Flexible grammar design accommodates both sorting directives and logical expressions, allowing for complex query structures.
@@ -143,10 +142,7 @@ The search query parser is based on a context-free grammar (CFG) defined to hand
   - Java Streams and functional interfaces (`Function<T, String>`) are utilized to simplify token processing and field access.
   - The CFG structure ensures consistency across parsing, evaluation, and error handling, reducing potential parsing ambiguities.
 
-### Tokenizers and Parsers
-
-
-### Data Structures
+#### Data Structures
 
 *I used the following data structures in my project:*
 
@@ -168,7 +164,7 @@ The search query parser is based on a context-free grammar (CFG) defined to hand
         * *The tree structure maintains logical grouping, ensuring that nested expressions are evaluated in the correct order, preserving operator precedence.*
         * *By using a tree, the parser can traverse nodes to evaluate logical conditions, apply sorting directives, and handle nested expressions efficiently.*
 
-### Tokenizers and Parsers
+#### Tokenizers and Parsers
 - *Tokenizer:*
   - Implemented in `Tokenizer.java` to convert query strings into `Token` objects.
   - Processes logical operators (`AND`, `OR`), keywords, tags (`#expired`), dates (`@2025-12-31`), sorts(`#asc+field`).
