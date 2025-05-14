@@ -39,7 +39,7 @@ import java.util.List;
  * Can replace the original MessageActivity
  * 
  * Original by:
- * @author Junling Yu @u8013765 @u8013765, Zhongwei Zhang @u7873779
+ * @author Junling Yu @u8013765, Zhongwei Zhang @u7873779
  * 
  * Refined by:
  * @author Zerun Li @u8014096

@@ -28,7 +28,12 @@ import java.util.Optional;
 
 /**
  * This adapter load and show chat room list in the chat room page
+ * 
+ * Original by:
  * @author Junling Yu @u8013765
+ * 
+ * Refined by:
+ * @author Zerun Li @u8014096
  */
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
 
@@ -39,7 +44,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
     private String currentUserId;
     private Context context;
     
-    // 缓存用户头像，避免重复加载
+    // Cache user avatar to avoid duplicate loading
     private Map<String, Bitmap> avatarCache = new HashMap<>();
 
     // Listener interface for item click events
@@ -109,8 +114,11 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Chat chat = chatList.get(position);
         
-        // Set username
-        holder.textViewUsername.setText(chat.getChatName());
+        // Get the other user's ID from the chat ID
+        String otherUserId = getOtherUserIdFromChatId(chat.getChatId(), currentUserId);
+        
+        // Set username - show the other user's username instead of the chat ID
+        holder.textViewUsername.setText(otherUserId != null ? otherUserId : chat.getChatName());
         
         // Set timestamp
         holder.textViewTime.setText(formatTime(chat.getLastMessageTimestamp()));
@@ -127,9 +135,6 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
             holder.textViewUnreadCount.setVisibility(View.GONE);
         }
         
-        // Get the other user's ID from the chat ID
-        String otherUserId = getOtherUserIdFromChatId(chat.getChatId(), currentUserId);
-        
         // Load and set avatar
         loadAndSetAvatar(holder.imageViewAvatar, otherUserId);
 
@@ -138,10 +143,10 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
     }
     
     /**
-     * 从聊天ID中获取另一个用户的ID
-     * @param chatId 聊天ID，格式为user1_user2
-     * @param currentUserId 当前用户ID
-     * @return 另一个用户的ID
+     * Get the other user's ID from the chat ID
+     * @param chatId the chat ID, format as user1_user2
+     * @param currentUserId the current user ID
+     * @return the other user's ID
      */
     private String getOtherUserIdFromChatId(String chatId, String currentUserId) {
         String[] ids = chatId.split("_");
@@ -150,53 +155,53 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
     }
     
     /**
-     * 加载并设置用户头像
-     * @param imageView 显示头像的ImageView
-     * @param userId 用户ID
+     * Load and set user avatar
+     * @param imageView the ImageView to display the avatar
+     * @param userId the user ID
      */
     private void loadAndSetAvatar(ShapeableImageView imageView, String userId) {
         if (userId == null || authentication == null) {
-            // 如果无法获取用户ID或Authentication为空，显示默认头像
+            // If cannot get user ID or Authentication is null, display the default avatar
             imageView.setImageResource(R.drawable.avatar_default);
             return;
         }
         
-        // 检查缓存中是否有此头像
+        // Check if the avatar is cached
         if (avatarCache.containsKey(userId)) {
             imageView.setImageBitmap(avatarCache.get(userId));
             return;
         }
         
-        // 查找用户
+        // Find user
         Optional<User> userOptional = authentication.findUserByUsername(userId);
         if (!userOptional.isPresent()) {
-            // 用户不存在，显示默认头像
+            // User does not exist, display the default avatar
             imageView.setImageResource(R.drawable.avatar_default);
             return;
         }
         
         User user = userOptional.get();
         
-        // 直接使用StoragePresenter获取头像流
+        // Get the avatar stream directly using StoragePresenter
         Optional<InputStream> photoStreamOptional = user.getUserPhotoStream(storagePresenter);
         if (photoStreamOptional.isPresent()) {
             try (InputStream inputStream = photoStreamOptional.get()) {
                 Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
                 if (bitmap != null) {
-                    // 缓存头像
+                    // Cache the avatar
                     avatarCache.put(userId, bitmap);
-                    // 显示头像
+                    // Display the avatar
                     imageView.setImageBitmap(bitmap);
                 } else {
-                    // 解码失败，显示默认头像
+                    // Decoding failed, display the default avatar
                     imageView.setImageResource(R.drawable.avatar_default);
                 }
             } catch (Exception e) {
-                // 加载出错，显示默认头像
+                // Loading failed, display the default avatar
                 imageView.setImageResource(R.drawable.avatar_default);
             }
         } else {
-            // 用户没有头像，显示默认头像
+            // User has no avatar, display the default avatar
             imageView.setImageResource(R.drawable.avatar_default);
         }
     }

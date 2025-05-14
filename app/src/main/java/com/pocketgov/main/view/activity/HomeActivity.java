@@ -162,7 +162,7 @@ public class HomeActivity extends AppCompatActivity implements
                 // this might need to be re-evaluated for specific lifecycle race conditions.
                 delayedTransaction.commit();
             }
-        }, 500); // Delay of 500ms, can be adjusted
+        }, 250); // Delay of 250ms, can be adjusted
     }
     
     /**
