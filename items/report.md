@@ -196,6 +196,21 @@
         * *Ideal for mapping user IDs to their corresponding chat data.*
         * *Facilitates efficient retrieval of chat history and sending messages.*
 
+4. *Set*
+    * *Objective:* Used for storing and validating unique fields, tags, and keywords in the search module, ensuring no duplicates and enabling fast lookups.
+    * *Code Locations:* Defined in [`ValidDictionary.java`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/util/ValidDictionary.java); processed using the `getValidFields()`, `getValidTags()`, and `getValidKeywords()` methods.
+    * *Reasons:*
+        * *Ensures data uniqueness, preventing duplicate field names, tags, or keywords during parsing and validation.*
+        * *Provides O(1) time complexity for lookups, optimizing query processing and error checking.*
+        * *Facilitates membership checks for keywords, allowing efficient implementation of fuzzy matching and keyword correction.*
+        * *Maintains data integrity by enforcing immutability, ensuring that the dictionary content remains unchanged after construction.*
+        * *Reduces memory overhead compared to lists by storing only unique values, optimizing space usage for large datasets.*
+
+
+
+
+
+
 
 
 <hr>
