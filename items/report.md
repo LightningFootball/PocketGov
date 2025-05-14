@@ -1,7 +1,5 @@
 # [pocketgov] Report
 
-The following is a report template to help your team successfully provide all the details necessary for your report in a structured and organised manner. Please give a straightforward and concise report that best demonstrates your project. Note that a good report will give a better impression of your project to the reviewers.
-
 
 ## Table of Contents
 
@@ -18,13 +16,11 @@ The following is a report template to help your team successfully provide all th
 
 ## Administrative
 
-*Instruction: please place the CORRECT link to your firebase repository here (with comp21006442@gmail.com added as an Editor)*
-
-- Firebase Repository Link: <insert-link-to-firebase-repository OR write "I do not use Firebase"> // TODO
+- Firebase Repository Link: <https://fir-rtc-f9eab-default-rtdb.firebaseio.com> 
    - Confirm: [x] I have already added comp21006442@gmail.com as a Editor to the Firebase project prior to due date.
-- Two user accounts for markers' access are usable on the app's APK (do not change the username and password unless there are exceptional circumstances. Note that they are not real e-mail addresses in use):
-   - Username: comp2100@anu.edu.au	Password: comp2100 [ ] // TODO: check if done
-   - Username: comp6442@anu.edu.au	Password: comp6442 [ ] // TODO: check if done
+- Two user accounts for markers' access are usable on the app's APK :
+   - Username: comp2100@anu.edu.au	Password: comp2100 [x] 
+   - Username: comp6442@anu.edu.au	Password: comp6442 [x] 
 
 ## Team Members and Roles
 
@@ -41,11 +37,13 @@ The following is a report template to help your team successfully provide all th
 ## Summary of Individual Contributions
 
 
-1. **u7873779, Zhongwei Zhang**  I have  % contribution, as follows: <br>
-- **Code Contribution in the final App**
-    - Feature Messahe - Package message: (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message?ref_type=heads)
-    - MVP Design Pattern -  class ChatContract: [functionOne()](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java)
-    - ... (any other contribution in the code, including UI and data files) ... [Student class](../src/path/to/class/Student.java), ..., etc.*, [LanguageTranslator class](../src/path/to/class/LanguageTranslator.java): function1(), function2(), ... <br><br>
+1. **u7873779, Zhongwei Zhang**  I have 15% contribution, as follows: <br>
+   - **Code Contribution in the final App**
+       - Feature Message Backend - Package message: (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message?ref_type=heads)
+       - MVP Design Pattern -  class ChatContract: [Class ChatContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java)
+       - Part Of Feature Message Frontend - [Class ChatActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/view/activity/ChatActivity.java), [MessageActivity class](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/view/activity/MessageActivity.java?ref_type=heads) <br><br>
+   - **Others**:
+     - Report Writing.
 
 2. **u7832189, Jinrui Liu**  I have % contribution, as follows: <br>
 - **Code Contribution in the final App**
@@ -65,24 +63,27 @@ The following is a report template to help your team successfully provide all th
 ## Application Description
 
 
-*PocketGov is a government service application targetting public service for individual person and companies, it provides passport request, tax service, DM for staffs, searching TODO, 
+* PocketGov is a government service application targeting public service for individual person and companies, it provides passport request, tax service, DM for staffs.
 
 
 ### Problem Statement
 
-*[Problem statement that defines the purpose of your App]*
+*The purpose of PocketGov is to provide individuals and businesses with efficient access to government services, addressing issues such as inefficiency and poor communication in traditional service delivery. The app aims to enhance user experience and service efficiency through features like passport applications, tax services, and real-time messaging with staff.*
 
 
 ### Application Use Cases and/or Examples
 
-*Alex wants to shout out a Problem about tax policy
-1. *Alex notices there is some problem about the tax policy
-2. *He fing the staff who is handle tax policy
-3. *Bella is the staff handling tax policy
-4. *Alex send a DM to Bella about tax policy
-5. *Bella response Alex about processing 
-6. *tax issues is fixed
+* Alex wants to shout out a Problem about tax policy
+1. * Alex notices there is some problem about the tax policy
+2. * He find the staff who is handle tax policy
+3. * Bella is the staff handling tax policy
+4. * Alex send a DM to Bella about tax policy
+5. * Bella response Alex about processing 
+6. * Tax issues is fixed
 
+* Alice wants to apply for a passport
+1. * Alice is a student who wants to apply for a passport
+2. * She finds the staff who is handling passport application
 
 
 <hr> 
@@ -90,7 +91,6 @@ The following is a report template to help your team successfully provide all th
 ### Application UML
 
 ![ClassDiagramExample](media/_examples/ClassDiagramExample.png) <br>
-*[Replace the above with a class diagram. You can look at how we have linked an image here as an example of how you can do it too.]*
 
 <hr>
 
@@ -109,6 +109,7 @@ Message
 
 
 ### Search
+<hr>
 
 #### Grammar
 ```
@@ -169,6 +170,14 @@ Message
         * *Each node in the tree is an `Exp` object, representing a logical or value-based expression, such as `ValueExp`, `AndExp`, or `OrExp`.*
         * *The tree structure maintains logical grouping, ensuring that nested expressions are evaluated in the correct order, preserving operator precedence.*
         * *By using a tree, the parser can traverse nodes to evaluate logical conditions, apply sorting directives, and handle nested expressions efficiently.*
+2. *HashMap*
+    * *Objective: Used for storing user chat records and unread message counts.* 
+    * *Code Locations: defined in [Class MessageToMapForFirebase](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/MessageToMapForFirebase.java);
+    * *Code Locations: defined in  [Class RelayClient](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.java); processed using [sendMessage(MessageDTO messageDTO), lines 71](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.javaL71)
+    * *Reasons:*
+        * *Provides fast key-value lookups with O(1) time complexity.*
+        * *Ideal for mapping user IDs to their corresponding chat data.*
+        * *Facilitates efficient retrieval of chat history and sending messages.*
 
 
 
@@ -177,6 +186,19 @@ Message
 ### Design Patterns
 *[What design patterns did your team utilise? Where and why?]*
 1. *MVP Pattern*
+    * *Objective: Decouples the frontend and backend logic, making the codebase more modular and testable.*
+   * *Code Locations: defined in [Class ChatContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/ChatContract.java) and  [Class ChatPresenter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/presenter/ChatPresenter.java) ,  [Class MessageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/view/activity/ChatActivity.java), [Class ChatActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/view/activity/MessageActivity.java)  ; 
+    * *Reasons:*
+        * *Facilitates unit testing by isolating the View and Presenter.*
+        * *Improves maintainability by separating concerns between UI and business logic.*
+        * *Allows for easier mocking of dependencies during testing.*
+
+2. *Observer Pattern*
+   * *Objective: Used for observing changes in chat messages and notifying the presenter to update the UI.*
+   * *Code Locations: Defined in [Class ChatPresenter, methods onMessageReceived(), onMessageUpdated()](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/presenter/ChatPresenter.java) and [Class MessageReceiveService, method handleMessage()](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/service/MessageReceiveService.java#L112); processed using [MessageCallback interface](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/callback/MessageCallback.java).*
+   * *Reasons:*
+   * *Ensures real-time updates to the UI when new messages are received or existing messages are modified.*
+   * *Decouples the message handling logic from the UI logic, improving maintainability and testability.*
     * *Objective: used for storing xxxx for xxx feature.*
     * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
     * *Reasons:*
@@ -229,37 +251,64 @@ Production Rules:
 
 
 ### Basic Features
-1. [LogIn]. Description of the feature ... (easy)
+1. [LogIn]. The app must support user login functionality using existing credentials. User registration (sign-up) is not required.  (easy)
    * Code: [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
    * Description of feature: ... <br>
    * Description of your implementation: ... <br>
 
-2. [DataFiles]. Description  ... ... (...)
+2. [DataFiles]. The application must utilize a dataset — either provided or created by the development team — where each entry represents a meaningful piece of information relevant to the app’s functionality. The dataset must be stored in a structured format, consistent with the representations taught in the course (e.g., JSON, XML). It must include a minimum of 2,500 valid entries. (easy)
    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
    * Link to the Firebase repo: ...
 
-3. ...
+3. [LoadShowData]. The app must load and display data instances from the data set. Data must be retrieved from either a local file (e.g., JSON, XML) or Firebase. (easy)
+    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
+    * Link to the Firebase repo: ...
+   
+4. [DataStream]. The app must simulate user interactions through data streams. These data streams must be used to feed the app so that when a user is logged in (or enters a specific activity), the data is loaded at regular time intervals and the app is updated automatically. (medium)
+    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
+    * Link to the Firebase repo: ...
+
+
+
+5. [Search]. The app must allow users to search for information. Based on the user's input, adhering to pre-defined grammar(s), a query processor must interpret the input and retrieve relevant information matching the user's query. The implementation of this functionality should align with the app’s theme. The application must incorporate a tokenizer and parser utilizing a formal grammar created specifically for this purpose. (medium)
+    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
+    * Link to the Firebase repo: ...
+
+
+6.  [UXUI]. The app must maintain a consistent design language throughout, including colors, fonts, and UI element styles, to provide a cohesive user experience. The app must also handle orientation changes (portrait to landscape and vice versa) gracefully, ensuring that the layout adjusts appropriately. (easy)
+    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
+    * Link to the Firebase repo: ...
+
+7. [UIFeedback]. The UI must provide clear and informative feedback for user actions, including error messages to guide users effectively. (easy)
+    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
+    * Link to the Firebase repo: ...
+
+
    <br>
 
 ### Custom Features
-Feature Category: P2P <br>
-1. [P2P Messaging].   (hard)
+Feature Category: Peer to Peer Messaging <br>
+1. [P2P-DM].   (hard)
     * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message) 
-    * Description of your implementation: U <br>
+   * Description of your implementation: Users can view existing chats they have created and initiate a new chat by entering the receiver's ID. The chat interface supports real-time messaging and displays the chat history for better user experience. <br>
       <br>
 
-Feature Category: Privacy <br>
-1. [Privacy-Request]. Description of the feature  (easy)
+Feature Category: Search-related features <br>
+2. [Search-Invalid]. Description of the feature  (easy)
    * Code: [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
    * Description of your implementation: ... <br>
      <br>
 
-2. [Privacy-Block]. Description ... ... (medium)
+3. [Search-Filter]. Description ... ... (medium)
    ... ...
    <br><br>
 
-Feature Category: Firebase Integration <br>
-3. [FB-Auth] Description of the feature (easy)
+Feature Category:Greater Data Usage, Handling and Sophistication <br>
+4. [Data-Formats] Description of the feature (easy)
+   * Code: [Class X, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
+   * [Class B](../src/path/to/class/file.java#L30-85): methods A, B, C, lines of code: 30 to 85
+   * Description of your implementation: ... <br>
+5. [Data-Profile]
    * Code: [Class X, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
    * [Class B](../src/path/to/class/file.java#L30-85): methods A, B, C, lines of code: 30 to 85
    * Description of your implementation: ... <br>
@@ -268,9 +317,50 @@ Feature Category: Firebase Integration <br>
 
 ### Surprise Feature
 
-*Instructions:*
-- If implemented, explain how your solution addresses the task (any detail requirements will be released with the surprise feature specifications).
-- State that "Surprise feature is not implemented" otherwise.
+## LLM Module Deployment Report
+//TODO here is just an example
+
+### 1. Modular Design Pattern Implementation
+
+#### 1.1 Chosen Pattern: Strategy Pattern
+
+**Implementation Overview**  
+[Brief description of implementation structure]
+
+**Justification (≤150 words)**  
+
+The Strategy Pattern enables interchangeable LLM providers by encapsulating their APIs behind a standardized interface. This satisfies modularity requirements through:
+
+- Decoupling of client code from specific LLM implementations.
+- 
+
+---
+
+### 2. Software License Selection
+
+#### 2.1 Chosen License: Apache 2.0
+
+**Rationale (≤250 words)**  
+The Apache License 2.0 provides:
+
+- **Commercial Flexibility**: Permits proprietary modifications while requiring attribution.
+- 
+This license balances:
+
+- **Third-Party Integration**: Compatible with most cloud LLM services' terms of use.
+- 
+
+---
+
+### 3. Ethical Considerations
+
+#### 3.1 Primary Concern: Data Privacy & Consent
+
+**Analysis (≤150 words)**  
+
+- 
+**Mitigation Strategy**:  
+- 
 
 <br> <hr>
 
@@ -351,17 +441,6 @@ Feature Category: Firebase Integration <br>
   Unit tests.  
   5 test cases for the `ChatPresenter` class, including test cases for the `onSendMessage()` method, `onReceiveMessage()` method, and `onError()` method.
 
-- Code: [IdEncodeAndDecodeTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/util/IdEncodeAndDecodeTest.java) for the [IdEncodeAndDecode Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/IdEncodeAndDecode.java)
-- *Number of test cases: 6*
-- *Code coverage*：
-    - Class Coverage: 100%
-    - Method Coverage: 100%
-    - Line Coverage: 100%
-    - Branch Coverage: 66%
-- **Types of tests created and descriptions**:  
-  Unit tests.  
-  6 test cases for the `IdEncodeAndDecode` class, including test cases for the `encodeId()` method and `decodeId()` method.
-
 
 - Code: [IdEncodeAndDecodeTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/util/IdEncodeAndDecodeTest.java) for the [IdEncodeAndDecode Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/IdEncodeAndDecode.java)
   - *Number of test cases: 6*
@@ -413,7 +492,7 @@ Feature Category: Firebase Integration <br>
 
 
 
-- *[Team Meeting 1](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-11-first-meeting.md)*
+- [Team Meeting 1](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-11-first-meeting.md)
 - [Team Meeting 2](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-15-second-meeting.md)
 - [Team Meeting 3](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-20-third-meeting.md)
 - [Team Meeting 4](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-05-01-forth-meeting.md)
