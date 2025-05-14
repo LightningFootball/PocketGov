@@ -152,6 +152,7 @@ public class DraggableFloatingActionButton extends FloatingActionButton {
         animate()
             .x(targetX)
             .setDuration(200)
+            .setUpdateListener(animation -> updateFollowingTextPosition())
             .start();
     }
     
