@@ -1,0 +1,1881 @@
+@startuml
+interface com.pocketgov.aiassitant.AiassitantContract {
+}
+interface com.pocketgov.aiassitant.AiassitantContract$View {
+~ void displayMessages(List<ChatMessage>)
+~ void addMessage(ChatMessage)
+~ void showLoading()
+~ void hideLoading()
+~ void showError(String)
+~ void clearInput()
+~ void enableSendButton()
+~ void disableSendButton()
+}
+
+interface com.pocketgov.aiassitant.AiassitantContract$Presenter {
+~ void attachView(View)
+~ void detachView()
+~ void initChat(String)
+~ void sendUserMessage(String)
+~ List<ChatMessage> getAllMessages()
+}
+
+class com.pocketgov.passport.util.PassportTestDataUtil {
+- {static} UUID PASSPORT_LIST_UUID
+- {static} Type PASSPORT_LIST_TYPE
+- {static} int NUMBER_OF_PASSPORTS
+- {static} boolean FORCE_REINITIALIZE
++ {static} boolean initializeTestData(StorageContract)
+- {static} List<PassportInfo> createSamplePassportList()
+}
+
+
+class com.pocketgov.storage.util.StorageFactory {
++ {static} DataStorageRepository getDataStorageRepository()
++ {static} ObjectStorageRepository getObjectStorageRepository()
+}
+
+class pocketgov.message.mockClasses.MockMessageRepository {
+- String chatId
+- List<Chat> chats
+- List<Message> messages
+- int messageLength
+- int chatLength
+- String loginUserId
+- Message responseMessage
+- IMessageReceiveService messageReceiveService
++ boolean sendMessage(MessageDTO)
++ void loadInitialMessages(String,MessageListCallback)
++ void loadInitialChats(String,ChatListCallback)
++ void onMessageReceived(MessageCallback)
++ void detachView()
+}
+
+
+class com.pocketgov.message.turn.repository.MessageRepository {
+- IRelayClient relayClient
+- IMessageReceiveService messageReceiveService
+- String loginUserId
++ boolean sendMessage(MessageDTO)
++ void loadInitialMessages(String,MessageListCallback)
++ void loadInitialChats(String,ChatListCallback)
++ void onMessageReceived(MessageCallback)
++ void detachView()
+}
+
+
+class com.pocketgov.aiassitant.view.activity.AiAssistantActivity {
+- {static} String TAG
+- {static} String EXTRA_CONTEXT_JSON
+- {static} Type PASSPORT_LIST_TYPE
+- AiassitantContract.Presenter presenter
+- ChatAdapter chatAdapter
+- RecyclerView recyclerMessages
+- EditText editMessage
+- ImageButton buttonSend
+- ProgressBar progressLoading
+# void onCreate(Bundle)
+- void initializeHuggingFaceConfig(StoragePresenter)
+- void initializeOpenAIConfig(StoragePresenter)
+# void onDestroy()
+- void initViews()
+- void handleIntent(Intent)
+- void scrollToBottom()
++ void displayMessages(List<ChatMessage>)
++ void addMessage(ChatMessage)
++ void showLoading()
++ void hideLoading()
++ void showError(String)
++ void clearInput()
++ void enableSendButton()
++ void disableSendButton()
+}
+
+
+class com.pocketgov.aiassitant.model.HuggingFaceConfig {
+- {static} String PREFS_NAME
+- {static} String KEY_API_URL
+- {static} String KEY_API_KEY
+- {static} String KEY_MODEL_ID
+- {static} String KEY_MAX_LENGTH
+- {static} String KEY_TEMPERATURE
+- {static} String DEFAULT_API_URL
+- {static} String DEFAULT_API_KEY
+- {static} String DEFAULT_MODEL_ID
+- {static} int DEFAULT_MAX_LENGTH
+- {static} double DEFAULT_TEMPERATURE
+- {static} SharedPreferences prefs
++ {static} void initialize(Context)
++ {static} String getApiUrl()
++ {static} String getApiKey()
++ {static} String getModelId()
++ {static} int getMaxLength()
++ {static} float getTemperature()
++ {static} void updateConfiguration(String,String,String,int,float)
+- {static} void validateInitialization()
+}
+
+
+class com.pocketgov.message.view.adapter.ChatAdapter {
+- List<Chat> chatList
+- OnChatClickListener listener
++ void updateChatList(List<Chat>)
++ void updateChat(Chat)
++ ViewHolder onCreateViewHolder(ViewGroup,int)
++ void onBindViewHolder(ViewHolder,int)
++ int getItemCount()
+- String formatTime(long)
+}
+
+
+interface com.pocketgov.message.view.adapter.ChatAdapter$OnChatClickListener {
+~ void onChatClicked(Chat)
+}
+
+class com.pocketgov.message.view.adapter.ChatAdapter$ViewHolder {
+~ TextView textViewUsername
+~ TextView textViewTime
+~ TextView textViewSummary
+}
+
+class com.pocketgov.profile.presenter.ProfilePresenter {
+- {static} String TAG
+- ProfileContract.View view
+- User user
+- StoragePresenter storagePresenter
+- Authentication authentication
+- Bitmap cachedProfilePhoto
++ void loadUserProfile()
++ void onProfilePhotoClicked()
++ Bitmap getCachedProfilePhoto()
++ void uploadProfilePhoto(Uri)
++ void handlePhotoUploadResult(boolean,String)
+- void updateUserPhotoUuid(UUID)
+- String getFileName(Uri,ContentResolver)
+}
+
+
+class com.pocketgov.authentication.model.Authentication {
+- List<User> userList
+- User loggedInUser
+- StorageContract storageContract
+- {static} UUID AUTH_USER_LIST_UUID
+- {static} Type AUTH_USER_LIST_TYPE
++ void initialize()
+- void loadUsersFromStorage()
++ boolean isEmpty(String,String)
++ Optional<User> findUserByUsername(String)
++ boolean authenticate(String,String)
++ boolean findLoggedUser(String)
++ User getLoggedInUser()
++ void logout()
++ Optional<String> getLoggedInUserNickname()
++ Optional<String> getLoggedInUserPhotoUrl()
++ List<User> getUserList()
++ boolean updateUser(User)
++ boolean saveUsersToStorage()
+}
+
+
+class com.pocketgov.aiassitant.util.OpenAIConfigUtil {
+- {static} String TAG
+- {static} UUID OPENAI_CONFIG_UUID
+- {static} Type CONFIG_MAP_TYPE
+- {static} boolean FORCE_REINITIALIZE
++ {static} String DEFAULT_API_URL
++ {static} String DEFAULT_API_KEY
++ {static} String DEFAULT_MODEL_ID
++ {static} int DEFAULT_MAX_TOKENS
++ {static} double DEFAULT_TEMPERATURE
++ {static} boolean initializeOpenAIConfig(StorageContract)
+- {static} boolean isValidConfig(Map<String,Object>)
+- {static} Map<String,Object> createDefaultConfig()
++ {static} Map<String,Object> readOpenAIConfig(StorageContract)
+}
+
+
+interface com.pocketgov.storage.presenter.StorageContract {
+~ StorageResponse<T> executeRequest(StorageRequest<T>)
+}
+
+class com.pocketgov.search.model.parser.Token {
+- String value
+- Type type
+- String field
++ String getField()
++ String getValue()
++ Type getType()
++ String toString()
++ boolean equals(Object)
++ int hashCode()
+}
+
+
+enum com.pocketgov.search.model.parser.Type {
++  KEYWORD
++  TAG
++  AND
++  OR
++  TIME
++  LPAREN
++  RPAREN
++  SORT_ASC
++  SORT_DESC
++  NULL
+}
+
+class com.pocketgov.search.model.parser.Token$IllegalTokenException {
+}
+class com.pocketgov.message.turn.util.IdEncodeAndDecode {
++ {static} String encode(String)
++ {static} String decode(String)
++ {static} void encodeMessage(Message)
++ {static} void decodeMessage(Message)
+}
+
+class com.pocketgov.passport.view.activity.PassportActivity {
+- RecyclerView recyclerView
+- TextView pageText
+- Button prevButton
+- EditText searchEditText
+- PassportContract.Presenter passportPresenter
+- SearchContract.Presenter<PassportInfo> searchPresenter
+- IDListViewAdapter adapter
+- Spinner expiryStatusSpinner
+- Button birthYearButton
+- Button issueYearButton
+- Button expiryYearButton
+- Integer birthYear
+- Integer issueYear
+- Integer expiryYear
+- String expiryStatus
+- String sortField
+- boolean sortAscending
+- int currentPage
+- int totalPages
+- int pageSize
+- {static} int REQUEST_CODE_UPLOAD_FILE
+- int selectedRow
+- List<PassportInfo> displayedData
+- Handler updateHandler
+- Runnable updateRunnable
+- {static} long UPDATE_INTERVAL_MS
+- Random random
+- DateTimeFormatter dateFormatter
+- ProgressBar progressBar
+# void onCreate(Bundle)
+- void initFilterControls()
+- void showYearPicker(OnYearSelectedListener)
+- void showMonthPicker(OnMonthSelectedListener)
+- void showDayPicker(OnDaySelectedListener)
+- void updateDateButtonText(Button,int,String)
+- void performSearch()
+- String buildSearchQuery(String)
+# void onDestroy()
++ void displayPassportsInfo(List<PassportInfo>)
++ void showUpdateSuccess()
++ void showUpdateFailure(String)
++ void showDeleteSuccess()
++ void showDeleteFailure(String)
++ void showLoading()
++ void showLoadingError(String)
++ void showPageNumber(int)
++ String getSearchQuery()
+- void updatePageDisplay()
+- void openFileChooser()
+# void onActivityResult(int,int,Intent)
+- void saveFileToAppFolder(Uri)
+- String getFileName(Uri)
+- void showPassportDetailsDialog(PassportInfo)
+- void addNewMockPassportData()
+- PassportInfo createRandomPassport()
+- LocalDate randomDate(int,int)
+- void openAiAssistant()
+}
+
+
+interface com.pocketgov.passport.view.activity.PassportActivity$OnYearSelectedListener {
+~ void onYearSelected(int)
+}
+
+interface com.pocketgov.passport.view.activity.PassportActivity$OnMonthSelectedListener {
+~ void onMonthSelected(int)
+}
+
+interface com.pocketgov.passport.view.activity.PassportActivity$OnDaySelectedListener {
+~ void onDaySelected(int)
+}
+
+interface com.pocketgov.aiassitant.model.IApiService {
+~ void sendMessage(String,ApiServiceFactory.ApiCallback)
+}
+
+class com.pocketgov.message.turn.network.RelayClient {
+- DatabaseReference databaseReference
++ boolean sendMessage(MessageDTO)
++ void listenToChanges(String,ValueEventListener)
++ void removeListener(String,ValueEventListener)
++ void getMessagesByChatId(String,MessageListCallback)
++ void getChatsByUserId(String,ChatListCallback)
++ void clearInbox(String)
++ void clearUnread(String,String)
+}
+
+
+class com.pocketgov.storage.model.StorageRequest {
+- OperationType operationType
+- StorageType storageType
+- UUID uuid
+- T data
+- Type classType
+- ObjectFileInfo fileInfo
+- FileType structuredWriteType
++ OperationType getOperationType()
++ StorageType getStorageType()
++ UUID getUuid()
++ T getData()
++ Type getClassType()
++ ObjectFileInfo getFileInfo()
++ FileType getStructuredWriteType()
+}
+
+
+class com.pocketgov.storage.model.StorageRequest$Builder {
+- OperationType operationType
+- StorageType storageType
+- UUID uuid
+- T data
+- Type classType
+- ObjectFileInfo fileInfo
+- FileType structuredWriteType
++ Builder<T> operationType(OperationType)
++ Builder<T> storageType(StorageType)
++ Builder<T> uuid(UUID)
++ Builder<T> data(T)
++ Builder<T> classType(Type)
++ Builder<T> fileInfo(ObjectFileInfo)
++ Builder<T> structuredWriteType(FileType)
++ StorageRequest<T> build()
+}
+
+
+class pocketgov.search.TokenizerTest {
+- ValidDictionary dict
++ void testSimpleKeyword()
++ void testTag()
++ void testLogicalWordsAndOr()
++ void testSortAscNoField()
++ void testSortDescEmptyField()
++ void testSortAscMissingPlus()
++ void testParenthesesAndPrecedence()
++ void testSortFuzzyCorrection()
++ void testTimeNoField()
++ void testInvalidDateTooManyParts()
++ void testInvalidYearFormat()
++ void testMonthOutOfRange()
++ void testDayOutOfRange()
++ void testDateWithField()
++ void testSortDescending()
++ void testUnmatchedParenthesesError()
++ void testInvalidOperatorPlacement()
++ void testEmptyInput()
+}
+
+
+class com.pocketgov.authentication.model.User {
+- String username
+- Credential credentials
+- String nickname
+- String photoUrl
+- UUID photoUuid
+- UserIdentity userIdentity
++ String getUsername()
++ Credential getCredentials()
++ String getNickname()
++ void setNickname(String)
++ String getPhotoUrl()
++ UUID getPhotoUuid()
++ void setPhotoUuid(UUID)
++ UserIdentity getUserIdentity()
++ void updatePassword(String)
++ void setUsername(String)
++ void setCredentials(Credential)
++ void setPhotoUrl(String)
++ void setUserIdentity(UserIdentity)
++ boolean equals(Object)
++ int hashCode()
++ String toString()
++ Optional<InputStream> getUserPhotoStream(StorageContract)
+}
+
+
+class pocketgov.message.mockClasses.MockMessageReceiveService {
+- String loginUserId
+- MessageCallback messageCallback
+- boolean isDestroyed
++ IMessageReceiveService create(String,MessageCallback)
++ IMessageReceiveService create(String)
++ void startListening()
++ void onDestroy()
++ boolean isDestroyed()
++ void simulateIncomingMessage(Message)
+}
+
+
+class com.pocketgov.repository.datastructured.database.DatabaseStorageRepository {
++ boolean write(UUID,T)
++ T read(UUID,Type)
++ boolean delete(UUID)
+}
+
+class com.pocketgov.storage.presenter.StoragePresenter {
+- DataStorageRepository dataStorageRepository
+- ObjectStorageRepository objectStorageRepository
++ StorageResponse<T> executeRequest(StorageRequest<T>)
+}
+
+
+class pocketgov.message.util.ChatIdGeneratorTest {
++ void testGenerateChatId()
++ void testGenerateChatIdWithNull()
++ void testDecodeChatId()
++ void testDecodeChatIdWithNull()
++ void testEncodeChatId()
++ void testEncodeChatIdWithNull()
+}
+
+class com.pocketgov.message.turn.service.MessageReceiveService {
+- Map<String,ValueEventListener> listeners
+- String loginUserId
+- MessageCallback messageCallback
+- ChildEventListener dataChangeListener
+- DatabaseReference nodeReference
++ IMessageReceiveService create(String,MessageCallback)
++ void startListening()
+- void handleMessage(Message)
+- void handleError(DatabaseError)
++ void onDestroy()
+}
+
+
+interface com.pocketgov.message.turn.network.IRelayClient {
+~ boolean sendMessage(MessageDTO)
+~ void listenToChanges(String,ValueEventListener)
+~ void removeListener(String,ValueEventListener)
+~ void getMessagesByChatId(String,MessageListCallback)
+~ void getChatsByUserId(String,ChatListCallback)
+~ void clearUnread(String,String)
+}
+
+class com.pocketgov.util.DraggableFloatingActionButton {
+- {static} int MARGIN
+- float lastTouchX
+- float lastTouchY
+- float originalX
+- float originalY
+- boolean isDragging
+- int screenWidth
+- int screenHeight
+- int buttonWidth
+- int buttonHeight
+- int margin
+- TextView followingTextView
+- void setOnLayoutChangeListener()
++ boolean onTouchEvent(MotionEvent)
+- void snapToEdge()
++ void setFollowingTextView(TextView)
+- void updateFollowingTextPosition()
++ void setX(float)
++ void setY(float)
+}
+
+
+class com.pocketgov.repository.datastructured.database.DatabaseConfig {
+}
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository {
+- {static} String TAG
+- {static} boolean USE_MINIO_STORAGE
+- Context context
+- Gson gson
+- Serializer xmlSerializer
+- ObjectStorageRepository objectStorage
+- T deserializeSpecialTypes(byte[],java.lang.reflect.Type)
++ boolean write(UUID,T)
++ boolean write(UUID,T,FileType)
++ T read(UUID,java.lang.reflect.Type)
++ boolean delete(UUID)
+- byte[] readAllBytes(InputStream)
+- ArrayList<E> deserializeList(InputStream,ParameterizedType)
+- boolean isXmlSerializable(Object)
+- boolean hasDefaultConstructor(Class<?>)
+- T safeFromJson(String,java.lang.reflect.Type)
+}
+
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository$ArrayListWrapper {
+- ArrayList<T> items
++ ArrayList<T> getItems()
++ void setItems(ArrayList<T>)
+}
+
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository$TypedListWrapper {
+- Class<T> type
+- ArrayList<T> items
++ ArrayList<T> getItems()
++ void setItems(ArrayList<T>)
++ Class<T> getType()
+}
+
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository$XmlPreprocessor {
++ {static} String preprocess(String)
+- {static} String wrapWithRoot(String)
+}
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository$InstantTypeAdapter {
++ com.google.gson.JsonElement serialize(Instant,java.lang.reflect.Type,com.google.gson.JsonSerializationContext)
++ Instant deserialize(com.google.gson.JsonElement,java.lang.reflect.Type,com.google.gson.JsonDeserializationContext)
+}
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository$UUIDTypeAdapter {
++ com.google.gson.JsonElement serialize(UUID,java.lang.reflect.Type,com.google.gson.JsonSerializationContext)
++ UUID deserialize(com.google.gson.JsonElement,java.lang.reflect.Type,com.google.gson.JsonDeserializationContext)
+}
+
+interface com.pocketgov.message.turn.callback.MessageListCallback {
+~ void onMessageListReceived(List<Message>)
+~ void onError(String)
+}
+
+class com.pocketgov.repository.datastructured.util.InstantTransform {
++ Instant read(String)
++ String write(Instant)
+}
+
+class com.pocketgov.message.view.fragment.ChatFragment {
+- {static} String ARG_CHAT_ID
+- {static} String ARG_USER
+- {static} String TAG
+- RecyclerView recyclerViewMessages
+- MessageAdapter messageAdapter
+- EditText editTextMessage
+- Button buttonSend
+- ChatPresenter presenter
+- String chatId
+- User user
+- Authentication authentication
+- ChatFragmentAdapter fragmentAdapter
+- List<Message> messageList
++ {static} ChatFragment newInstance(String,User)
++ void onCreate(Bundle)
++ View onCreateView(LayoutInflater,ViewGroup,Bundle)
++ void onViewCreated(View,Bundle)
++ void onAttach(Context)
++ void onDetach()
++ void setAuthentication(Authentication)
++ void setFragmentAdapter(ChatFragmentAdapter)
++ void showMessageList(List<Message>)
++ void addMessage(Message)
++ void showChatList(List<Chat>)
++ void updateChat(Chat)
++ void showLoading()
++ void hideLoading()
++ void showError(String)
++ UserState getUserState()
+- String getReceiverIdFromChatId(String,String)
++ void onDestroyView()
+}
+
+
+class com.pocketgov.util.FileLockManager {
+- {static} ConcurrentHashMap<String,ReentrantLock> lockMap
++ {static} void lock(UUID)
++ {static} void unlock(UUID)
+}
+
+
+enum com.pocketgov.storage.model.OperationType {
++  READ
++  WRITE
++  DELETE
++  UNKNOWN
+}
+
+class com.pocketgov.aiassitant.util.HuggingFaceConfigUtil {
+- {static} String TAG
+- {static} UUID HUGGINGFACE_CONFIG_UUID
+- {static} Type CONFIG_MAP_TYPE
+- {static} boolean FORCE_REINITIALIZE
++ {static} String DEFAULT_API_URL
++ {static} String DEFAULT_API_KEY
++ {static} String DEFAULT_MODEL_ID
++ {static} int DEFAULT_MAX_LENGTH
++ {static} double DEFAULT_TEMPERATURE
++ {static} boolean initializeHuggingFaceConfig(StorageContract)
+- {static} boolean isValidConfig(Map<String,Object>)
+- {static} Map<String,Object> createDefaultConfig()
++ {static} Map<String,Object> readHuggingFaceConfig(StorageContract)
+}
+
+
+class com.pocketgov.authentication.utils.AuthTestDataUtil {
+- {static} UUID AUTH_USER_LIST_UUID
+- {static} Type AUTH_USER_LIST_TYPE
+- {static} int NUMBER_OF_USERS
+- {static} boolean FORCE_REINITIALIZE
++ {static} boolean initializeTestData(StorageContract)
+- {static} List<User> createSampleUserList(int)
+}
+
+
+class com.pocketgov.passport.presenter.PassportPresenter {
+- {static} String TAG
+- {static} UUID PASSPORT_LIST_UUID
+- {static} Type PASSPORT_LIST_TYPE
+- StorageContract storageContract
+- PassportContract.View view
+- List<PassportInfo> cachedPassports
+- SearchPresenter<PassportInfo> searchPresenter
++ void loadPassports()
++ List<PassportInfo> getAllPassports()
++ List<PassportInfo> getFilteredPassports(String)
++ void updatePassports(List<PassportInfo>)
++ void deletePassport(PassportInfo)
++ List<PassportInfo> getPassportsByPageWindow(int,int,int)
++ void showPassport()
++ void detachView()
+- List<PassportInfo> getAllPassportsFromStorage()
+- boolean saveAllPassportsToStorage(List<PassportInfo>)
+}
+
+
+class com.pocketgov.profile.view.activity.ProfileActivity {
+- {static} String TAG
+- {static} int REQUEST_CODE_PICK_IMAGE
+- ProfilePresenter presenter
+- TextView usernameText
+- TextView nicknameText
+- TextView identityText
+- ImageView profilePhoto
+- User user
+# void onCreate(Bundle)
++ void showUsername(String)
++ void showProfilePhoto(Bitmap)
++ void showDefaultPhoto()
++ void showError(String)
++ void openFullScreenPhoto(int)
++ void openPhotoChooser()
++ void showToast(String)
++ void refreshUserPhoto()
+# void onActivityResult(int,int,Intent)
+}
+
+
+class com.pocketgov.profile.view.activity.FullscreenImageActivity {
++ {static} int REQUEST_PHOTO_UPLOAD
+- {static} int REQUEST_CODE_PICK_IMAGE
+- ImageView imageView
+- int imageResId
+- User user
+- ProfilePresenter profilePresenter
+- boolean photoChanged
+- ActivityResultLauncher<String> imagePickerLauncher
+# void onCreate(Bundle)
++ void finish()
+- void saveImageToGallery()
++ void showUsername(String)
++ void showProfilePhoto(Bitmap)
++ void showDefaultPhoto()
++ void showError(String)
++ void openFullScreenPhoto(int)
++ void openPhotoChooser()
++ void showToast(String)
++ void refreshUserPhoto()
+}
+
+
+enum com.pocketgov.message.turn.model.UserState {
++  Chatview
++  Messageview
+- String chatId
++ String getChatId()
++ void setChatId(String)
+}
+
+
+interface com.pocketgov.search.model.engine.SearchEngine {
+~ List<T> search(String,List<T>)
+~ List<String> getErrors()
+}
+
+class pocketgov.message.util.IdEncodeAndDecodeTest {
++ void testEncode()
++ void testDecode()
++ void testEncodeMessage()
++ void testDecodeMessage()
++ void testEncodeMessageWithNull()
++ void testDecodeMessageWithNull()
+}
+
+class com.pocketgov.authentication.presenter.AuthPresenter {
+- Authentication authenticationModel
+- AuthContract.View view
++ void authenticate(String,String)
++ void detachView()
+}
+
+
+class com.pocketgov.message.turn.presenter.ChatPresenter {
+- IMessageRepository repository
+- String loginUserId
+- ChatContract.MessageView view
+- boolean isListening
++ void initialize()
++ void loadInitialMessages(String)
++ void loadInitialChats()
++ void sendMessage(MessageRequest)
++ void startListeningForMessages()
+- void handleMessageViewState(Message,UserState)
+- void handleChatViewState(Message)
++ void detachView()
+}
+
+
+class com.pocketgov.message.turn.model.Message {
+- String messageId
+- String content
+- String chatId
+- String senderId
+- String receiverId
+- long timestamp
++ void setChatId(String)
++ String getChatId()
++ String getMessageId()
++ void setMessageId(String)
++ String getContent()
++ void setContent(String)
++ String getSenderId()
++ void setSenderId(String)
++ String getReceiverId()
++ void setReceiverId(String)
++ long getTimestamp()
++ void setTimestamp(long)
+}
+
+
+class pocketgov.search.LevenshteinDistanceUtilTest {
++ void testCalculateExactMatch()
++ void testCalculateSingleInsertion()
++ void testCalculateSingleDeletion()
++ void testCalculateSingleSubstitution()
++ void testCalculateComplex()
++ void testCalculateEmptyString()
++ void testCalculateBothEmpty()
++ void testFindClosestExactMatch()
++ void testFindClosestThresholdExceeded()
++ void testFindClosestNullCandidates()
+}
+
+interface com.pocketgov.repository.objectstorage.common.ObjectStorageRepository {
+~ ObjectFileInfo saveFile(ObjectFileInfo,InputStream)
+~ InputStream loadFile(UUID)
+~ Optional<ObjectFileInfo> getFileInfo(UUID)
+~ boolean deleteFile(UUID)
+~ boolean fileExists(UUID)
+~ ObjectFileInfo updateFile(ObjectFileInfo,InputStream)
+~ ObjectFileInfo updateMetadata(UUID,Map<String,String>)
+}
+
+class com.pocketgov.repository.datastructured.util.UserIdentityTransform {
++ UserIdentity read(String)
++ String write(UserIdentity)
+}
+
+class com.pocketgov.message.turn.model.MessageRequest {
+- String content
+- String receiverId
+- String chatIds
++ String getContent()
++ void setContent(String)
++ String getReceiverId()
++ void setReceiverId(String)
++ String getChatIds()
++ void setChatIds(String)
+}
+
+
+class com.pocketgov.aiassitant.model.OpenAIConfig {
+- {static} String PREFS_NAME
+- {static} String KEY_API_URL
+- {static} String KEY_API_KEY
+- {static} String KEY_MODEL_ID
+- {static} String KEY_MAX_TOKENS
+- {static} String KEY_TEMPERATURE
+- {static} String DEFAULT_API_URL
+- {static} String DEFAULT_API_KEY
+- {static} String DEFAULT_MODEL_ID
+- {static} int DEFAULT_MAX_TOKENS
+- {static} double DEFAULT_TEMPERATURE
+- {static} SharedPreferences prefs
++ {static} void initialize(Context)
++ {static} String getApiUrl()
++ {static} String getApiKey()
++ {static} String getModelId()
++ {static} int getMaxTokens()
++ {static} float getTemperature()
++ {static} void updateConfiguration(String,String,String,int,float)
+- {static} void validateInitialization()
+}
+
+
+interface com.pocketgov.search.model.accessor.SearchFieldAccessor {
+~ List<String> getSearchableFields(T)
+~ List<String> getDateFields(T)
+~ Function<T,String> getFieldGetter(String)
+~ Set<String> setValidKeywords(List<T>)
+~ Set<String> getValidKeywords()
+~ Set<String> getValidTags()
+~ Set<String> getValidFields()
+}
+
+enum com.pocketgov.repository.FileType {
++  PDF
++  DOCX
++  DOC
++  XLSX
++  XLS
++  PPTX
++  PPT
++  TXT
++  JSON
++  XML
++  JPEG
++  JPG
++  PNG
++  GIF
++  BMP
++  TIFF
++  SVG
++  WEBP
++  ICO
++  MP4
++  AVI
++  MOV
++  WMV
++  MPEG
++  FLV
++  WEBM
++  MKV
+- String fileType
++ String getFileType()
+}
+
+
+class com.pocketgov.search.model.accessor.PassportFieldAccessor {
+- Set<String> validKeyWords
+- Set<String> validTags
++ List<String> getSearchableFields(PassportInfo)
++ List<String> getDateFields(PassportInfo)
++ Function<PassportInfo,String> getFieldGetter(String)
++ Set<String> setValidKeywords(List<PassportInfo>)
++ Set<String> getValidKeywords()
++ Set<String> getValidTags()
++ Set<String> getValidFields()
+}
+
+
+interface com.pocketgov.message.view.fragment.ChatFragmentAdapter {
+~ Authentication getAuthentication()
+~ void onChatClosed(String)
+~ void onNewMessageReceived(String)
+}
+
+interface com.pocketgov.main.HomeContract {
+}
+interface com.pocketgov.main.HomeContract$View {
+~ void showProfilePhoto(Bitmap)
+~ void showDefaultPhoto()
+~ void showError(String)
+}
+
+interface com.pocketgov.main.HomeContract$Presenter {
+~ void loadUserProfile()
+~ void onProfilePhotoClicked()
+}
+
+class com.pocketgov.aiassitant.model.HuggingFaceApiService {
+- {static} String TAG
+- {static} MediaType JSON
+- OkHttpClient client
+- String apiUrl
+- String apiKey
+- String modelId
++ void sendMessage(String,ApiServiceFactory.ApiCallback)
+}
+
+
+class com.pocketgov.aiassitant.view.adapter.ChatAdapter {
+- {static} int VIEW_TYPE_USER
+- {static} int VIEW_TYPE_AI
+- List<ChatMessage> messages
+- Context context
+- SimpleDateFormat timeFormat
++ void addMessage(ChatMessage)
++ void setMessages(List<ChatMessage>)
++ int getItemViewType(int)
++ MessageViewHolder onCreateViewHolder(ViewGroup,int)
++ void onBindViewHolder(MessageViewHolder,int)
++ int getItemCount()
+}
+
+
+class com.pocketgov.aiassitant.view.adapter.ChatAdapter$MessageViewHolder {
+~ TextView messageTextView
+~ TextView timeTextView
+~ CardView cardView
+}
+
+class com.pocketgov.message.view.activity.ChatActivity {
+- RecyclerView recyclerViewChats
+- ChatAdapter chatAdapter
+- ChatPresenter presenter
+- EditText editTextChatId
+- Button buttonGoToChat
+- List<Chat> chatList
+- Authentication authentication
+- String loginUserId
+- User user
+# void onCreate(Bundle)
++ void showChatList(List<Chat>)
++ void updateChat(Chat)
++ void showMessageList(List<Message>)
++ void addMessage(Message)
++ UserState getUserState()
++ void showError(String)
++ void showLoading()
++ void hideLoading()
+# void onDestroy()
+}
+
+
+class com.pocketgov.message.turn.model.Chat {
+- String chatId
+- long lastMessageTimestamp
+- String lastMessageContent
+- String chatName
+- int unreadCounts
++ long getLastMessageTimestamp()
++ void setLastMessageTimestamp(long)
++ String getLastMessageContent()
++ void setLastMessageContent(String)
++ String getChatName()
++ int getUnreadCounts()
++ void setUnreadCounts(int)
++ String getChatId()
++ void setChatId(String)
++ void setChatName(String)
+}
+
+
+class com.pocketgov.message.view.activity.MessageActivity {
+- RecyclerView recyclerViewMessages
+- MessageAdapter messageAdapter
+- EditText editTextMessage
+- Button buttonSend
+- ChatPresenter presenter
+- String chatId
+- Authentication authentication
+- List<Message> messageList
+# void onCreate(Bundle)
++ void showMessageList(List<Message>)
++ void showChatList(List<Chat>)
++ void updateChat(Chat)
++ void addMessage(Message)
++ void showLoading()
++ void hideLoading()
++ void showError(String)
++ UserState getUserState()
+- String getReceiverIdFromChatId(String,String)
+# void onDestroy()
+}
+
+
+class com.pocketgov.storage.model.StorageResponse {
+- boolean success
+- String message
+- OperationType operationType
+- UUID uuid
+- T data
+- ObjectFileInfo fileInfo
++ boolean isSuccess()
++ String getMessage()
++ T getData()
++ OperationType getOperationType()
++ UUID getUuid()
++ ObjectFileInfo getFileInfo()
++ {static} Builder<T> builder()
++ {static} StorageResponse<T> successRead(String,T,UUID)
++ {static} StorageResponse<T> successRead(String,T,UUID,ObjectFileInfo)
++ {static} StorageResponse<T> successWrite(String,UUID)
++ {static} StorageResponse<T> successWrite(String,UUID,ObjectFileInfo)
++ {static} StorageResponse<T> successDelete(String,UUID)
++ {static} StorageResponse<T> failure(String,OperationType,UUID)
+}
+
+
+class com.pocketgov.storage.model.StorageResponse$Builder {
+- boolean success
+- String message
+- OperationType operationType
+- UUID uuid
+- T data
+- ObjectFileInfo fileInfo
++ Builder<T> success(boolean)
++ Builder<T> message(String)
++ Builder<T> data(T)
++ Builder<T> operationType(OperationType)
++ Builder<T> uuid(UUID)
++ Builder<T> fileInfo(ObjectFileInfo)
++ StorageResponse<T> build()
+}
+
+
+interface com.pocketgov.passport.PassportContract {
+}
+interface com.pocketgov.passport.PassportContract$View {
+~ void displayPassportsInfo(List<PassportInfo>)
+~ void showUpdateSuccess()
+~ void showUpdateFailure(String)
+~ void showDeleteSuccess()
+~ void showDeleteFailure(String)
+~ void showLoading()
+~ void showLoadingError(String)
+~ void showPageNumber(int)
+~ String getSearchQuery()
+}
+
+interface com.pocketgov.passport.PassportContract$Presenter {
+~ List<PassportInfo> getAllPassports()
+~ List<PassportInfo> getFilteredPassports(String)
+~ void loadPassports()
+~ void updatePassports(List<PassportInfo>)
+~ void deletePassport(PassportInfo)
+~ void showPassport()
+~ void detachView()
+~ List<PassportInfo> getPassportsByPageWindow(int,int,int)
+}
+
+class com.pocketgov.authentication.model.Credential {
+- String username
+- String hashedPassword
++ {static} Credential createWithPlainTextPassword(String,String)
++ String getUsername()
++ String getHashedPassword()
++ void setUsername(String)
++ void setHashedPassword(String)
++ boolean checkPassword(String)
++ boolean equals(Object)
++ int hashCode()
++ String toString()
+}
+
+
+interface com.pocketgov.authentication.AuthContract {
+}
+interface com.pocketgov.authentication.AuthContract$View {
+~ void showLoginSuccess(User)
+~ void showLoginFailure(String)
+~ void showInputEmpty()
+}
+
+interface com.pocketgov.authentication.AuthContract$Presenter {
+~ void authenticate(String,String)
+~ void detachView()
+}
+
+class com.pocketgov.main.view.fragment.HomeFragment {
+- {static} String TAG
+- {static} String ARG_USER
+- HomePresenter presenter
+- ImageView btnMyIcon
+- MaterialButton btnPassport
+- User user
+- OnHomeInteractionListener homeInteractionListener
++ {static} HomeFragment newInstance(User)
++ void onCreate(Bundle)
++ View onCreateView(LayoutInflater,ViewGroup,Bundle)
++ void onViewCreated(View,Bundle)
++ void onAttach(android.content.Context)
++ void onDetach()
+- void setupButtonListeners()
++ void showProfilePhoto(Bitmap)
++ void showDefaultPhoto()
++ void showError(String)
++ void refreshUserProfile()
+}
+
+
+interface com.pocketgov.main.view.fragment.HomeFragment$OnHomeInteractionListener {
+~ void onProfileClicked(User)
+~ void onMessageClicked()
+}
+
+class com.pocketgov.authentication.utils.PasswordUtil {
+- {static} int STRENGTH
+- {static} BCryptPasswordEncoder encoder
++ {static} String hashPassword(String)
++ {static} boolean checkPassword(String,String)
+}
+
+
+class com.pocketgov.search.model.engine.SearchEngineImpl {
+- SearchFieldAccessor<T> accessor
+- List<String> errors
++ List<T> search(String,List<T>)
++ List<String> getErrors()
+}
+
+
+class com.pocketgov.repository.objectstorage.common.ObjectFileInfo {
+- UUID id
+- String name
+- long size
+- FileType type
+- Instant createdTime
+- int version
+- Instant modifiedTime
+- Map<String,String> metadata
++ UUID getUuid()
++ String getName()
++ long getSize()
++ FileType getFileType()
++ Instant getCreatedTime()
++ Instant getModifiedTime()
++ int getVersion()
++ Map<String,String> getMetadata()
++ void setModifiedTime(Instant)
++ {static} Builder builder(UUID,String,long,FileType,Instant,int)
+}
+
+
+class com.pocketgov.repository.objectstorage.common.ObjectFileInfo$Builder {
+- UUID id
+- String name
+- long size
+- FileType type
+- Instant createdTime
+- int version
+- Instant modifiedTime
+- Map<String,String> metadata
++ Builder withModifiedTime(Instant)
++ Builder withMetadata(Map<String,String>)
++ Builder addMetadata(String,String)
++ ObjectFileInfo build()
+}
+
+
+class com.pocketgov.util.JsonUtil {
+- {static} ObjectMapper mapper
++ {static} Object fromJson(InputStream)
++ {static} InputStream toJsonStream(Object)
+}
+
+
+class com.pocketgov.util.IdGenerator {
++ {static} UUID generateUuid()
++ {static} UUID generateNameBasedUuid(String)
+}
+
+class com.pocketgov.search.presenter.SearchPresenter {
+- SearchEngine<T> searchEngine
++ List<T> performSearch(String,List<T>)
+}
+
+
+interface com.pocketgov.message.turn.repository.IMessageRepository {
+~ boolean sendMessage(MessageDTO)
+~ void loadInitialMessages(String,MessageListCallback)
+~ void loadInitialChats(String,ChatListCallback)
+~ void onMessageReceived(MessageCallback)
+~ void detachView()
+}
+
+interface com.pocketgov.message.turn.service.IMessageReceiveService {
+~ IMessageReceiveService create(String,MessageCallback)
+~ void startListening()
+~ void onDestroy()
+}
+
+class com.pocketgov.message.view.fragment.ChatListFragment {
+- {static} String ARG_USER
+- {static} String TAG
+- RecyclerView recyclerViewChats
+- ChatAdapter chatAdapter
+- ChatPresenter presenter
+- EditText editTextChatId
+- Button buttonGoToChat
+- List<Chat> chatList
+- Authentication authentication
+- String loginUserId
+- User user
+- OnChatSelectedListener chatSelectedListener
++ {static} ChatListFragment newInstance(User)
++ void onCreate(Bundle)
++ View onCreateView(LayoutInflater,ViewGroup,Bundle)
++ void onViewCreated(View,Bundle)
++ void onAttach(Context)
++ void onDetach()
++ void showChatList(List<Chat>)
++ void updateChat(Chat)
++ void showMessageList(List<Message>)
++ void addMessage(Message)
++ UserState getUserState()
++ void showError(String)
++ void showLoading()
++ void hideLoading()
++ void onDestroyView()
+}
+
+
+interface com.pocketgov.message.view.fragment.ChatListFragment$OnChatSelectedListener {
+~ void onChatSelected(String,User)
+}
+
+class com.pocketgov.util.XmlUtil {
++ {static} Document fromXml(InputStream)
++ {static} InputStream toXmlStream(Document)
+}
+
+class com.pocketgov.repository.objectstorage.minio.MinioStorageRepository {
+- MinioClient client
+- String bucket
++ ObjectFileInfo saveFile(ObjectFileInfo,InputStream)
++ InputStream loadFile(UUID)
++ Optional<ObjectFileInfo> getFileInfo(UUID)
++ boolean deleteFile(UUID)
++ boolean fileExists(UUID)
++ ObjectFileInfo updateFile(ObjectFileInfo,InputStream)
++ ObjectFileInfo updateMetadata(UUID,Map<String,String>)
+- FileType getFileTypeFromMimeType(String)
+}
+
+
+abstract class com.pocketgov.search.model.exp.Exp {
++ {abstract}String show()
++ {abstract}boolean evaluate(T,SearchFieldAccessor<T>)
+}
+
+class com.pocketgov.aiassitant.model.ApiServiceFactory {
+- {static} String TAG
++ {static} IApiService createApiService(String)
+}
+
+
+interface com.pocketgov.aiassitant.model.ApiServiceFactory$ApiCallback {
+~ void onSuccess(String)
+~ void onFailure(String)
+}
+
+interface com.pocketgov.message.turn.callback.ChatListCallback {
+~ void onChatListReceived(List<Chat>)
+~ void onError(String)
+}
+
+class com.pocketgov.profile.view.fragment.ProfileFragment {
+- {static} String TAG
+- {static} int REQUEST_CODE_PICK_IMAGE
+- {static} String ARG_USER
+- ProfilePresenter presenter
+- TextView nicknameText
+- TextView usernameText
+- Chip identityText
+- ImageView profilePhoto
+- User user
++ {static} ProfileFragment newInstance(User)
++ void onCreate(Bundle)
++ View onCreateView(LayoutInflater,ViewGroup,Bundle)
++ void onViewCreated(View,Bundle)
++ void showUsername(String)
++ void showProfilePhoto(Bitmap)
++ void showDefaultPhoto()
++ void showError(String)
++ void openFullScreenPhoto(int)
++ void openPhotoChooser()
++ void showToast(String)
++ void refreshUserPhoto()
++ void onActivityResult(int,int,Intent)
+}
+
+
+class com.pocketgov.main.presenter.HomePresenter {
+- {static} String TAG
+- HomeContract.View view
+- StoragePresenter storagePresenter
+- User user
+- Bitmap cachedProfilePhoto
++ void loadUserProfile()
++ void onProfilePhotoClicked()
++ Bitmap getCachedProfilePhoto()
+}
+
+
+class com.pocketgov.aiassitant.model.ChatMessage {
+- String messageId
+- String content
+- MessageType type
+- long timestamp
++ {static} ChatMessage createUserMessage(String)
++ {static} ChatMessage createAiMessage(String)
++ String getMessageId()
++ String getContent()
++ MessageType getType()
++ long getTimestamp()
++ boolean isUserMessage()
++ boolean isAiMessage()
+}
+
+
+enum com.pocketgov.aiassitant.model.MessageType {
++  USER
++  AI
+}
+
+interface com.pocketgov.search.SearchContract {
+}
+interface com.pocketgov.search.SearchContract$View {
+~ void showSearchResults(List<T>)
+~ void showSearchError(List<T>,List<String>)
+~ void showSearchEmpty(List<String>)
+~ void showEmptyQueryMessage()
+}
+
+interface com.pocketgov.search.SearchContract$Presenter {
+~ List<T> performSearch(String,List<T>)
+}
+
+class com.pocketgov.search.model.parser.Parser {
+- List<Token> tokens
+- int pos
+- String sortField
+- String sortDirection
+- ValidDictionary dictionary
++ String getSortField()
++ String getSortDirection()
++ Exp parseExp()
+- Exp parseTerm()
+- Token peek()
+}
+
+
+class com.pocketgov.search.model.parser.Parser$IllegalProductionException {
+}
+enum com.pocketgov.authentication.model.UserIdentity {
++  GOVERNMENT_EMPLOYEE
++  CITIZEN
++ {static} UserIdentity fromValue(String)
+}
+
+
+class com.pocketgov.message.turn.util.MessageToMapForFirebase {
++ {static} Map<String,Object> convertMessageToMap(Message)
+}
+
+class com.pocketgov.search.model.exp.ValueExp {
+- Token token
++ Token getToken()
++ String show()
++ boolean evaluate(T,SearchFieldAccessor<T>)
+- boolean contains(String,String)
+- boolean matchDate(String,String)
+- boolean evaluateTag(String,String)
+}
+
+
+class com.pocketgov.repository.objectstorage.local.LocalStorageConfig {
+- {static} Context applicationContext
+- {static} File baseDirectory
+- {static} File cacheDirectory
++ {static} void initialize(Context)
++ {static} File getBaseDirectory()
++ {static} File getCacheDirectory()
++ {static} File getDirectoryForType(String)
+- {static} void validateInitialization()
+}
+
+
+class com.pocketgov.repository.objectstorage.common.ObjectStorageException {
+}
+class com.pocketgov.passport.view.adapter.IDListViewAdapter {
+- List<PassportInfo> passportList
+- List<String> flatData
+- String userIdentity
+- String currentSortField
+- boolean isAscending
+- UploadCallback uploadCallback
+- DetailsCallback detailsCallback
+- SortCallback sortCallback
++ void updateData(List<PassportInfo>)
+- void flattenData(List<PassportInfo>)
++ IDListViewAdapter.ViewHolder onCreateViewHolder(ViewGroup,int)
++ void onBindViewHolder(ViewHolder,int)
++ int getItemCount()
++ void setUploadCallback(UploadCallback)
++ void setDetailsCallback(DetailsCallback)
++ void setSortCallback(SortCallback)
+}
+
+
+class com.pocketgov.passport.view.adapter.IDListViewAdapter$ViewHolder {
+~ TextView textView
+~ Button buttonDetails
+~ Button buttonUpload
+~ TextView sortIcon
+}
+
+interface com.pocketgov.passport.view.adapter.IDListViewAdapter$UploadCallback {
+~ void onUploadClicked(int)
+}
+
+interface com.pocketgov.passport.view.adapter.IDListViewAdapter$DetailsCallback {
+~ void onDetailsClicked(int)
+}
+
+interface com.pocketgov.passport.view.adapter.IDListViewAdapter$SortCallback {
+~ void onSortRequested(String,boolean)
+}
+
+class com.pocketgov.search.model.exp.AndExp {
+- Exp left
+- Exp right
++ Exp getLeft()
++ Exp getRight()
++ String show()
++ boolean evaluate(T,SearchFieldAccessor<T>)
+}
+
+
+class com.pocketgov.search.model.engine.SearchEngineFactory {
++ {static} SearchEngine<PassportInfo> forPassport()
+}
+
+class com.pocketgov.main.view.activity.HomeActivity {
+- {static} String TAG
+- {static} String FRAGMENT_HOME
+- {static} String FRAGMENT_CHAT_LIST
+- {static} String FRAGMENT_CHAT
+- {static} String FRAGMENT_PROFILE
+- User user
+- Authentication authentication
+- StoragePresenter storagePresenter
+- LinearLayout navHome
+- ImageView navHomeIcon
+- TextView navHomeText
+- LinearLayout currentSelectedNav
+- String currentChatId
+- HomeFragment homeFragment
+- ChatListFragment chatListFragment
+- ProfileFragment profileFragment
+- ChatFragment activeChatFragment
+- Fragment activeFragment
+# void onCreate(Bundle)
+- void initializeFragments()
+- void initBottomNavigation()
+- void selectNavItem(LinearLayout)
+- void showHomeFragment()
+- void showChatListFragment()
+- void showChatFragment(String)
+- void showProfileFragment()
+- void addFragmentIfNeeded(Fragment,String)
+- void showFragment(Fragment)
++ void onBackPressed()
++ void onProfileClicked(User)
++ void onMessageClicked()
++ void onChatSelected(String,User)
++ Authentication getAuthentication()
++ void onChatClosed(String)
++ void onNewMessageReceived(String)
+# void onSaveInstanceState(Bundle)
+# void onRestoreInstanceState(Bundle)
+}
+
+
+enum com.pocketgov.storage.model.StorageType {
++  STRUCTURED
++  UNSTRUCTURED
+}
+
+class com.pocketgov.search.util.LevenshteinDistanceUtil {
++ {static} int calculate(String,String)
++ {static} String findClosest(String,Iterable<String>,int)
+}
+
+class com.pocketgov.search.model.parser.Tokenizer {
+- String input
+- ValidDictionary dictionary
+- List<String> errors
+- boolean canAddLogic
+- List<Token> tokens
+- {static} Set<String> STOP_WORDS
++ List<Token> getTokens()
++ List<String> getErrors()
+- void tokenizeAll()
+- void flushBuffer(StringBuilder)
+}
+
+
+interface com.pocketgov.profile.ProfileContract {
+}
+interface com.pocketgov.profile.ProfileContract$View {
+~ void showUsername(String)
+~ void showProfilePhoto(Bitmap)
+~ void showDefaultPhoto()
+~ void showError(String)
+~ void openFullScreenPhoto(int)
+~ void openPhotoChooser()
+~ void showToast(String)
+~ void refreshUserPhoto()
+}
+
+interface com.pocketgov.profile.ProfileContract$Presenter {
+~ void loadUserProfile()
+~ void onProfilePhotoClicked()
+~ void uploadProfilePhoto(Uri)
+~ void handlePhotoUploadResult(boolean,String)
+}
+
+class pocketgov.message.ChatPresenterTest {
+- ChatContract.MessageView mockView
+- IMessageRepository mockRepository
+- ChatPresenter chatPresenter
++ void setUp()
++ void testSendMessage_Success()
++ void testSendMessage_Failure()
++ void testSendMessage_EmptyReceiverId()
++ void testLoadInitialChats()
++ void testLoadInitialChats_Error()
+}
+
+
+class com.pocketgov.storage.config.StorageConfig {
+- {static} String PREFS_NAME
+- {static} String KEY_STRUCTURED_MODE
+- {static} String KEY_UNSTRUCTURED_MODE
+- {static} String DEFAULT_STRUCTURED_MODE
+- {static} String DEFAULT_UNSTRUCTURED_MODE
+- {static} SharedPreferences prefs
++ {static} void initialize(Context)
++ {static} String getStructuredMode()
++ {static} String getUnstructuredMode()
++ {static} void updateConfiguration(String,String)
+- {static} void validateInitialization()
+}
+
+
+class pocketgov.message.MessageRepositoryTest {
+- MockRelayClient mockRelayClient
+- MockMessageReceiveService mockMessageReceiveService
+- MessageRepository messageRepository
++ void setUp()
++ void testSendMessage()
++ void testLoadInitialMessages()
++ void testLoadInitialChats()
++ void testOnMessageReceived()
++ void testDetachView()
+}
+
+
+class com.pocketgov.repository.datastructured.file.FileStorageConfig {
+- {static} Context applicationContext
+- {static} File dataDirectory
+- {static} String STRUCTURED_DATA_DIR
++ {static} void initialize(Context)
++ {static} Context getContext()
++ {static} File getDataDirectory()
++ {static} File getFileForId(UUID)
+- {static} void validateInitialization()
+}
+
+
+class com.pocketgov.message.turn.util.ChatIdGenerator {
++ {static} String generateChatId(String,String)
++ {static} String decodeChatId(String)
++ {static} String encodeChatId(String)
++ {static} void decodeChatIdForChat(Chat)
+}
+
+class com.pocketgov.message.view.adapter.MessageAdapter {
+- List<Message> messageList
++ void updateMessages(List<Message>)
++ void addMessage(Message)
++ MessageAdapter.ViewHolder onCreateViewHolder(ViewGroup,int)
++ void onBindViewHolder(MessageAdapter.ViewHolder,int)
++ int getItemCount()
+- String formatTime(long)
+}
+
+
+class com.pocketgov.message.view.adapter.MessageAdapter$ViewHolder {
+~ TextView textViewSender
+~ TextView textViewContent
+~ TextView textViewTimestamp
+}
+
+class com.pocketgov.repository.objectstorage.minio.MinioConfig {
+- {static} String PREFS_NAME
+- {static} String KEY_ENDPOINT
+- {static} String KEY_ACCESS_KEY
+- {static} String KEY_SECRET_KEY
+- {static} String KEY_BUCKET
+- {static} String DEFAULT_ENDPOINT
+- {static} String DEFAULT_ACCESS_KEY
+- {static} String DEFAULT_SECRET_KEY
+- {static} String DEFAULT_BUCKET
+- {static} SharedPreferences prefs
++ {static} void initialize(Context)
++ {static} String getEndpoint()
++ {static} String getAccessKey()
++ {static} String getSecretKey()
++ {static} String getBucket()
++ {static} void updateConfiguration(String,String,String,String)
+- {static} void validateInitialization()
+}
+
+
+class com.pocketgov.authentication.view.activity.AuthActivity {
+- EditText usernameEditText
+- AuthContract.Presenter presenter
+- Button loginButton
+# void onCreate(Bundle)
+# void onDestroy()
++ void showLoginSuccess(User)
++ void showLoginFailure(String)
++ void showInputEmpty()
+}
+
+
+class pocketgov.search.SearchEngineTest {
+- SearchEngine<PassportInfo> searchEngine
+- List<PassportInfo> testPassports
+- List<PassportInfo> allPassports
++ void setUp()
++ void testTagSearch_Expired()
++ void testKeywordSearch()
++ void testTagSearch()
++ void testSortByExpiryAsc()
++ void testSortByExpiryDesc()
++ void testFuzzyMatch()
++ void testTimeSearchByExplicitField()
++ void testTimeSearchWithoutField()
++ void testFuzzyTagMatching_incorrectTag()
+}
+
+
+class pocketgov.message.mockClasses.MockMessageView {
++ boolean isError
++ List<Message> messages
++ List<Chat> chats
++ UserState userState
++ void showLoading()
++ void hideLoading()
++ void showError(String)
++ void showMessageList(List<Message>)
++ void showChatList(List<Chat>)
++ void updateChat(Chat)
++ void addMessage(Message)
++ UserState getUserState()
++ void setUserState(UserState)
+}
+
+
+interface com.pocketgov.message.turn.ChatContract {
+}
+interface com.pocketgov.message.turn.ChatContract$MessageView {
+~ void showMessageList(List<Message>)
+~ void showChatList(List<Chat>)
+~ void updateChat(Chat)
+~ void addMessage(Message)
+~ UserState getUserState()
+~ void showLoading()
+~ void hideLoading()
+~ void showError(String)
+}
+
+interface com.pocketgov.message.turn.ChatContract$MessagePresenter {
+~ void loadInitialMessages(String)
+~ void loadInitialChats()
+~ void sendMessage(MessageRequest)
+~ void detachView()
+}
+
+class com.pocketgov.aiassitant.model.OpenAIApiService {
+- {static} String TAG
+- {static} MediaType JSON
+- OkHttpClient client
+- String apiUrl
+- String apiKey
+- String modelId
++ void sendMessage(String,ApiServiceFactory.ApiCallback)
+}
+
+
+class pocketgov.search.ParserTest {
+- ValidDictionary dict
++ void testEmptyExpression()
++ void testSingleKeyword()
++ void testAndExpression()
++ void testOrExpression()
++ void testMixedPrecedence()
++ void testMissAndOption()
++ void testParenthesesGrouping()
++ void testMultiParentheses()
++ void testSortDirective()
++ void testMissingClosingBracketThrows()
++ void testUnexpectedTokenAfterExpressionThrows()
+}
+
+
+interface com.pocketgov.message.turn.callback.MessageCallback {
+~ void onMessageReceived(Message)
+~ void onError(String)
+}
+
+class com.pocketgov.search.model.exp.OrExp {
+- Exp left
+- Exp right
++ Exp getLeft()
++ Exp getRight()
++ String show()
++ boolean evaluate(T,SearchFieldAccessor<T>)
+}
+
+
+class com.pocketgov.PocketGovApp {
+- StoragePresenter storagePresenterInstance
++ void onCreate()
++ StoragePresenter getStoragePresenterInstance()
+}
+
+
+class com.pocketgov.message.turn.model.MessageDTO {
+- String content
+- String chatIds
+- String senderId
+- String receiverId
++ void setSenderId(String)
++ String getSenderId()
++ String getContent()
++ void setContent(String)
++ String getChatIds()
++ void setChatIds(String)
++ String getReceiverId()
++ void setReceiverId(String)
+}
+
+
+interface com.pocketgov.repository.datastructured.common.DataStorageRepository {
+~ boolean write(UUID,T)
+~ T read(UUID,java.lang.reflect.Type)
+~ boolean delete(UUID)
+}
+
+class com.pocketgov.search.util.ValidDictionary {
+- Set<String> validFields
+- Set<String> validTags
+- Set<String> validKeywords
++ Set<String> getValidFields()
++ Set<String> getValidTags()
++ Set<String> getValidKeywords()
+}
+
+
+class com.pocketgov.repository.datastructured.util.UUIDTransform {
++ UUID read(String)
++ String write(UUID)
+}
+
+class com.pocketgov.repository.objectstorage.local.LocalStorageRepository {
+- {static} String TAG
+- {static} String FILES_DIR
+- {static} String METADATA_DIR
+- {static} int BUFFER_SIZE
+- File filesDirectory
+- File metadataDirectory
++ ObjectFileInfo saveFile(ObjectFileInfo,InputStream)
++ InputStream loadFile(UUID)
++ Optional<ObjectFileInfo> getFileInfo(UUID)
++ boolean deleteFile(UUID)
++ boolean fileExists(UUID)
++ ObjectFileInfo updateFile(ObjectFileInfo,InputStream)
++ ObjectFileInfo updateMetadata(UUID,Map<String,String>)
+- File getFileForId(UUID)
+- File getMetadataFileForId(UUID)
+- void saveFileContent(InputStream,File)
+- void saveMetadata(ObjectFileInfo,File)
+- ObjectFileInfo loadMetadata(File)
+}
+
+
+class pocketgov.message.mockClasses.MockRelayClient {
+- List<Chat> chats
+- List<Message> messages
+- List<MessageDTO> sentMessages
++ boolean sendMessage(MessageDTO)
++ void listenToChanges(String,ValueEventListener)
++ void removeListener(String,ValueEventListener)
++ void getMessagesByChatId(String,MessageListCallback)
++ void getChatsByUserId(String,ChatListCallback)
++ void clearUnread(String,String)
++ void addMockChat(Chat)
++ void addMockMessage(Message)
++ List<MessageDTO> getSentMessages()
+}
+
+
+class com.pocketgov.passport.model.PassportInfo {
+- String firstName
+- String lastName
+- String passportNumber
+- String nationality
+- String dateOfBirth
+- String issueDate
+- String expiryDate
++ String getFirstName()
++ String getLastName()
++ String getPassportNumber()
++ String getNationality()
++ String getDateOfBirth()
++ String getIssueDate()
++ String getExpiryDate()
++ void setFirstName(String)
++ void setLastName(String)
++ void setPassportNumber(String)
++ void setNationality(String)
++ void setDateOfBirth(String)
++ void setIssueDate(String)
++ void setExpiryDate(String)
++ boolean equals(Object)
++ int hashCode()
++ String toString()
+}
+
+
+class com.pocketgov.aiassitant.presenter.AiAssistantPresenter {
+- {static} String TAG
++ {static} String AI_BACKEND
+- AiassitantContract.View view
+- List<ChatMessage> messages
+- IApiService apiService
+- Handler mainHandler
++ void attachView(AiassitantContract.View)
++ void detachView()
++ void initChat(String)
++ void sendUserMessage(String)
+- void handleApiFailure(String)
++ List<ChatMessage> getAllMessages()
+- void addMessage(ChatMessage)
+- void addAiMessage(String)
+- void showError(String)
+- void checkApiConfiguration()
+}
+@enduml
