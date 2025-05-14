@@ -7,7 +7,6 @@ import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.message.turn.ChatContract;
 import com.pocketgov.message.turn.callback.ChatListCallback;
 import com.pocketgov.message.turn.callback.MessageCallback;
-import com.pocketgov.message.turn.manager.IUnreadMessageManager;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
@@ -28,10 +27,10 @@ import java.util.List;
  */
 public class ChatPresenter implements ChatContract.MessagePresenter {
     private final IMessageRepository repository;
-//    private final IUserRepository userRepository;
+
     private final String loginUserId;
     private ChatContract.MessageView view;
-    private IUnreadMessageManager unreadMessageManager;
+
     private boolean isListening = false;
 
     /**
@@ -43,7 +42,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     public ChatPresenter(Authentication authentication, ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = new MessageRepository(loginUserId);
-//        this.userRepository = new UserRepository(authentication) ;
+
 
         this.view = view;
 
@@ -51,7 +50,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     public ChatPresenter( ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = new MessageRepository(loginUserId);
-//        this.userRepository = new UserRepository(authentication) ;
+
 
         this.view = view;
 
@@ -97,7 +96,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
             public void onChatListReceived(List<Chat> chatList) {
                 view.showChatList(chatList);
 
-//                unreadMessageManager.initializeUnreadCount(chatList);
+
             }
 
 
@@ -197,9 +196,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
             }
 
 
-//        } else {
-//           unreadMessageManager.incrementUnread(message.getChatId());
-//        }
+
 
     }
     /**
@@ -208,14 +205,14 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      * @author Zhongwei Zhang
      */
     private void handleChatViewState(Message message) {
-//        unreadMessageManager.incrementUnread(message.getChatId());
+
         view.updateChat(new Chat(
                 ChatIdGenerator.decodeChatId( message.getChatId()),
                 message.getTimestamp(),
                 message.getContent(),
                 ChatIdGenerator.decodeChatId( message.getChatId()),
                 0
-//                unreadMessageManager.getUnreadCount(message.getChatId())
+
         ));
     }
 
@@ -231,8 +228,8 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         isListening = false;
         this.view = null;
         this.repository.detachView();
-//        this.userRepository.detachView();
-//        unreadMessageManager.detachView();
+
+
 
     }
 
