@@ -71,101 +71,154 @@ public class HuggingFaceApiService implements IApiService {
             jsonBody.put("inputs", message);
             jsonBody.put("parameters", parameters);
             
-            // Convert to string
-            String jsonString;
-            try {
-                jsonString = jsonBody.toString();
-                Log.d(TAG, "Generated JSON request body: " + jsonString);
-            } catch (StackOverflowError e) {
-                Log.e(TAG, "Stack overflow error occurred when generating JSON string", e);
-                callback.onFailure("Failed to build JSON request: Stack overflow error");
-                return;
-            }
-            
-            RequestBody body = RequestBody.create(jsonString, JSON);
-            
-            // Build the complete URL (base URL + model ID)
-            String fullUrl = apiUrl + modelId;
-            Log.d(TAG, "Sending request to URL: " + fullUrl); // Add log for debugging
-            
-            Request request = new Request.Builder()
-                    .url(fullUrl)
-                    .post(body)
-                    .addHeader("Authorization", "Bearer " + apiKey)
-                    .addHeader("Content-Type", "application/json")
-                    .build();
-            
-            client.newCall(request).enqueue(new Callback() {
-                @Override
-                public void onFailure(Call call, IOException e) {
-                    Log.e(TAG, "API request failed", e);
-                    callback.onFailure("Network request failed: " + e.getMessage());
-                }
-                
-                @Override
-                public void onResponse(Call call, Response response) throws IOException {
-                    if (!response.isSuccessful()) {
-                        String errorBody = "";
-                        try {
-                            if (response.body() != null) {
-                                errorBody = response.body().string();
-                                Log.e(TAG, "API error response body: " + errorBody);
-                                
-                                // Check for HTML response
-                                if (errorBody.trim().startsWith("<!DOCTYPE html>") || 
-                                    errorBody.trim().startsWith("<html>")) {
-                                    Log.e(TAG, "Received HTML response instead of JSON, possibly an API endpoint error or permission issue");
-                                }
-                            }
-                        } catch (IOException e) {
-                            Log.e(TAG, "Failed to read error response body", e);
-                        }
-                        String detailedError = "API Error: " + response.code() + " " + response.message();
-                        
-                        // Provide more specific error information based on status code
-                        if (response.code() == 401) {
-                            detailedError += "\nPossible cause: Invalid or unset API key";
-                        } else if (response.code() == 404) {
-                            detailedError += "\nPossible cause: Incorrect model ID or API endpoint";
-                        }
-                        
-                        if (!errorBody.isEmpty()) {
-                            try {
-                                JSONObject errorJson = new JSONObject(errorBody);
-                                if (errorJson.has("error")) {
-                                    detailedError += "\nError details: " + errorJson.getString("error");
-                                } else {
-                                    detailedError += "\nError response: " + errorBody;
-                                }
-                            } catch (JSONException e) {
-                                // If it's not JSON format, it might be an HTML response
-                                if (errorBody.contains("<html>")) {
-                                    detailedError += "\nReceived HTML response instead of API response, please check API endpoint configuration";
-                                } else {
-                                    detailedError += "\nError response: " + errorBody;
-                                }
-                            }
-                        }
-                        Log.e(TAG, detailedError);
-                        callback.onFailure(detailedError);
-                        return;
-                    }
-                    
-                    try {
-                        String responseBody = response.body().string();
-                        JSONObject jsonResponse = new JSONObject(responseBody);
-                        // Parse the response appropriately, adjust according to the Hugging Face API return format
-                        String generatedText = jsonResponse.getString("generated_text");
-                        callback.onSuccess(generatedText);
-                    } catch (JSONException e) {
-                        Log.e(TAG, "Failed to parse API response", e);
-                        callback.onFailure("Failed to parse response: " + e.getMessage());
-                    }
-                }
-            });
+            // 其余部分调用sendJsonRequest方法
+            sendJsonRequest(jsonBody, callback);
         } catch (JSONException e) {
             Log.e(TAG, "Failed to build JSON request", e);
             callback.onFailure("Failed to build request: " + e.getMessage());
         }
+    }
+    
+    /**
+     * 发送包含完整历史记录的消息到Hugging Face API
+     * 
+     * @param messages 完整的消息历史
+     * @param callback 处理响应的回调
+     */
+    @Override
+    public void sendMessageWithHistory(java.util.List<ChatMessage> messages, final ApiServiceFactory.ApiCallback callback) {
+        try {
+            // 对于Hugging Face API，我们需要将消息历史格式化为单个文本
+            StringBuilder conversationText = new StringBuilder();
+            
+            // 添加所有历史消息到对话文本中
+            for (ChatMessage chatMessage : messages) {
+                if (chatMessage.isUserMessage()) {
+                    conversationText.append("User: ").append(chatMessage.getContent()).append("\n");
+                } else if (chatMessage.isAiMessage()) {
+                    conversationText.append("Assistant: ").append(chatMessage.getContent()).append("\n");
+                }
+            }
+            
+            // 添加提示让模型继续对话
+            conversationText.append("Assistant: ");
+            
+            // 创建参数JSONObject
+            JSONObject parameters = new JSONObject();
+            parameters.put("max_length", (int)HuggingFaceConfig.getMaxLength());
+            parameters.put("temperature", (double)HuggingFaceConfig.getTemperature());
+            
+            // 创建主JSONObject
+            JSONObject jsonBody = new JSONObject();
+            jsonBody.put("inputs", conversationText.toString());
+            jsonBody.put("parameters", parameters);
+            
+            // 发送请求
+            sendJsonRequest(jsonBody, callback);
+        } catch (JSONException e) {
+            Log.e(TAG, "Failed to build JSON request", e);
+            callback.onFailure("Failed to build request: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 发送JSON请求到API
+     * 
+     * @param jsonBody JSON请求体
+     * @param callback 回调处理响应
+     */
+    private void sendJsonRequest(JSONObject jsonBody, final ApiServiceFactory.ApiCallback callback) {
+        // 转换为字符串
+        String jsonString;
+        try {
+            jsonString = jsonBody.toString();
+            Log.d(TAG, "Generated JSON request body: " + jsonString);
+        } catch (StackOverflowError e) {
+            Log.e(TAG, "Stack overflow error occurred when generating JSON string", e);
+            callback.onFailure("Failed to build JSON request: Stack overflow error");
+            return;
+        }
+        
+        RequestBody body = RequestBody.create(jsonString, JSON);
+        
+        // Build the complete URL (base URL + model ID)
+        String fullUrl = apiUrl + modelId;
+        Log.d(TAG, "Sending request to URL: " + fullUrl); // Add log for debugging
+        
+        Request request = new Request.Builder()
+                .url(fullUrl)
+                .post(body)
+                .addHeader("Authorization", "Bearer " + apiKey)
+                .addHeader("Content-Type", "application/json")
+                .build();
+        
+        client.newCall(request).enqueue(new Callback() {
+            @Override
+            public void onFailure(Call call, IOException e) {
+                Log.e(TAG, "API request failed", e);
+                callback.onFailure("Network request failed: " + e.getMessage());
+            }
+            
+            @Override
+            public void onResponse(Call call, Response response) throws IOException {
+                if (!response.isSuccessful()) {
+                    String errorBody = "";
+                    try {
+                        if (response.body() != null) {
+                            errorBody = response.body().string();
+                            Log.e(TAG, "API error response body: " + errorBody);
+                            
+                            // Check for HTML response
+                            if (errorBody.trim().startsWith("<!DOCTYPE html>") || 
+                                errorBody.trim().startsWith("<html>")) {
+                                Log.e(TAG, "Received HTML response instead of JSON, possibly an API endpoint error or permission issue");
+                            }
+                        }
+                    } catch (IOException e) {
+                        Log.e(TAG, "Failed to read error response body", e);
+                    }
+                    String detailedError = "API Error: " + response.code() + " " + response.message();
+                    
+                    // Provide more specific error information based on status code
+                    if (response.code() == 401) {
+                        detailedError += "\nPossible cause: Invalid or unset API key";
+                    } else if (response.code() == 404) {
+                        detailedError += "\nPossible cause: Incorrect model ID or API endpoint";
+                    }
+                    
+                    if (!errorBody.isEmpty()) {
+                        try {
+                            JSONObject errorJson = new JSONObject(errorBody);
+                            if (errorJson.has("error")) {
+                                detailedError += "\nError details: " + errorJson.getString("error");
+                            } else {
+                                detailedError += "\nError response: " + errorBody;
+                            }
+                        } catch (JSONException e) {
+                            // If it's not JSON format, it might be an HTML response
+                            if (errorBody.contains("<html>")) {
+                                detailedError += "\nReceived HTML response instead of API response, please check API endpoint configuration";
+                            } else {
+                                detailedError += "\nError response: " + errorBody;
+                            }
+                        }
+                    }
+                    Log.e(TAG, detailedError);
+                    callback.onFailure(detailedError);
+                    return;
+                }
+                
+                try {
+                    String responseBody = response.body().string();
+                    JSONObject jsonResponse = new JSONObject(responseBody);
+                    // Parse the response appropriately, adjust according to the Hugging Face API return format
+                    String generatedText = jsonResponse.getString("generated_text");
+                    callback.onSuccess(generatedText);
+                } catch (JSONException e) {
+                    Log.e(TAG, "Failed to parse API response", e);
+                    callback.onFailure("Failed to parse response: " + e.getMessage());
+                }
+            }
+        });
     }
 } 

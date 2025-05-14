@@ -14,4 +14,12 @@ public interface IApiService {
      * @param callback callback to handle the response
      */
     void sendMessage(String message, ApiServiceFactory.ApiCallback callback);
+    
+    /**
+     * Send message with chat history to API
+     * 
+     * @param messages list of chat messages including history
+     * @param callback callback to handle the response
+     */
+    void sendMessageWithHistory(java.util.List<ChatMessage> messages, ApiServiceFactory.ApiCallback callback);
 } 

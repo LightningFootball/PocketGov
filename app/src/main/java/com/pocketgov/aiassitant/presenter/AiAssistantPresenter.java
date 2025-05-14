@@ -28,6 +28,12 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
     private final IApiService apiService;
     private final Handler mainHandler;
     
+    // 欢迎消息
+    private ChatMessage welcomeMessage;
+    
+    // 标记欢迎消息是否已显示在UI上
+    private boolean welcomeMessageDisplayed = false;
+    
     /**
      * Creates a new AiAssistantPresenter instance
      */
@@ -36,8 +42,9 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
         this.apiService = ApiServiceFactory.createApiService(AI_BACKEND);
         this.mainHandler = new Handler(Looper.getMainLooper());
         
-        // Add default welcome message
-        addAiMessage("What can I help you with today?");
+        // 创建欢迎消息，但不添加到历史记录中
+        this.welcomeMessage = ChatMessage.createAiMessage("What can I help you with today?");
+        this.welcomeMessageDisplayed = false;  // 初始状态为未显示
         
         // Check API configuration
         checkApiConfiguration();
@@ -46,9 +53,29 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
     @Override
     public void attachView(AiassitantContract.View view) {
         this.view = view;
-        // Initially display all messages
+        
+        // 如果初始化后View才被附加，直接显示欢迎消息
         if (view != null) {
-            view.displayMessages(messages);
+            if (messages.isEmpty() || 
+                (messages.size() > 0 && isBackgroundMessage(messages.get(0)))) {
+                // 仅显示欢迎消息，隐藏背景信息
+                view.addMessage(welcomeMessage);
+                welcomeMessageDisplayed = true;  // 标记欢迎消息已显示
+            } else {
+                // 仅显示可见的消息（非背景信息）
+                List<ChatMessage> visibleMessages = new ArrayList<>();
+                for (ChatMessage message : messages) {
+                    if (!isBackgroundMessage(message)) {
+                        visibleMessages.add(message);
+                        // 如果欢迎消息已在消息列表中，标记为已显示
+                        if (message.getContent().equals(welcomeMessage.getContent()) && 
+                            message.getType() == welcomeMessage.getType()) {
+                            welcomeMessageDisplayed = true;
+                        }
+                    }
+                }
+                view.displayMessages(visibleMessages);
+            }
         }
     }
     
@@ -64,31 +91,58 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
             return;
         }
         
-        // Construct initial system message
-        String systemPrompt = "You are a government service assistant. Answer my questions based on the background information, and refuse to answer unrelated questions. Remember this background information: " + contextJson;
+        // 记录背景信息大小
+        Log.d(TAG, "Background context JSON size: " + contextJson.length() + " characters");
         
-        // Send system message to API
-        apiService.sendMessage(systemPrompt, new ApiServiceFactory.ApiCallback() {
+        // 构建背景信息消息
+        String backgroundPrompt = "You are a government service assistant. Answer my questions based on the background information, and refuse to answer unrelated questions. Reply the message in the language of user. Remember this background information: " + contextJson;
+        
+        // 记录完整提示大小
+        Log.d(TAG, "Complete prompt size: " + backgroundPrompt.length() + " characters");
+        
+        // 创建初始化用户消息（使用USER角色）
+        ChatMessage userContextMessage = new ChatMessage(
+                "context_" + System.currentTimeMillis(),
+                backgroundPrompt,
+                ChatMessage.MessageType.USER,  // 使用USER角色设置上下文
+                System.currentTimeMillis()
+        );
+        
+        // 将背景信息消息添加到历史记录中，但不显示在UI上
+        messages.add(userContextMessage);
+        
+        // 创建临时消息列表，仅包含初始化消息
+        List<ChatMessage> initialMessages = new ArrayList<>();
+        initialMessages.add(userContextMessage);
+        
+        // 记录发送的消息角色
+        Log.d(TAG, "Sending initial context with role: " + (userContextMessage.isUserMessage() ? "USER" : "AI"));
+        
+        // 发送系统消息以设置上下文
+        apiService.sendMessageWithHistory(initialMessages, new ApiServiceFactory.ApiCallback() {
             @Override
             public void onSuccess(String response) {
-                // System message is not displayed in UI, only used to set context
-                Log.d(TAG, "Context set successfully");
+                // 上下文设置成功，记录日志但不向UI添加消息
+                Log.d(TAG, "Context set successfully, initial response: " + response.substring(0, Math.min(100, response.length())) + "...");
+                
+                // 将模型的初始响应添加到历史记录，但不显示在UI上
+                ChatMessage initialResponseMessage = new ChatMessage(
+                        "initial_response_" + System.currentTimeMillis(),
+                        response,
+                        ChatMessage.MessageType.AI,
+                        System.currentTimeMillis()
+                );
+                messages.add(initialResponseMessage);
             }
             
             @Override
             public void onFailure(String errorMessage) {
                 String logMessage = "Failed to set context: " + errorMessage;
-                String uiMessage = "Failed to initialize chat: " + errorMessage;
                 
                 Log.e(TAG, logMessage);
                 
-                // Add detailed error message to UI
-                if (view != null) {
-                    view.showError(uiMessage);
-                    
-                    // Optional: Add an AI message displaying the error for the user to see
-                    addAiMessage("Sorry, chat initialization failed. Error: " + errorMessage);
-                }
+                // 仅记录错误，不向用户显示，因为这是隐藏的初始化过程
+                // 正常情况下，用户只会看到默认欢迎消息
             }
         });
     }
@@ -99,25 +153,41 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
             return;
         }
         
-        // First add user message to UI
+        // 如果这是第一条用户消息（不考虑背景消息），添加欢迎消息到历史记录
+        boolean isFirstUserMessage = true;
+        for (ChatMessage message : messages) {
+            if (!isBackgroundMessage(message) && message.isUserMessage()) {
+                isFirstUserMessage = false;
+                break;
+            }
+        }
+        
+        // 如果是第一条用户消息，添加欢迎消息到历史记录（但不重复显示到UI）
+        if (isFirstUserMessage && !welcomeMessageDisplayed) {
+            // 仅添加到历史记录，不重复添加到UI
+            messages.add(welcomeMessage);
+            welcomeMessageDisplayed = true;
+        }
+        
+        // 添加用户消息到UI
         final ChatMessage userMessage = ChatMessage.createUserMessage(messageText);
         addMessage(userMessage);
         
-        // Clear input and show loading state
+        // 清除输入并显示加载状态
         if (view != null) {
             view.clearInput();
             view.showLoading();
         }
         
-        // Send message to API
-        apiService.sendMessage(messageText, new ApiServiceFactory.ApiCallback() {
+        // 发送消息历史到API而不仅仅是当前消息
+        apiService.sendMessageWithHistory(messages, new ApiServiceFactory.ApiCallback() {
             @Override
             public void onSuccess(final String response) {
                 mainHandler.post(() -> {
-                    // Add AI response to UI
+                    // 添加AI响应到UI
                     addAiMessage(response);
                     
-                    // Hide loading state
+                    // 隐藏加载状态
                     if (view != null) {
                         view.hideLoading();
                     }
@@ -156,7 +226,23 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
     
     @Override
     public List<ChatMessage> getAllMessages() {
+        // 返回所有消息的副本
         return new ArrayList<>(messages);
+    }
+    
+    /**
+     * 获取所有可见消息（不包括背景信息）
+     * 
+     * @return 可见消息列表
+     */
+    public List<ChatMessage> getVisibleMessages() {
+        List<ChatMessage> visibleMessages = new ArrayList<>();
+        for (ChatMessage message : messages) {
+            if (!isBackgroundMessage(message)) {
+                visibleMessages.add(message);
+            }
+        }
+        return visibleMessages;
     }
     
     /**
@@ -204,7 +290,8 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
             // If API key is empty, log warning
             if (apiKey == null || apiKey.trim().isEmpty()) {
                 Log.w(TAG, "Warning: Hugging Face API key is not set. Please configure a valid API key in settings.");
-                addAiMessage("Warning: I need a valid Hugging Face API key to work properly. Please configure an API key in settings.");
+                // 替换欢迎消息内容，而不是添加新消息
+                welcomeMessage = ChatMessage.createAiMessage("Warning: I need a valid Hugging Face API key to work properly. Please configure an API key in settings.");
             }
         } else if ("OpenAI".equals(AI_BACKEND)) {
             // Get OpenAI API key
@@ -213,8 +300,21 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
             // If API key is empty, log warning
             if (apiKey == null || apiKey.trim().isEmpty()) {
                 Log.w(TAG, "Warning: OpenAI API key is not set. Please configure a valid API key in settings.");
-                addAiMessage("Warning: I need a valid OpenAI API key to work properly. Please configure an API key in settings.");
+                // 替换欢迎消息内容，而不是添加新消息
+                welcomeMessage = ChatMessage.createAiMessage("Warning: I need a valid OpenAI API key to work properly. Please configure an API key in settings.");
             }
         }
+    }
+    
+    /**
+     * 判断消息是否为背景信息（不应该显示在UI上）
+     * 
+     * @param message 需要判断的消息
+     * @return 是否为背景信息
+     */
+    private boolean isBackgroundMessage(ChatMessage message) {
+        return message.getContent().contains("background information") || 
+               message.getMessageId().startsWith("context_") ||
+               message.getMessageId().startsWith("initial_response_");
     }
 } 
