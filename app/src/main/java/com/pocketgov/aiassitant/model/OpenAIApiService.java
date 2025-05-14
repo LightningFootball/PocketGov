@@ -132,11 +132,6 @@ public class OpenAIApiService implements IApiService {
                 
                 // 检查内容长度，如果太长可能需要截断
                 String content = chatMessage.getContent();
-                // 限制在50000字符以内，避免传输过大的数据
-                if (content != null && content.length() > 50000) {
-                    Log.w(TAG, "Message content exceeds 50000 characters, truncating...");
-                    content = content.substring(0, 50000) + "... [Message content exceeds 50000 characters, truncating...]";
-                }
                 
                 messageObj.put("content", content);
                 messagesArray.put(messageObj);

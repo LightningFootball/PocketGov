@@ -95,8 +95,11 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
         Log.d(TAG, "Background context JSON size: " + contextJson.length() + " characters");
         
         // 构建背景信息消息
-        String backgroundPrompt = "You are a government service assistant. Answer my questions based on the background information, and refuse to answer unrelated questions. Reply the message in the language of user. Remember this background information: " + contextJson;
-        
+        String backgroundPrompt = "You are a government service AI assistant specializing in passport information. " +
+                "Strictly answer questions based ONLY on the following background information. Do not use external knowledge. " +
+                "If the information is not in the background, state that you cannot provide an answer based on the available data. " +
+                "Refuse to answer questions unrelated to the provided passport information or background. " +
+                "Reply in the language of the user. Background Information: " + contextJson;
         // 记录完整提示大小
         Log.d(TAG, "Complete prompt size: " + backgroundPrompt.length() + " characters");
         

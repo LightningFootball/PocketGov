@@ -26,7 +26,6 @@ import com.pocketgov.message.view.fragment.ChatFragment;
 import com.pocketgov.message.view.fragment.ChatFragmentAdapter;
 import com.pocketgov.message.view.fragment.ChatListFragment;
 import com.pocketgov.passport.view.activity.PassportActivity;
-import com.pocketgov.profile.view.activity.ProfileActivity;
 import com.pocketgov.profile.view.fragment.ProfileFragment;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.google.android.material.button.MaterialButton;
