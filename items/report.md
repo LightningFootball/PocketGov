@@ -107,26 +107,59 @@ Message
 
 - Separate the Repository layer and Network layer to enhance architecture clarity and scalability.
 
-<hr>
+
+### 2.Parser
+### <u>Grammar(s)</u>
+The search query parser is based on a context-free grammar (CFG) defined to handle logical expressions and sorting directives. The grammar structure is as follows:
+**Production Rules:**
+
+    ```
+    <final>    ::= <sort> <exp> | <exp> <sort> | <exp>
+    <exp>      ::= <term> | <term> AND <term> | <term> OR <term>
+    <term>     ::= <keyword> | <tag> | <time> | (<exp>)
+    <sort>     ::= #asc+<field> | #desc+<field>
+    <keyword>  ::= <string>
+    <tag>      ::= #<string>
+    <time>     ::= @<date> | @<date>+<field>
+    <field>    ::= <string>
+    <date>     ::= <year> | <year>-<month> | <year>-<month>-<day>
+    <year>     ::= <digit><digit><digit><digit>
+    <month>    ::= 0<nonzero> | <nonzero> | 10 | 11 | 12
+    <day>      ::= 0<nonzero> | <nonzero> | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31
+    <nonzero>  ::= 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+    <digit>    ::= 0 | <nonzero>
+    <string>   ::= <letter> <string> | <letter>
+    <letter>   ::= [a-zA-Z0-9_]
+    ```
+**Reasons:**
+  - Supports nested logical expressions using a recursive descent parsing strategy, ensuring correct precedence and associativity.
+  - Separation of `term` and `exp` ensures modular parsing logic, facilitating code reuse and reducing complexity.
+  - Flexible grammar design accommodates both sorting directives and logical expressions, allowing for complex query structures.
+  - Explicit CFG definition ensures that the structure is easy to extend and maintain.
+  - Stream processing is leveraged to handle tokens efficiently during parsing, minimizing memory overhead.
+  - The use of recursive descent parsing provides a natural way to handle nested logical expressions with clear operator precedence.
+  - The structure is modular, separating parsing logic into distinct methods (`parseExp`, `parseTerm`), enhancing code maintainability.
+  - The grammar design allows for both sorting (`#asc+field`, `#desc+field`) and logical operations (`AND`, `OR`), supporting complex query structures.
+  - Java Streams and functional interfaces (`Function<T, String>`) are utilized to simplify token processing and field access.
+  - The CFG structure ensures consistency across parsing, evaluation, and error handling, reducing potential parsing ambiguities.
+
+### Tokenizers and Parsers
+
 
 ### Data Structures
-
-*[What data structures did your team utilise? Where and why?]*
-
-Here is a partial (short) example for the subsection `Data Structures`:*
 
 *I used the following data structures in my project:*
 
 1. *ArrayList*
-   * *Objective: used for storing 'Token' objects during the tokenization process for the search feature.*
-   * *Code Locations: defined in [Class Tokenizer, lines 73](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L73); processed using [tokenizeAll, lines 112](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L112) and [getTokens,lines 87](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L87)*
+   * *Objective: used for storing `Token` objects during the tokenization process for the search feature.*
+   * *Code Locations: defined in [Class Tokenizer, lines 73](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L73); processed using [Class Tokenizer, method tokenizeAll](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L113) and [Class Tokenizer, method getTokens](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L88)*
    * *Reasons:*
       * *ArrayList provides dynamic resizing, allowing efficient addition of tokens as they are generated during tokenization.*
       * *Random access is achieved in constant time O(1), making it suitable for sequential processing of tokens in parsing and evaluation.*
       * *Unlike LinkedList, ArrayList has lower memory overhead and better cache locality, optimizing performance for read-heavy operations.*
       * *The predictable iteration order ensures consistent token processing, aligning with the logical flow of parsing where tokens are processed in the order they are generated.*
 
-2. *BiTree*
+2. *BTree*
     * *Objective: used for representing the hierarchical structure of expressions during parsing in the search module.*
     * *Code Locations: defined in [AndExp.java, lines 29](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/exp/AndExp.java#L29) and [OrExp.java ,lines 29](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/exp/OrExp.java#L29); processed using [class Parser, method parseExp](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java#L126)*
     * *Reasons:*
@@ -135,7 +168,20 @@ Here is a partial (short) example for the subsection `Data Structures`:*
         * *The tree structure maintains logical grouping, ensuring that nested expressions are evaluated in the correct order, preserving operator precedence.*
         * *By using a tree, the parser can traverse nodes to evaluate logical conditions, apply sorting directives, and handle nested expressions efficiently.*
 
-3. ...
+### Tokenizers and Parsers
+- *Tokenizer:*
+  - Implemented in `Tokenizer.java` to convert query strings into `Token` objects.
+  - Processes logical operators (`AND`, `OR`), keywords, tags (`#expired`), dates (`@2025-12-31`), sorts(`#asc+field`).
+
+- *Parser:*
+  - Implemented in `Parser.java` as a recursive descent parser.
+  - Converts token streams into hierarchical expression trees using the composite pattern.
+  - Handles nested logical expressions and sorting directives, ensuring precedence and associativity.
+
+- *Reasons:*
+  - Recursive descent parsing aligns naturally with the nested grammar structure, simplifying implementation.
+  - Tokenization provides a modular preprocessing step, separating lexical analysis from parsing.
+  - The parser structure is modular, allowing independent expansion of logical operators and data types.
 
 <hr>
 
