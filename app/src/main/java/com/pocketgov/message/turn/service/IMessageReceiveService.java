@@ -6,7 +6,7 @@ import com.pocketgov.message.turn.model.Message;
 /**
  * The IMessageReceiveService interface defines the methods for receiving messages.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 
 public interface IMessageReceiveService {

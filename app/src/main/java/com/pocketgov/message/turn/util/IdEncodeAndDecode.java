@@ -6,7 +6,7 @@ import java.util.Base64;
 /**
  * The IdEncodeAndDecode class provides methods to encode and decode IDs
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class IdEncodeAndDecode {
     public static String encode(String text) {

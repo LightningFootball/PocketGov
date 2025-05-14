@@ -28,7 +28,7 @@ import java.util.Map;
  * The MessageReceiveService class handles the message receiving logic.
  * It listens for new messages in the Firebase Realtime Database
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class MessageReceiveService implements IMessageReceiveService {
     private final Map<String, ValueEventListener> listeners = new HashMap<>();
