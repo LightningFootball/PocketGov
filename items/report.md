@@ -95,8 +95,9 @@
 <hr>
 
 ## Code Design and Decisions
+<hr>
 
-Message
+### Message
 - The MVP pattern decouples the frontend and backend code, reducing overall code complexity.
 
 - Interfaces are designed for the main classes to facilitate testing and the creation of mock classes.
@@ -107,9 +108,9 @@ Message
 
 - Separate the Repository layer and Network layer to enhance architecture clarity and scalability.
 
+<hr>
 
 ### Search
-<hr>
 
 #### Grammar
 ```
@@ -131,27 +132,42 @@ Message
     <letter>   ::= [a-zA-Z0-9_]
 ```
 
-
 #### Tokenizers and Parsers
 - [Tokenizer](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java):
   - Implemented in `Tokenizer.java` to convert query strings into `Token` objects.
-  - **Logical Operators:** Supports both symbol-based (`&`, `|`) and word-based (`and`, `or`) logical operators. Users can input any of these four options interchangeably. If no logical operator is specified between terms, the tokenizer **defaults to `AND`**, treating consecutive terms as conjunctive conditions.
+  - **Logical Operators:** Supports both symbol-based (`&`, `|`) and word-based (`and`, `or`) logical operators. Users can input any of these four options interchangeably. If no logical operator is specified between terms, the tokenizer **defaults to `AND`**, treating consecutive terms as conjunctive conditions. If the user inputs **two consecutive logical operators**, the tokenizer **defaults to the first operator**, ensuring consistent logical evaluation.
   - **Keywords and Tags:** Identifies keywords and tags such as `#expired`.
-  - **Time:** Processes time values in formats like `@2025`, `@2025-5-05+expiryDate`. Both month and day can be in single (`5`) or double-digit (`05`) format. Additionally, fields can be appended (e.g., `+expiryDate`) to limit the search to a specific field, or omitted to search across all time fields.
+  - **Time:** Processes time values in formats like `@2025`, `@2025-5-05+expiryDate`. Both month and day can be in single (`5`) or double-digit (`05`) format. Additionally, fields can be appended (e.g., `+expiryDate`) to limit the search to a specific field, or omitted to search across all time fields. If any segment of the date (year, month, day) is **out of the valid range**, the tokenizer will **skip that segment and only process the valid parts**. For example, `@2024-888` will only search for the year `2024`, ignoring the invalid month `888`.
   - **Sorting:** Supports sorting directives like `#asc+firstname` and `#desc+expiryDate`, allowing users to sort query results in ascending or descending order based on a specific field.
   - **Parentheses:** Handles nested logical expressions using parentheses `( ... )`, ensuring proper precedence and grouping. If the user inputs an **incorrect number of parentheses** or omits them entirely, the tokenizer will apply a **right-to-left precedence order**, interpreting nested expressions in reverse order to maintain logical consistency.
   - **Case Insensitivity:** The tokenizer is designed to be **case-insensitive**, allowing inputs like `AND`, `and`, `Or`, `or` to be processed uniformly.
-  - Provides a modular preprocessing step, separating lexical analysis from parsing
+  - **Fuzzy Matching:** Implements fuzzy matching using the [Levenshtein Distance Algorithm](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/util/LevenshteinDistanceUtil.java), allowing partially incorrect or misspelled terms to be accurately identified and processed.
 
 - [Parser](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java):
   - Implemented in `Parser.java` as a recursive descent parser.
-  - Converts token streams into hierarchical expression trees using the composite pattern.
+  - Converts token streams into hierarchical expression trees.
   - Handles nested logical expressions and sorting directives, ensuring precedence and associativity.
-  - Recursive descent parsing aligns naturally with the nested grammar structure, simplifying implementation.
   - The parser structure is modular, allowing independent expansion of data types.
 
+#### FieldAccessor
+- [SearchFieldAccessor](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/accessor/SearchFieldAccessor.java):
+    - Implemented as a generic interface for accessing specific fields of data model objects dynamically.
+    - Defines methods for retrieving field accessors as functional interfaces (`Function<T, String>`), promoting flexibility in query processing.
+    - Supports multiple data models through type parameterization, allowing the same interface to handle various data structures.
+    - Centralizes field access logic, ensuring a unified access pattern across all data models, reducing code duplication.
+    - Provides the foundation for implementing specific field accessors (`PassportFieldAccessor`), promoting modular and reusable design.
+    - Facilitates the integration with the `SearchEngineFactory`, allowing new data models to be easily added and accessed through specific field accessors, enhancing the extensibility of the search engine.
 
-#### Data Structures
+- [PassportFieldAccessor](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/accessor/PassportFieldAccessor.java):
+    - Implements `SearchFieldAccessor` for the `PassportInfo` data model, providing access to key fields (`firstName`, `lastName`, `expiryDate`).
+    - Defines specific field getters as `Function<PassportInfo, String>` mappings, allowing dynamic field retrieval during query evaluation.
+    - Encapsulates field access logic within a single class, ensuring consistent access patterns and reducing direct dependencies on `PassportInfo`.
+    - Facilitates query processing by allowing field-based sorting and filtering through a unified access interface.
+    - Adheres to the Strategy Pattern, treating each field accessor as a distinct functional strategy, enabling flexible and modular query construction.
+
+<hr>
+
+### Data Structures
 
 1. *ArrayList*
    * *Objective: used for storing `Token` objects during the tokenization process for the search feature.*
@@ -170,10 +186,11 @@ Message
         * *Each node in the tree is an `Exp` object, representing a logical or value-based expression, such as `ValueExp`, `AndExp`, or `OrExp`.*
         * *The tree structure maintains logical grouping, ensuring that nested expressions are evaluated in the correct order, preserving operator precedence.*
         * *By using a tree, the parser can traverse nodes to evaluate logical conditions, apply sorting directives, and handle nested expressions efficiently.*
-2. *HashMap*
+
+3. *HashMap*
     * *Objective: Used for storing user chat records and unread message counts.* 
-    * *Code Locations: defined in [Class MessageToMapForFirebase](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/MessageToMapForFirebase.java);
-    * *Code Locations: defined in  [Class RelayClient](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.java); processed using [sendMessage(MessageDTO messageDTO), lines 71](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.javaL71)
+    * *Code Locations: defined in [Class MessageToMapForFirebase](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/MessageToMapForFirebase.java);*
+    * *Code Locations: defined in  [Class RelayClient](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.java); processed using [sendMessage(MessageDTO messageDTO), lines 71](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.javaL71)*
     * *Reasons:*
         * *Provides fast key-value lookups with O(1) time complexity.*
         * *Ideal for mapping user IDs to their corresponding chat data.*
@@ -186,12 +203,12 @@ Message
 ### Design Patterns
 *[What design patterns did your team utilise? Where and why?]*
 1. *MVP Pattern*
-    * *Objective: Decouples the frontend and backend logic, making the codebase more modular and testable.*
+   * *Objective: Decouples the frontend and backend logic, making the codebase more modular and testable.*
    * *Code Locations: defined in [Class ChatContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/ChatContract.java) and  [Class ChatPresenter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/presenter/ChatPresenter.java) ,  [Class MessageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/view/activity/ChatActivity.java), [Class ChatActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/view/activity/MessageActivity.java)  ; 
-    * *Reasons:*
-        * *Facilitates unit testing by isolating the View and Presenter.*
-        * *Improves maintainability by separating concerns between UI and business logic.*
-        * *Allows for easier mocking of dependencies during testing.*
+   * *Reasons:*
+     * *Facilitates unit testing by isolating the View and Presenter.*
+     * *Improves maintainability by separating concerns between UI and business logic.*
+     * *Allows for easier mocking of dependencies during testing.*
 
 2. *Observer Pattern*
    * *Objective: Used for observing changes in chat messages and notifying the presenter to update the UI.*
@@ -199,42 +216,21 @@ Message
    * *Reasons:*
    * *Ensures real-time updates to the UI when new messages are received or existing messages are modified.*
    * *Decouples the message handling logic from the UI logic, improving maintainability and testability.*
-    * *Objective: used for storing xxxx for xxx feature.*
-    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
-    * *Reasons:*
-        * ...
-2. *Factory Pattern*
+   * *Objective: used for storing xxxx for xxx feature.*
+   * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
+   * *Reasons:*
+     * ...
+
+3. *Factory Pattern*
    * *Objective: used for storing `SearchEngine` for Search feature.*
    * *Code Locations: defined in [Class SearchEngineFactory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineFactory.java); processed using [SearchPresenter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/presenter/SearchPresenter.java)*
-          * *Reasons:*
-* *Centralizes object creation logic, ensuring consistency in the creation of `SearchEngine` instances.*
-  * *Promotes loose coupling by hiding the implementation details of `SearchEngineImpl` from the client code.*
-  * *Facilitates easy extension for new data models (e.g., `User`, `Transaction`) without modifying existing logic.*
-  * *Improves code readability by providing named factory methods (`forPassport()`), making the API more intuitive.*
-  * *Supports the Open/Closed Principle by allowing the addition of new data models without altering the factory structure.*
-  
-3. *Observer Pattern*
-    * *Objective: used for storing xxxx for xxx feature.*
-    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
-    * *Reasons:*
-        * ...
-<hr>
+   * *Reasons:*
+     * *Centralizes object creation logic, ensuring consistency in the creation of `SearchEngine` instances.*
+     * *Promotes loose coupling by hiding the implementation details of `SearchEngineImpl` from the client code.*
+     * *Facilitates easy extension for new data models (e.g., `User`, `Transaction`) without modifying existing logic.*
+     * *Improves code readability by providing named factory methods (`forPassport()`), making the API more intuitive.*
+     * *Supports the Open/Closed Principle by allowing the addition of new data models without altering the factory structure.*
 
-### Parser
-
-### <u>Grammar(s)</u>
-*[How do you design the grammar? What are the advantages of your designs?]*
-*If there are several grammars, list them all under this section and what they relate to.*
-
-Production Rules:
-```
-    <Non-Terminal> ::= <some output>
-    <Non-Terminal> ::= <some output>
-```
-
-### <u>Tokenizers and Parsers</u>
-
-*[Where do you use tokenisers and parsers? How are they built? What are the advantages of the designs?]*
 
 <hr>
 
@@ -268,12 +264,9 @@ Production Rules:
     * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
     * Link to the Firebase repo: ...
 
-
-
 5. [Search]. The app must allow users to search for information. Based on the user's input, adhering to pre-defined grammar(s), a query processor must interpret the input and retrieve relevant information matching the user's query. The implementation of this functionality should align with the app’s theme. The application must incorporate a tokenizer and parser utilizing a formal grammar created specifically for this purpose. (medium)
     * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
     * Link to the Firebase repo: ...
-
 
 6.  [UXUI]. The app must maintain a consistent design language throughout, including colors, fonts, and UI element styles, to provide a cohesive user experience. The app must also handle orientation changes (portrait to landscape and vice versa) gracefully, ensuring that the layout adjusts appropriately. (easy)
     * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
