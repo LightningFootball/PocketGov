@@ -174,7 +174,7 @@
    * *Code Locations: defined in [Class Tokenizer, lines 73](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L73); processed using [Class Tokenizer, method tokenizeAll](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L113) and [Class Tokenizer, method getTokens](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L88)*
    * *Reasons:*
       * *ArrayList provides dynamic resizing, allowing efficient addition of tokens as they are generated during tokenization.*
-      * *Random access is achieved in constant time O(1), making it suitable for sequential processing of tokens in parsing and evaluation.*
+      * *Sequential access is achieved in linear time O(n), making it suitable for processing tokens in order during parsing and evaluation.*
       * *Unlike LinkedList, ArrayList has lower memory overhead and better cache locality, optimizing performance for read-heavy operations.*
       * *The predictable iteration order ensures consistent token processing, aligning with the logical flow of parsing where tokens are processed in the order they are generated.*
 
@@ -201,7 +201,7 @@
     * *Code Locations:* Defined in [`ValidDictionary.java`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/util/ValidDictionary.java); processed using the `getValidFields()`, `getValidTags()`, and `getValidKeywords()` methods.
     * *Reasons:*
         * *Ensures data uniqueness, preventing duplicate field names, tags, or keywords during parsing and validation.*
-        * *Provides O(1) time complexity for lookups, optimizing query processing and error checking.*
+        * *Provides O(n) time complexity for sequential access.*
         * *Facilitates membership checks for keywords, allowing efficient implementation of fuzzy matching and keyword correction.*
         * *Maintains data integrity by enforcing immutability, ensuring that the dictionary content remains unchanged after construction.*
         * *Reduces memory overhead compared to lists by storing only unique values, optimizing space usage for large datasets.*
