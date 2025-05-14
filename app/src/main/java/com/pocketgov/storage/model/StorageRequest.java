@@ -45,7 +45,7 @@ import java.util.UUID;
  * - STRUCTURED and UNSTRUCTURED storage types
  * - Appropriate validation for each operation/storage type combination
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  * @param <T> The type of data being stored or retrieved
  */
 public class StorageRequest<T> {

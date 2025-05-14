@@ -39,7 +39,7 @@ import java.util.Objects;
  * Tokens are produced by {@link Tokenizer} and consumed by a parser or evaluator to interpret the query meaning.
  * </p>
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class Token {
 

@@ -7,7 +7,7 @@ import android.content.SharedPreferences;
  * Configuration manager for the Hugging Face API
  * Uses SharedPreferences to store and retrieve runtime configuration values
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class HuggingFaceConfig {
     private static final String PREFS_NAME = "huggingface_config";

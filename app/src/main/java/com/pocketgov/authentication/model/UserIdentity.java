@@ -3,7 +3,7 @@ package com.pocketgov.authentication.model;
 /**
  * Enum representing the identity of a user in the system.
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public enum UserIdentity {
     /**

@@ -6,7 +6,7 @@ package com.pocketgov.repository;
  * This class defines various file types and their corresponding MIME types.
  * Used for file type identification and MIME type resolution in the application.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public enum FileType {
     // document types

@@ -19,7 +19,7 @@ import java.util.UUID;
 /**
  * Utility class for initializing OpenAI API configuration
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class OpenAIConfigUtil {
     private static final String TAG = "OpenAIConfigUtil";

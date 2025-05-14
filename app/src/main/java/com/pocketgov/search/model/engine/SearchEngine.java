@@ -23,7 +23,7 @@ import java.util.List;
  *
  * @param <T> the type of objects to be searched
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public interface SearchEngine<T> {
     /**

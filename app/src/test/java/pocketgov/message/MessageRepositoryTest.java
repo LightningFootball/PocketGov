@@ -26,7 +26,7 @@ import static org.junit.Assert.assertEquals;
 /**
  * Unit tests for {@link MessageRepository}.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779 @u7873779
  */
 public class MessageRepositoryTest {
 

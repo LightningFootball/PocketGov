@@ -12,7 +12,7 @@ import java.util.List;
  * The IRelayClient interface defines the methods
  * for sending messages, listening to changes, and retrieving chat and message data.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public interface IRelayClient {
     boolean sendMessage(MessageDTO messageDTO);

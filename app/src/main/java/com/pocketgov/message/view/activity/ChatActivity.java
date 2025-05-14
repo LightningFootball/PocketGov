@@ -32,7 +32,7 @@ import java.util.Optional;
 
 /**
  * This activity load and show Chat Room List
- * @author Junling, Zhongwei Zhang
+ * @author Junling Yu @u8013765 @u8013765, Zhongwei Zhang @u7873779
  */
 public class ChatActivity extends AppCompatActivity implements ChatContract.MessageView {
 

@@ -38,8 +38,8 @@ import java.util.Map;
  * Home screen activity that implements the main user interface
  * and navigation for the application
  *
- * @author Zerun Li
- * @author Junling Yu
+ * @author Zerun Li @u8014096
+ * @author Junling Yu @u8013765
  */
 public class HomeActivity extends AppCompatActivity implements 
         HomeFragment.OnHomeInteractionListener,

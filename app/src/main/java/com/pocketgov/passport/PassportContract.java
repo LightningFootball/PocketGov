@@ -9,7 +9,7 @@ import java.util.List;
  * This interface follows the Model-View-Presenter (MVP) architecture pattern,
  * clearly separating UI concerns from business logic.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public interface PassportContract {
 

@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 /**
  * MinioConfig 安卓版本，提供MinIO配置管理
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class MinioConfig {
     private static final String PREFS_NAME = "minio_config";

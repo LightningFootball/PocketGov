@@ -13,7 +13,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
  * Draggable Floating Action Button
  * Supports drag functionality and automatic edge snapping.
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class DraggableFloatingActionButton extends FloatingActionButton {
     private static final int MARGIN = 16; // Safety margin from screen edges, in dp

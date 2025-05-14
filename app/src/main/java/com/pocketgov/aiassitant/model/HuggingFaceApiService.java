@@ -19,7 +19,7 @@ import okhttp3.Response;
 /**
  * Service for communicating with the Hugging Face API
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class HuggingFaceApiService implements IApiService {
     private static final String TAG = "HuggingFaceApiService";

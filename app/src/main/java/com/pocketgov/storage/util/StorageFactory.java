@@ -17,7 +17,7 @@ import com.pocketgov.storage.config.StorageConfig;
  * The factory supports different storage implementations for both structured data (e.g., file-based
  * or database-based) and unstructured data (e.g., local file system or MinIO object storage).
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  * @see StorageConfig For the configuration of storage modes
  * @see DataStorageRepository For structured data storage
  * @see ObjectStorageRepository For unstructured object storage

@@ -3,7 +3,7 @@ package com.pocketgov.repository.objectstorage.common;
 /**
  * 对象存储操作异常
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class ObjectStorageException extends Exception {
 

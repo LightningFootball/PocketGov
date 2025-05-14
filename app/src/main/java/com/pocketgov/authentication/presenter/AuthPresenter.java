@@ -10,7 +10,7 @@ import java.util.Objects;
  * Implementation of the Authentication Presenter contract.
  * Handles the communication between the View and the Authentication model.
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class AuthPresenter implements AuthContract.Presenter {
     private final Authentication authenticationModel;

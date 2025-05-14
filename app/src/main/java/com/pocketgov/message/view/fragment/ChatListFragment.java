@@ -40,10 +40,10 @@ import java.util.Optional;
  * Can replace the original ChatActivity
  * 
  * Original by:
- * @author Junling Yu, Zhongwei Zhang
+ * @author Junling Yu @u8013765 @u8013765, Zhongwei Zhang @u7873779
  * 
  * Refined by:
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class ChatListFragment extends Fragment implements ChatContract.MessageView {
 

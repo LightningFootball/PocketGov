@@ -5,7 +5,7 @@ import java.util.UUID;
 /**
  * Utility class for generating unique identifiers
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class IdGenerator {
 

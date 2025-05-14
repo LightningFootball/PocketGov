@@ -24,7 +24,7 @@ import static org.mockito.Mockito.*;
 /**
  * Unit tests for {@link ChatPresenter}.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 
 public class ChatPresenterTest {

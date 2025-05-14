@@ -8,7 +8,7 @@ import com.pocketgov.message.turn.util.ChatIdGenerator;
 /**
  * Mock implementation of the IMessageReceiveService interface for testing purposes.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779 @u7873779
  */
 public class MockMessageReceiveService implements IMessageReceiveService {
     private String loginUserId;

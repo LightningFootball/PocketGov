@@ -53,7 +53,7 @@ import java.util.Set;
  *   <li>Ignores case (input is normalized to lowercase)</li>
  * </ul>
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class Tokenizer {
 

@@ -22,7 +22,7 @@ import java.util.UUID;
  * Utility class for initializing authentication test data using StorageContract.
  * Generates a list of random User objects and stores them via the storage middleware.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class AuthTestDataUtil {
 

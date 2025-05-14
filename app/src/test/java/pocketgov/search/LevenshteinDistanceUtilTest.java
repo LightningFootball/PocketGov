@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * Unit tests for {@link LevenshteinDistanceUtil}.
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class LevenshteinDistanceUtilTest {
 

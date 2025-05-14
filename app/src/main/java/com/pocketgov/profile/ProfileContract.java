@@ -7,7 +7,7 @@ import android.net.Uri;
  * Contract class that defines the interface between View and Presenter
  * for the Profile module. Establishes separation of concerns according to MVP pattern.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public interface ProfileContract {
     /**

@@ -49,7 +49,7 @@ import java.util.concurrent.Executors;
 /**
  * AI Assistant chat interface Activity
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class AiAssistantActivity extends AppCompatActivity implements AiassitantContract.View {
     

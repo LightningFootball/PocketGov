@@ -24,7 +24,7 @@ import java.util.UUID;
  * The presenter follows a request-response pattern to provide a unified
  * interface for various storage operations.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class StoragePresenter<T> implements StorageContract<T> {
 

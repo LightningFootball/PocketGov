@@ -8,7 +8,7 @@ import android.content.SharedPreferences;
  * It uses SharedPreferences to store and retrieve configuration values at runtime.
  * The configuration includes storage modes for both structured and unstructured data.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class StorageConfig {
     private static final String PREFS_NAME = "storage_config";

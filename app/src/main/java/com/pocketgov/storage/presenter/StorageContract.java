@@ -13,7 +13,7 @@ import com.pocketgov.storage.model.StorageResponse;
  * storage repository implementation based on the storage type and operation type specified
  * in the {@link StorageRequest}, and return an appropriate {@link StorageResponse}.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  * @see StoragePresenter The primary implementation of this interface
  * @see com.pocketgov.storage.model.StorageRequest Storage request model
  * @see com.pocketgov.storage.model.StorageResponse Storage response model

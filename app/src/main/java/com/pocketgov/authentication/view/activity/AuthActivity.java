@@ -25,7 +25,7 @@ import com.pocketgov.main.view.activity.HomeActivity;
  * It implements AuthContract.View to interact with the presenter
  * following the MVP architectural pattern.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class AuthActivity extends AppCompatActivity implements AuthContract.View {
     private EditText usernameEditText, passwordEditText;

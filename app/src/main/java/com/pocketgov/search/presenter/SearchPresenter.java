@@ -11,7 +11,7 @@ import java.util.Objects;
  * Acts as the bridge between the View and the SearchEngine.
  *
  * @param <T> the type of search result items (e.g., PassportInfo, User)
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class SearchPresenter<T> implements SearchContract.Presenter<T> {
     private final SearchEngine<T> searchEngine;

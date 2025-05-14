@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * The MessageListCallback interface defines the callback methods for receiving message list data.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public interface MessageListCallback {
     void onMessageListReceived(List<Message> messageList);

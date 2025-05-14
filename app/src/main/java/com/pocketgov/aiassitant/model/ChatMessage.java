@@ -3,7 +3,7 @@ package com.pocketgov.aiassitant.model;
 /**
  * Represents a message in the chat conversation
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class ChatMessage {
     // Message type: user message or AI message

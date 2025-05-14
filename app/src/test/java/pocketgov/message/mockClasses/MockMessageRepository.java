@@ -17,7 +17,7 @@ import java.util.Objects;
 /**
  * Mock implementation of the IMessageRepository interface for testing purposes.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class MockMessageRepository implements IMessageRepository {
     private String chatId = ChatIdGenerator.generateChatId("user2","user1");

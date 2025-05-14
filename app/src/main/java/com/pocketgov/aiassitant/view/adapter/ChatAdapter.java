@@ -22,7 +22,7 @@ import java.util.Locale;
 /**
  * Adapter for displaying chat messages in a RecyclerView
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHolder> {
     

@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * The ChatContract interface defines the contract between the View and Presenter
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public interface ChatContract {
     interface MessageView {

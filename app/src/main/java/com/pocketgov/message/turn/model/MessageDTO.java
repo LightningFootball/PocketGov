@@ -2,7 +2,7 @@ package com.pocketgov.message.turn.model;
 /**
  * The MessageDTO class represents a Data Transfer Object (DTO) for messages.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class MessageDTO {
     private String content;      // Message content

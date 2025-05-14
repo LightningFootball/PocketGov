@@ -60,7 +60,7 @@ import com.pocketgov.authentication.model.UserIdentity;
  * This class provides methods to store and retrieve structured data 
  * in file format.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class FileDataStorageRepository implements DataStorageRepository {
     private static final String TAG = "FileDataStorageRepo";
@@ -77,7 +77,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * XML wrapper for ArrayList to solve SimpleXML's inability to directly serialize ArrayLists
      * 
      * @param <T> Type of list elements
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     @Root(name = "list")
     public static class ArrayListWrapper<T> {
@@ -123,7 +123,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * Typed list wrapper for elements that need special handling
      * 
      * @param <T> Element type
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     @Root(name = "list")
     public static class TypedListWrapper<T> {
@@ -184,7 +184,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
     /**
      * XML preprocessor for handling issues before deserialization
      * 
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     private static class XmlPreprocessor {
         /**
@@ -219,7 +219,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * @param xmlBytes The XML bytes to deserialize
      * @param type The target type
      * @return Deserialized object or null if special handling fails
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     @SuppressWarnings("unchecked")
     private <T> T deserializeSpecialTypes(byte[] xmlBytes, java.lang.reflect.Type type) {
@@ -267,7 +267,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * Initializes GSON and XML serializers and configures the object storage
      * 
      * @throws IllegalStateException if storage configurations are not initialized
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     public FileDataStorageRepository() {
         try {
@@ -334,7 +334,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * @param fileType Storage format (FileType.JSON or FileType.XML)
      * @return true if operation was successful, false otherwise
      * @throws IllegalArgumentException if data is null or format is not supported
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     public <T> boolean write(UUID uuid, T data, FileType fileType) {
         if (data == null) {
@@ -670,7 +670,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
     /**
      * JSON adapter for Instant type
      * 
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     private static class InstantTypeAdapter implements com.google.gson.JsonSerializer<Instant>,
                                                     com.google.gson.JsonDeserializer<Instant> {
@@ -697,7 +697,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
     /**
      * JSON adapter for UUID type
      * 
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     private static class UUIDTypeAdapter implements com.google.gson.JsonSerializer<UUID>,
             com.google.gson.JsonDeserializer<UUID> {
@@ -727,7 +727,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * @param inputStream The input stream to read from
      * @return Byte array containing all data
      * @throws Exception If reading fails
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     private byte[] readAllBytes(InputStream inputStream) throws Exception {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -751,7 +751,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * @param paramType The parameterized type information
      * @return Deserialized ArrayList
      * @throws Exception If deserialization fails
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     @SuppressWarnings("unchecked")
     private <T, E> ArrayList<E> deserializeList(InputStream inputStream, ParameterizedType paramType) throws Exception {
@@ -870,7 +870,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * 
      * @param data Object to check
      * @return true if object can be serialized by SimpleXML
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     private boolean isXmlSerializable(Object data) {
         if (data == null) {
@@ -903,7 +903,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * 
      * @param clazz Class to check
      * @return true if class has a no-args constructor
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     private boolean hasDefaultConstructor(Class<?> clazz) {
         try {
@@ -923,7 +923,7 @@ public class FileDataStorageRepository implements DataStorageRepository {
      * @param json JSON string to deserialize
      * @param type Target type information
      * @return Deserialized object or null if deserialization fails
-     * @author Zerun Li
+     * @author Zerun Li @u8014096
      */
     @SuppressWarnings("unchecked")
     private <T> T safeFromJson(String json, java.lang.reflect.Type type) {

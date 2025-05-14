@@ -24,7 +24,7 @@ import com.pocketgov.profile.ProfileContract;
  * Implements the ProfileContract.View interface to handle UI operations.
  * Allows users to view and modify their profile details and photo.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class ProfileActivity extends AppCompatActivity implements ProfileContract.View {
     private static final String TAG = "ProfileActivity";

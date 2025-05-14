@@ -15,7 +15,7 @@ import java.util.*;
 /**
  * 基于MinIO的对象存储仓库实现
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class MinioStorageRepository implements ObjectStorageRepository {
     private final MinioClient client;

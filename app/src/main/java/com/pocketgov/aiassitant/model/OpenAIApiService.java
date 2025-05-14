@@ -21,7 +21,7 @@ import okhttp3.Response;
  * Service for communicating with OpenAI/Gemini API
  * Uses OpenAI-compatible interface to access Google Gemini API
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class OpenAIApiService implements IApiService {
     private static final String TAG = "OpenAIApiService";

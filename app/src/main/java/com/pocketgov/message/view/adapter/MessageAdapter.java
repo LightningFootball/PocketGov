@@ -19,7 +19,7 @@ import java.util.Locale;
 /**
  * This Adapter load and show message data in the message page
  *
- * @author Junling Yu
+ * @author Junling Yu @u8013765 @u8013765
  */
 public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.ViewHolder> {
 

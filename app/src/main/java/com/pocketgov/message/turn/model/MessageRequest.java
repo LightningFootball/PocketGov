@@ -2,7 +2,7 @@ package com.pocketgov.message.turn.model;
 /**
  * MessageRequest class represents a request to send a message normally from view to presenter.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class MessageRequest {
 

@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Defines the contract between View and Presenter for AI assistant functionality
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public interface AiassitantContract {
 

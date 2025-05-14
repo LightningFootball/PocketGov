@@ -23,7 +23,7 @@ import com.pocketgov.search.model.accessor.PassportFieldAccessor;
  *     List<PassportInfo> results = engine.search("Noah & #expired", passportList);
  * }</pre>
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class SearchEngineFactory {
 

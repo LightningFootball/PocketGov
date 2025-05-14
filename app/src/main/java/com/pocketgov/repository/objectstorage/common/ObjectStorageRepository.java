@@ -10,7 +10,7 @@ import java.util.UUID;
  * <p>
  * 该接口为所有对象存储实现提供统一的抽象
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public interface ObjectStorageRepository {
 
