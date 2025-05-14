@@ -294,17 +294,26 @@ Feature Category: Peer to Peer Messaging <br>
     * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message) 
    * Description of your implementation: Users can view existing chats they have created and initiate a new chat by entering the receiver's ID. The chat interface supports real-time messaging and displays the chat history for better user experience. <br>
       <br>
-
 Feature Category: Search-related features <br>
-2. [Search-Invalid]. Description of the feature  (easy)
-   * Code: [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
-   * Description of your implementation: ... <br>
-     <br>
+2. [Search-Invalid]. The search functionality must not only provide results for valid search queries (extension of the basic [Search] feature) but also process and correctly handle partially invalid search queries, returning meaningful results. Refer to the Feature Request Example for further explanation of this feature. (medium)
+   - **Code:**
+     - Implemented in [Tokenizer.java, methods `tokenizeAll`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L113)
+     - Fuzzy matching logic implemented in [Class LevenshteinDistanceUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/util/LevenshteinDistanceUtil.java)
+   - **Description of Implementation:**
+     - The `Tokenizer` class applies the **Levenshtein Distance algorithm** during tokenization to detect and correct partially invalid keywords.
+     - If a token is invalid but closely matches a known keyword or tag or field, the search engine replaces the invalid token with the closest valid keyword, maintaining query robustness.
+     - In addition to fuzzy matching, the `Tokenizer` also detects and filters out various invalid user inputs, such as consecutive logical operators, unmatched parentheses, and invalid date formats. (Refer to the Tokenizer section for detailed error handling mechanisms.)
+3. [Search-Filter]. The app must provide functionality to sort and filter a list of items returned from searches using appropriate UI components. (easy)
+   - **Code:**
+     - Sorting logic implemented in [SearchEngine.java, method `search`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngine.java#L75)
+     - Sorting and filtering applied in [SearchEngineImpl.java, lines l98](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineImpl.java#L98)
+     - Filtering logic implemented in [Class Tokenizer](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java) and [Class Parser](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java)
+   - **Description of Implementation:**
+     - Sorting Directives: Sorting directives (`#asc+field` and `#desc+field`) are parsed during query processing and stored in the `sortField` and `sortDirection` attributes in the `Parser`.
+     - Filtering Logic: Field-specific tokens (e.g., `#expired``@date+expiryDate`) are parsed to extract matching records, allowing users to apply dynamic filters to search results.
+     - UI Integration: UI components provide sorting options and dynamic filters, allowing users to refine search results based on selected fields and conditions.
 
-3. [Search-Filter]. Description ... ... (medium)
-   ... ...
-   <br><br>
-
+<br><br>
 Feature Category:Greater Data Usage, Handling and Sophistication <br>
 4. [Data-Formats] Description of the feature (easy)
    * Code: [Class X, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
