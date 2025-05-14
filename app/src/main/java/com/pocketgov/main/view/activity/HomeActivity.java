@@ -303,6 +303,7 @@ public class HomeActivity extends AppCompatActivity implements
         // Add the new chat fragment and show it
         transaction.add(R.id.fragment_container, chatFragment, FRAGMENT_CHAT);
         transaction.show(chatFragment);
+        transaction.addToBackStack(null);
         transaction.commit();
         
         // Update references

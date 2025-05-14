@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -129,6 +130,16 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
 
         // 设置聊天标题
         setChatTitle(chatId, currentUserId);
+        
+        // 设置返回按钮点击事件
+        ImageButton buttonBack = view.findViewById(R.id.buttonBack);
+        if (buttonBack != null) {
+            buttonBack.setOnClickListener(v -> {
+                if (getActivity() != null) {
+                    getActivity().getSupportFragmentManager().popBackStack();
+                }
+            });
+        }
 
         // Initialize presenter and load message history
         presenter = new ChatPresenter(authentication, this, currentUserId);
