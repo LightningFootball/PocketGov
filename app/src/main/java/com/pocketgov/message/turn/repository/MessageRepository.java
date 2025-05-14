@@ -16,6 +16,7 @@ import com.pocketgov.message.turn.network.IRelayClient;
 import com.pocketgov.message.turn.network.RelayClient;
 import com.pocketgov.message.turn.presenter.ChatPresenter;
 import com.google.firebase.database.DataSnapshot;
+import com.pocketgov.message.turn.service.IMessageReceiveService;
 import com.pocketgov.message.turn.service.MessageReceiveService;
 
 import java.util.ArrayList;
@@ -30,7 +31,7 @@ import java.util.List;
  */
 public class MessageRepository implements IMessageRepository {
     private final IRelayClient relayClient;
-    private MessageReceiveService messageReceiveService;
+    private IMessageReceiveService messageReceiveService = new MessageReceiveService();
     private final String loginUserId;
     /**
      * Constructor for MessageRepository.
@@ -42,6 +43,17 @@ public class MessageRepository implements IMessageRepository {
         this.loginUserId = loginUserId;
         this.relayClient = new RelayClient();
 
+    }
+    /**
+     * Constructor for MessageRepository with RelayClient and MessageReceiveService.
+     * This constructor is used for testing purposes.
+     *
+     * @author Zhongwei Zhang
+     */
+    public MessageRepository(IRelayClient relayClient, String loginUserId,IMessageReceiveService messageReceiveService) {
+        this.relayClient = relayClient;
+        this.loginUserId = loginUserId;
+        this.messageReceiveService = messageReceiveService;
     }
     /**
      * Sends a message using the RelayClient.
@@ -104,7 +116,8 @@ public class MessageRepository implements IMessageRepository {
      */
     @Override
     public void onMessageReceived( MessageCallback callback) {
-        messageReceiveService= new MessageReceiveService(loginUserId, new MessageCallback() {
+
+        messageReceiveService= messageReceiveService.create(loginUserId, new MessageCallback() {
 
             @Override
             public void onMessageReceived(Message message) {

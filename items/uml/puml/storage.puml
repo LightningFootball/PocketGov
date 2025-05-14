@@ -1,0 +1,127 @@
+@startuml
+enum com.pocketgov.storage.model.OperationType {
++  READ
++  WRITE
++  DELETE
++  UNKNOWN
+}
+
+class com.pocketgov.storage.presenter.StoragePresenter {
+- DataStorageRepository dataStorageRepository
+- ObjectStorageRepository objectStorageRepository
++ StorageResponse<T> executeRequest(StorageRequest<T>)
+}
+
+
+enum com.pocketgov.storage.model.StorageType {
++  STRUCTURED
++  UNSTRUCTURED
+}
+
+interface com.pocketgov.storage.presenter.StorageContract {
+~ StorageResponse<T> executeRequest(StorageRequest<T>)
+}
+
+class com.pocketgov.storage.util.StorageFactory {
++ {static} DataStorageRepository getDataStorageRepository()
++ {static} ObjectStorageRepository getObjectStorageRepository()
+}
+
+class com.pocketgov.storage.config.StorageConfig {
+- {static} String PREFS_NAME
+- {static} String KEY_STRUCTURED_MODE
+- {static} String KEY_UNSTRUCTURED_MODE
+- {static} String DEFAULT_STRUCTURED_MODE
+- {static} String DEFAULT_UNSTRUCTURED_MODE
+- {static} SharedPreferences prefs
++ {static} void initialize(Context)
++ {static} String getStructuredMode()
++ {static} String getUnstructuredMode()
++ {static} void updateConfiguration(String,String)
+- {static} void validateInitialization()
+}
+
+
+class com.pocketgov.storage.model.StorageResponse {
+- boolean success
+- String message
+- OperationType operationType
+- UUID uuid
+- T data
+- ObjectFileInfo fileInfo
++ boolean isSuccess()
++ String getMessage()
++ T getData()
++ OperationType getOperationType()
++ UUID getUuid()
++ ObjectFileInfo getFileInfo()
++ {static} Builder<T> builder()
++ {static} StorageResponse<T> successRead(String,T,UUID)
++ {static} StorageResponse<T> successRead(String,T,UUID,ObjectFileInfo)
++ {static} StorageResponse<T> successWrite(String,UUID)
++ {static} StorageResponse<T> successWrite(String,UUID,ObjectFileInfo)
++ {static} StorageResponse<T> successDelete(String,UUID)
++ {static} StorageResponse<T> failure(String,OperationType,UUID)
+}
+
+
+class com.pocketgov.storage.model.StorageResponse$Builder {
+- boolean success
+- String message
+- OperationType operationType
+- UUID uuid
+- T data
+- ObjectFileInfo fileInfo
++ Builder<T> success(boolean)
++ Builder<T> message(String)
++ Builder<T> data(T)
++ Builder<T> operationType(OperationType)
++ Builder<T> uuid(UUID)
++ Builder<T> fileInfo(ObjectFileInfo)
++ StorageResponse<T> build()
+}
+
+
+class com.pocketgov.storage.model.StorageRequest {
+- OperationType operationType
+- StorageType storageType
+- UUID uuid
+- T data
+- Type classType
+- ObjectFileInfo fileInfo
+- FileType structuredWriteType
++ OperationType getOperationType()
++ StorageType getStorageType()
++ UUID getUuid()
++ T getData()
++ Type getClassType()
++ ObjectFileInfo getFileInfo()
++ FileType getStructuredWriteType()
+}
+
+
+class com.pocketgov.storage.model.StorageRequest$Builder {
+- OperationType operationType
+- StorageType storageType
+- UUID uuid
+- T data
+- Type classType
+- ObjectFileInfo fileInfo
+- FileType structuredWriteType
++ Builder<T> operationType(OperationType)
++ Builder<T> storageType(StorageType)
++ Builder<T> uuid(UUID)
++ Builder<T> data(T)
++ Builder<T> classType(Type)
++ Builder<T> fileInfo(ObjectFileInfo)
++ Builder<T> structuredWriteType(FileType)
++ StorageRequest<T> build()
+}
+
+
+
+
+com.pocketgov.storage.presenter.StorageContract <|.. com.pocketgov.storage.presenter.StoragePresenter
+com.pocketgov.storage.model.StorageResponse +.. com.pocketgov.storage.model.StorageResponse$Builder
+com.pocketgov.storage.model.StorageRequest +.. com.pocketgov.storage.model.StorageRequest$Builder
+@enduml

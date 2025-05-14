@@ -11,16 +11,28 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
+
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
+import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.main.HomeContract;
 import com.pocketgov.main.presenter.HomePresenter;
-import com.pocketgov.message.view.activity.ChatActivity;
+import com.pocketgov.main.view.fragment.HomeFragment;
+import com.pocketgov.message.view.fragment.ChatFragment;
+import com.pocketgov.message.view.fragment.ChatFragmentAdapter;
+import com.pocketgov.message.view.fragment.ChatListFragment;
 import com.pocketgov.passport.view.activity.PassportActivity;
 import com.pocketgov.profile.view.activity.ProfileActivity;
+import com.pocketgov.profile.view.fragment.ProfileFragment;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.google.android.material.button.MaterialButton;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Home screen activity that implements the main user interface
@@ -29,90 +41,91 @@ import com.google.android.material.button.MaterialButton;
  * @author Zerun Li
  * @author Junling Yu
  */
-public class HomeActivity extends AppCompatActivity implements HomeContract.View {
+public class HomeActivity extends AppCompatActivity implements 
+        HomeFragment.OnHomeInteractionListener,
+        ChatListFragment.OnChatSelectedListener,
+        ChatFragmentAdapter {
+    
     private static final String TAG = "HomeActivity";
     
-    private HomePresenter presenter;
-    private ImageButton btnMyIcon;
+    // Fragment identifiers
+    private static final String FRAGMENT_HOME = "home";
+    private static final String FRAGMENT_CHAT_LIST = "chat_list";
+    private static final String FRAGMENT_CHAT = "chat";
+    private static final String FRAGMENT_PROFILE = "profile";
+    
     private User user;
+    private Authentication authentication;
+    private StoragePresenter storagePresenter;
     
     // Bottom navigation components
     private LinearLayout navHome, navMessage, navProfile;
     private ImageView navHomeIcon, navMessageIcon, navProfileIcon;
     private TextView navHomeText, navMessageText, navProfileText;
     
-    // Main feature buttons
-    private MaterialButton btnPassport, btnMessage, btnTax, btnBenefit;
-    
     // Currently selected navigation item
     private LinearLayout currentSelectedNav;
+    
+    // Current chat ID for chat fragment
+    private String currentChatId;
+    
+    // Cache for fragments to avoid recreating them
+    private HomeFragment homeFragment;
+    private ChatListFragment chatListFragment;
+    private ProfileFragment profileFragment;
+    private ChatFragment activeChatFragment;
+    
+    // Currently active fragment
+    private Fragment activeFragment;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
-
-        btnMyIcon = findViewById(R.id.btn_my_icon);
-        
-        // Initialize main feature buttons
-        initMainButtons();
         
         // Initialize bottom navigation components
         initBottomNavigation();
 
         // Get user object and StoragePresenter
         user = (User) getIntent().getSerializableExtra("user");
-        StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
+        storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
+        authentication = new Authentication(storagePresenter);
         
-        // Create HomePresenter and load user avatar
-        presenter = new HomePresenter(this, user, storagePresenter);
-        presenter.loadUserProfile();
-
-        // Profile icon click event
-        btnMyIcon.setOnClickListener(v -> {
-            // Navigate to Profile page
-            Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
-            intent.putExtra("user", user);
-            startActivity(intent);
-        });
+        if (savedInstanceState == null) {
+            // Initialize all fragments
+            initializeFragments();
+        }
         
-        // Select home tab by default
+        // Default select home tab
         selectNavItem(navHome);
     }
     
     /**
-     * Initializes the main feature buttons and their click listeners
+     * Initialize all fragments and add them to fragment manager
      */
-    private void initMainButtons() {
-        btnPassport = findViewById(R.id.btn_passport);
-        btnMessage = findViewById(R.id.btn_message);
-        btnTax = findViewById(R.id.btn_tax);
-        btnBenefit = findViewById(R.id.btn_benefit);
+    private void initializeFragments() {
+        // Create fragments
+        homeFragment = HomeFragment.newInstance(user);
+        chatListFragment = ChatListFragment.newInstance(user);
+        profileFragment = ProfileFragment.newInstance(user);
         
-        // Passport button click event
-        btnPassport.setOnClickListener(v -> {
-            // Navigate to passport page
-            Intent intent = new Intent(HomeActivity.this, PassportActivity.class);
-            intent.putExtra("user", user);
-            startActivity(intent);
-        });
+        // Begin transaction
+        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
         
-        // Message button click event
-        btnMessage.setOnClickListener(v -> {
-            // Navigate to chat page
-            Intent intent = new Intent(HomeActivity.this, ChatActivity.class);
-            intent.putExtra("user", user);
-            startActivity(intent);
-        });
+        // Add all fragments but only show the home fragment
+        transaction.add(R.id.fragment_container, homeFragment, FRAGMENT_HOME);
+        transaction.add(R.id.fragment_container, chatListFragment, FRAGMENT_CHAT_LIST);
+        transaction.add(R.id.fragment_container, profileFragment, FRAGMENT_PROFILE);
         
-        // Tax and benefit buttons are not implemented yet
-        btnTax.setOnClickListener(v -> {
-            Log.d(TAG, "Tax feature not implemented yet");
-        });
+        // Hide all except home fragment
+        transaction.hide(chatListFragment);
+        transaction.hide(profileFragment);
         
-        btnBenefit.setOnClickListener(v -> {
-            Log.d(TAG, "Benefit feature not implemented yet");
-        });
+        // Complete the transaction
+        transaction.commit();
+        
+        // Set the active fragment
+        activeFragment = homeFragment;
     }
     
     /**
@@ -135,23 +148,17 @@ public class HomeActivity extends AppCompatActivity implements HomeContract.View
         // Set click events
         navHome.setOnClickListener(v -> {
             selectNavItem(navHome);
-            // No navigation needed for home as we're already on home screen
+            showHomeFragment();
         });
         
         navMessage.setOnClickListener(v -> {
             selectNavItem(navMessage);
-            // Navigate to Chat page
-            Intent intent = new Intent(HomeActivity.this, ChatActivity.class);
-            intent.putExtra("user", user);
-            startActivity(intent);
+            showChatListFragment();
         });
         
         navProfile.setOnClickListener(v -> {
             selectNavItem(navProfile);
-            // Navigate to Profile page
-            Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
-            intent.putExtra("user", user);
-            startActivity(intent);
+            showProfileFragment();
         });
     }
     
@@ -199,39 +206,231 @@ public class HomeActivity extends AppCompatActivity implements HomeContract.View
         }
     }
     
-    @Override
-    protected void onResume() {
-        super.onResume();
-        // Reload user avatar when returning from other screens
-        if (presenter != null) {
-            presenter.loadUserProfile();
+    /**
+     * Shows the home fragment
+     */
+    private void showHomeFragment() {
+        // If fragment is not created yet (e.g., after configuration change)
+        if (homeFragment == null) {
+            homeFragment = HomeFragment.newInstance(user);
+            addFragmentIfNeeded(homeFragment, FRAGMENT_HOME);
+        } else {
+            // Refresh the user profile data
+            homeFragment.refreshUserProfile();
+        }
+        
+        showFragment(homeFragment);
+    }
+    
+    /**
+     * Shows the chat list fragment
+     */
+    private void showChatListFragment() {
+        // If fragment is not created yet (e.g., after configuration change)
+        if (chatListFragment == null) {
+            chatListFragment = ChatListFragment.newInstance(user);
+            addFragmentIfNeeded(chatListFragment, FRAGMENT_CHAT_LIST);
+        }
+        
+        showFragment(chatListFragment);
+    }
+    
+    /**
+     * Shows the chat fragment with a specific chat ID
+     * 
+     * @param chatId The ID of the chat to show
+     */
+    private void showChatFragment(String chatId) {
+        // Create a new chat fragment for the specific chat
+        ChatFragment chatFragment = ChatFragment.newInstance(chatId, user);
+        
+        // Add to fragment manager if it's not already there
+        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+        
+        // Hide current active fragment
+        if (activeFragment != null) {
+            transaction.hide(activeFragment);
+        }
+        
+        // If we have an active chat fragment, remove it from the manager
+        if (activeChatFragment != null) {
+            transaction.remove(activeChatFragment);
+        }
+        
+        // Add the new chat fragment and show it
+        transaction.add(R.id.fragment_container, chatFragment, FRAGMENT_CHAT);
+        transaction.show(chatFragment);
+        transaction.commit();
+        
+        // Update references
+        activeChatFragment = chatFragment;
+        activeFragment = chatFragment;
+    }
+    
+    /**
+     * Shows the profile fragment
+     */
+    private void showProfileFragment() {
+        // If fragment is not created yet (e.g., after configuration change)
+        if (profileFragment == null) {
+            profileFragment = ProfileFragment.newInstance(user);
+            addFragmentIfNeeded(profileFragment, FRAGMENT_PROFILE);
+        }
+        
+        showFragment(profileFragment);
+    }
+    
+    /**
+     * Helper method to add a fragment to the manager if it's not already there
+     * 
+     * @param fragment The fragment to add
+     * @param tag The tag for the fragment
+     */
+    private void addFragmentIfNeeded(Fragment fragment, String tag) {
+        // Check if the fragment is already in the manager
+        Fragment existingFragment = getSupportFragmentManager().findFragmentByTag(tag);
+        
+        if (existingFragment == null) {
+            // Fragment is not in the manager, add it
+            FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+            transaction.add(R.id.fragment_container, fragment, tag);
+            
+            // Hide it initially since we'll show it later
+            transaction.hide(fragment);
+            transaction.commit();
         }
     }
-
+    
     /**
-     * Shows the user's profile photo
-     * @param bitmap The bitmap image to display
+     * Helper method to show a fragment and hide others
+     * 
+     * @param fragment The fragment to show
+     */
+    private void showFragment(Fragment fragment) {
+        // If trying to show the same fragment that's already active, do nothing
+        if (fragment == activeFragment) {
+            return;
+        }
+        
+        // Start a new transaction
+        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+        
+        // Hide current active fragment
+        if (activeFragment != null) {
+            transaction.hide(activeFragment);
+        }
+        
+        // Show the requested fragment
+        transaction.show(fragment);
+        transaction.commit();
+        
+        // Update active fragment reference
+        activeFragment = fragment;
+    }
+    
+    @Override
+    public void onBackPressed() {
+        // If chat fragment is active, go back to chat list
+        if (activeFragment == activeChatFragment) {
+            showChatListFragment();
+            return;
+        }
+        
+        // If not on home fragment, go back to home
+        if (activeFragment != homeFragment) {
+            selectNavItem(navHome);
+            showHomeFragment();
+        } else {
+            super.onBackPressed();
+        }
+    }
+    
+    /**
+     * Implementation of OnHomeInteractionListener
+     * Called when the profile button is clicked in HomeFragment
      */
     @Override
-    public void showProfilePhoto(Bitmap bitmap) {
-        btnMyIcon.setImageBitmap(bitmap);
+    public void onProfileClicked(User user) {
+        selectNavItem(navProfile);
+        showProfileFragment();
+    }
+    
+    /**
+     * Implementation of OnHomeInteractionListener
+     * Called when the message button is clicked in HomeFragment
+     */
+    @Override
+    public void onMessageClicked() {
+        selectNavItem(navMessage);
+        showChatListFragment();
+    }
+    
+    /**
+     * Implementation of ChatListFragment.OnChatSelectedListener
+     * Called when a chat is selected in the chat list
+     */
+    @Override
+    public void onChatSelected(String chatId, User user) {
+        currentChatId = chatId;
+        showChatFragment(chatId);
+    }
+    
+    /**
+     * Implementation of ChatFragmentAdapter
+     * Provides Authentication object to chat fragment
+     */
+    @Override
+    public Authentication getAuthentication() {
+        return authentication;
     }
 
     /**
-     * Shows the default profile photo when user's photo is not available
+     * Implementation of ChatFragmentAdapter
+     * Called when a chat is closed
      */
     @Override
-    public void showDefaultPhoto() {
-        btnMyIcon.setImageResource(R.drawable.avatar_default);
+    public void onChatClosed(String chatId) {
+        showChatListFragment();
     }
 
     /**
-     * Shows an error message and displays the default photo
-     * @param message The error message to log
+     * Implementation of ChatFragmentAdapter
+     * Called when a new message is received
      */
     @Override
-    public void showError(String message) {
-        Log.e(TAG, message);
-        showDefaultPhoto();
+    public void onNewMessageReceived(String chatId) {
+        Log.d(TAG, "New message received from " + chatId);
+    }
+    
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        // Save current active fragment and navigation state
+        if (activeFragment != null) {
+            getSupportFragmentManager().putFragment(outState, "activeFragment", activeFragment);
+        }
+    }
+    
+    @Override
+    protected void onRestoreInstanceState(Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+        
+        if (savedInstanceState != null) {
+            // Restore fragments
+            homeFragment = (HomeFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_HOME);
+            chatListFragment = (ChatListFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_CHAT_LIST);
+            profileFragment = (ProfileFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_PROFILE);
+            activeChatFragment = (ChatFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_CHAT);
+            
+            // Restore active fragment
+            Fragment restoredFragment = getSupportFragmentManager().getFragment(savedInstanceState, "activeFragment");
+            if (restoredFragment != null) {
+                activeFragment = restoredFragment;
+                showFragment(activeFragment);
+            } else {
+                // Default to home fragment
+                showHomeFragment();
+            }
+        }
     }
 }

@@ -1,0 +1,121 @@
+@startuml
+class com.pocketgov.profile.view.activity.ProfileActivity {
+- {static} String TAG
+- {static} int REQUEST_CODE_PICK_IMAGE
+- ProfilePresenter presenter
+- TextView usernameText
+- TextView nicknameText
+- TextView identityText
+- ImageView profilePhoto
+- User user
+# void onCreate(Bundle)
++ void showUsername(String)
++ void showProfilePhoto(Bitmap)
++ void showDefaultPhoto()
++ void showError(String)
++ void openFullScreenPhoto(int)
++ void openPhotoChooser()
++ void showToast(String)
++ void refreshUserPhoto()
+# void onActivityResult(int,int,Intent)
+}
+
+
+class com.pocketgov.profile.view.fragment.ProfileFragment {
+- {static} String TAG
+- {static} int REQUEST_CODE_PICK_IMAGE
+- {static} String ARG_USER
+- ProfilePresenter presenter
+- TextView nicknameText
+- TextView usernameText
+- Chip identityText
+- ImageView profilePhoto
+- User user
++ {static} ProfileFragment newInstance(User)
++ void onCreate(Bundle)
++ View onCreateView(LayoutInflater,ViewGroup,Bundle)
++ void onViewCreated(View,Bundle)
++ void showUsername(String)
++ void showProfilePhoto(Bitmap)
++ void showDefaultPhoto()
++ void showError(String)
++ void openFullScreenPhoto(int)
++ void openPhotoChooser()
++ void showToast(String)
++ void refreshUserPhoto()
++ void onActivityResult(int,int,Intent)
+}
+
+
+interface com.pocketgov.profile.ProfileContract {
+}
+interface com.pocketgov.profile.ProfileContract$View {
+~ void showUsername(String)
+~ void showProfilePhoto(Bitmap)
+~ void showDefaultPhoto()
+~ void showError(String)
+~ void openFullScreenPhoto(int)
+~ void openPhotoChooser()
+~ void showToast(String)
+~ void refreshUserPhoto()
+}
+
+interface com.pocketgov.profile.ProfileContract$Presenter {
+~ void loadUserProfile()
+~ void onProfilePhotoClicked()
+~ void uploadProfilePhoto(Uri)
+~ void handlePhotoUploadResult(boolean,String)
+}
+
+class com.pocketgov.profile.view.activity.FullscreenImageActivity {
++ {static} int REQUEST_PHOTO_UPLOAD
+- {static} int REQUEST_CODE_PICK_IMAGE
+- ImageView imageView
+- int imageResId
+- User user
+- ProfilePresenter profilePresenter
+- boolean photoChanged
+- ActivityResultLauncher<String> imagePickerLauncher
+# void onCreate(Bundle)
++ void finish()
+- void saveImageToGallery()
++ void showUsername(String)
++ void showProfilePhoto(Bitmap)
++ void showDefaultPhoto()
++ void showError(String)
++ void openFullScreenPhoto(int)
++ void openPhotoChooser()
++ void showToast(String)
++ void refreshUserPhoto()
+}
+
+
+class com.pocketgov.profile.presenter.ProfilePresenter {
+- {static} String TAG
+- ProfileContract.View view
+- User user
+- StoragePresenter storagePresenter
+- Authentication authentication
+- Bitmap cachedProfilePhoto
++ void loadUserProfile()
++ void onProfilePhotoClicked()
++ Bitmap getCachedProfilePhoto()
++ void uploadProfilePhoto(Uri)
++ void handlePhotoUploadResult(boolean,String)
+- void updateUserPhotoUuid(UUID)
+- String getFileName(Uri,ContentResolver)
+}
+
+
+
+
+com.pocketgov.profile.view.activity.View <|.. com.pocketgov.profile.view.activity.ProfileActivity
+androidx.appcompat.app.AppCompatActivity <|-- com.pocketgov.profile.view.activity.ProfileActivity
+android.view.View <|.. com.pocketgov.profile.view.fragment.ProfileFragment
+androidx.fragment.app.Fragment <|-- com.pocketgov.profile.view.fragment.ProfileFragment
+com.pocketgov.profile.ProfileContract +.. com.pocketgov.profile.ProfileContract$View
+com.pocketgov.profile.ProfileContract +.. com.pocketgov.profile.ProfileContract$Presenter
+com.pocketgov.profile.view.activity.View <|.. com.pocketgov.profile.view.activity.FullscreenImageActivity
+androidx.appcompat.app.AppCompatActivity <|-- com.pocketgov.profile.view.activity.FullscreenImageActivity
+com.pocketgov.profile.presenter.Presenter <|.. com.pocketgov.profile.presenter.ProfilePresenter
+@enduml

@@ -25,11 +25,10 @@ import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 import java.util.HashMap;
 import java.util.Map;
 
-public class MessageReceiveService  {
+public class MessageReceiveService implements IMessageReceiveService {
     private final Map<String, ValueEventListener> listeners = new HashMap<>();
-    private final String loginUserId;
+    private String loginUserId;
     private MessageCallback messageCallback;
-    private  IRelayClient relayClient = new RelayClient();
 
     private ChildEventListener dataChangeListener;
     private DatabaseReference nodeReference;
@@ -42,6 +41,13 @@ public class MessageReceiveService  {
 
         startListening();
     }
+    public MessageReceiveService(){}
+
+    @Override
+    public IMessageReceiveService create(String chatId, MessageCallback messageCallback) {
+            return new MessageReceiveService(chatId, messageCallback);
+    }
+
     public void startListening(){
         if (dataChangeListener != null) {
             nodeReference.removeEventListener(dataChangeListener);

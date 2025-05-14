@@ -9,7 +9,7 @@
         android:id="@+id/titleTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="ID List"
+        android:text="@string/title_id_list"
         android:textSize="20sp"
         android:textStyle="bold"
         app:layout_constraintTop_toTopOf="parent"
@@ -43,7 +43,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Search Keyword"
+            android:hint="@string/hint_search_keyword"
             android:inputType="text" />
         </LinearLayout>
 
@@ -51,7 +51,7 @@
             android:id="@+id/searchButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Search" />
+            android:text="@string/button_search" />
     </LinearLayout>
 
     <LinearLayout
@@ -74,7 +74,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Birth Date:"
+                android:text="@string/label_birth_date"
                 android:layout_marginEnd="8dp"
                 android:textSize="14sp"/>
 
@@ -87,8 +87,10 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="Year"
-                    android:textSize="12sp"
+                    android:text="@string/button_year"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
                     android:layout_marginEnd="4dp"/>
 
                 <Button
@@ -96,8 +98,10 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="Month"
-                    android:textSize="12sp"
+                    android:text="@string/button_month"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
                     android:layout_marginEnd="4dp"/>
 
                 <Button
@@ -105,15 +109,18 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="Day"
-                    android:textSize="12sp"/>
+                    android:text="@string/button_day"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"/>
 
                 <Button
                     android:id="@+id/clearBirthDateButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:text="×"
-                    android:textSize="12sp"
+                    android:text="@string/button_clear"
+                    android:textSize="14sp"
+                    android:padding="0dp"
                     android:layout_marginStart="4dp"/>
             </LinearLayout>
         </LinearLayout>
@@ -128,7 +135,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Issue Date:"
+                android:text="@string/label_issue_date"
                 android:layout_marginEnd="8dp"
                 android:textSize="14sp"/>
 
@@ -141,8 +148,10 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="Year"
-                    android:textSize="12sp"
+                    android:text="@string/button_year"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
                     android:layout_marginEnd="4dp"/>
 
                 <Button
@@ -150,8 +159,10 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="Month"
-                    android:textSize="12sp"
+                    android:text="@string/button_month"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
                     android:layout_marginEnd="4dp"/>
 
                 <Button
@@ -159,15 +170,18 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="Day"
-                    android:textSize="12sp"/>
+                    android:text="@string/button_day"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"/>
 
                 <Button
                     android:id="@+id/clearIssueDateButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:text="×"
-                    android:textSize="12sp"
+                    android:text="@string/button_clear"
+                    android:textSize="14sp"
+                    android:padding="0dp"
                     android:layout_marginStart="4dp"/>
             </LinearLayout>
         </LinearLayout>
@@ -182,7 +196,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Expiry Date:"
+                android:text="@string/label_expiry_date"
                 android:layout_marginEnd="8dp"
                 android:textSize="14sp"/>
 
@@ -195,8 +209,10 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="Year"
-                    android:textSize="12sp"
+                    android:text="@string/button_year"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
                     android:layout_marginEnd="4dp"/>
 
                 <Button
@@ -204,8 +220,10 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="Month"
-                    android:textSize="12sp"
+                    android:text="@string/button_month"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
                     android:layout_marginEnd="4dp"/>
 
                 <Button
@@ -213,15 +231,18 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="Day"
-                    android:textSize="12sp"/>
+                    android:text="@string/button_day"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"/>
 
                 <Button
                     android:id="@+id/clearExpiryDateButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:text="×"
-                    android:textSize="12sp"
+                    android:text="@string/button_clear"
+                    android:textSize="14sp"
+                    android:padding="0dp"
                     android:layout_marginStart="4dp"/>
             </LinearLayout>
         </LinearLayout>
@@ -236,7 +257,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Expiry Status:"
+                android:text="@string/label_expiry_status"
                 android:layout_marginEnd="8dp"
                 android:textSize="14sp"/>
 
@@ -253,7 +274,7 @@
         android:id="@+id/idRecyclerView"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:contentDescription="ID List"
+        android:contentDescription="@string/content_description_id_list"
         app:layout_constraintTop_toBottomOf="@id/filtersLayout"
         app:layout_constraintBottom_toTopOf="@id/paginationLayout"
         app:layout_constraintStart_toStartOf="parent"
@@ -275,13 +296,13 @@
             android:id="@+id/prevPageBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Previous" />
+            android:text="@string/button_previous" />
 
         <TextView
             android:id="@+id/pageNumberText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Page 1"
+            android:text="@string/text_page_number"
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
             android:textSize="16sp" />
@@ -290,7 +311,7 @@
             android:id="@+id/nextPageBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Next" />
+            android:text="@string/button_next" />
     </LinearLayout>
 
     <ProgressBar
@@ -311,7 +332,7 @@
         android:layout_height="56dp"
         android:layout_margin="16dp"
         android:contentDescription="@string/ai_assistant_fab_text"
-        app:backgroundTint="@color/button_default_color"
+        app:backgroundTint="@color/md_theme_primary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:fabSize="normal" />

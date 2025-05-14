@@ -181,8 +181,8 @@ Production Rules:
 ### Custom Features
 Feature Category: P2P <br>
 1. [P2P Messaging].   (hard)
-    * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message) and Class Y, ...
-    * Description of your implementation: ... <br>
+    * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message) 
+    * Description of your implementation: U <br>
       <br>
 
 Feature Category: Privacy <br>
@@ -214,35 +214,113 @@ Feature Category: Firebase Integration <br>
 
 ## Testing Summary
 
-*[What features have you tested? What is your testing coverage?]*
-*Please provide details (see rubrics) including some screenshots of your testing summary, showing the achieved testing coverage. Feel free to provide further details on your tests.*
 
-*Here is an example:*
+
 
 1. Tests for Search
-   - Code: [TokenizerTest Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java) for the [Tokenizer Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43)
-   - *Number of test cases: ...*
-   - *Code coverage: ...*
-   - *Types of tests created and descriptions: ...*
+- **Code**: [LevenshteinDistanceUtilTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/search/LevenshteinDistanceUtilTest.java) for the [LevenshteinDistanceUtil Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/search/util/LevenshteinDistanceUtil.java)
+- **Number of test cases**: 10
+- **Code coverage**:
+    - Class Coverage: 100%
+    - Method Coverage: 100%
+    - Line Coverage: 100%
+    - Branch Coverage: 100%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  10 test cases for the `LevenshteinDistanceUtil` class, including test cases for the `getDistance()` method and `getSimilarity()` method.
 
-2. xxx
+- **Code**: [ParserTest  Class, entire file]() for the [Parser Class, entire file]()
+- **Number of test cases**: 11
+- **Code coverage**:
+    - Class Coverage: 50%
+    - Method Coverage: 85%
+    - Line Coverage: 88%
+    - Branch Coverage: 75%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  10 test cases for the `Parser` class, including test cases for the `parse()` method and `getTokens()` method.
 
-3. Tests for P2P-DM
-   - Code: [MessageRepository Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java) for the [Tokenizer Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43)
-   - *Number of test cases: ...*
-   - *Code coverage: ...*
-   - *Types of tests created and descriptions: ...*
-   
-   - Code: [RelayClient Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java) for the [Tokenizer Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43)
-   - *Number of test cases: ...*
-   - *Code coverage: ...*
-   - *Types of tests created and descriptions: ...*
+- **Code**: [SearchEngineTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/search/SearchEngineTest.java) for the [SearchEngine Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineImpl.java)
+- **Number of test cases**: 9
+- **Code coverage**:
+    - Class Coverage: 100%
+    - Method Coverage: 66%
+    - Line Coverage: 90%
+    - Branch Coverage: 75%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  9 test cases for the `SearchEngine` class, including test cases for the `search()` method and `getSearchResult()` method.
 
-   - Code: [ChatPresenter Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java) for the [Tokenizer Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43)
-   - *Number of test cases: ...*
-   - *Code coverage: ...*
-   - *Types of tests created and descriptions: ...*
-...
+- **Code**: [TokenizerTest Class, entire file]() for the [Tokenizer Class, entire file]()
+- **Number of test cases**: 18
+- **Code coverage**:
+    - Class Coverage: 100%
+    - Method Coverage: 100%
+    - Line Coverage: 93%
+    - Branch Coverage: 86%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  18 test cases for the `Tokenizer` class, including test cases for the `tokenize()` method and `getTokens()` method.
+
+
+2. **Tests for P2P-DM**
+- **Code**: [MessageRepositoryTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/MessageRepositoryTest.java) for the [MessageRepository Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/repository/MessageRepository.java)
+- **Number of test cases**: 5
+- **Code coverage**:
+    - Class Coverage: 100%
+    - Method Coverage: 75%
+    - Line Coverage: 74%
+    - Branch Coverage: 50%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  5 test cases for the `MessageRepository` class, including test cases for the `getMessageList()` method, `getMessageById()` method, and `sendMessage()` method.  
+  The test cases cover both positive and negative scenarios, ensuring that the methods behave as expected under different conditions.
+
+
+- Code: [ChatPresenterTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/ChatPresenterTest.java) for the [ChatPresenter Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/presenter/ChatPresenter.java)
+- *Number of test cases: 5*
+- *Code coverage*：
+    - Class Coverage: 66%
+    - Method Coverage: 44%
+    - Line Coverage: 38%
+    - Branch Coverage: 27%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  5 test cases for the `ChatPresenter` class, including test cases for the `onSendMessage()` method, `onReceiveMessage()` method, and `onError()` method.
+
+- Code: [IdEncodeAndDecodeTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/util/IdEncodeAndDecodeTest.java) for the [IdEncodeAndDecode Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/IdEncodeAndDecode.java)
+- *Number of test cases: 6*
+- *Code coverage*：
+    - Class Coverage: 100%
+    - Method Coverage: 100%
+    - Line Coverage: 100%
+    - Branch Coverage: 66%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  6 test cases for the `IdEncodeAndDecode` class, including test cases for the `encodeId()` method and `decodeId()` method.
+
+
+- Code: [IdEncodeAndDecodeTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/util/IdEncodeAndDecodeTest.java) for the [IdEncodeAndDecode Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/IdEncodeAndDecode.java)
+  - *Number of test cases: 6*
+  - *Code coverage*：
+      - Class Coverage: 100%
+      - Method Coverage: 100%
+      - Line Coverage: 100%
+      - Branch Coverage: 66%
+  - **Types of tests created and descriptions**:  
+    Unit tests.  
+    6 test cases for the `IdEncodeAndDecode` class, including test cases for the `encodeId()` method and `decodeId()` method.
+
+- Code: [ChatIdGeneratorTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/util/ChatIdGeneratorTest.java) for the [ChatIdGenerator Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/ChatIdGenerator.java)
+    - *Number of test cases: 6*
+    - *Code coverage*：
+        - Class Coverage: 100%
+        - Method Coverage: 75%
+        - Line Coverage: 66%
+        - Branch Coverage: 75%
+    - **Types of tests created and descriptions**:  
+      Unit tests.  
+      6 test cases for the `ChatIdGeneratorTest` class, including test cases for the `generateChatId()` method and `generateMessageId()` method.
 
 <br> <hr>
 
@@ -269,16 +347,15 @@ Feature Category: Firebase Integration <br>
 ## Team Management
 
 ### Meeting Minutes
-* Link to the minutes of your meetings like above. There must be at least 4 team meetings.
-  (each committed within 2 days after the meeting)
-* Your meetings should also have a reasonable date spanning across Week 6 to 11.*
+
 
 
 - *[Team Meeting 1](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-11-first-meeting.md)*
 - [Team Meeting 2](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-15-second-meeting.md)
 - [Team Meeting 3](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-20-third-meeting.md)
 - [Team Meeting 4](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-05-01-forth-meeting.md)
-- ... (Add any descriptions if needed) ...
+- [Team Meeting 5](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-05-10-fifth-meeting.md)
+
 
 <hr>
 

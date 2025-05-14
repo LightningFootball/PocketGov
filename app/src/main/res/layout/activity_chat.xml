@@ -20,13 +20,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Enter Receiver Name" />
+            android:hint="@string/hint_enter_receiver_name" />
 
         <Button
             android:id="@+id/buttonGoToChat"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Go" />
+            android:text="@string/button_go" />
     </LinearLayout>
 
     <!-- Chat room list -->

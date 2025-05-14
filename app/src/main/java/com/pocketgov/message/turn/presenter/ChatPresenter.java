@@ -7,23 +7,18 @@ import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.message.turn.ChatContract;
 import com.pocketgov.message.turn.callback.ChatListCallback;
 import com.pocketgov.message.turn.callback.MessageCallback;
-import com.pocketgov.message.turn.callback.MessageListCallback;
-import com.pocketgov.message.turn.manager.IUnreadMessageManager;
-import com.pocketgov.message.turn.manager.UnreadMessageManager;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
 import com.pocketgov.message.turn.model.MessageRequest;
 import com.pocketgov.message.turn.model.UserState;
 import com.pocketgov.message.turn.repository.IMessageRepository;
-import com.pocketgov.message.turn.repository.IUserRepository;
 import com.pocketgov.message.turn.repository.MessageRepository;
 import com.pocketgov.message.turn.util.ChatIdGenerator;
 import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+
 /**
  * The ChatPresenter class implements the MessagePresenter interface
  * and handles the presentation logic
@@ -32,10 +27,10 @@ import java.util.Objects;
  */
 public class ChatPresenter implements ChatContract.MessagePresenter {
     private final IMessageRepository repository;
-//    private final IUserRepository userRepository;
+
     private final String loginUserId;
     private ChatContract.MessageView view;
-    private IUnreadMessageManager unreadMessageManager;
+
     private boolean isListening = false;
 
     /**
@@ -47,7 +42,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     public ChatPresenter(Authentication authentication, ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = new MessageRepository(loginUserId);
-//        this.userRepository = new UserRepository(authentication) ;
+
 
         this.view = view;
 
@@ -55,35 +50,21 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     public ChatPresenter( ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = new MessageRepository(loginUserId);
-//        this.userRepository = new UserRepository(authentication) ;
+
 
         this.view = view;
 
     }
-    public ChatPresenter(IUserRepository userRepository, IMessageRepository messageRepository, ChatContract.MessageView view, String loginUserId) {
-        this.loginUserId = loginUserId;
-        this.repository = new MessageRepository(loginUserId);
-//        this.userRepository = userRepository ;
-
-        this.view = view;
-
-    }
-
-    /**
-     * Constructor for ChatPresenter.
-     * Initializes the repository and view.
-     *
-     * @author Zhongwei Zhang
-     */
-    public ChatPresenter(IUserRepository userRepository, IMessageRepository messageRepository, ChatContract.MessageView view, String loginUserId, IUnreadMessageManager unreadMessageManager) {
+    public ChatPresenter( IMessageRepository messageRepository, ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = messageRepository;
 //        this.userRepository = userRepository ;
-        this.unreadMessageManager = unreadMessageManager;
+
         this.view = view;
-        this.unreadMessageManager= new UnreadMessageManager();
 
     }
+
+
     /**
       * Initializes the presenter by starting to listen for incoming messages.
       * This method sets up the necessary listeners to handle real-time message updates.
@@ -97,33 +78,12 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     /**
      * Loads the initial messages for a specific chat.
      *
+     * @deprecated  This method is deprecated and should not be used.
      * @author Zhongwei Zhang
      */
     @Override
-    public void loadInitialMessages(String ChatId) {
-//        repository.loadInitialMessages(ChatId, new MessageListCallback() {
-//            @Override
-//            public void onMessageListReceived(List<Message> messageList) {
-//                List<Message> messages = new ArrayList<>();
-//                for (Message message : messageList) {
-//                    IdEncodeAndDecode.decodeMessage(message);
-//                    messages.add(message);
-//                }
-//
-//                view.showMessageList(messages);
-////                unreadMessageManager.clearUnread(ChatId, loginUserId);
-//
-//
-//            }
-//
-//            @Override
-//            public void onError(String error) {
-//                view.showError(error);
-//            }
-//        } );
+    public void loadInitialMessages(String ChatId) {}
 
-
-    }
     /**
      * Loads the initial chat list for the user.
      *
@@ -136,7 +96,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
             public void onChatListReceived(List<Chat> chatList) {
                 view.showChatList(chatList);
 
-//                unreadMessageManager.initializeUnreadCount(chatList);
+
             }
 
 
@@ -236,9 +196,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
             }
 
 
-//        } else {
-//           unreadMessageManager.incrementUnread(message.getChatId());
-//        }
+
 
     }
     /**
@@ -247,14 +205,14 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      * @author Zhongwei Zhang
      */
     private void handleChatViewState(Message message) {
-//        unreadMessageManager.incrementUnread(message.getChatId());
+
         view.updateChat(new Chat(
                 ChatIdGenerator.decodeChatId( message.getChatId()),
                 message.getTimestamp(),
                 message.getContent(),
                 ChatIdGenerator.decodeChatId( message.getChatId()),
                 0
-//                unreadMessageManager.getUnreadCount(message.getChatId())
+
         ));
     }
 
@@ -270,8 +228,8 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         isListening = false;
         this.view = null;
         this.repository.detachView();
-//        this.userRepository.detachView();
-//        unreadMessageManager.detachView();
+
+
 
     }
 
