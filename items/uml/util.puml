@@ -1,0 +1,52 @@
+@startuml
+class com.pocketgov.util.IdGenerator {
++ {static} UUID generateUuid()
++ {static} UUID generateNameBasedUuid(String)
+}
+
+class com.pocketgov.util.JsonUtil {
+- {static} ObjectMapper mapper
++ {static} Object fromJson(InputStream)
++ {static} InputStream toJsonStream(Object)
+}
+
+
+class com.pocketgov.util.FileLockManager {
+- {static} ConcurrentHashMap<String,ReentrantLock> lockMap
++ {static} void lock(UUID)
++ {static} void unlock(UUID)
+}
+
+
+class com.pocketgov.util.XmlUtil {
++ {static} Document fromXml(InputStream)
++ {static} InputStream toXmlStream(Document)
+}
+
+class com.pocketgov.util.DraggableFloatingActionButton {
+- {static} int MARGIN
+- float lastTouchX
+- float lastTouchY
+- float originalX
+- float originalY
+- boolean isDragging
+- int screenWidth
+- int screenHeight
+- int buttonWidth
+- int buttonHeight
+- int margin
+- TextView followingTextView
+- void setOnLayoutChangeListener()
++ boolean onTouchEvent(MotionEvent)
+- void snapToEdge()
++ void setFollowingTextView(TextView)
+- void updateFollowingTextPosition()
++ void setX(float)
++ void setY(float)
+}
+
+
+
+
+com.google.android.material.floatingactionbutton.FloatingActionButton <|-- com.pocketgov.util.DraggableFloatingActionButton
+@enduml

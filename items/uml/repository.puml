@@ -1,0 +1,266 @@
+@startuml
+class com.pocketgov.repository.objectstorage.common.ObjectStorageException {
+}
+class com.pocketgov.repository.datastructured.database.DatabaseStorageRepository {
++ boolean write(UUID,T)
++ T read(UUID,Type)
++ boolean delete(UUID)
+}
+
+class com.pocketgov.repository.objectstorage.common.ObjectFileInfo {
+- UUID id
+- String name
+- long size
+- FileType type
+- Instant createdTime
+- int version
+- Instant modifiedTime
+- Map<String,String> metadata
++ UUID getUuid()
++ String getName()
++ long getSize()
++ FileType getFileType()
++ Instant getCreatedTime()
++ Instant getModifiedTime()
++ int getVersion()
++ Map<String,String> getMetadata()
++ void setModifiedTime(Instant)
++ {static} Builder builder(UUID,String,long,FileType,Instant,int)
+}
+
+
+class com.pocketgov.repository.objectstorage.common.ObjectFileInfo$Builder {
+- UUID id
+- String name
+- long size
+- FileType type
+- Instant createdTime
+- int version
+- Instant modifiedTime
+- Map<String,String> metadata
++ Builder withModifiedTime(Instant)
++ Builder withMetadata(Map<String,String>)
++ Builder addMetadata(String,String)
++ ObjectFileInfo build()
+}
+
+
+interface com.pocketgov.repository.datastructured.common.DataStorageRepository {
+~ boolean write(UUID,T)
+~ T read(UUID,java.lang.reflect.Type)
+~ boolean delete(UUID)
+}
+
+class com.pocketgov.repository.datastructured.file.FileStorageConfig {
+- {static} Context applicationContext
+- {static} File dataDirectory
+- {static} String STRUCTURED_DATA_DIR
++ {static} void initialize(Context)
++ {static} Context getContext()
++ {static} File getDataDirectory()
++ {static} File getFileForId(UUID)
+- {static} void validateInitialization()
+}
+
+
+class com.pocketgov.repository.datastructured.database.DatabaseConfig {
+}
+class com.pocketgov.repository.datastructured.util.UUIDTransform {
++ UUID read(String)
++ String write(UUID)
+}
+
+class com.pocketgov.repository.objectstorage.local.LocalStorageRepository {
+- {static} String TAG
+- {static} String FILES_DIR
+- {static} String METADATA_DIR
+- {static} int BUFFER_SIZE
+- File filesDirectory
+- File metadataDirectory
++ ObjectFileInfo saveFile(ObjectFileInfo,InputStream)
++ InputStream loadFile(UUID)
++ Optional<ObjectFileInfo> getFileInfo(UUID)
++ boolean deleteFile(UUID)
++ boolean fileExists(UUID)
++ ObjectFileInfo updateFile(ObjectFileInfo,InputStream)
++ ObjectFileInfo updateMetadata(UUID,Map<String,String>)
+- File getFileForId(UUID)
+- File getMetadataFileForId(UUID)
+- void saveFileContent(InputStream,File)
+- void saveMetadata(ObjectFileInfo,File)
+- ObjectFileInfo loadMetadata(File)
+}
+
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository {
+- {static} String TAG
+- {static} boolean USE_MINIO_STORAGE
+- Context context
+- Gson gson
+- Serializer xmlSerializer
+- ObjectStorageRepository objectStorage
+- T deserializeSpecialTypes(byte[],java.lang.reflect.Type)
++ boolean write(UUID,T)
++ boolean write(UUID,T,FileType)
++ T read(UUID,java.lang.reflect.Type)
++ boolean delete(UUID)
+- byte[] readAllBytes(InputStream)
+- ArrayList<E> deserializeList(InputStream,ParameterizedType)
+- boolean isXmlSerializable(Object)
+- boolean hasDefaultConstructor(Class<?>)
+- T safeFromJson(String,java.lang.reflect.Type)
+}
+
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository$ArrayListWrapper {
+- ArrayList<T> items
++ ArrayList<T> getItems()
++ void setItems(ArrayList<T>)
+}
+
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository$TypedListWrapper {
+- Class<T> type
+- ArrayList<T> items
++ ArrayList<T> getItems()
++ void setItems(ArrayList<T>)
++ Class<T> getType()
+}
+
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository$XmlPreprocessor {
++ {static} String preprocess(String)
+- {static} String wrapWithRoot(String)
+}
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository$InstantTypeAdapter {
++ com.google.gson.JsonElement serialize(Instant,java.lang.reflect.Type,com.google.gson.JsonSerializationContext)
++ Instant deserialize(com.google.gson.JsonElement,java.lang.reflect.Type,com.google.gson.JsonDeserializationContext)
+}
+
+class com.pocketgov.repository.datastructured.file.FileDataStorageRepository$UUIDTypeAdapter {
++ com.google.gson.JsonElement serialize(UUID,java.lang.reflect.Type,com.google.gson.JsonSerializationContext)
++ UUID deserialize(com.google.gson.JsonElement,java.lang.reflect.Type,com.google.gson.JsonDeserializationContext)
+}
+
+class com.pocketgov.repository.datastructured.util.InstantTransform {
++ Instant read(String)
++ String write(Instant)
+}
+
+class com.pocketgov.repository.objectstorage.minio.MinioConfig {
+- {static} String PREFS_NAME
+- {static} String KEY_ENDPOINT
+- {static} String KEY_ACCESS_KEY
+- {static} String KEY_SECRET_KEY
+- {static} String KEY_BUCKET
+- {static} String DEFAULT_ENDPOINT
+- {static} String DEFAULT_ACCESS_KEY
+- {static} String DEFAULT_SECRET_KEY
+- {static} String DEFAULT_BUCKET
+- {static} SharedPreferences prefs
++ {static} void initialize(Context)
++ {static} String getEndpoint()
++ {static} String getAccessKey()
++ {static} String getSecretKey()
++ {static} String getBucket()
++ {static} void updateConfiguration(String,String,String,String)
+- {static} void validateInitialization()
+}
+
+
+interface com.pocketgov.repository.objectstorage.common.ObjectStorageRepository {
+~ ObjectFileInfo saveFile(ObjectFileInfo,InputStream)
+~ InputStream loadFile(UUID)
+~ Optional<ObjectFileInfo> getFileInfo(UUID)
+~ boolean deleteFile(UUID)
+~ boolean fileExists(UUID)
+~ ObjectFileInfo updateFile(ObjectFileInfo,InputStream)
+~ ObjectFileInfo updateMetadata(UUID,Map<String,String>)
+}
+
+class com.pocketgov.repository.datastructured.util.UserIdentityTransform {
++ UserIdentity read(String)
++ String write(UserIdentity)
+}
+
+enum com.pocketgov.repository.FileType {
++  PDF
++  DOCX
++  DOC
++  XLSX
++  XLS
++  PPTX
++  PPT
++  TXT
++  JSON
++  XML
++  JPEG
++  JPG
++  PNG
++  GIF
++  BMP
++  TIFF
++  SVG
++  WEBP
++  ICO
++  MP4
++  AVI
++  MOV
++  WMV
++  MPEG
++  FLV
++  WEBM
++  MKV
+- String fileType
++ String getFileType()
+}
+
+
+class com.pocketgov.repository.objectstorage.minio.MinioStorageRepository {
+- MinioClient client
+- String bucket
++ ObjectFileInfo saveFile(ObjectFileInfo,InputStream)
++ InputStream loadFile(UUID)
++ Optional<ObjectFileInfo> getFileInfo(UUID)
++ boolean deleteFile(UUID)
++ boolean fileExists(UUID)
++ ObjectFileInfo updateFile(ObjectFileInfo,InputStream)
++ ObjectFileInfo updateMetadata(UUID,Map<String,String>)
+- FileType getFileTypeFromMimeType(String)
+}
+
+
+class com.pocketgov.repository.objectstorage.local.LocalStorageConfig {
+- {static} Context applicationContext
+- {static} File baseDirectory
+- {static} File cacheDirectory
++ {static} void initialize(Context)
++ {static} File getBaseDirectory()
++ {static} File getCacheDirectory()
++ {static} File getDirectoryForType(String)
+- {static} void validateInitialization()
+}
+
+
+
+
+com.pocketgov.repository.objectstorage.common.Exception <|-- com.pocketgov.repository.objectstorage.common.ObjectStorageException
+com.pocketgov.repository.datastructured.common.DataStorageRepository <|.. com.pocketgov.repository.datastructured.database.DatabaseStorageRepository
+com.pocketgov.repository.objectstorage.common.ObjectFileInfo +.. com.pocketgov.repository.objectstorage.common.ObjectFileInfo$Builder
+org.simpleframework.xml.transform.Transform <|.. com.pocketgov.repository.datastructured.util.UUIDTransform
+com.pocketgov.repository.objectstorage.common.ObjectStorageRepository <|.. com.pocketgov.repository.objectstorage.local.LocalStorageRepository
+com.pocketgov.repository.datastructured.common.DataStorageRepository <|.. com.pocketgov.repository.datastructured.file.FileDataStorageRepository
+com.pocketgov.repository.datastructured.file.FileDataStorageRepository +.. com.pocketgov.repository.datastructured.file.FileDataStorageRepository$ArrayListWrapper
+com.pocketgov.repository.datastructured.file.FileDataStorageRepository +.. com.pocketgov.repository.datastructured.file.FileDataStorageRepository$TypedListWrapper
+com.pocketgov.repository.datastructured.file.FileDataStorageRepository +.. com.pocketgov.repository.datastructured.file.FileDataStorageRepository$XmlPreprocessor
+com.pocketgov.repository.datastructured.file.FileDataStorageRepository +.. com.pocketgov.repository.datastructured.file.FileDataStorageRepository$InstantTypeAdapter
+com.pocketgov.repository.datastructured.file.JsonSerializer <|.. com.pocketgov.repository.datastructured.file.FileDataStorageRepository$InstantTypeAdapter
+com.pocketgov.repository.datastructured.file.JsonDeserializer <|.. com.pocketgov.repository.datastructured.file.FileDataStorageRepository$InstantTypeAdapter
+com.pocketgov.repository.datastructured.file.FileDataStorageRepository +.. com.pocketgov.repository.datastructured.file.FileDataStorageRepository$UUIDTypeAdapter
+com.pocketgov.repository.datastructured.file.JsonSerializer <|.. com.pocketgov.repository.datastructured.file.FileDataStorageRepository$UUIDTypeAdapter
+com.pocketgov.repository.datastructured.file.JsonDeserializer <|.. com.pocketgov.repository.datastructured.file.FileDataStorageRepository$UUIDTypeAdapter
+org.simpleframework.xml.transform.Transform <|.. com.pocketgov.repository.datastructured.util.InstantTransform
+org.simpleframework.xml.transform.Transform <|.. com.pocketgov.repository.datastructured.util.UserIdentityTransform
+com.pocketgov.repository.objectstorage.common.ObjectStorageRepository <|.. com.pocketgov.repository.objectstorage.minio.MinioStorageRepository
+@enduml

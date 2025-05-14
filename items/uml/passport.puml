@@ -1,0 +1,214 @@
+@startuml
+class com.pocketgov.passport.view.adapter.IDListViewAdapter {
+- List<PassportInfo> passportList
+- List<String> flatData
+- String userIdentity
+- String currentSortField
+- boolean isAscending
+- UploadCallback uploadCallback
+- DetailsCallback detailsCallback
+- SortCallback sortCallback
++ void updateData(List<PassportInfo>)
+- void flattenData(List<PassportInfo>)
++ IDListViewAdapter.ViewHolder onCreateViewHolder(ViewGroup,int)
++ void onBindViewHolder(ViewHolder,int)
++ int getItemCount()
++ void setUploadCallback(UploadCallback)
++ void setDetailsCallback(DetailsCallback)
++ void setSortCallback(SortCallback)
+}
+
+
+class com.pocketgov.passport.view.adapter.IDListViewAdapter$ViewHolder {
+~ TextView textView
+~ Button buttonDetails
+~ Button buttonUpload
+~ TextView sortIcon
+}
+
+interface com.pocketgov.passport.view.adapter.IDListViewAdapter$UploadCallback {
+~ void onUploadClicked(int)
+}
+
+interface com.pocketgov.passport.view.adapter.IDListViewAdapter$DetailsCallback {
+~ void onDetailsClicked(int)
+}
+
+interface com.pocketgov.passport.view.adapter.IDListViewAdapter$SortCallback {
+~ void onSortRequested(String,boolean)
+}
+
+class com.pocketgov.passport.presenter.PassportPresenter {
+- {static} String TAG
+- {static} UUID PASSPORT_LIST_UUID
+- {static} Type PASSPORT_LIST_TYPE
+- StorageContract storageContract
+- PassportContract.View view
+- List<PassportInfo> cachedPassports
+- SearchPresenter<PassportInfo> searchPresenter
++ void loadPassports()
++ List<PassportInfo> getAllPassports()
++ List<PassportInfo> getFilteredPassports(String)
++ void updatePassports(List<PassportInfo>)
++ void deletePassport(PassportInfo)
++ List<PassportInfo> getPassportsByPageWindow(int,int,int)
++ void showPassport()
++ void detachView()
+- List<PassportInfo> getAllPassportsFromStorage()
+- boolean saveAllPassportsToStorage(List<PassportInfo>)
+}
+
+
+class com.pocketgov.passport.util.PassportTestDataUtil {
+- {static} UUID PASSPORT_LIST_UUID
+- {static} Type PASSPORT_LIST_TYPE
+- {static} int NUMBER_OF_PASSPORTS
+- {static} boolean FORCE_REINITIALIZE
++ {static} boolean initializeTestData(StorageContract)
+- {static} List<PassportInfo> createSamplePassportList()
+}
+
+
+class com.pocketgov.passport.view.activity.PassportActivity {
+- RecyclerView recyclerView
+- TextView pageText
+- Button prevButton
+- EditText searchEditText
+- PassportContract.Presenter passportPresenter
+- SearchContract.Presenter<PassportInfo> searchPresenter
+- IDListViewAdapter adapter
+- Spinner expiryStatusSpinner
+- Button birthYearButton
+- Button issueYearButton
+- Button expiryYearButton
+- Integer birthYear
+- Integer issueYear
+- Integer expiryYear
+- String expiryStatus
+- String sortField
+- boolean sortAscending
+- int currentPage
+- int totalPages
+- int pageSize
+- {static} int REQUEST_CODE_UPLOAD_FILE
+- int selectedRow
+- List<PassportInfo> displayedData
+- Handler updateHandler
+- Runnable updateRunnable
+- {static} long UPDATE_INTERVAL_MS
+- Random random
+- DateTimeFormatter dateFormatter
+- ProgressBar progressBar
+# void onCreate(Bundle)
+- void initFilterControls()
+- void showYearPicker(OnYearSelectedListener)
+- void showMonthPicker(OnMonthSelectedListener)
+- void showDayPicker(OnDaySelectedListener)
+- void updateDateButtonText(Button,int,String)
+- void performSearch()
+- String buildSearchQuery(String)
+# void onDestroy()
++ void displayPassportsInfo(List<PassportInfo>)
++ void showUpdateSuccess()
++ void showUpdateFailure(String)
++ void showDeleteSuccess()
++ void showDeleteFailure(String)
++ void showLoading()
++ void showLoadingError(String)
++ void showPageNumber(int)
++ String getSearchQuery()
+- void updatePageDisplay()
+- void openFileChooser()
+# void onActivityResult(int,int,Intent)
+- void saveFileToAppFolder(Uri)
+- String getFileName(Uri)
+- void showPassportDetailsDialog(PassportInfo)
+- void addNewMockPassportData()
+- PassportInfo createRandomPassport()
+- LocalDate randomDate(int,int)
+- void openAiAssistant()
+}
+
+
+interface com.pocketgov.passport.view.activity.PassportActivity$OnYearSelectedListener {
+~ void onYearSelected(int)
+}
+
+interface com.pocketgov.passport.view.activity.PassportActivity$OnMonthSelectedListener {
+~ void onMonthSelected(int)
+}
+
+interface com.pocketgov.passport.view.activity.PassportActivity$OnDaySelectedListener {
+~ void onDaySelected(int)
+}
+
+class com.pocketgov.passport.model.PassportInfo {
+- String firstName
+- String lastName
+- String passportNumber
+- String nationality
+- String dateOfBirth
+- String issueDate
+- String expiryDate
++ String getFirstName()
++ String getLastName()
++ String getPassportNumber()
++ String getNationality()
++ String getDateOfBirth()
++ String getIssueDate()
++ String getExpiryDate()
++ void setFirstName(String)
++ void setLastName(String)
++ void setPassportNumber(String)
++ void setNationality(String)
++ void setDateOfBirth(String)
++ void setIssueDate(String)
++ void setExpiryDate(String)
++ boolean equals(Object)
++ int hashCode()
++ String toString()
+}
+
+
+interface com.pocketgov.passport.PassportContract {
+}
+interface com.pocketgov.passport.PassportContract$View {
+~ void displayPassportsInfo(List<PassportInfo>)
+~ void showUpdateSuccess()
+~ void showUpdateFailure(String)
+~ void showDeleteSuccess()
+~ void showDeleteFailure(String)
+~ void showLoading()
+~ void showLoadingError(String)
+~ void showPageNumber(int)
+~ String getSearchQuery()
+}
+
+interface com.pocketgov.passport.PassportContract$Presenter {
+~ List<PassportInfo> getAllPassports()
+~ List<PassportInfo> getFilteredPassports(String)
+~ void loadPassports()
+~ void updatePassports(List<PassportInfo>)
+~ void deletePassport(PassportInfo)
+~ void showPassport()
+~ void detachView()
+~ List<PassportInfo> getPassportsByPageWindow(int,int,int)
+}
+
+
+
+com.pocketgov.passport.view.adapter.Adapter <|-- com.pocketgov.passport.view.adapter.IDListViewAdapter
+com.pocketgov.passport.view.adapter.IDListViewAdapter +.. com.pocketgov.passport.view.adapter.IDListViewAdapter$ViewHolder
+com.pocketgov.passport.view.adapter.ViewHolder <|-- com.pocketgov.passport.view.adapter.IDListViewAdapter$ViewHolder
+com.pocketgov.passport.view.adapter.IDListViewAdapter +.. com.pocketgov.passport.view.adapter.IDListViewAdapter$UploadCallback
+com.pocketgov.passport.view.adapter.IDListViewAdapter +.. com.pocketgov.passport.view.adapter.IDListViewAdapter$DetailsCallback
+com.pocketgov.passport.view.adapter.IDListViewAdapter +.. com.pocketgov.passport.view.adapter.IDListViewAdapter$SortCallback
+com.pocketgov.passport.presenter.Presenter <|.. com.pocketgov.passport.presenter.PassportPresenter
+android.view.View <|.. com.pocketgov.passport.view.activity.PassportActivity
+androidx.appcompat.app.AppCompatActivity <|-- com.pocketgov.passport.view.activity.PassportActivity
+com.pocketgov.passport.view.activity.PassportActivity +.. com.pocketgov.passport.view.activity.PassportActivity$OnYearSelectedListener
+com.pocketgov.passport.view.activity.PassportActivity +.. com.pocketgov.passport.view.activity.PassportActivity$OnMonthSelectedListener
+com.pocketgov.passport.view.activity.PassportActivity +.. com.pocketgov.passport.view.activity.PassportActivity$OnDaySelectedListener
+com.pocketgov.passport.PassportContract +.. com.pocketgov.passport.PassportContract$View
+com.pocketgov.passport.PassportContract +.. com.pocketgov.passport.PassportContract$Presenter
+@enduml

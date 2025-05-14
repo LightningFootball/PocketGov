@@ -1,0 +1,245 @@
+@startuml
+interface com.pocketgov.aiassitant.AiassitantContract {
+}
+interface com.pocketgov.aiassitant.AiassitantContract$View {
+~ void displayMessages(List<ChatMessage>)
+~ void addMessage(ChatMessage)
+~ void showLoading()
+~ void hideLoading()
+~ void showError(String)
+~ void clearInput()
+~ void enableSendButton()
+~ void disableSendButton()
+}
+
+interface com.pocketgov.aiassitant.AiassitantContract$Presenter {
+~ void attachView(View)
+~ void detachView()
+~ void initChat(String)
+~ void sendUserMessage(String)
+~ List<ChatMessage> getAllMessages()
+}
+
+class com.pocketgov.aiassitant.util.HuggingFaceConfigUtil {
+- {static} String TAG
+- {static} UUID HUGGINGFACE_CONFIG_UUID
+- {static} Type CONFIG_MAP_TYPE
+- {static} boolean FORCE_REINITIALIZE
++ {static} String DEFAULT_API_URL
++ {static} String DEFAULT_API_KEY
++ {static} String DEFAULT_MODEL_ID
++ {static} int DEFAULT_MAX_LENGTH
++ {static} double DEFAULT_TEMPERATURE
++ {static} boolean initializeHuggingFaceConfig(StorageContract)
+- {static} boolean isValidConfig(Map<String,Object>)
+- {static} Map<String,Object> createDefaultConfig()
++ {static} Map<String,Object> readHuggingFaceConfig(StorageContract)
+}
+
+
+class com.pocketgov.aiassitant.model.ApiServiceFactory {
+- {static} String TAG
++ {static} IApiService createApiService(String)
+}
+
+
+interface com.pocketgov.aiassitant.model.ApiServiceFactory$ApiCallback {
+~ void onSuccess(String)
+~ void onFailure(String)
+}
+
+class com.pocketgov.aiassitant.model.HuggingFaceApiService {
+- {static} String TAG
+- {static} MediaType JSON
+- OkHttpClient client
+- String apiUrl
+- String apiKey
+- String modelId
++ void sendMessage(String,ApiServiceFactory.ApiCallback)
+}
+
+
+class com.pocketgov.aiassitant.view.adapter.ChatAdapter {
+- {static} int VIEW_TYPE_USER
+- {static} int VIEW_TYPE_AI
+- List<ChatMessage> messages
+- Context context
+- SimpleDateFormat timeFormat
++ void addMessage(ChatMessage)
++ void setMessages(List<ChatMessage>)
++ int getItemViewType(int)
++ MessageViewHolder onCreateViewHolder(ViewGroup,int)
++ void onBindViewHolder(MessageViewHolder,int)
++ int getItemCount()
+}
+
+
+class com.pocketgov.aiassitant.view.adapter.ChatAdapter$MessageViewHolder {
+~ TextView messageTextView
+~ TextView timeTextView
+~ CardView cardView
+}
+
+class com.pocketgov.aiassitant.model.ChatMessage {
+- String messageId
+- String content
+- MessageType type
+- long timestamp
++ {static} ChatMessage createUserMessage(String)
++ {static} ChatMessage createAiMessage(String)
++ String getMessageId()
++ String getContent()
++ MessageType getType()
++ long getTimestamp()
++ boolean isUserMessage()
++ boolean isAiMessage()
+}
+
+
+enum com.pocketgov.aiassitant.model.MessageType {
++  USER
++  AI
+}
+
+class com.pocketgov.aiassitant.view.activity.AiAssistantActivity {
+- {static} String TAG
+- {static} String EXTRA_CONTEXT_JSON
+- {static} Type PASSPORT_LIST_TYPE
+- AiassitantContract.Presenter presenter
+- ChatAdapter chatAdapter
+- RecyclerView recyclerMessages
+- EditText editMessage
+- ImageButton buttonSend
+- ProgressBar progressLoading
+# void onCreate(Bundle)
+- void initializeHuggingFaceConfig(StoragePresenter)
+- void initializeOpenAIConfig(StoragePresenter)
+# void onDestroy()
+- void initViews()
+- void handleIntent(Intent)
+- void scrollToBottom()
++ void displayMessages(List<ChatMessage>)
++ void addMessage(ChatMessage)
++ void showLoading()
++ void hideLoading()
++ void showError(String)
++ void clearInput()
++ void enableSendButton()
++ void disableSendButton()
+}
+
+
+class com.pocketgov.aiassitant.model.HuggingFaceConfig {
+- {static} String PREFS_NAME
+- {static} String KEY_API_URL
+- {static} String KEY_API_KEY
+- {static} String KEY_MODEL_ID
+- {static} String KEY_MAX_LENGTH
+- {static} String KEY_TEMPERATURE
+- {static} String DEFAULT_API_URL
+- {static} String DEFAULT_API_KEY
+- {static} String DEFAULT_MODEL_ID
+- {static} int DEFAULT_MAX_LENGTH
+- {static} double DEFAULT_TEMPERATURE
+- {static} SharedPreferences prefs
++ {static} void initialize(Context)
++ {static} String getApiUrl()
++ {static} String getApiKey()
++ {static} String getModelId()
++ {static} int getMaxLength()
++ {static} float getTemperature()
++ {static} void updateConfiguration(String,String,String,int,float)
+- {static} void validateInitialization()
+}
+
+
+class com.pocketgov.aiassitant.util.OpenAIConfigUtil {
+- {static} String TAG
+- {static} UUID OPENAI_CONFIG_UUID
+- {static} Type CONFIG_MAP_TYPE
+- {static} boolean FORCE_REINITIALIZE
++ {static} String DEFAULT_API_URL
++ {static} String DEFAULT_API_KEY
++ {static} String DEFAULT_MODEL_ID
++ {static} int DEFAULT_MAX_TOKENS
++ {static} double DEFAULT_TEMPERATURE
++ {static} boolean initializeOpenAIConfig(StorageContract)
+- {static} boolean isValidConfig(Map<String,Object>)
+- {static} Map<String,Object> createDefaultConfig()
++ {static} Map<String,Object> readOpenAIConfig(StorageContract)
+}
+
+
+interface com.pocketgov.aiassitant.model.IApiService {
+~ void sendMessage(String,ApiServiceFactory.ApiCallback)
+}
+
+class com.pocketgov.aiassitant.model.OpenAIConfig {
+- {static} String PREFS_NAME
+- {static} String KEY_API_URL
+- {static} String KEY_API_KEY
+- {static} String KEY_MODEL_ID
+- {static} String KEY_MAX_TOKENS
+- {static} String KEY_TEMPERATURE
+- {static} String DEFAULT_API_URL
+- {static} String DEFAULT_API_KEY
+- {static} String DEFAULT_MODEL_ID
+- {static} int DEFAULT_MAX_TOKENS
+- {static} double DEFAULT_TEMPERATURE
+- {static} SharedPreferences prefs
++ {static} void initialize(Context)
++ {static} String getApiUrl()
++ {static} String getApiKey()
++ {static} String getModelId()
++ {static} int getMaxTokens()
++ {static} float getTemperature()
++ {static} void updateConfiguration(String,String,String,int,float)
+- {static} void validateInitialization()
+}
+
+
+class com.pocketgov.aiassitant.presenter.AiAssistantPresenter {
+- {static} String TAG
++ {static} String AI_BACKEND
+- AiassitantContract.View view
+- List<ChatMessage> messages
+- IApiService apiService
+- Handler mainHandler
++ void attachView(AiassitantContract.View)
++ void detachView()
++ void initChat(String)
++ void sendUserMessage(String)
+- void handleApiFailure(String)
++ List<ChatMessage> getAllMessages()
+- void addMessage(ChatMessage)
+- void addAiMessage(String)
+- void showError(String)
+- void checkApiConfiguration()
+}
+
+
+class com.pocketgov.aiassitant.model.OpenAIApiService {
+- {static} String TAG
+- {static} MediaType JSON
+- OkHttpClient client
+- String apiUrl
+- String apiKey
+- String modelId
++ void sendMessage(String,ApiServiceFactory.ApiCallback)
+}
+
+
+
+
+com.pocketgov.aiassitant.AiassitantContract +.. com.pocketgov.aiassitant.AiassitantContract$View
+com.pocketgov.aiassitant.AiassitantContract +.. com.pocketgov.aiassitant.AiassitantContract$Presenter
+com.pocketgov.aiassitant.model.ApiServiceFactory +.. com.pocketgov.aiassitant.model.ApiServiceFactory$ApiCallback
+com.pocketgov.aiassitant.model.IApiService <|.. com.pocketgov.aiassitant.model.HuggingFaceApiService
+com.pocketgov.aiassitant.view.adapter.Adapter <|-- com.pocketgov.aiassitant.view.adapter.ChatAdapter
+com.pocketgov.aiassitant.view.adapter.ChatAdapter +.. com.pocketgov.aiassitant.view.adapter.ChatAdapter$MessageViewHolder
+com.pocketgov.aiassitant.view.adapter.ViewHolder <|-- com.pocketgov.aiassitant.view.adapter.ChatAdapter$MessageViewHolder
+android.view.View <|.. com.pocketgov.aiassitant.view.activity.AiAssistantActivity
+androidx.appcompat.app.AppCompatActivity <|-- com.pocketgov.aiassitant.view.activity.AiAssistantActivity
+com.pocketgov.aiassitant.presenter.Presenter <|.. com.pocketgov.aiassitant.presenter.AiAssistantPresenter
+com.pocketgov.aiassitant.model.IApiService <|.. com.pocketgov.aiassitant.model.OpenAIApiService
+@enduml

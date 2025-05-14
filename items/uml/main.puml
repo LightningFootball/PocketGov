@@ -1,0 +1,107 @@
+@startuml
+class com.pocketgov.main.view.activity.HomeActivity {
+- {static} String TAG
+- {static} String FRAGMENT_HOME
+- {static} String FRAGMENT_CHAT_LIST
+- {static} String FRAGMENT_CHAT
+- {static} String FRAGMENT_PROFILE
+- User user
+- Authentication authentication
+- StoragePresenter storagePresenter
+- LinearLayout navHome
+- ImageView navHomeIcon
+- TextView navHomeText
+- LinearLayout currentSelectedNav
+- String currentChatId
+- HomeFragment homeFragment
+- ChatListFragment chatListFragment
+- ProfileFragment profileFragment
+- ChatFragment activeChatFragment
+- Fragment activeFragment
+# void onCreate(Bundle)
+- void initializeFragments()
+- void initBottomNavigation()
+- void selectNavItem(LinearLayout)
+- void showHomeFragment()
+- void showChatListFragment()
+- void showChatFragment(String)
+- void showProfileFragment()
+- void addFragmentIfNeeded(Fragment,String)
+- void showFragment(Fragment)
++ void onBackPressed()
++ void onProfileClicked(User)
++ void onMessageClicked()
++ void onChatSelected(String,User)
++ Authentication getAuthentication()
++ void onChatClosed(String)
++ void onNewMessageReceived(String)
+# void onSaveInstanceState(Bundle)
+# void onRestoreInstanceState(Bundle)
+}
+
+
+interface com.pocketgov.main.HomeContract {
+}
+interface com.pocketgov.main.HomeContract$View {
+~ void showProfilePhoto(Bitmap)
+~ void showDefaultPhoto()
+~ void showError(String)
+}
+
+interface com.pocketgov.main.HomeContract$Presenter {
+~ void loadUserProfile()
+~ void onProfilePhotoClicked()
+}
+
+class com.pocketgov.main.presenter.HomePresenter {
+- {static} String TAG
+- HomeContract.View view
+- StoragePresenter storagePresenter
+- User user
+- Bitmap cachedProfilePhoto
++ void loadUserProfile()
++ void onProfilePhotoClicked()
++ Bitmap getCachedProfilePhoto()
+}
+
+
+class com.pocketgov.main.view.fragment.HomeFragment {
+- {static} String TAG
+- {static} String ARG_USER
+- HomePresenter presenter
+- ImageView btnMyIcon
+- MaterialButton btnPassport
+- User user
+- OnHomeInteractionListener homeInteractionListener
++ {static} HomeFragment newInstance(User)
++ void onCreate(Bundle)
++ View onCreateView(LayoutInflater,ViewGroup,Bundle)
++ void onViewCreated(View,Bundle)
++ void onAttach(android.content.Context)
++ void onDetach()
+- void setupButtonListeners()
++ void showProfilePhoto(Bitmap)
++ void showDefaultPhoto()
++ void showError(String)
++ void refreshUserProfile()
+}
+
+
+interface com.pocketgov.main.view.fragment.HomeFragment$OnHomeInteractionListener {
+~ void onProfileClicked(User)
+~ void onMessageClicked()
+}
+
+
+
+com.pocketgov.main.view.activity.OnHomeInteractionListener <|.. com.pocketgov.main.view.activity.HomeActivity
+com.pocketgov.main.view.activity.OnChatSelectedListener <|.. com.pocketgov.main.view.activity.HomeActivity
+com.pocketgov.message.view.fragment.ChatFragmentAdapter <|.. com.pocketgov.main.view.activity.HomeActivity
+androidx.appcompat.app.AppCompatActivity <|-- com.pocketgov.main.view.activity.HomeActivity
+com.pocketgov.main.HomeContract +.. com.pocketgov.main.HomeContract$View
+com.pocketgov.main.HomeContract +.. com.pocketgov.main.HomeContract$Presenter
+com.pocketgov.main.presenter.Presenter <|.. com.pocketgov.main.presenter.HomePresenter
+android.view.View <|.. com.pocketgov.main.view.fragment.HomeFragment
+androidx.fragment.app.Fragment <|-- com.pocketgov.main.view.fragment.HomeFragment
+com.pocketgov.main.view.fragment.HomeFragment +.. com.pocketgov.main.view.fragment.HomeFragment$OnHomeInteractionListener
+@enduml

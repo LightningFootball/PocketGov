@@ -1,0 +1,134 @@
+@startuml
+class com.pocketgov.authentication.model.User {
+- String username
+- Credential credentials
+- String nickname
+- String photoUrl
+- UUID photoUuid
+- UserIdentity userIdentity
++ String getUsername()
++ Credential getCredentials()
++ String getNickname()
++ void setNickname(String)
++ String getPhotoUrl()
++ UUID getPhotoUuid()
++ void setPhotoUuid(UUID)
++ UserIdentity getUserIdentity()
++ void updatePassword(String)
++ void setUsername(String)
++ void setCredentials(Credential)
++ void setPhotoUrl(String)
++ void setUserIdentity(UserIdentity)
++ boolean equals(Object)
++ int hashCode()
++ String toString()
++ Optional<InputStream> getUserPhotoStream(StorageContract)
+}
+
+
+enum com.pocketgov.authentication.model.UserIdentity {
++  GOVERNMENT_EMPLOYEE
++  CITIZEN
++ {static} UserIdentity fromValue(String)
+}
+
+
+class com.pocketgov.authentication.utils.AuthTestDataUtil {
+- {static} UUID AUTH_USER_LIST_UUID
+- {static} Type AUTH_USER_LIST_TYPE
+- {static} int NUMBER_OF_USERS
+- {static} boolean FORCE_REINITIALIZE
++ {static} boolean initializeTestData(StorageContract)
+- {static} List<User> createSampleUserList(int)
+}
+
+
+class com.pocketgov.authentication.model.Authentication {
+- List<User> userList
+- User loggedInUser
+- StorageContract storageContract
+- {static} UUID AUTH_USER_LIST_UUID
+- {static} Type AUTH_USER_LIST_TYPE
++ void initialize()
+- void loadUsersFromStorage()
++ boolean isEmpty(String,String)
++ Optional<User> findUserByUsername(String)
++ boolean authenticate(String,String)
++ boolean findLoggedUser(String)
++ User getLoggedInUser()
++ void logout()
++ Optional<String> getLoggedInUserNickname()
++ Optional<String> getLoggedInUserPhotoUrl()
++ List<User> getUserList()
++ boolean updateUser(User)
++ boolean saveUsersToStorage()
+}
+
+
+class com.pocketgov.authentication.view.activity.AuthActivity {
+- EditText usernameEditText
+- AuthContract.Presenter presenter
+- Button loginButton
+# void onCreate(Bundle)
+# void onDestroy()
++ void showLoginSuccess(User)
++ void showLoginFailure(String)
++ void showInputEmpty()
+}
+
+
+class com.pocketgov.authentication.model.Credential {
+- String username
+- String hashedPassword
++ {static} Credential createWithPlainTextPassword(String,String)
++ String getUsername()
++ String getHashedPassword()
++ void setUsername(String)
++ void setHashedPassword(String)
++ boolean checkPassword(String)
++ boolean equals(Object)
++ int hashCode()
++ String toString()
+}
+
+
+interface com.pocketgov.authentication.AuthContract {
+}
+interface com.pocketgov.authentication.AuthContract$View {
+~ void showLoginSuccess(User)
+~ void showLoginFailure(String)
+~ void showInputEmpty()
+}
+
+interface com.pocketgov.authentication.AuthContract$Presenter {
+~ void authenticate(String,String)
+~ void detachView()
+}
+
+class com.pocketgov.authentication.presenter.AuthPresenter {
+- Authentication authenticationModel
+- AuthContract.View view
++ void authenticate(String,String)
++ void detachView()
+}
+
+
+class com.pocketgov.authentication.utils.PasswordUtil {
+- {static} int STRENGTH
+- {static} BCryptPasswordEncoder encoder
++ {static} String hashPassword(String)
++ {static} boolean checkPassword(String,String)
+}
+
+
+
+
+java.io.Serializable <|.. com.pocketgov.authentication.model.User
+java.io.Serializable <|.. com.pocketgov.authentication.model.Authentication
+com.pocketgov.authentication.view.activity.View <|.. com.pocketgov.authentication.view.activity.AuthActivity
+androidx.appcompat.app.AppCompatActivity <|-- com.pocketgov.authentication.view.activity.AuthActivity
+java.io.Serializable <|.. com.pocketgov.authentication.model.Credential
+com.pocketgov.authentication.AuthContract +.. com.pocketgov.authentication.AuthContract$View
+com.pocketgov.authentication.AuthContract +.. com.pocketgov.authentication.AuthContract$Presenter
+com.pocketgov.authentication.presenter.Presenter <|.. com.pocketgov.authentication.presenter.AuthPresenter
+@enduml
