@@ -108,7 +108,7 @@ Message
 - Separate the Repository layer and Network layer to enhance architecture clarity and scalability.
 
 
-### 2. Tokenizers and Parsers
+### Search
 
 #### Grammar
 ```
@@ -129,8 +129,10 @@ Message
     <string>   ::= <letter> <string> | <letter>
     <letter>   ::= [a-zA-Z0-9_]
 ```
+
+
 #### Tokenizers and Parsers
-- *Tokenizer:*
+- [Tokenizer](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java):
   - Implemented in `Tokenizer.java` to convert query strings into `Token` objects.
   - **Logical Operators:** Supports both symbol-based (`&`, `|`) and word-based (`and`, `or`) logical operators. Users can input any of these four options interchangeably. If no logical operator is specified between terms, the tokenizer **defaults to `AND`**, treating consecutive terms as conjunctive conditions.
   - **Keywords and Tags:** Identifies keywords and tags such as `#expired`.
@@ -138,17 +140,15 @@ Message
   - **Sorting:** Supports sorting directives like `#asc+firstname` and `#desc+expiryDate`, allowing users to sort query results in ascending or descending order based on a specific field.
   - **Parentheses:** Handles nested logical expressions using parentheses `( ... )`, ensuring proper precedence and grouping. If the user inputs an **incorrect number of parentheses** or omits them entirely, the tokenizer will apply a **right-to-left precedence order**, interpreting nested expressions in reverse order to maintain logical consistency.
   - **Case Insensitivity:** The tokenizer is designed to be **case-insensitive**, allowing inputs like `AND`, `and`, `Or`, `or` to be processed uniformly.
+  - Provides a modular preprocessing step, separating lexical analysis from parsing
 
+- [Parser](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java):
+  - Implemented in `Parser.java` as a recursive descent parser.
+  - Converts token streams into hierarchical expression trees using the composite pattern.
+  - Handles nested logical expressions and sorting directives, ensuring precedence and associativity.
+  - Recursive descent parsing aligns naturally with the nested grammar structure, simplifying implementation.
+  - The parser structure is modular, allowing independent expansion of data types.
 
-- *Parser:*
-    - Implemented in `Parser.java` as a recursive descent parser.
-    - Converts token streams into hierarchical expression trees using the composite pattern.
-    - Handles nested logical expressions and sorting directives, ensuring precedence and associativity.
-
-- *Reasons:*
-    - Recursive descent parsing aligns naturally with the nested grammar structure, simplifying implementation.
-    - Tokenization provides a modular preprocessing step, separating lexical analysis from parsing.
-    - The parser structure is modular, allowing independent expansion of logical operators and data types.
 
 #### Data Structures
 
@@ -182,10 +182,15 @@ Message
     * *Reasons:*
         * ...
 2. *Factory Pattern*
-    * *Objective: used for storing xxxx for xxx feature.*
-    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
-    * *Reasons:*
-        * ...
+   * *Objective: used for storing `SearchEngine` for Search feature.*
+   * *Code Locations: defined in [Class SearchEngineFactory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineFactory.java); processed using [SearchPresenter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/presenter/SearchPresenter.java)*
+          * *Reasons:*
+* *Centralizes object creation logic, ensuring consistency in the creation of `SearchEngine` instances.*
+  * *Promotes loose coupling by hiding the implementation details of `SearchEngineImpl` from the client code.*
+  * *Facilitates easy extension for new data models (e.g., `User`, `Transaction`) without modifying existing logic.*
+  * *Improves code readability by providing named factory methods (`forPassport()`), making the API more intuitive.*
+  * *Supports the Open/Closed Principle by allowing the addition of new data models without altering the factory structure.*
+  
 3. *Observer Pattern*
     * *Objective: used for storing xxxx for xxx feature.*
     * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
