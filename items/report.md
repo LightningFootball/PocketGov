@@ -118,14 +118,22 @@ Here is a partial (short) example for the subsection `Data Structures`:*
 *I used the following data structures in my project:*
 
 1. *ArrayList*
-   * *Objective: used for storing Token for Search feature.*
+   * *Objective: used for storing 'Token' objects during the tokenization process for the search feature.*
    * *Code Locations: defined in [Class Tokenizer, lines 73](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L73); processed using [tokenizeAll, lines 112](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L112) and [getTokens,lines 87](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L87)*
    * *Reasons:*
-      * *It is more efficient than Arraylist for insertion with a time complexity O(1)*
-      * *We don't need to access the item by index for xxx feature because...*
-      * For the (part), the data ... (characteristics) ...
+      * *ArrayList provides dynamic resizing, allowing efficient addition of tokens as they are generated during tokenization.*
+      * *Random access is achieved in constant time O(1), making it suitable for sequential processing of tokens in parsing and evaluation.*
+      * *Unlike LinkedList, ArrayList has lower memory overhead and better cache locality, optimizing performance for read-heavy operations.*
+      * *The predictable iteration order ensures consistent token processing, aligning with the logical flow of parsing where tokens are processed in the order they are generated.*
 
-2. ...
+2. *BiTree*
+    * *Objective: used for representing the hierarchical structure of expressions during parsing in the search module.*
+    * *Code Locations: defined in [AndExp.java, lines 29](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/exp/AndExp.java#L29) and [OrExp.java ,lines 29](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/exp/OrExp.java#L29); processed using [class Parser, method parseExp](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java#L126)*
+    * *Reasons:*
+        * *The tree structure allows hierarchical representation of logical operations (`AND`, `OR`) and nested expressions, enabling recursive parsing and evaluation.*
+        * *Each node in the tree is an `Exp` object, representing a logical or value-based expression, such as `ValueExp`, `AndExp`, or `OrExp`.*
+        * *The tree structure maintains logical grouping, ensuring that nested expressions are evaluated in the correct order, preserving operator precedence.*
+        * *By using a tree, the parser can traverse nodes to evaluate logical conditions, apply sorting directives, and handle nested expressions efficiently.*
 
 3. ...
 
