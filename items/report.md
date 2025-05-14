@@ -29,13 +29,13 @@ The following is a report template to help your team successfully provide all th
 ## Team Members and Roles
 
 
-| UID        |  Name  |                              Role |
-|:-----------|:------:|----------------------------------:|
-| [uid]      | [Zerun Li] |         [Document & Form Module Developing] |
-| [uid]      | [Jinrui Liu] |            [UI Module Developing] |
-| [uid]      | [Ying Chang] | [User Identity Module Developing] |
-| [uid]      | [Junling Yu] |        [Search Module Developing] |
-| [u7873779] | [Zhongwei Zhang] | [P2P Messaging Module Developing] |
+| UID        |  Name  |                                Role |
+|:-----------|:------:|------------------------------------:|
+| [uid]      | [Zerun Li] | [Document & Form Module Developing] |
+| [u7832189] | [Jinrui Liu] |          [Search Module Developing] |
+| [uid]      | [Ying Chang] |   [User Identity Module Developing] |
+| [uid]      | [Junling Yu] |              [UI Module Developing] |
+| [u7873779] | [Zhongwei Zhang] |   [P2P Messaging Module Developing] |
 
 
 ## Summary of Individual Contributions
@@ -46,6 +46,10 @@ The following is a report template to help your team successfully provide all th
     - Feature Messahe - Package message: (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message?ref_type=heads)
     - MVP Design Pattern -  class ChatContract: [functionOne()](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java)
     - ... (any other contribution in the code, including UI and data files) ... [Student class](../src/path/to/class/Student.java), ..., etc.*, [LanguageTranslator class](../src/path/to/class/LanguageTranslator.java): function1(), function2(), ... <br><br>
+
+2. **u7832189, Jinrui Liu**  I have  % contribution, as follows: <br>
+- **Code Contribution in the final App**
+    - Feature Search backend - Package search: (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/search?ref_type=heads)
 
 ## Application Description
 
@@ -102,9 +106,9 @@ Here is a partial (short) example for the subsection `Data Structures`:*
 
 *I used the following data structures in my project:*
 
-1. *List*
-   * *Objective: used for storing message for message feature.*
-   * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
+1. *ArrayList*
+   * *Objective: used for storing Token for Search feature.*
+   * *Code Locations: defined in [Class Tokenizer, lines 73](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L73); processed using [tokenizeAll, lines 112](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L112) and [getTokens,lines 87](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L87)*
    * *Reasons:*
       * *It is more efficient than Arraylist for insertion with a time complexity O(1)*
       * *We don't need to access the item by index for xxx feature because...*
