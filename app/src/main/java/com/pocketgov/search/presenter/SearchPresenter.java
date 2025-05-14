@@ -12,6 +12,7 @@ import java.util.Objects;
  *
  * @param <T> the type of search result items (e.g., PassportInfo, User)
  * @author Jinrui Liu @u7832189
+ * @author Zerun Li @u8014096
  */
 public class SearchPresenter<T> implements SearchContract.Presenter<T> {
     private final SearchEngine<T> searchEngine;
@@ -38,10 +39,6 @@ public class SearchPresenter<T> implements SearchContract.Presenter<T> {
             List<String> errors;
             List<T> results = searchEngine.search(query, data);
             errors = searchEngine.getErrors();
-
-            if (!errors.isEmpty()) {
-                // todo: figure out how to show errors
-            }
 
             return results;
         } catch (Exception e) {
