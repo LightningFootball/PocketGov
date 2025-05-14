@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
  * and deleting passport information. This class interacts with the storage layer 
  * (via StorageContract) and the View (via PassportContract.View) to manage PassportInfo data.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class PassportPresenter implements PassportContract.Presenter { // Implement Presenter
 

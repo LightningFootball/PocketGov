@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * Mock implementation of the IRelayClient interface for testing purposes.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779 @u7873779
  */
 public class MockRelayClient implements IRelayClient {
     private List<Chat> chats = new ArrayList<>();

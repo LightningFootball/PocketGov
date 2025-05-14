@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * Implements the Presenter layer logic for AI assistant
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class AiAssistantPresenter implements AiassitantContract.Presenter {
     private static final String TAG = "AiAssistantPresenter";

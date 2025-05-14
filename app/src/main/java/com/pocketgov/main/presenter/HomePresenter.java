@@ -16,7 +16,7 @@ import java.util.Optional;
  * Home screen presenter that implements the business logic
  * for loading and displaying user profile information
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class HomePresenter implements HomeContract.Presenter {
     private static final String TAG = "HomePresenter";

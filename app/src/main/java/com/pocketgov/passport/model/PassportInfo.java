@@ -6,7 +6,7 @@ import java.util.Objects;
  * PassportInfo class represents the information of a passport.
  * This is a data model class that contains all the relevant passport details.
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class PassportInfo {
     private String firstName;

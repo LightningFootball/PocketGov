@@ -24,7 +24,7 @@ import com.pocketgov.search.model.accessor.SearchFieldAccessor;
  * structured search queries.
  * </p>
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public abstract class Exp {
     /**

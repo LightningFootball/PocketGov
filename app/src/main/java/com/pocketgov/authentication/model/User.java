@@ -23,8 +23,8 @@ import org.simpleframework.xml.Root;
  * Contains user profile information and associated credentials for authentication.
  * The username is treated as the primary identifier and is generally immutable after creation.
  *
- * @author Zerun Li
- * @author Ying Chang
+ * @author Zerun Li @u8014096
+ * @author Ying Chang @u7905019
  */
 @Root(name = "user")
 public class User implements Serializable {

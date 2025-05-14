@@ -13,7 +13,7 @@ import java.util.Set;
 /**
  * Unit tests for {@link Tokenizer}.
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class TokenizerTest {
     private final ValidDictionary dict = new ValidDictionary(

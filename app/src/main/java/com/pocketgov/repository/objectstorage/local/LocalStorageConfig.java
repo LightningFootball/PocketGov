@@ -6,7 +6,7 @@ import java.io.File;
 /**
  * 本地存储配置类，提供安卓应用本地存储的路径配置
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class LocalStorageConfig {
     private static Context applicationContext;

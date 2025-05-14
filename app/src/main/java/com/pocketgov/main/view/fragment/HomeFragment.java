@@ -28,10 +28,10 @@ import com.pocketgov.storage.presenter.StoragePresenter;
  * with app main features
  *
  * Original by:
- * @author Zerun Li, Junling Yu
+ * @author Junling Yu @u8013765
  * 
  * Refined by:
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class HomeFragment extends Fragment implements HomeContract.View {
     private static final String TAG = "HomeFragment";

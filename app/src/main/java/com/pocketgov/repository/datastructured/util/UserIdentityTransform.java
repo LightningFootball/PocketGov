@@ -7,7 +7,7 @@ import org.simpleframework.xml.transform.Transform;
  * XML Transformer for UserIdentity enum
  * Handles serialization and deserialization of UserIdentity enum values
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class UserIdentityTransform implements Transform<UserIdentity> {
     

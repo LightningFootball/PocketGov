@@ -27,7 +27,7 @@ import java.util.List;
 /**
  * This activity load and show message details page.
  *
- * @author Junling Yu, Zhongwei Zhang
+ * @author Junling Yu @u8013765 @u8013765, Zhongwei Zhang @u7873779
  */
 
 public class MessageActivity extends AppCompatActivity implements ChatContract.MessageView {

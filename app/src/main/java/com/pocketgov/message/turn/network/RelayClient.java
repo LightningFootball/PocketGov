@@ -30,7 +30,7 @@ import java.util.Map;
  * Provides methods for sending messages, listening to changes,
  * and retrieving chat and message data.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class RelayClient implements IRelayClient {
         private final DatabaseReference databaseReference;
@@ -43,7 +43,7 @@ public class RelayClient implements IRelayClient {
      * Sends a message to the Firebase database.
      * And updates the relevant nodes for the sender and receiver.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
 
     public boolean sendMessage(MessageDTO messageDTO) {
@@ -105,7 +105,7 @@ public class RelayClient implements IRelayClient {
     /**
      * Listens for changes in the specified path in the Firebase database.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
     public void listenToChanges(String path, ValueEventListener listener) {
         databaseReference.child(path).addValueEventListener(listener);//path is user_inbox.userId
@@ -113,7 +113,7 @@ public class RelayClient implements IRelayClient {
     /**
      * Removes the specified listener from the Firebase database.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
 
     public void removeListener(String path, ValueEventListener listener) {
@@ -122,7 +122,7 @@ public class RelayClient implements IRelayClient {
     /**
      * Retrieves messages by chat ID from the Firebase database.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
 
     @Override
@@ -191,7 +191,7 @@ public class RelayClient implements IRelayClient {
     /**
      * Retrieves chat information by user ID from the Firebase database.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
 
     @Override
@@ -238,7 +238,7 @@ public class RelayClient implements IRelayClient {
     /**
      * Clears the inbox for a specific user by removing all messages.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
     public void clearInbox(String userId) {
             databaseReference.child("user_inbox").child(userId).removeValue()
@@ -248,7 +248,7 @@ public class RelayClient implements IRelayClient {
     /**
      * Clears the unread message count for a specific chat and user.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
     public void clearUnread(String chatId, String userId) {
         databaseReference.child("user_chats").child(userId).child(chatId).child("unreadcount").setValue(0L)

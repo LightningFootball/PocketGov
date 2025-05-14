@@ -8,7 +8,7 @@ import java.util.UUID;
  * This interface specifies methods for basic CRUD operations on data records
  * in the structured data storage system.
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public interface DataStorageRepository {
 

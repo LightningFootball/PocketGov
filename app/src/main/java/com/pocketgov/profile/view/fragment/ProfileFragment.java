@@ -31,7 +31,7 @@ import com.pocketgov.storage.presenter.StoragePresenter;
  * Implements the ProfileContract.View interface to handle UI operations.
  * Allows users to view and modify their profile details and photo.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class ProfileFragment extends Fragment implements ProfileContract.View {
     private static final String TAG = "ProfileFragment";

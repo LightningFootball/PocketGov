@@ -7,7 +7,7 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * File lock manager that supports multi-threaded locking of the same file
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class FileLockManager {
     private static final ConcurrentHashMap<String, ReentrantLock> lockMap = new ConcurrentHashMap<>();

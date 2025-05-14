@@ -14,7 +14,7 @@ import java.util.UUID;
  *
  * @param <T> The type of data returned (e.g., InputStream for unstructured read,
  *           DataRecord for structured read)
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  * @see StorageRequest The corresponding request class
  * @see com.pocketgov.storage.presenter.StorageContract The service contract interface
  */

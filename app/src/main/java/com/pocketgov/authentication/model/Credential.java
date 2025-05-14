@@ -13,7 +13,7 @@ import org.simpleframework.xml.Root;
  * Represents user credential (username and hashed password).
  * This class is immutable. Use the static factory method to create instances.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 @Root(name = "credential")
 public class Credential implements Serializable {

@@ -20,7 +20,7 @@ import java.util.UUID;
 /**
  * Utility class for initializing HuggingFace API configuration
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class HuggingFaceConfigUtil {
     private static final String TAG = "HuggingFaceConfigUtil";

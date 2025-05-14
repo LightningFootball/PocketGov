@@ -17,7 +17,7 @@ import java.util.Base64;
 /**
  * Unit tests for {@link ChatIdGenerator}.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class ChatIdGeneratorTest {
 

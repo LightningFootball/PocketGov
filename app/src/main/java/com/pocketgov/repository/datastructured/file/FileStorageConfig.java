@@ -12,7 +12,7 @@ import java.util.UUID;
  * File Storage Configuration
  * Provides configuration and path management for structured data file storage
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class FileStorageConfig {
     private static Context applicationContext;

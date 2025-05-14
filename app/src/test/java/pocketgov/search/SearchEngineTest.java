@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 /**
  * Unit tests for {@link SearchEngineImpl}.
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class SearchEngineTest {
 

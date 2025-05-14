@@ -34,8 +34,8 @@ import java.io.OutputStream;
  * Allows users to save the photo to gallery or upload a new photo.
  * Also implements ProfileContract.View to handle photo-related UI operations.
  *
- * @author Junling Yu
- * @author Zerun Li
+ * @author Junling Yu @u8013765
+ * @author Zerun Li @u8014096
  */
 public class FullscreenImageActivity extends AppCompatActivity implements ProfileContract.View {
 
@@ -204,13 +204,13 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
     }
 
     /**
-     * Displays an error message as a toast.
-     *
-     * @param message The error message to display
+     * Displays an error message and shows default photo as fallback
+     * @param message The error message to log
      */
     @Override
     public void showError(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        showToast(message);
+        showDefaultPhoto();
     }
 
     /**

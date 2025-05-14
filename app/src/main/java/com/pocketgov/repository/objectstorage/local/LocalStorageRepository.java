@@ -28,7 +28,7 @@ import java.util.UUID;
 /**
  * 本地文件系统的对象存储实现
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class LocalStorageRepository implements ObjectStorageRepository {
     private static final String TAG = "LocalStorageRepository";

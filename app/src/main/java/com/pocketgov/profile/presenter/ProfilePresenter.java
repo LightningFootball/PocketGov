@@ -34,7 +34,7 @@ import java.util.UUID;
  * Manages user profile data, including profile photo upload and retrieval.
  * Acts as the intermediary between View and data sources.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class ProfilePresenter implements ProfileContract.Presenter {
     private static final String TAG = "ProfilePresenter";

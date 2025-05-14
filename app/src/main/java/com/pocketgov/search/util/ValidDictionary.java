@@ -22,7 +22,7 @@ import java.util.Set;
  * This class is immutable after construction.
  * </p>
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class ValidDictionary {
     private final Set<String> validFields;

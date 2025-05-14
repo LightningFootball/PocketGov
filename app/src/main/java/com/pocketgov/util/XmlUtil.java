@@ -15,7 +15,7 @@ import java.io.ByteArrayOutputStream;
 /**
  * Utility for converting between XML and org.w3c.dom.Document
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class XmlUtil {
     public static Document fromXml(InputStream stream) throws Exception {

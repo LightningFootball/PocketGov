@@ -49,7 +49,7 @@ import java.util.List;
  *
  * @param <T> the type of search result (e.g., PassportInfo)
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public interface SearchContract<T> {
 

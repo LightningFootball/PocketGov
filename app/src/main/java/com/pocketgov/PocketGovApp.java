@@ -33,8 +33,8 @@ import java.util.List;
  * PocketGovApp is the main application class for the PocketGov project.
  * It provides a global StoragePresenter instance that can be accessed throughout the application.
  * 
- * @author Zerun Li
- * @author Junling Yu
+ * @author Zerun Li @u8014096
+ * @author Junling Yu @u8013765
  */
 public class PocketGovApp extends Application {
     // Make StoragePresenter accessible globally via Application instance

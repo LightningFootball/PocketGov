@@ -6,7 +6,7 @@ import com.pocketgov.authentication.model.User;
  * Defines the contract between the View and the Presenter for the Authentication feature.
  * This follows the MVP (Model-View-Presenter) pattern.
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public interface AuthContract {
 

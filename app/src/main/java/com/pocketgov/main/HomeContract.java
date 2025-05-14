@@ -5,7 +5,7 @@ import android.graphics.Bitmap;
 /**
  * Contract class that defines the interaction interfaces between View and Presenter
  *
- * @author  Zerun Li
+ * @author Zerun Li @u8014096
  */
 public interface HomeContract {
     /**

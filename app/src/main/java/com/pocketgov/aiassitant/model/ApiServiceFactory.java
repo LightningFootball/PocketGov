@@ -5,7 +5,7 @@ import android.util.Log;
 /**
  * Factory class for creating API service instances
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class ApiServiceFactory {
     private static final String TAG = "ApiServiceFactory";

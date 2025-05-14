@@ -38,7 +38,7 @@ import java.util.stream.Stream;
  *
  * @param <T> the type of object to search
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class SearchEngineImpl<T> implements SearchEngine<T> {
 

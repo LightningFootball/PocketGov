@@ -7,7 +7,7 @@ import java.io.ByteArrayInputStream;
 /**
  * Utility for converting between JSON and Java objects
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class JsonUtil {
     private static final ObjectMapper mapper = new ObjectMapper();

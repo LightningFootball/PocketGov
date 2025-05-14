@@ -23,8 +23,8 @@ import java.util.List;
  * - Action buttons for details or upload based on user identity
  * - Callbacks for sorting, upload, and viewing details
  *
- * @author Junling Yu
- * @author Zerun Li
+ * @author Junling Yu @u8013765
+ * @author Zerun Li @u8014096
  */
 public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.ViewHolder> {
 

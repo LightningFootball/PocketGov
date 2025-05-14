@@ -21,7 +21,7 @@ import java.util.UUID;
  * Handles user authentication logic and manages user data.
  * Loads user data from storage upon initialization.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class Authentication implements Serializable {
     private List<User> userList = new ArrayList<>();

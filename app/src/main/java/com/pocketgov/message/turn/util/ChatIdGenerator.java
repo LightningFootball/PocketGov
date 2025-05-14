@@ -7,7 +7,7 @@ import java.util.Base64;
 /**
  * The ChatIdGenerator class provides a method to generate a unique chat ID
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class ChatIdGenerator {
     public static String generateChatId(String userId1, String userId2) {

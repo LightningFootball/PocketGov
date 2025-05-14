@@ -16,7 +16,7 @@ import java.util.Locale;
 
 /**
  * This adapter load and show chat room list in the chat room page
- * @author Junling
+ * @author Junling Yu @u8013765
  */
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
 

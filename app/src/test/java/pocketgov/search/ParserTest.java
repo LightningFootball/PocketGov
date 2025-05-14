@@ -16,7 +16,7 @@ import static org.junit.Assert.*;
 /**
  * Unit tests for {@link Parser}.
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class ParserTest {
     private final ValidDictionary dict = new ValidDictionary(

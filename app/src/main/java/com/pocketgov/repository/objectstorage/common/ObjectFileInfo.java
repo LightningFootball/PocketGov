@@ -15,7 +15,7 @@ import java.util.UUID;
  * modifiedTime 是可选字段且可以更新
  * metadata 用于存储额外的文件元数据
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class ObjectFileInfo {
     // 文件的唯一标识符

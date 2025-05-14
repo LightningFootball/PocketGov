@@ -7,7 +7,7 @@ import android.content.SharedPreferences;
  * Configuration manager for OpenAI-compatible API
  * Uses SharedPreferences to store and retrieve runtime configuration values
  * 
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class OpenAIConfig {
     private static final String PREFS_NAME = "openai_config";

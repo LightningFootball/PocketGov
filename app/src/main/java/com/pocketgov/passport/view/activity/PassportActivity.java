@@ -67,8 +67,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * - File upload functionality
  * - AI assistant integration
  *
- * @author Zerun Li
- * @author Junling Yu
+ * @author Zerun Li @u8014096
+ * @author Junling Yu @u8013765
  */
 public class PassportActivity extends AppCompatActivity implements PassportContract.View {
 
