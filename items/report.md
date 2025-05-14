@@ -108,11 +108,10 @@ Message
 - Separate the Repository layer and Network layer to enhance architecture clarity and scalability.
 
 
-### 2.Parser
-The search query parser is based on a context-free grammar (CFG) defined to handle logical expressions and sorting directives. The grammar structure is as follows:
-#### Production Rules:
+### 2. Tokenizers and Parsers
 
-    ```
+#### Grammar
+```
     <final>    ::= <sort> <exp> | <exp> <sort> | <exp>
     <exp>      ::= <term> | <term> AND <term> | <term> OR <term>
     <term>     ::= <keyword> | <tag> | <time> | (<exp>)
@@ -129,22 +128,29 @@ The search query parser is based on a context-free grammar (CFG) defined to hand
     <digit>    ::= 0 | <nonzero>
     <string>   ::= <letter> <string> | <letter>
     <letter>   ::= [a-zA-Z0-9_]
-    ```
-#### Reasons:
-  - Supports nested logical expressions using a recursive descent parsing strategy, ensuring correct precedence and associativity.
-  - Separation of `term` and `exp` ensures modular parsing logic, facilitating code reuse and reducing complexity.
-  - Flexible grammar design accommodates both sorting directives and logical expressions, allowing for complex query structures.
-  - Explicit CFG definition ensures that the structure is easy to extend and maintain.
-  - Stream processing is leveraged to handle tokens efficiently during parsing, minimizing memory overhead.
-  - The use of recursive descent parsing provides a natural way to handle nested logical expressions with clear operator precedence.
-  - The structure is modular, separating parsing logic into distinct methods (`parseExp`, `parseTerm`), enhancing code maintainability.
-  - The grammar design allows for both sorting (`#asc+field`, `#desc+field`) and logical operations (`AND`, `OR`), supporting complex query structures.
-  - Java Streams and functional interfaces (`Function<T, String>`) are utilized to simplify token processing and field access.
-  - The CFG structure ensures consistency across parsing, evaluation, and error handling, reducing potential parsing ambiguities.
+```
+#### Tokenizers and Parsers
+- *Tokenizer:*
+  - Implemented in `Tokenizer.java` to convert query strings into `Token` objects.
+  - **Logical Operators:** Supports both symbol-based (`&`, `|`) and word-based (`and`, `or`) logical operators. Users can input any of these four options interchangeably. If no logical operator is specified between terms, the tokenizer **defaults to `AND`**, treating consecutive terms as conjunctive conditions.
+  - **Keywords and Tags:** Identifies keywords and tags such as `#expired`.
+  - **Time:** Processes time values in formats like `@2025`, `@2025-5-05+expiryDate`. Both month and day can be in single (`5`) or double-digit (`05`) format. Additionally, fields can be appended (e.g., `+expiryDate`) to limit the search to a specific field, or omitted to search across all time fields.
+  - **Sorting:** Supports sorting directives like `#asc+firstname` and `#desc+expiryDate`, allowing users to sort query results in ascending or descending order based on a specific field.
+  - **Parentheses:** Handles nested logical expressions using parentheses `( ... )`, ensuring proper precedence and grouping. If the user inputs an **incorrect number of parentheses** or omits them entirely, the tokenizer will apply a **right-to-left precedence order**, interpreting nested expressions in reverse order to maintain logical consistency.
+  - **Case Insensitivity:** The tokenizer is designed to be **case-insensitive**, allowing inputs like `AND`, `and`, `Or`, `or` to be processed uniformly.
+
+
+- *Parser:*
+    - Implemented in `Parser.java` as a recursive descent parser.
+    - Converts token streams into hierarchical expression trees using the composite pattern.
+    - Handles nested logical expressions and sorting directives, ensuring precedence and associativity.
+
+- *Reasons:*
+    - Recursive descent parsing aligns naturally with the nested grammar structure, simplifying implementation.
+    - Tokenization provides a modular preprocessing step, separating lexical analysis from parsing.
+    - The parser structure is modular, allowing independent expansion of logical operators and data types.
 
 #### Data Structures
-
-*I used the following data structures in my project:*
 
 1. *ArrayList*
    * *Objective: used for storing `Token` objects during the tokenization process for the search feature.*
@@ -164,20 +170,7 @@ The search query parser is based on a context-free grammar (CFG) defined to hand
         * *The tree structure maintains logical grouping, ensuring that nested expressions are evaluated in the correct order, preserving operator precedence.*
         * *By using a tree, the parser can traverse nodes to evaluate logical conditions, apply sorting directives, and handle nested expressions efficiently.*
 
-#### Tokenizers and Parsers
-- *Tokenizer:*
-  - Implemented in `Tokenizer.java` to convert query strings into `Token` objects.
-  - Processes logical operators (`AND`, `OR`), keywords, tags (`#expired`), dates (`@2025-12-31`), sorts(`#asc+field`).
 
-- *Parser:*
-  - Implemented in `Parser.java` as a recursive descent parser.
-  - Converts token streams into hierarchical expression trees using the composite pattern.
-  - Handles nested logical expressions and sorting directives, ensuring precedence and associativity.
-
-- *Reasons:*
-  - Recursive descent parsing aligns naturally with the nested grammar structure, simplifying implementation.
-  - Tokenization provides a modular preprocessing step, separating lexical analysis from parsing.
-  - The parser structure is modular, allowing independent expansion of logical operators and data types.
 
 <hr>
 
