@@ -70,12 +70,13 @@ public class Tokenizer {
     /**
      * collected tokens
      */
-    private final List<Token> tokens = new ArrayList<>();
+    private final List<Token> tokens;
 
     public Tokenizer(String input, ValidDictionary dictionary) {
         this.input = input;
         this.dictionary = dictionary;
         errors = new ArrayList<>();
+        tokens = new ArrayList<>();
         tokenizeAll();
     }
 

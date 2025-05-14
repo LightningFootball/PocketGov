@@ -96,22 +96,80 @@
 
 ## Code Design and Decisions
 
+Message
+- The MVP pattern decouples the frontend and backend code, reducing overall code complexity.
+
+- Interfaces are designed for the main classes to facilitate testing and the creation of mock classes.
+
+- Other classes return data to the presenter through custom callbacks, avoiding direct calls.
+
+- Chat and Message model is designed for data encapsulate
+
+- Separate the Repository layer and Network layer to enhance architecture clarity and scalability.
+
+
+### Search
 <hr>
 
-### Data Structures
+#### Grammar
+```
+    <final>    ::= <sort> <exp> | <exp> <sort> | <exp>
+    <exp>      ::= <term> | <term> AND <term> | <term> OR <term>
+    <term>     ::= <keyword> | <tag> | <time> | (<exp>)
+    <sort>     ::= #asc+<field> | #desc+<field>
+    <keyword>  ::= <string>
+    <tag>      ::= #<string>
+    <time>     ::= @<date> | @<date>+<field>
+    <field>    ::= <string>
+    <date>     ::= <year> | <year>-<month> | <year>-<month>-<day>
+    <year>     ::= <digit><digit><digit><digit>
+    <month>    ::= 0<nonzero> | <nonzero> | 10 | 11 | 12
+    <day>      ::= 0<nonzero> | <nonzero> | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31
+    <nonzero>  ::= 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+    <digit>    ::= 0 | <nonzero>
+    <string>   ::= <letter> <string> | <letter>
+    <letter>   ::= [a-zA-Z0-9_]
+```
 
 
+#### Tokenizers and Parsers
+- [Tokenizer](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java):
+  - Implemented in `Tokenizer.java` to convert query strings into `Token` objects.
+  - **Logical Operators:** Supports both symbol-based (`&`, `|`) and word-based (`and`, `or`) logical operators. Users can input any of these four options interchangeably. If no logical operator is specified between terms, the tokenizer **defaults to `AND`**, treating consecutive terms as conjunctive conditions.
+  - **Keywords and Tags:** Identifies keywords and tags such as `#expired`.
+  - **Time:** Processes time values in formats like `@2025`, `@2025-5-05+expiryDate`. Both month and day can be in single (`5`) or double-digit (`05`) format. Additionally, fields can be appended (e.g., `+expiryDate`) to limit the search to a specific field, or omitted to search across all time fields.
+  - **Sorting:** Supports sorting directives like `#asc+firstname` and `#desc+expiryDate`, allowing users to sort query results in ascending or descending order based on a specific field.
+  - **Parentheses:** Handles nested logical expressions using parentheses `( ... )`, ensuring proper precedence and grouping. If the user inputs an **incorrect number of parentheses** or omits them entirely, the tokenizer will apply a **right-to-left precedence order**, interpreting nested expressions in reverse order to maintain logical consistency.
+  - **Case Insensitivity:** The tokenizer is designed to be **case-insensitive**, allowing inputs like `AND`, `and`, `Or`, `or` to be processed uniformly.
+  - Provides a modular preprocessing step, separating lexical analysis from parsing
 
-*I used the following data structures in my project:*
+- [Parser](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java):
+  - Implemented in `Parser.java` as a recursive descent parser.
+  - Converts token streams into hierarchical expression trees using the composite pattern.
+  - Handles nested logical expressions and sorting directives, ensuring precedence and associativity.
+  - Recursive descent parsing aligns naturally with the nested grammar structure, simplifying implementation.
+  - The parser structure is modular, allowing independent expansion of data types.
+
+
+#### Data Structures
 
 1. *ArrayList*
-   * *Objective: used for storing Token for Search feature.*
-   * *Code Locations: defined in [Class Tokenizer, lines 73](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L73); processed using [tokenizeAll, lines 112](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L112) and [getTokens,lines 87](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L87)*
+   * *Objective: used for storing `Token` objects during the tokenization process for the search feature.*
+   * *Code Locations: defined in [Class Tokenizer, lines 73](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L73); processed using [Class Tokenizer, method tokenizeAll](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L113) and [Class Tokenizer, method getTokens](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L88)*
    * *Reasons:*
-      * *It is more efficient than Arraylist for insertion with a time complexity O(1)*
-      * *We don't need to access the item by index for xxx feature because...*
-      * For the (part), the data ... (characteristics) ...
+      * *ArrayList provides dynamic resizing, allowing efficient addition of tokens as they are generated during tokenization.*
+      * *Random access is achieved in constant time O(1), making it suitable for sequential processing of tokens in parsing and evaluation.*
+      * *Unlike LinkedList, ArrayList has lower memory overhead and better cache locality, optimizing performance for read-heavy operations.*
+      * *The predictable iteration order ensures consistent token processing, aligning with the logical flow of parsing where tokens are processed in the order they are generated.*
 
+2. *BTree*
+    * *Objective: used for representing the hierarchical structure of expressions during parsing in the search module.*
+    * *Code Locations: defined in [AndExp.java, lines 29](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/exp/AndExp.java#L29) and [OrExp.java ,lines 29](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/exp/OrExp.java#L29); processed using [class Parser, method parseExp](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java#L126)*
+    * *Reasons:*
+        * *The tree structure allows hierarchical representation of logical operations (`AND`, `OR`) and nested expressions, enabling recursive parsing and evaluation.*
+        * *Each node in the tree is an `Exp` object, representing a logical or value-based expression, such as `ValueExp`, `AndExp`, or `OrExp`.*
+        * *The tree structure maintains logical grouping, ensuring that nested expressions are evaluated in the correct order, preserving operator precedence.*
+        * *By using a tree, the parser can traverse nodes to evaluate logical conditions, apply sorting directives, and handle nested expressions efficiently.*
 2. *HashMap*
     * *Objective: Used for storing user chat records and unread message counts.* 
     * *Code Locations: defined in [Class MessageToMapForFirebase](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/MessageToMapForFirebase.java);
@@ -121,7 +179,7 @@
         * *Ideal for mapping user IDs to their corresponding chat data.*
         * *Facilitates efficient retrieval of chat history and sending messages.*
 
-3. ...
+
 
 <hr>
 
@@ -141,6 +199,25 @@
    * *Reasons:*
    * *Ensures real-time updates to the UI when new messages are received or existing messages are modified.*
    * *Decouples the message handling logic from the UI logic, improving maintainability and testability.*
+    * *Objective: used for storing xxxx for xxx feature.*
+    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
+    * *Reasons:*
+        * ...
+2. *Factory Pattern*
+   * *Objective: used for storing `SearchEngine` for Search feature.*
+   * *Code Locations: defined in [Class SearchEngineFactory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineFactory.java); processed using [SearchPresenter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/presenter/SearchPresenter.java)*
+          * *Reasons:*
+* *Centralizes object creation logic, ensuring consistency in the creation of `SearchEngine` instances.*
+  * *Promotes loose coupling by hiding the implementation details of `SearchEngineImpl` from the client code.*
+  * *Facilitates easy extension for new data models (e.g., `User`, `Transaction`) without modifying existing logic.*
+  * *Improves code readability by providing named factory methods (`forPassport()`), making the API more intuitive.*
+  * *Supports the Open/Closed Principle by allowing the addition of new data models without altering the factory structure.*
+  
+3. *Observer Pattern*
+    * *Objective: used for storing xxxx for xxx feature.*
+    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
+    * *Reasons:*
+        * ...
 <hr>
 
 ### Parser
