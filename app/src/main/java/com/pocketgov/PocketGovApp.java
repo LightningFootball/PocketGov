@@ -2,11 +2,15 @@ package com.pocketgov;
 
 import android.app.Application;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.StrictMode;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
 
+import com.google.android.material.color.DynamicColors;
 import com.pocketgov.authentication.utils.AuthTestDataUtil;
 import com.pocketgov.passport.PassportContract;
 import com.pocketgov.passport.model.PassportInfo;
@@ -40,6 +44,12 @@ public class PocketGovApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // 启用Material You的动态颜色功能（莫奈系统）
+        // 在Android 12+设备上自动应用动态颜色
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            DynamicColors.applyToActivitiesIfAvailable(this);
+        }
 
         // Global settings
         // Suppress NetworkOnMainThreadException error, because the project is not focused on this.

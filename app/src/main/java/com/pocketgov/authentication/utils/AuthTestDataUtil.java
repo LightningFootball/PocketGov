@@ -34,7 +34,6 @@ public class AuthTestDataUtil {
     /**
      * Flag to force re-initialization of test data, regardless of existing data.
      */
-    // TODO: unbelievable bug, if this is set to true, minio can't save or load files.
     private static final boolean FORCE_REINITIALIZE = false; // Set to true to always overwrite
 
     // Private constructor to prevent instantiation

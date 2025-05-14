@@ -17,16 +17,17 @@
         app:layout_constraintWidth_percent="0.25"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Message bubble card -->
-    <androidx.cardview.widget.CardView
+    <!-- Message bubble card - Using Material 3 Card -->
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_message"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
-        app:cardBackgroundColor="@color/user_message_bg"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp"
-        app:cardUseCompatPadding="true"
+        app:cardBackgroundColor="?attr/colorSecondaryContainer"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="1dp"
+        app:strokeWidth="0dp"
+        app:cardPreventCornerOverlap="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/space_left"
         app:layout_constraintTop_toTopOf="parent">
@@ -35,27 +36,27 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
-            <!-- Message content -->
+            <!-- Message content - Using Material 3 Text Style -->
             <TextView
                 android:id="@+id/text_message_content"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@android:color/white"
-                android:textSize="16sp" />
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnSecondaryContainer" />
 
-            <!-- Timestamp -->
+            <!-- Timestamp - Using Material 3 Text Style -->
             <TextView
                 android:id="@+id/text_message_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:layout_marginTop="4dp"
-                android:textColor="@android:color/white"
-                android:textSize="12sp"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSecondaryContainer"
                 android:alpha="0.7" />
         </LinearLayout>
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout> 
