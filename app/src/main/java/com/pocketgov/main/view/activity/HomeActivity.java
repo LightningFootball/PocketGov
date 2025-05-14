@@ -184,19 +184,80 @@ public class HomeActivity extends AppCompatActivity implements
         
         // Set click events
         navHome.setOnClickListener(v -> {
-            selectNavItem(navHome);
-            showHomeFragment();
+            // 无论当前处于什么Fragment，直接切换到Home
+            navigateToFragment(FRAGMENT_HOME);
         });
         
         navMessage.setOnClickListener(v -> {
-            selectNavItem(navMessage);
-            showChatListFragment();
+            // 无论当前处于什么Fragment，直接切换到Message列表
+            navigateToFragment(FRAGMENT_CHAT_LIST);
         });
         
         navProfile.setOnClickListener(v -> {
-            selectNavItem(navProfile);
-            showProfileFragment();
+            // 无论当前处于什么Fragment，直接切换到Profile
+            navigateToFragment(FRAGMENT_PROFILE);
         });
+    }
+    
+    /**
+     * 统一的导航方法，根据目标Fragment类型切换到对应页面
+     * @param targetFragmentTag 目标Fragment的标签
+     */
+    private void navigateToFragment(String targetFragmentTag) {
+        // 首先处理UI状态
+        switch (targetFragmentTag) {
+            case FRAGMENT_HOME:
+                selectNavItem(navHome);
+                break;
+            case FRAGMENT_CHAT_LIST:
+                selectNavItem(navMessage);
+                break;
+            case FRAGMENT_PROFILE:
+                selectNavItem(navProfile);
+                break;
+        }
+        
+        // 清理返回栈
+        if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
+            getSupportFragmentManager().popBackStack();
+        }
+        
+        // 等待下一轮消息循环再执行Fragment切换，避免事务嵌套
+        new Handler(Looper.getMainLooper()).post(() -> {
+            // 根据目标Fragment标签切换到对应页面
+            switch (targetFragmentTag) {
+                case FRAGMENT_HOME:
+                    showHomeFragment();
+                    break;
+                case FRAGMENT_CHAT_LIST:
+                    showChatListFragment();
+                    break;
+                case FRAGMENT_PROFILE:
+                    showProfileFragment();
+                    break;
+            }
+        });
+    }
+    
+    /**
+     * 清理活跃的聊天Fragment
+     */
+    private void clearActiveChatFragment() {
+        if (activeChatFragment != null) {
+            // 清理返回栈
+            if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
+                getSupportFragmentManager().popBackStack();
+            }
+            
+            // 移除Fragment
+            FragmentTransaction removeTransaction = getSupportFragmentManager().beginTransaction();
+            removeTransaction.remove(activeChatFragment);
+            removeTransaction.commit();
+            
+            // 重置状态
+            currentChatId = null;
+            activeChatFragment = null;
+        }
     }
     
     /**
@@ -284,6 +345,9 @@ public class HomeActivity extends AppCompatActivity implements
      * @param chatId The ID of the chat to show
      */
     private void showChatFragment(String chatId) {
+        // 确保消息图标保持选中状态
+        selectNavItem(navMessage);
+        
         // Create a new chat fragment for the specific chat
         ChatFragment chatFragment = ChatFragment.newInstance(chatId, user);
         
@@ -354,45 +418,84 @@ public class HomeActivity extends AppCompatActivity implements
     /**
      * Helper method to show a fragment and hide others
      * 
-     * @param fragment The fragment to show
+     * @param fragmentToShow The fragment to show
      */
-    private void showFragment(Fragment fragment) {
-        // If trying to show the same fragment that's already active, do nothing
-        if (fragment == activeFragment) {
-            return;
+    private void showFragment(Fragment fragmentToShow) {
+        if (fragmentToShow == activeFragment && fragmentToShow.isAdded() && fragmentToShow.isVisible()) {
+            return; // Do nothing if already showing the target fragment
         }
-        
-        // Start a new transaction
+
         FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
-        
-        // Hide current active fragment
-        if (activeFragment != null) {
-            transaction.hide(activeFragment);
+
+        // 1. Clear the entire back stack. This removes ChatFragment if it was on the stack,
+        // potentially making ChatListFragment (or whatever was under ChatFragment) visible momentarily.
+        if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
+            getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
         }
-        
-        // Show the requested fragment
-        transaction.show(fragment);
+
+        // 2. If activeChatFragment was set (even if just popped), ensure its instance is removed and state reset.
+        if (activeChatFragment != null) {
+            Fragment chatFragInstance = getSupportFragmentManager().findFragmentByTag(FRAGMENT_CHAT);
+            if (chatFragInstance != null) {
+                transaction.remove(chatFragInstance); // Ensure removal from FragmentManager
+            }
+            currentChatId = null;
+            activeChatFragment = null; // Reset our state tracking
+        }
+
+        // 3. Hide all main tab fragments except the one we want to show.
+        // This handles the case where popBackStack might have made ChatListFragment visible.
+        if (homeFragment != null && homeFragment.isAdded() && homeFragment != fragmentToShow) {
+            transaction.hide(homeFragment);
+        }
+        if (chatListFragment != null && chatListFragment.isAdded() && chatListFragment != fragmentToShow) {
+            transaction.hide(chatListFragment);
+        }
+        if (profileFragment != null && profileFragment.isAdded() && profileFragment != fragmentToShow) {
+            transaction.hide(profileFragment);
+        }
+
+        // 4. Show the target fragment. It should have been added during initializeFragments.
+        if (!fragmentToShow.isAdded()) {
+            // This is a fallback, ideally main fragments are always added during init.
+            String tag = getTagForFragment(fragmentToShow); // You'll need this helper method
+            transaction.add(R.id.fragment_container, fragmentToShow, tag);
+            Log.w(TAG, "Fragment " + (tag != null ? tag : "Unknown") + " was added by showFragment; should be pre-added.");
+        }
+        transaction.show(fragmentToShow);
+
         transaction.commit();
-        
-        // Update active fragment reference
-        activeFragment = fragment;
+
+        activeFragment = fragmentToShow; // Update the active fragment pointer
+    }
+
+    // Helper method to get fragment tag (implement as needed)
+    private String getTagForFragment(Fragment fragment) {
+        if (fragment == homeFragment) return FRAGMENT_HOME;
+        if (fragment == chatListFragment) return FRAGMENT_CHAT_LIST;
+        if (fragment == profileFragment) return FRAGMENT_PROFILE;
+        return null; // ChatFragment is handled by showChatFragment, not this generic one
     }
     
     @Override
     public void onBackPressed() {
         // If chat fragment is active, go back to chat list
         if (activeFragment == activeChatFragment) {
-            // 重置聊天状态，确保可以再次打开聊天
-            currentChatId = null;
-            activeChatFragment = null;
-            showChatListFragment();
+            // 避免嵌套事务，使用新的Handler延迟执行
+            new Handler(Looper.getMainLooper()).post(() -> {
+                clearActiveChatFragment();
+                showChatListFragment();
+            });
             return;
         }
         
         // If not on home fragment, go back to home
         if (activeFragment != homeFragment) {
-            selectNavItem(navHome);
-            showHomeFragment();
+            // 避免嵌套事务，使用新的Handler延迟执行
+            new Handler(Looper.getMainLooper()).post(() -> {
+                selectNavItem(navHome);
+                showHomeFragment();
+            });
         } else {
             super.onBackPressed();
         }
@@ -404,6 +507,7 @@ public class HomeActivity extends AppCompatActivity implements
      */
     @Override
     public void onProfileClicked(User user) {
+        // 避免嵌套事务，使用直接的导航方法
         selectNavItem(navProfile);
         showProfileFragment();
     }
@@ -414,6 +518,7 @@ public class HomeActivity extends AppCompatActivity implements
      */
     @Override
     public void onMessageClicked() {
+        // 避免嵌套事务，使用直接的导航方法
         selectNavItem(navMessage);
         showChatListFragment();
     }
@@ -442,7 +547,11 @@ public class HomeActivity extends AppCompatActivity implements
      */
     @Override
     public void onChatClosed(String chatId) {
-        showChatListFragment();
+        // 避免嵌套事务，使用新的Handler延迟执行
+        new Handler(Looper.getMainLooper()).post(() -> {
+            clearActiveChatFragment();
+            showChatListFragment();
+        });
     }
 
     /**

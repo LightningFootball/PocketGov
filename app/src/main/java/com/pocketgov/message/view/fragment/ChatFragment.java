@@ -135,7 +135,11 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
         ImageButton buttonBack = view.findViewById(R.id.buttonBack);
         if (buttonBack != null) {
             buttonBack.setOnClickListener(v -> {
-                if (getActivity() != null) {
+                if (fragmentAdapter != null) {
+                    // 通知主Activity聊天已关闭
+                    fragmentAdapter.onChatClosed(chatId);
+                } else if (getActivity() != null) {
+                    // 备选方案：直接使用popBackStack
                     getActivity().getSupportFragmentManager().popBackStack();
                 }
             });
