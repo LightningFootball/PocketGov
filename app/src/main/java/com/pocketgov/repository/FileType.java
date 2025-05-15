@@ -2,10 +2,11 @@ package com.pocketgov.repository;
 
 /**
  * FileType enumeration class
- *
+ * <p>
  * This class defines various file types and their corresponding MIME types.
+ * Used for file type identification and MIME type resolution in the application.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public enum FileType {
     // document types
@@ -42,13 +43,23 @@ public enum FileType {
     MKV("video/x-matroska");
 
 
-    private final String mimeType;
+    private final String fileType;
 
-    FileType(String mimeType) {
-        this.mimeType = mimeType;
+    /**
+     * Constructor for FileType enum
+     *
+     * @param fileType The MIME type string for this file type
+     */
+    FileType(String fileType) {
+        this.fileType = fileType;
     }
 
-    public String getMimeType() {
-        return mimeType;
+    /**
+     * Get the MIME type string for this file type
+     *
+     * @return String representation of the MIME type
+     */
+    public String getFileType() {
+        return fileType;
     }
 }

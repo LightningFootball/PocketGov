@@ -9,31 +9,35 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 对象存储文件信息模型
+ * Document version is not in used. Because UI part is not implemented document related features.
+ */
+
+/**
+ * Object storage file information model
  * <p>
- * id, name, size, type, createdTime, version 是必填且创建后不可变的字段
- * modifiedTime 是可选字段且可以更新
- * metadata 用于存储额外的文件元数据
+ * id, name, size, type, createdTime, version are required and immutable fields after creation
+ * modifiedTime is an optional field and can be updated
+ * metadata is used to store additional file metadata
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class ObjectFileInfo {
-    // 文件的唯一标识符
+    // Unique identifier for the file
     private final UUID id;
-    // 文件名（包括扩展名）
+    // File name (including extension)
     private final String name;
-    // 文件大小（字节）
+    // File size (in bytes)
     private final long size;
-    // 文件类型
+    // File type
     private final FileType type;
-    // 创建时间
+    // Creation time
     private final Instant createdTime;
-    // 文件版本
+    // File version
     private final int version;
-    // 文件修改时间（可选）
-    private Instant modifiedTime;
-    // 附加元数据
+    // Additional metadata
     private final Map<String, String> metadata;
+    // File modification time (optional)
+    private Instant modifiedTime;
 
     private ObjectFileInfo(Builder builder) {
         this.id = builder.id;
@@ -46,7 +50,16 @@ public class ObjectFileInfo {
         this.metadata = Collections.unmodifiableMap(new HashMap<>(builder.metadata));
     }
 
-    // Getter 方法
+    public static Builder builder(UUID id,
+                                  String name,
+                                  long size,
+                                  FileType type,
+                                  Instant createdTime,
+                                  int version) {
+        return new Builder(id, name, size, type, createdTime, version);
+    }
+
+    // Getter methods
     public UUID getUuid() {
         return id;
     }
@@ -59,7 +72,7 @@ public class ObjectFileInfo {
         return size;
     }
 
-    public FileType getType() {
+    public FileType getFileType() {
         return type;
     }
 
@@ -71,6 +84,11 @@ public class ObjectFileInfo {
         return modifiedTime;
     }
 
+    // Setter methods (only for mutable fields)
+    public void setModifiedTime(Instant modifiedTime) {
+        this.modifiedTime = modifiedTime;
+    }
+
     public int getVersion() {
         return version;
     }
@@ -79,21 +97,7 @@ public class ObjectFileInfo {
         return metadata;
     }
 
-    // Setter 方法（只有可变字段才有）
-    public void setModifiedTime(Instant modifiedTime) {
-        this.modifiedTime = modifiedTime;
-    }
-
-    public static Builder builder(UUID id,
-                                  String name,
-                                  long size,
-                                  FileType type,
-                                  Instant createdTime,
-                                  int version) {
-        return new Builder(id, name, size, type, createdTime, version);
-    }
-
-    // 内部静态构建器类
+    // Internal static builder class
     public static class Builder {
         private final UUID id;
         private final String name;
@@ -102,9 +106,9 @@ public class ObjectFileInfo {
         private final Instant createdTime;
         private final int version;
 
-        // 可选字段
+        // Optional fields
         private Instant modifiedTime = null;
-        private Map<String, String> metadata = new HashMap<>();
+        private final Map<String, String> metadata = new HashMap<>();
 
         public Builder(UUID id,
                        String name,
@@ -118,7 +122,7 @@ public class ObjectFileInfo {
                     type == null ||
                     createdTime == null ||
                     version <= 0) {
-                throw new IllegalArgumentException("必填字段不能为空");
+                throw new IllegalArgumentException("Required fields cannot be null");
             }
             this.id = id;
             this.name = name;

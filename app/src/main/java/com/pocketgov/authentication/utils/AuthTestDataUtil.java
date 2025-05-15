@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.pocketgov.authentication.model.Credential;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.model.UserIdentity;
+import com.pocketgov.repository.FileType;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -21,19 +22,19 @@ import java.util.UUID;
  * Utility class for initializing authentication test data using StorageContract.
  * Generates a list of random User objects and stores them via the storage middleware.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class AuthTestDataUtil {
 
     // Define a UUID and Type for the user list storage
     private static final UUID AUTH_USER_LIST_UUID = IdGenerator.generateNameBasedUuid("auth_user_collection");
-    private static final Type AUTH_USER_LIST_TYPE = new TypeReference<List<User>>() {}.getType();
+    private static final Type AUTH_USER_LIST_TYPE = new TypeReference<List<User>>() {
+    }.getType();
     private static final int NUMBER_OF_USERS = 2500; // Number of users to generate
 
     /**
      * Flag to force re-initialization of test data, regardless of existing data.
      */
-    // TODO: unbelievable bug, if this is set to true, minio can't save or load files.
     private static final boolean FORCE_REINITIALIZE = false; // Set to true to always overwrite
 
     // Private constructor to prevent instantiation
@@ -94,8 +95,7 @@ public class AuthTestDataUtil {
                 .storageType(StorageType.STRUCTURED)
                 .uuid(AUTH_USER_LIST_UUID)
                 .data(userList)
-                // classType is generally not needed for WRITE with Gson, but doesn't hurt
-                // .classType(AUTH_USER_LIST_TYPE)
+                .structuredWriteType(FileType.XML)
                 .build();
 
         try {
@@ -103,8 +103,8 @@ public class AuthTestDataUtil {
             if (!writeResponse.isSuccess()) {
                 System.err.println("Failed to initialize auth test data via storage: " + writeResponse.getMessage());
             } else {
-                 // Update the success message to reflect the intended number of users
-                 System.out.println("Successfully wrote/overwrote " + userList.size() + " users (intended: " + NUMBER_OF_USERS + ") to storage with UUID: " + AUTH_USER_LIST_UUID);
+                // Update the success message to reflect the intended number of users
+                System.out.println("Successfully wrote/overwrote " + userList.size() + " users (intended: " + NUMBER_OF_USERS + ") to storage with UUID: " + AUTH_USER_LIST_UUID);
             }
             return writeResponse.isSuccess();
         } catch (Exception e) {
@@ -133,8 +133,9 @@ public class AuthTestDataUtil {
         User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("avatar_1"), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user2);
 
+        // Fixed user avatar UUID for testing. This value is generated from 'gov_avatar'.
         Credential cred3 = Credential.createWithPlainTextPassword("gov", "gov");
-        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", IdGenerator.generateNameBasedUuid("avatar_0"), UserIdentity.GOVERNMENT_EMPLOYEE);
+        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", UUID.fromString("1bca8d21-e067-35ae-8b8c-bc5603df707e"), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user3);
 
         Credential credCitizen = Credential.createWithPlainTextPassword("citizen", "citizen");
@@ -154,7 +155,7 @@ public class AuthTestDataUtil {
             // Ensure username uniqueness is handled if necessary, here it's probabilistic
             String username = (firstName.toLowerCase() + "." + lastName.toLowerCase() + random.nextInt(1000) + "@" + domains[random.nextInt(domains.length)]).replaceAll(" ", "");
             String password = "password" + random.nextInt(10000); // Simple password generation
-            String nickname = firstName + " " + lastName.substring(0, 1) + ".";
+            String nickname = firstName + " " + lastName.charAt(0) + ".";
 
             String avatarName = "avatar_" + (random.nextInt(5) + 2);
             UUID photoUuid = IdGenerator.generateNameBasedUuid(avatarName);

@@ -1,18 +1,5 @@
-# [G0 - Team Name] Report
+# [pocketgov] Report
 
-The following is a report template to help your team successfully provide all the details necessary for your report in a structured and organised manner. Please give a straightforward and concise report that best demonstrates your project. Note that a good report will give a better impression of your project to the reviewers.
-
-Note that you should have removed ALL TEMPLATE/INSTRUCTION textes in your submission (like the current sentence), otherwise it hampers the professionality in your documentation.
-
-*Here are some tips to write a good report:*
-
-* `Bullet points` are allowed and strongly encouraged for this report. Try to summarise and list the highlights of your project (rather than give long paragraphs).*
-
-* *Try to create `diagrams` for parts that could greatly benefit from it.*
-
-* *Try to make your report `well structured`, which is easier for the reviewers to capture the necessary information.*
-
-*We give instructions enclosed in square brackets [...] and examples for each sections to demonstrate what are expected for your project report. Note that they only provide part of the skeleton and your description should be more content-rich. Quick references about markdown by [CommonMark](https://commonmark.org/help/)*
 
 ## Table of Contents
 
@@ -29,173 +16,242 @@ Note that you should have removed ALL TEMPLATE/INSTRUCTION textes in your submis
 
 ## Administrative
 
-*Instruction: please place the CORRECT link to your firebase repository here (with comp21006442@gmail.com added as an Editor)*
-
-- Firebase Repository Link: <insert-link-to-firebase-repository OR write "I do not use Firebase"> // TODO
-   - Confirm: [ ] I have already added comp21006442@gmail.com as a Editor to the Firebase project prior to due date.
-- Two user accounts for markers' access are usable on the app's APK (do not change the username and password unless there are exceptional circumstances. Note that they are not real e-mail addresses in use):
-   - Username: comp2100@anu.edu.au	Password: comp2100 [ ] // TODO: check if done
-   - Username: comp6442@anu.edu.au	Password: comp6442 [ ] // TODO: check if done
+- Firebase Repository Link: <https://fir-rtc-f9eab-default-rtdb.firebaseio.com> 
+   - Confirm: [x] I have already added comp21006442@gmail.com as a Editor to the Firebase project prior to due date.
+- Two user accounts for markers' access are usable on the app's APK :
+   - Username: comp2100@anu.edu.au	Password: comp2100 [x] 
+   - Username: comp6442@anu.edu.au	Password: comp6442 [x] 
 
 ## Team Members and Roles
-The key area(s) of responsibilities for each member
 
-| UID   |  Name  |   Role |
-|:------|:------:|-------:|
-| [uid] | [name] | [role] |
-| [uid] | [name] | [role] |
-| [uid] | [name] | [role] |
-| [uid] | [name] | [role] |
+
+| UID        |  Name  |                                Role |
+|:-----------|:------:|------------------------------------:|
+| [uid]      | [Zerun Li] | [Document & Form Module Developing] |
+| [u7832189] | [Jinrui Liu] |          [Search Module Developing] |
+| [u7905019]      | [Ying Chang] |   [User Identity Module Developing] |
+| [uid]      | [Junling Yu] |              [UI Module Developing] |
+| [u7873779] | [Zhongwei Zhang] |   [P2P Messaging Module Developing] |
 
 
 ## Summary of Individual Contributions
 
-Specific details of individual contribution of each member to the project.
 
-Each team member is responsible for writing **their own subsection**.
+1. **u7873779, Zhongwei Zhang**  I have 15% contribution, as follows: <br>
+   - **Code Contribution in the final App**
+       - Feature Message Backend - Package message: (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message?ref_type=heads)
+       - MVP Design Pattern -  class ChatContract: [Class ChatContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java)
+       - Part Of Feature Message Frontend - [Class ChatActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/view/activity/ChatActivity.java), [MessageActivity class](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/view/activity/MessageActivity.java?ref_type=heads) <br><br>
+   - **Others**:
+     - Report Writing.
 
-A generic summary will not be acceptable and may result in a significant lose of marks.
+2. **u7832189, Jinrui Liu**  I have % contribution, as follows: <br>
+- **Code Contribution in the final App**
+    - Feature Search Backend - Package [search](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/search)
+    - Factory Design Pattern - class [SearchEngineFactory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineFactory.java)
 
-*[Summarise the contributions made by each member to the project, e.g. code implementation, code design, UI design, report writing, etc.]*
+- **Others**:
+    - Report Writing.
 
-*[Code Implementation. Which features did you implement? Which classes or methods was each member involved in? Provide an approximate proportion in pecentage of the contribution of each member to the whole code implementation, e.g. 30%.]*
-
-*you should ALSO provide links to the specified classes and/or functions*
-Note that the core criteria of contribution is based on `code contribution` (the technical developing of the App).
-
-*Here is an example: (Note that you should remove the entire section (e.g. "others") if it is not applicable)*
-
-1. **UID1, Name1**  I have 30% contribution, as follows: <br>
-  - **Code Contribution in the final App**
-    - Feature A1, A2, A3 - class Dummy: [Dummy.java](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java)
-    - XYZ Design Pattern -  class AnotherClass: [functionOne()](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43), [function2()](the-URL)
-    - ... (any other contribution in the code, including UI and data files) ... [Student class](../src/path/to/class/Student.java), ..., etc.*, [LanguageTranslator class](../src/path/to/class/LanguageTranslator.java): function1(), function2(), ... <br><br>
-
-  - **Code and App Design** 
-    - [What design patterns, data structures, did the involved member propose?]*
-    - [UI Design. Specify what design did the involved member propose? What tools were used for the design?]* <br><br>
-
-  - **Others**: (only if significant and significantly different from an "average contribution") 
-    - [Report Writing?] [Slides preparation?]*
-    - [You are welcome to provide anything that you consider as a contribution to the project or team.] e.g., APK, setups, firebase* <br><br>
-
-2. **UID2, Name2**  I have xx% contribution, as follows: <br>
-  - ...
-
+3. **u7905019, Ying Chang**  I have % contribution, as follows: <br>
+- **Code Contribution in the final App**
+    - Feature Login Backend - Package [authentication](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/authentication)
+    - Part of Feature UXUI - xml [activity_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_home.xml)
+                           - xml [activity_passport](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_passport.xml)
+                           - xml [activity_login](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_login.xml)
+- **Others**:
+    - Report Writing.
+    - Tax Management Module Backend - Package [tax]
+      In this module, I developed features for managing tax information, including uploading, editing, deleting, and viewing tax records, as well as handling attachment files uploads and downloads. 
+      Although the functions were implemented on the backend, they were not part of the final App presentation due to the absence of frontend development.
 
 
 ## Application Description
 
-*[What is your application, what does it do? Include photos or diagrams if necessary]*
 
-*Here is a pet specific application example*
+* PocketGov is a government service application targeting public service for individual person and companies, it provides passport request, tax service, DM for staffs.
 
-*PetBook is a social media application specifically targetting pet owners... it provides... certified practitioners, such as veterians are indicated by a label next to their profile...*
 
 ### Problem Statement
 
-*[Problem statement that defines the purpose of your App]*
+*The purpose of PocketGov is to provide individuals and businesses with efficient access to government services, addressing issues such as inefficiency and poor communication in traditional service delivery. The app aims to enhance user experience and service efficiency through features like passport applications, tax services, and real-time messaging with staff.*
 
 
 ### Application Use Cases and/or Examples
 
-*[Provide use cases and examples of people using your application. Who are the target users of your application? How do the users use your application?]*
+* Alex wants to shout out a Problem about tax policy
+1. * Alex notices there is some problem about the tax policy
+2. * He find the staff who is handle tax policy
+3. * Bella is the staff handling tax policy
+4. * Alex send a DM to Bella about tax policy
+5. * Bella response Alex about processing 
+6. * Tax issues is fixed
 
-*Here is a pet training application example*
+* Alice wants to apply for a passport
+1. * Alice is a student who wants to apply for a passport
+2. * She finds the staff who is handling passport application
 
-*Molly wants to inquiry about her cat, McPurr's recent troublesome behaviour*
-1. *Molly notices that McPurr has been hostile since...*
-2. *She makes a post about... with the tag...*
-3. *Lachlan, a vet, writes a reply to Molly's post...*
-4. ...
-5. *Molly gives Lachlan's reply a 'tick' response*
-
-*Here is a map navigation application example*
-
-*Targets Users: Drivers*
-
-* *Users can use it to navigate in order to reach the destinations.*
-* *Users can learn the traffic conditions*
-* ...
-
-*Target Users: Those who want to find some good restaurants*
-
-* *Users can find nearby restaurants and the application can give recommendations*
-* ...
-
-*List all the use cases in text descriptions or create use case diagrams. Please refer to https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-use-case-diagram/ for use case diagram.*
 
 <hr> 
 
 ### Application UML
 
 ![ClassDiagramExample](media/_examples/ClassDiagramExample.png) <br>
-*[Replace the above with a class diagram. You can look at how we have linked an image here as an example of how you can do it too.]*
 
 <hr>
 
 ## Code Design and Decisions
+<hr>
 
-This is an important section of your report and should include all technical decisions made. Well-written justifications will increase your marks for both the report as well as for the relevant parts (e.g., data structure). This includes, for example,
+### Message
+- The MVP pattern decouples the frontend and backend code, reducing overall code complexity.
 
-- Details about the parser (describe the formal grammar and language used)
+- Interfaces are designed for the main classes to facilitate testing and the creation of mock classes.
 
-- Decisions made (e.g., explain why you chose one or another data structure, why you used a specific data model, etc.)
+- Other classes return data to the presenter through custom callbacks, avoiding direct calls.
 
-- Details about the design patterns used (where in the code, justification of the choice, etc)
+- Chat and Message model is designed for data encapsulate
 
-*Please give clear and concise descriptions for each subsections of this part. It would be better to list all the concrete items for each subsection and give no more than `5` concise, crucial reasons of your design.
+- Separate the Repository layer and Network layer to enhance architecture clarity and scalability.
+
+<hr>
+
+### Search
+
+#### Grammar
+```
+    <final>    ::= <sort> <exp> | <exp> <sort> | <exp>
+    <exp>      ::= <term> | <term> AND <term> | <term> OR <term>
+    <term>     ::= <keyword> | <tag> | <time> | (<exp>)
+    <sort>     ::= #asc+<field> | #desc+<field>
+    <keyword>  ::= <string>
+    <tag>      ::= #<string>
+    <time>     ::= @<date> | @<date>+<field>
+    <field>    ::= <string>
+    <date>     ::= <year> | <year>-<month> | <year>-<month>-<day>
+    <year>     ::= <digit><digit><digit><digit>
+    <month>    ::= 0<nonzero> | <nonzero> | 10 | 11 | 12
+    <day>      ::= 0<nonzero> | <nonzero> | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31
+    <nonzero>  ::= 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+    <digit>    ::= 0 | <nonzero>
+    <string>   ::= <letter> <string> | <letter>
+    <letter>   ::= [a-zA-Z0-9_]
+```
+
+#### Tokenizers and Parsers
+- [Tokenizer](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java):
+  - Implemented in `Tokenizer.java` to convert query strings into `Token` objects.
+  - **Logical Operators:** Supports both symbol-based (`&`, `|`) and word-based (`and`, `or`) logical operators. Users can input any of these four options interchangeably. If no logical operator is specified between terms, the tokenizer **defaults to `AND`**, treating consecutive terms as conjunctive conditions. If the user inputs **two consecutive logical operators**, the tokenizer **defaults to the first operator**, ensuring consistent logical evaluation.
+  - **Keywords and Tags:** Identifies keywords and tags such as `#expired`.
+  - **Time:** Processes time values in formats like `@2025`, `@2025-5-05+expiryDate`. Both month and day can be in single (`5`) or double-digit (`05`) format. Additionally, fields can be appended (e.g., `+expiryDate`) to limit the search to a specific field, or omitted to search across all time fields. If any segment of the date (year, month, day) is **out of the valid range**, the tokenizer will **skip that segment and only process the valid parts**. For example, `@2024-888` will only search for the year `2024`, ignoring the invalid month `888`.
+  - **Sorting:** Supports sorting directives like `#asc+firstname` and `#desc+expiryDate`, allowing users to sort query results in ascending or descending order based on a specific field.
+  - **Parentheses:** Handles nested logical expressions using parentheses `( ... )`, ensuring proper precedence and grouping. If the user inputs an **incorrect number of parentheses** or omits them entirely, the tokenizer will apply a **right-to-left precedence order**, interpreting nested expressions in reverse order to maintain logical consistency.
+  - **Case Insensitivity:** The tokenizer is designed to be **case-insensitive**, allowing inputs like `AND`, `and`, `Or`, `or` to be processed uniformly.
+  - **Fuzzy Matching:** Implements fuzzy matching using the [Levenshtein Distance Algorithm](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/util/LevenshteinDistanceUtil.java), allowing partially incorrect or misspelled terms to be accurately identified and processed.
+
+- [Parser](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java):
+  - Implemented in `Parser.java` as a recursive descent parser.
+  - Converts token streams into hierarchical expression trees.
+  - Handles nested logical expressions and sorting directives, ensuring precedence and associativity.
+  - The parser structure is modular, allowing independent expansion of data types.
+
+#### FieldAccessor
+- [SearchFieldAccessor](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/accessor/SearchFieldAccessor.java):
+    - Implemented as a generic interface for accessing specific fields of data model objects dynamically.
+    - Defines methods for retrieving field accessors as functional interfaces (`Function<T, String>`), promoting flexibility in query processing.
+    - Supports multiple data models through type parameterization, allowing the same interface to handle various data structures.
+    - Centralizes field access logic, ensuring a unified access pattern across all data models, reducing code duplication.
+    - Provides the foundation for implementing specific field accessors (`PassportFieldAccessor`), promoting modular and reusable design.
+    - Facilitates the integration with the `SearchEngineFactory`, allowing new data models to be easily added and accessed through specific field accessors, enhancing the extensibility of the search engine.
+
+- [PassportFieldAccessor](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/accessor/PassportFieldAccessor.java):
+    - Implements `SearchFieldAccessor` for the `PassportInfo` data model, providing access to key fields (`firstName`, `lastName`, `expiryDate`).
+    - Defines specific field getters as `Function<PassportInfo, String>` mappings, allowing dynamic field retrieval during query evaluation.
+    - Encapsulates field access logic within a single class, ensuring consistent access patterns and reducing direct dependencies on `PassportInfo`.
+    - Facilitates query processing by allowing field-based sorting and filtering through a unified access interface.
+    - Adheres to the Strategy Pattern, treating each field accessor as a distinct functional strategy, enabling flexible and modular query construction.
 
 <hr>
 
 ### Data Structures
 
-*[What data structures did your team utilise? Where and why?]*
-
-Here is a partial (short) example for the subsection `Data Structures`:*
-
-*I used the following data structures in my project:*
-
-1. *LinkedList*
-   * *Objective: used for storing xxxx for xxx feature.*
-   * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
+1. *ArrayList*
+   * *Objective: used for storing `Token` objects during the tokenization process for the search feature.*
+   * *Code Locations: defined in [Class Tokenizer, lines 73](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L73); processed using [Class Tokenizer, method tokenizeAll](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L113) and [Class Tokenizer, method getTokens](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L88)*
    * *Reasons:*
-      * *It is more efficient than Arraylist for insertion with a time complexity O(1)*
-      * *We don't need to access the item by index for xxx feature because...*
-      * For the (part), the data ... (characteristics) ...
+      * *ArrayList provides dynamic resizing, allowing efficient addition of tokens as they are generated during tokenization.*
+      * *Sequential access is achieved in linear time O(n), making it suitable for processing tokens in order during parsing and evaluation.*
+      * *Unlike LinkedList, ArrayList has lower memory overhead and better cache locality, optimizing performance for read-heavy operations.*
+      * *The predictable iteration order ensures consistent token processing, aligning with the logical flow of parsing where tokens are processed in the order they are generated.*
 
-2. ...
+2. *BTree*
+    * *Objective: used for representing the hierarchical structure of expressions during parsing in the search module.*
+    * *Code Locations: defined in [AndExp.java, lines 29](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/exp/AndExp.java#L29) and [OrExp.java ,lines 29](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/exp/OrExp.java#L29); processed using [class Parser, method parseExp](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java#L126)*
+    * *Reasons:*
+        * *The tree structure allows hierarchical representation of logical operations (`AND`, `OR`) and nested expressions, enabling recursive parsing and evaluation.*
+        * *Each node in the tree is an `Exp` object, representing a logical or value-based expression, such as `ValueExp`, `AndExp`, or `OrExp`.*
+        * *The tree structure maintains logical grouping, ensuring that nested expressions are evaluated in the correct order, preserving operator precedence.*
+        * *By using a tree, the parser can traverse nodes to evaluate logical conditions, apply sorting directives, and handle nested expressions efficiently.*
 
-3. ...
+3. *HashMap*
+    * *Objective: Used for storing user chat records and unread message counts.* 
+    * *Code Locations: defined in [Class MessageToMapForFirebase](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/MessageToMapForFirebase.java);*
+    * *Code Locations: defined in  [Class RelayClient](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.java); processed using [sendMessage(MessageDTO messageDTO), lines 71](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.javaL71)*
+    * *Reasons:*
+        * *Provides fast key-value lookups with O(1) time complexity.*
+        * *Ideal for mapping user IDs to their corresponding chat data.*
+        * *Facilitates efficient retrieval of chat history and sending messages.*
+
+4. *Set*
+    * *Objective:* Used for storing and validating unique fields, tags, and keywords in the search module, ensuring no duplicates and enabling fast lookups.
+    * *Code Locations:* Defined in [`ValidDictionary.java`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/util/ValidDictionary.java); processed using the `getValidFields()`, `getValidTags()`, and `getValidKeywords()` methods.
+    * *Reasons:*
+        * *Ensures data uniqueness, preventing duplicate field names, tags, or keywords during parsing and validation.*
+        * *Provides O(n) time complexity for sequential access.*
+        * *Facilitates membership checks for keywords, allowing efficient implementation of fuzzy matching and keyword correction.*
+        * *Maintains data integrity by enforcing immutability, ensuring that the dictionary content remains unchanged after construction.*
+        * *Reduces memory overhead compared to lists by storing only unique values, optimizing space usage for large datasets.*
+
+
+
+
+
+
+
 
 <hr>
 
 ### Design Patterns
 *[What design patterns did your team utilise? Where and why?]*
+1. *MVP Pattern*
+   * *Objective: Decouples the frontend and backend logic, making the codebase more modular and testable.*
+   * *Code Locations: defined in [Class ChatContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/ChatContract.java) and  [Class ChatPresenter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/presenter/ChatPresenter.java) ,  [Class MessageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/view/activity/ChatActivity.java), [Class ChatActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/view/activity/MessageActivity.java)  ; 
+   * *Reasons:*
+     * *Facilitates unit testing by isolating the View and Presenter.*
+     * *Improves maintainability by separating concerns between UI and business logic.*
+     * *Allows for easier mocking of dependencies during testing.*
 
-1. *xxx Pattern*
+2. *Observer Pattern*
+   * *Objective: Used for observing changes in chat messages and notifying the presenter to update the UI.*
+   * *Code Locations: Defined in [Class ChatPresenter, methods onMessageReceived(), onMessageUpdated()](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/presenter/ChatPresenter.java) and [Class MessageReceiveService, method handleMessage()](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/service/MessageReceiveService.java#L112); processed using [MessageCallback interface](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/callback/MessageCallback.java).*
+   * *Reasons:*
+   * *Ensures real-time updates to the UI when new messages are received or existing messages are modified.*
+   * *Decouples the message handling logic from the UI logic, improving maintainability and testability.*
    * *Objective: used for storing xxxx for xxx feature.*
    * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
    * *Reasons:*
-      * ...
+     * ...
 
-<hr>
+3. *Factory Pattern*
+   * *Objective: used for storing `SearchEngine` for Search feature.*
+   * *Code Locations: defined in [Class SearchEngineFactory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineFactory.java); processed using [SearchPresenter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/presenter/SearchPresenter.java)*
+   * *Reasons:*
+     * *Centralizes object creation logic, ensuring consistency in the creation of `SearchEngine` instances.*
+     * *Promotes loose coupling by hiding the implementation details of `SearchEngineImpl` from the client code.*
+     * *Facilitates easy extension for new data models (e.g., `User`, `Transaction`) without modifying existing logic.*
+     * *Improves code readability by providing named factory methods (`forPassport()`), making the API more intuitive.*
+     * *Supports the Open/Closed Principle by allowing the addition of new data models without altering the factory structure.*
 
-### Parser
-
-### <u>Grammar(s)</u>
-*[How do you design the grammar? What are the advantages of your designs?]*
-*If there are several grammars, list them all under this section and what they relate to.*
-
-Production Rules:
-```
-    <Non-Terminal> ::= <some output>
-    <Non-Terminal> ::= <some output>
-```
-
-### <u>Tokenizers and Parsers</u>
-
-*[Where do you use tokenisers and parsers? How are they built? What are the advantages of the designs?]*
 
 <hr>
 
@@ -210,32 +266,72 @@ Production Rules:
 *[What features have you implemented? where, how, and why?]* <br>
 *List all features you have completed in their separate categories with their featureId. THe features must be one of the basic/custom features, or an approved feature from Voice Four Feature.*
 
+
 ### Basic Features
-1. [LogIn]. Description of the feature ... (easy)
+1. [LogIn]. The app must support user login functionality using existing credentials. User registration (sign-up) is not required.  (easy)
    * Code: [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
    * Description of feature: ... <br>
    * Description of your implementation: ... <br>
 
-2. [DataFiles]. Description  ... ... (...)
+2. [DataFiles]. The application must utilize a dataset — either provided or created by the development team — where each entry represents a meaningful piece of information relevant to the app’s functionality. The dataset must be stored in a structured format, consistent with the representations taught in the course (e.g., JSON, XML). It must include a minimum of 2,500 valid entries. (easy)
    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
    * Link to the Firebase repo: ...
 
-3. ...
+3. [LoadShowData]. The app must load and display data instances from the data set. Data must be retrieved from either a local file (e.g., JSON, XML) or Firebase. (easy)
+    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
+    * Link to the Firebase repo: ...
+   
+4. [DataStream]. The app must simulate user interactions through data streams. These data streams must be used to feed the app so that when a user is logged in (or enters a specific activity), the data is loaded at regular time intervals and the app is updated automatically. (medium)
+    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
+    * Link to the Firebase repo: ...
+
+5. [Search]. The app must allow users to search for information. Based on the user's input, adhering to pre-defined grammar(s), a query processor must interpret the input and retrieve relevant information matching the user's query. The implementation of this functionality should align with the app’s theme. The application must incorporate a tokenizer and parser utilizing a formal grammar created specifically for this purpose. (medium)
+    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
+    * Link to the Firebase repo: ...
+
+6.  [UXUI]. The app must maintain a consistent design language throughout, including colors, fonts, and UI element styles, to provide a cohesive user experience. The app must also handle orientation changes (portrait to landscape and vice versa) gracefully, ensuring that the layout adjusts appropriately. (easy)
+    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
+    * Link to the Firebase repo: ...
+
+7. [UIFeedback]. The UI must provide clear and informative feedback for user actions, including error messages to guide users effectively. (easy)
+    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
+    * Link to the Firebase repo: ...
+
+
    <br>
 
 ### Custom Features
-Feature Category: Privacy <br>
-1. [Privacy-Request]. Description of the feature  (easy)
-   * Code: [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
+Feature Category: Peer to Peer Messaging <br>
+1. [P2P-DM].   (hard)
+    * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message) 
+   * Description of your implementation: Users can view existing chats they have created and initiate a new chat by entering the receiver's ID. The chat interface supports real-time messaging and displays the chat history for better user experience. <br>
+      <br>
+Feature Category: Search-related features <br>
+2. [Search-Invalid]. The search functionality must not only provide results for valid search queries (extension of the basic [Search] feature) but also process and correctly handle partially invalid search queries, returning meaningful results. Refer to the Feature Request Example for further explanation of this feature. (medium)
+   - **Code:**
+     - Implemented in [Tokenizer.java, methods `tokenizeAll`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java#L113)
+     - Fuzzy matching logic implemented in [Class LevenshteinDistanceUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/util/LevenshteinDistanceUtil.java)
+   - **Description of Implementation:**
+     - The `Tokenizer` class applies the **Levenshtein Distance algorithm** during tokenization to detect and correct partially invalid keywords.
+     - If a token is invalid but closely matches a known keyword or tag or field, the search engine replaces the invalid token with the closest valid keyword, maintaining query robustness.
+     - In addition to fuzzy matching, the `Tokenizer` also detects and filters out various invalid user inputs, such as consecutive logical operators, unmatched parentheses, and invalid date formats. (Refer to the Tokenizer section for detailed error handling mechanisms.)
+3. [Search-Filter]. The app must provide functionality to sort and filter a list of items returned from searches using appropriate UI components. (easy)
+   - **Code:**
+     - Sorting logic implemented in [SearchEngine.java, method `search`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngine.java#L75)
+     - Sorting and filtering applied in [SearchEngineImpl.java, lines l98](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineImpl.java#L98)
+     - Filtering logic implemented in [Class Tokenizer](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java) and [Class Parser](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java)
+   - **Description of Implementation:**
+     - Sorting Directives: Sorting directives (`#asc+field` and `#desc+field`) are parsed during query processing and stored in the `sortField` and `sortDirection` attributes in the `Parser`.
+     - Filtering Logic: Field-specific tokens (e.g., `#expired``@date+expiryDate`) are parsed to extract matching records, allowing users to apply dynamic filters to search results.
+     - UI Integration: UI components provide sorting options and dynamic filters, allowing users to refine search results based on selected fields and conditions.
+
+<br><br>
+Feature Category:Greater Data Usage, Handling and Sophistication <br>
+4. [Data-Formats] Description of the feature (easy)
+   * Code: [Class X, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
+   * [Class B](../src/path/to/class/file.java#L30-85): methods A, B, C, lines of code: 30 to 85
    * Description of your implementation: ... <br>
-     <br>
-
-2. [Privacy-Block]. Description ... ... (medium)
-   ... ...
-   <br><br>
-
-Feature Category: Firebase Integration <br>
-3. [FB-Auth] Description of the feature (easy)
+5. [Data-Profile]
    * Code: [Class X, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
    * [Class B](../src/path/to/class/file.java#L30-85): methods A, B, C, lines of code: 30 to 85
    * Description of your implementation: ... <br>
@@ -244,29 +340,152 @@ Feature Category: Firebase Integration <br>
 
 ### Surprise Feature
 
-*Instructions:*
-- If implemented, explain how your solution addresses the task (any detail requirements will be released with the surprise feature specifications).
-- State that "Surprise feature is not implemented" otherwise.
+## LLM Module Deployment Report
+//TODO here is just an example
+
+### 1. Modular Design Pattern Implementation
+
+#### 1.1 Chosen Pattern: Strategy Pattern
+
+**Implementation Overview**  
+[Brief description of implementation structure]
+
+**Justification (≤150 words)**  
+
+The Strategy Pattern enables interchangeable LLM providers by encapsulating their APIs behind a standardized interface. This satisfies modularity requirements through:
+
+- Decoupling of client code from specific LLM implementations.
+- 
+
+---
+
+### 2. Software License Selection
+
+#### 2.1 Chosen License: Apache 2.0
+
+**Rationale (≤250 words)**  
+The Apache License 2.0 provides:
+
+- **Commercial Flexibility**: Permits proprietary modifications while requiring attribution.
+- 
+This license balances:
+
+- **Third-Party Integration**: Compatible with most cloud LLM services' terms of use.
+- 
+
+---
+
+### 3. Ethical Considerations
+
+#### 3.1 Primary Concern: Data Privacy & Consent
+
+**Analysis (≤150 words)**  
+
+- 
+**Mitigation Strategy**:  
+- 
 
 <br> <hr>
 
 
 ## Testing Summary
 
-*[What features have you tested? What is your testing coverage?]*
-*Please provide details (see rubrics) including some screenshots of your testing summary, showing the achieved testing coverage. Feel free to provide further details on your tests.*
 
-*Here is an example:*
+
 
 1. Tests for Search
-   - Code: [TokenizerTest Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java) for the [Tokenizer Class, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43)
-   - *Number of test cases: ...*
-   - *Code coverage: ...*
-   - *Types of tests created and descriptions: ...*
+- **Code**: [LevenshteinDistanceUtilTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/search/LevenshteinDistanceUtilTest.java) for the [LevenshteinDistanceUtil Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/search/util/LevenshteinDistanceUtil.java)
+- **Number of test cases**: 10
+- **Code coverage**:
+    - Class Coverage: 100%
+    - Method Coverage: 100%
+    - Line Coverage: 100%
+    - Branch Coverage: 100%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  10 test cases for the `LevenshteinDistanceUtil` class, including test cases for the `getDistance()` method and `getSimilarity()` method.
 
-2. xxx
+- **Code**: [ParserTest  Class, entire file]() for the [Parser Class, entire file]()
+- **Number of test cases**: 11
+- **Code coverage**:
+    - Class Coverage: 50%
+    - Method Coverage: 85%
+    - Line Coverage: 88%
+    - Branch Coverage: 75%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  10 test cases for the `Parser` class, including test cases for the `parse()` method and `getTokens()` method.
 
-...
+- **Code**: [SearchEngineTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/search/SearchEngineTest.java) for the [SearchEngine Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineImpl.java)
+- **Number of test cases**: 9
+- **Code coverage**:
+    - Class Coverage: 100%
+    - Method Coverage: 66%
+    - Line Coverage: 90%
+    - Branch Coverage: 75%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  9 test cases for the `SearchEngine` class, including test cases for the `search()` method and `getSearchResult()` method.
+
+- **Code**: [TokenizerTest Class, entire file]() for the [Tokenizer Class, entire file]()
+- **Number of test cases**: 18
+- **Code coverage**:
+    - Class Coverage: 100%
+    - Method Coverage: 100%
+    - Line Coverage: 93%
+    - Branch Coverage: 86%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  18 test cases for the `Tokenizer` class, including test cases for the `tokenize()` method and `getTokens()` method.
+
+
+2. **Tests for P2P-DM**
+- **Code**: [MessageRepositoryTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/MessageRepositoryTest.java) for the [MessageRepository Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/repository/MessageRepository.java)
+- **Number of test cases**: 5
+- **Code coverage**:
+    - Class Coverage: 100%
+    - Method Coverage: 75%
+    - Line Coverage: 74%
+    - Branch Coverage: 50%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  5 test cases for the `MessageRepository` class, including test cases for the `getMessageList()` method, `getMessageById()` method, and `sendMessage()` method.  
+  The test cases cover both positive and negative scenarios, ensuring that the methods behave as expected under different conditions.
+
+
+- Code: [ChatPresenterTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/ChatPresenterTest.java) for the [ChatPresenter Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/presenter/ChatPresenter.java)
+- *Number of test cases: 5*
+- *Code coverage*：
+    - Class Coverage: 66%
+    - Method Coverage: 44%
+    - Line Coverage: 38%
+    - Branch Coverage: 27%
+- **Types of tests created and descriptions**:  
+  Unit tests.  
+  5 test cases for the `ChatPresenter` class, including test cases for the `onSendMessage()` method, `onReceiveMessage()` method, and `onError()` method.
+
+
+- Code: [IdEncodeAndDecodeTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/util/IdEncodeAndDecodeTest.java) for the [IdEncodeAndDecode Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/IdEncodeAndDecode.java)
+  - *Number of test cases: 6*
+  - *Code coverage*：
+      - Class Coverage: 100%
+      - Method Coverage: 100%
+      - Line Coverage: 100%
+      - Branch Coverage: 66%
+  - **Types of tests created and descriptions**:  
+    Unit tests.  
+    6 test cases for the `IdEncodeAndDecode` class, including test cases for the `encodeId()` method and `decodeId()` method.
+
+- Code: [ChatIdGeneratorTest Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/test/java/pocketgov/message/util/ChatIdGeneratorTest.java) for the [ChatIdGenerator Class, entire file](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/ChatIdGenerator.java)
+    - *Number of test cases: 6*
+    - *Code coverage*：
+        - Class Coverage: 100%
+        - Method Coverage: 75%
+        - Line Coverage: 66%
+        - Branch Coverage: 75%
+    - **Types of tests created and descriptions**:  
+      Unit tests.  
+      6 test cases for the `ChatIdGeneratorTest` class, including test cases for the `generateChatId()` method and `generateMessageId()` method.
 
 <br> <hr>
 
@@ -285,6 +504,7 @@ Feature Category: Firebase Integration <br>
 
 2. *Bug 2:*
 3. ...
+4. callbacks reasorce cleaning
 
 <br> <hr>
 
@@ -292,16 +512,15 @@ Feature Category: Firebase Integration <br>
 ## Team Management
 
 ### Meeting Minutes
-* Link to the minutes of your meetings like above. There must be at least 4 team meetings.
-  (each committed within 2 days after the meeting)
-* Your meetings should also have a reasonable date spanning across Week 6 to 11.*
 
 
-- *[Team Meeting 1](link_to_md_file.md)*
-- ...
-- ...
-- [Team Meeting 4](link_to_md_file.md)
-- ... (Add any descriptions if needed) ...
+
+- [Team Meeting 1](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-11-first-meeting.md)
+- [Team Meeting 2](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-15-second-meeting.md)
+- [Team Meeting 3](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-20-third-meeting.md)
+- [Team Meeting 4](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-05-01-forth-meeting.md)
+- [Team Meeting 5](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-05-10-fifth-meeting.md)
+
 
 <hr>
 

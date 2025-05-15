@@ -1,19 +1,20 @@
 package com.pocketgov.repository.objectstorage.local;
 
 import android.content.Context;
+
 import java.io.File;
 
 /**
- * 本地存储配置类，提供安卓应用本地存储的路径配置
+ * Local storage configuration class, provides path configuration for Android app local storage
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class LocalStorageConfig {
     private static Context applicationContext;
     private static File baseDirectory;
     private static File cacheDirectory;
 
-    // 初始化方法，应在应用启动时调用
+    // Initialization method, should be called on application startup
     public static void initialize(Context context) {
         applicationContext = context.getApplicationContext();
         baseDirectory = applicationContext.getFilesDir();
@@ -30,7 +31,7 @@ public class LocalStorageConfig {
         return cacheDirectory;
     }
 
-    // 获取特定文件类型的存储目录
+    // Get storage directory for a specific file type
     public static File getDirectoryForType(String type) {
         File typeDir = new File(baseDirectory, type);
         if (!typeDir.exists()) {
@@ -41,7 +42,7 @@ public class LocalStorageConfig {
 
     private static void validateInitialization() {
         if (applicationContext == null) {
-            throw new IllegalStateException("LocalStorageConfig 未初始化。请先调用 initialize(Context) 方法");
+            throw new IllegalStateException("LocalStorageConfig is not initialized. Please call initialize(Context) method first");
         }
     }
 }

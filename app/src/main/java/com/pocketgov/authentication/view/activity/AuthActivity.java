@@ -2,7 +2,6 @@ package com.pocketgov.authentication.view.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.StrictMode;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -18,21 +17,29 @@ import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.presenter.AuthPresenter;
 import com.pocketgov.authentication.utils.AuthTestDataUtil;
+import com.pocketgov.main.view.activity.HomeActivity;
 import com.pocketgov.storage.presenter.StoragePresenter;
-import com.pocketgov.main.ui.activity.HomeActivity;
 
 /**
  * LoginActivity handles user interface for authentication.
- * It implements AuthContract.View to interact with the presenter.
+ * It implements AuthContract.View to interact with the presenter
+ * following the MVP architectural pattern.
  *
- * @author Junling Yu
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class AuthActivity extends AppCompatActivity implements AuthContract.View {
     private EditText usernameEditText, passwordEditText;
     private AuthContract.Presenter presenter;
     private Button loginButton; // Declare loginButton as a member variable
 
+    /**
+     * Initializes the activity, sets up UI components and prepares the presenter.
+     * Also ensures test data is initialized before authentication is attempted.
+     *
+     * @param savedInstanceState If the activity is being re-initialized after previously
+     *                           being shut down, this contains the data it most recently
+     *                           supplied in onSaveInstanceState(Bundle).
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -67,6 +74,10 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         });
     }
 
+    /**
+     * Cleans up resources when the activity is being destroyed.
+     * Notifies the presenter to detach the view reference.
+     */
     @Override
     protected void onDestroy() {
         // Detach the view when the activity is destroyed to prevent memory leaks
@@ -74,6 +85,12 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         super.onDestroy();
     }
 
+    /**
+     * Called when authentication is successful.
+     * Displays a success message and navigates to the home screen.
+     *
+     * @param user The authenticated user object containing user details.
+     */
     @Override
     public void showLoginSuccess(User user) {
         // Display success message and navigate to the next screen
@@ -84,6 +101,12 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         finish(); // Finish LoginActivity so the user can't navigate back to it
     }
 
+    /**
+     * Called when authentication fails.
+     * Displays the error message to the user.
+     *
+     * @param message A message explaining the reason for failure (e.g., "Invalid Username", "Wrong Password").
+     */
     @Override
     public void showLoginFailure(String message) {
         // Display login failure message
@@ -92,6 +115,10 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         loginButton.setBackgroundColor(ContextCompat.getColor(AuthActivity.this, R.color.button_default_color));
     }
 
+    /**
+     * Called when the username or password input is empty.
+     * Displays a message informing the user about the missing input.
+     */
     @Override
     public void showInputEmpty() {
         // Display message indicating missing input

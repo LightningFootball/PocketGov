@@ -1,6 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="button_pressed_color">#005BBB</color>
-    <color name="background">#673AB7</color>
-    <color name="button_default_color">#1A73E8</color>
+    <!-- Material 3 Dynamic Color System -->
+    <!-- Primary tone - Updated to dark blue series -->
+    <color name="seed">#1A73E8</color> <!-- Seed color, used to dynamically generate other colors -->
+    
+    <!-- The following are Material 3 fixed colors - adjusted to dark blue series -->
+    <color name="md_theme_primary">#495D91</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#D3E3FD</color>
+    <color name="md_theme_onPrimaryContainer">#0D3B76</color>
+    
+    <color name="md_theme_secondary">#3C4043</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+    <color name="md_theme_secondaryContainer">#DAE2EA</color>
+    <color name="md_theme_onSecondaryContainer">#202124</color>
+    
+    <color name="md_theme_tertiary">#185ABC</color>
+    <color name="md_theme_onTertiary">#FFFFFF</color>
+    <color name="md_theme_tertiaryContainer">#D0E0FC</color>
+    <color name="md_theme_onTertiaryContainer">#0F2E60</color>
+    
+    <color name="md_theme_error">#B3261E</color>
+    <color name="md_theme_onError">#FFFFFF</color>
+    <color name="md_theme_errorContainer">#F9DEDC</color>
+    <color name="md_theme_onErrorContainer">#410E0B</color>
+    
+    <color name="md_theme_background">#FFFFFF</color>
+    <color name="md_theme_onBackground">#202124</color>
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_onSurface">#202124</color>
+    <color name="md_theme_surfaceVariant">#E9EEF6</color>
+    <color name="md_theme_onSurfaceVariant">#44474A</color>
+    <color name="md_theme_outline">#70777E</color>
+    
+    <!-- Reserved legacy colors for compatibility -->
+    <color name="button_pressed_color">@color/md_theme_primaryContainer</color>
+    <color name="background">@color/md_theme_background</color>
+    <color name="button_default_color">@color/md_theme_primary</color>
+    <color name="user_message_bg">#E8F0FE</color> <!-- Gentle blue background for my messages -->
+    <color name="ai_message_bg">@color/md_theme_surfaceVariant</color>
+    <color name="other_user_message_bg">#F1F3F4</color> <!-- Light gray for other users' messages -->
+    <color name="colorPrimary">@color/md_theme_primary</color>
 </resources>

@@ -17,24 +17,47 @@
         </activity>
 
         <activity
-            android:name=".main.ui.activity.HomeActivity"
+            android:name=".main.view.activity.HomeActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
         <activity
-            android:name=".passport.ui.activity.PassportActivity"
+            android:name=".passport.view.activity.PassportActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
         <activity
-            android:name=".profile.ui.activity.ProfileActivity"
+            android:name=".message.view.activity.ChatActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 
         <activity
-            android:name=".util.ui.FullscreenImageActivity"
+            android:name=".message.view.activity.MessageActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
+
+        <activity
+            android:name=".profile.view.activity.ProfileActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PocketGov" />
+
+        <activity
+            android:name=".profile.view.activity.FullscreenImageActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PocketGov" />
+
+        <!-- AI助手活动 -->
+        <activity
+            android:name=".aiassitant.view.activity.AiAssistantActivity"
+            android:exported="true"
+            android:label="Gov Assistant"
+            android:theme="@style/Theme.PocketGov"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
     </application>
     <uses-permission android:name="android.permission.INTERNET" />

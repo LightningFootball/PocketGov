@@ -50,13 +50,15 @@ Zhang Zhongwei
 - Architectural refactoring direction for the P2P messaging module adjustment proposal.  
 
 ## Action Items
-| Task                  | Owner       | Deadline     |  
-|:----------------------|:-----------:|:------------:|  
-| Data Structure        | Li Zerun    | 2024.05.05   |  
-| UI Module             | Yu Junling  | 2024.05.05   |  
-| User Identity Module  | Chang Ying  | 2024.05.05   |  
-| Search Module         | Liu Jinrui  | 2024.05.05   |  
-| P2P Messaging Module  | Zhang Zhongwei | 2024.05.05 |  
+| Task                             |                   Description                   |     Owner      | Deadline     |  
+|:---------------------------------|:-----------------------------------------------:|:--------------:|:------------:|  
+| Data Structure                   |                                                 |    Li Zerun    | 2024.05.05   |  
+| UI Module optimal                |     Optimize UI style, icon size and color.     |   Yu Junling   | 2024.05.10 |  
+| Message module ui implementation | Add a message activity and implement ui action. |   Yu Junling   | 2024.05.11 |
+| User Identity Module             |                                                 |   Chang Ying   | 2024.05.05 |  
+| Search Module                    |                                                 |   Liu Jinrui   | 2024.05.05 |  
+| P2P Messaging Module             |                                                 | Zhang Zhongwei | 2024.05.05 |  
+
 
 ## Minutes Taker Rotation Schedule
 Rotation order for current and future meetings:  

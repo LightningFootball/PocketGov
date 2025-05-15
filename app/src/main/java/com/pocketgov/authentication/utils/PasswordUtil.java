@@ -4,12 +4,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 /**
  * Utility class providing password hashing and verification methods.
- * Uses BCryptPasswordEncoder for password handling.
+ * Uses BCryptPasswordEncoder for secure password handling.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class PasswordUtil {
-    // TODO: Change to the default strength value of 10 for the production release
     private static final int STRENGTH = 4; // BCrypt strength factor
     private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(STRENGTH);
 

@@ -1,32 +1,37 @@
 package com.pocketgov.message.turn.model;
 
-import java.util.HashMap;
-import java.util.Map;
-
+/**
+ * The Message class represents a message object with full details
+ * such as message ID, content, sender ID, receiver ID, and timestamp.
+ *
+ * @author Zhongwei Zhang @u7873779
+ */
 public class Message {
     private String messageId;    // Unique message ID (Firebase push key)
     private String content;      // Message content
-    private String chatIds;
+    private String chatId;
     private String senderId;
     private String receiverId;
     private long timestamp;      // Timestamp (Firebase ServerValue.TIMESTAMP)
 
 
-    public Message(String messageId, String content, String chatIds, String senderId, String receiverId, long timestamp) {
+    public Message(String messageId, String content, String chatId, String senderId, String receiverId, long timestamp) {
         this.messageId = messageId;
         this.content = content;
-        this.chatIds = chatIds;
+        this.chatId = chatId;
         this.senderId = senderId;
         this.receiverId = receiverId;
         this.timestamp = timestamp;
 
     }
-
-    public void setChatIds(String chatIds) {
-        this.chatIds = chatIds;
+    public Message() {
     }
-    public String getChatIds() {
-        return chatIds;
+
+    public void setChatId(String chatIds) {
+        this.chatId = chatIds;
+    }
+    public String getChatId() {
+        return chatId;
     }
     public String getMessageId() {
         return messageId;

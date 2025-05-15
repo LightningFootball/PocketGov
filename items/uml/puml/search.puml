@@ -1,0 +1,184 @@
+@startuml
+class com.pocketgov.search.model.engine.SearchEngineImpl {
+- SearchFieldAccessor<T> accessor
+- List<String> errors
++ List<T> search(String,List<T>)
++ List<String> getErrors()
+}
+
+
+abstract class com.pocketgov.search.model.exp.Exp {
++ {abstract}String show()
++ {abstract}boolean evaluate(T,SearchFieldAccessor<T>)
+}
+
+class com.pocketgov.search.model.exp.AndExp {
+- Exp left
+- Exp right
++ Exp getLeft()
++ Exp getRight()
++ String show()
++ boolean evaluate(T,SearchFieldAccessor<T>)
+}
+
+
+class com.pocketgov.search.model.engine.SearchEngineFactory {
++ {static} SearchEngine<PassportInfo> forPassport()
+}
+
+class com.pocketgov.search.model.exp.OrExp {
+- Exp left
+- Exp right
++ Exp getLeft()
++ Exp getRight()
++ String show()
++ boolean evaluate(T,SearchFieldAccessor<T>)
+}
+
+
+class com.pocketgov.search.util.LevenshteinDistanceUtil {
++ {static} int calculate(String,String)
++ {static} String findClosest(String,Iterable<String>,int)
+}
+
+class com.pocketgov.search.model.parser.Tokenizer {
+- String input
+- ValidDictionary dictionary
+- List<String> errors
+- boolean canAddLogic
+- List<Token> tokens
+- {static} Set<String> STOP_WORDS
++ List<Token> getTokens()
++ List<String> getErrors()
+- void tokenizeAll()
+- void flushBuffer(StringBuilder)
+}
+
+
+interface com.pocketgov.search.SearchContract {
+}
+interface com.pocketgov.search.SearchContract$View {
+~ void showSearchResults(List<T>)
+~ void showSearchError(List<T>,List<String>)
+~ void showSearchEmpty(List<String>)
+~ void showEmptyQueryMessage()
+}
+
+interface com.pocketgov.search.SearchContract$Presenter {
+~ List<T> performSearch(String,List<T>)
+}
+
+class com.pocketgov.search.util.ValidDictionary {
+- Set<String> validFields
+- Set<String> validTags
+- Set<String> validKeywords
++ Set<String> getValidFields()
++ Set<String> getValidTags()
++ Set<String> getValidKeywords()
+}
+
+
+class com.pocketgov.search.model.parser.Parser {
+- List<Token> tokens
+- int pos
+- String sortField
+- String sortDirection
+- ValidDictionary dictionary
++ String getSortField()
++ String getSortDirection()
++ Exp parseExp()
+- Exp parseTerm()
+- Token peek()
+}
+
+
+class com.pocketgov.search.model.parser.Parser$IllegalProductionException {
+}
+interface com.pocketgov.search.model.engine.SearchEngine {
+~ List<T> search(String,List<T>)
+~ List<String> getErrors()
+}
+
+class com.pocketgov.search.presenter.SearchPresenter {
+- SearchEngine<T> searchEngine
++ List<T> performSearch(String,List<T>)
+}
+
+
+class com.pocketgov.search.model.parser.Token {
+- String value
+- Type type
+- String field
++ String getField()
++ String getValue()
++ Type getType()
++ String toString()
++ boolean equals(Object)
++ int hashCode()
+}
+
+
+enum com.pocketgov.search.model.parser.Type {
++  KEYWORD
++  TAG
++  AND
++  OR
++  TIME
++  LPAREN
++  RPAREN
++  SORT_ASC
++  SORT_DESC
++  NULL
+}
+
+class com.pocketgov.search.model.parser.Token$IllegalTokenException {
+}
+class com.pocketgov.search.model.exp.ValueExp {
+- Token token
++ Token getToken()
++ String show()
++ boolean evaluate(T,SearchFieldAccessor<T>)
+- boolean contains(String,String)
+- boolean matchDate(String,String)
+- boolean evaluateTag(String,String)
+}
+
+
+interface com.pocketgov.search.model.accessor.SearchFieldAccessor {
+~ List<String> getSearchableFields(T)
+~ List<String> getDateFields(T)
+~ Function<T,String> getFieldGetter(String)
+~ Set<String> setValidKeywords(List<T>)
+~ Set<String> getValidKeywords()
+~ Set<String> getValidTags()
+~ Set<String> getValidFields()
+}
+
+class com.pocketgov.search.model.accessor.PassportFieldAccessor {
+- Set<String> validKeyWords
+- Set<String> validTags
++ List<String> getSearchableFields(PassportInfo)
++ List<String> getDateFields(PassportInfo)
++ Function<PassportInfo,String> getFieldGetter(String)
++ Set<String> setValidKeywords(List<PassportInfo>)
++ Set<String> getValidKeywords()
++ Set<String> getValidTags()
++ Set<String> getValidFields()
+}
+
+
+
+
+com.pocketgov.search.model.engine.SearchEngine <|.. com.pocketgov.search.model.engine.SearchEngineImpl
+com.pocketgov.search.model.exp.Exp <|-- com.pocketgov.search.model.exp.AndExp
+com.pocketgov.search.model.exp.Exp <|-- com.pocketgov.search.model.exp.OrExp
+com.pocketgov.search.SearchContract +.. com.pocketgov.search.SearchContract$View
+com.pocketgov.search.SearchContract +.. com.pocketgov.search.SearchContract$Presenter
+com.pocketgov.search.model.parser.Parser +.. com.pocketgov.search.model.parser.Parser$IllegalProductionException
+com.pocketgov.search.model.parser.IllegalArgumentException <|-- com.pocketgov.search.model.parser.Parser$IllegalProductionException
+com.pocketgov.search.presenter.Presenter <|.. com.pocketgov.search.presenter.SearchPresenter
+com.pocketgov.search.model.parser.Token +.. com.pocketgov.search.model.parser.Token$IllegalTokenException
+com.pocketgov.search.model.parser.IllegalArgumentException <|-- com.pocketgov.search.model.parser.Token$IllegalTokenException
+com.pocketgov.search.model.exp.Exp <|-- com.pocketgov.search.model.exp.ValueExp
+com.pocketgov.search.model.accessor.SearchFieldAccessor <|.. com.pocketgov.search.model.accessor.PassportFieldAccessor
+@enduml

@@ -1,6 +1,8 @@
 package com.pocketgov.storage.presenter;
 
+import com.pocketgov.repository.FileType;
 import com.pocketgov.repository.datastructured.common.DataStorageRepository;
+import com.pocketgov.repository.datastructured.file.FileDataStorageRepository;
 import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
 import com.pocketgov.repository.objectstorage.common.ObjectStorageException;
 import com.pocketgov.repository.objectstorage.common.ObjectStorageRepository;
@@ -22,7 +24,7 @@ import java.util.UUID;
  * The presenter follows a request-response pattern to provide a unified
  * interface for various storage operations.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class StoragePresenter<T> implements StorageContract<T> {
 
@@ -43,10 +45,10 @@ public class StoragePresenter<T> implements StorageContract<T> {
      * This method routes the request to the appropriate repository based on the storage type
      * and applies the requested operation (read, write, delete).
      *
-     * @param <T> The type of data being stored or retrieved
+     * @param <T>     The type of data being stored or retrieved
      * @param request The storage request containing operation details, data, and metadata
      * @return A StorageResponse object containing the result of the operation, with appropriate
-     *         success or failure information
+     * success or failure information
      */
     @Override
     public <T> StorageResponse<T> executeRequest(StorageRequest<T> request) {
@@ -60,6 +62,7 @@ public class StoragePresenter<T> implements StorageContract<T> {
         T data = request.getData();
         Type classType = request.getClassType();
         ObjectFileInfo requestFileInfo = request.getFileInfo();
+        FileType structuredWriteType = request.getStructuredWriteType();
 
         try {
             switch (storageType) {
@@ -77,7 +80,7 @@ public class StoragePresenter<T> implements StorageContract<T> {
                             }
                             T readData = dataStorageRepository.read(uuid, classType);
                             if (readData != null) {
-                                return (StorageResponse<T>) StorageResponse.successRead("Successfully read structured data", readData, uuid);
+                                return StorageResponse.successRead("Successfully read structured data", readData, uuid);
                             } else {
                                 return StorageResponse.failure("Structured data not found for UUID: " + uuid, operationType, uuid);
                             }
@@ -88,8 +91,21 @@ public class StoragePresenter<T> implements StorageContract<T> {
                             if (data == null) {
                                 return StorageResponse.failure("Data must be provided for structured write operations", operationType, uuid);
                             }
-                            dataStorageRepository.write(uuid, data);
-                            return StorageResponse.successWrite("Successfully wrote structured data", uuid);
+
+                            // Select which write method to use based on whether a structured data write format is specified
+                            boolean success;
+                            if (dataStorageRepository instanceof FileDataStorageRepository && structuredWriteType != null) {
+                                // Use the specified file format (JSON or XML)
+                                FileDataStorageRepository fileRepo = (FileDataStorageRepository) dataStorageRepository;
+                                success = fileRepo.write(uuid, data, structuredWriteType);
+                            } else {
+                                // Use the default format (JSON)
+                                success = dataStorageRepository.write(uuid, data);
+                            }
+
+                            return success ?
+                                    StorageResponse.successWrite("Successfully wrote structured data", uuid) :
+                                    StorageResponse.failure("Failed to write structured data for UUID: " + uuid, operationType, uuid);
 
                         case DELETE:
                             if (uuid == null) {
@@ -117,8 +133,9 @@ public class StoragePresenter<T> implements StorageContract<T> {
                             }
                             Optional<ObjectFileInfo> fileInfoOpt = objectStorageRepository.getFileInfo(uuid);
                             if (!fileInfoOpt.isPresent()) {
-                                // Consider closing inputStream if opened successfully but metadata failed?
-                                // For now, return failure indicating metadata issue.
+                                // In this case, we've successfully opened the file stream but can't get its metadata.
+                                // We could consider closing the inputStream here to avoid resource leaks,
+                                // but for now we'll just return a failure response.
                                 return StorageResponse.failure("Unable to retrieve file metadata for UUID: " + uuid, operationType, uuid);
                             }
                             return (StorageResponse<T>) StorageResponse.successRead("Successfully read unstructured data", inputStream, uuid, fileInfoOpt.get());
@@ -137,7 +154,7 @@ public class StoragePresenter<T> implements StorageContract<T> {
                             InputStream contentStream = (InputStream) data;
                             ObjectFileInfo savedInfo = objectStorageRepository.saveFile(requestFileInfo, contentStream);
                             // Assuming saveFile returns non-null on success
-                            return (StorageResponse<T>) StorageResponse.successWrite("Successfully wrote unstructured data", uuid, savedInfo);
+                            return StorageResponse.successWrite("Successfully wrote unstructured data", uuid, savedInfo);
                         case DELETE:
                             if (uuid == null) {
                                 return StorageResponse.failure("UUID must be provided for unstructured delete operations", operationType, null);

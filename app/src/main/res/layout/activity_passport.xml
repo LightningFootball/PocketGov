@@ -9,7 +9,7 @@
         android:id="@+id/titleTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="ID List"
+        android:text="@string/title_id_list"
         android:textSize="20sp"
         android:textStyle="bold"
         app:layout_constraintTop_toTopOf="parent"
@@ -26,27 +26,256 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
+        <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/magnifying_glass"
+            android:layout_marginEnd="8dp"/>
         <EditText
             android:id="@+id/searchEditText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Search Keyword"
+            android:hint="@string/hint_search_keyword"
             android:inputType="text" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/searchButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Search" />
+            android:text="@string/button_search" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/filtersLayout"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="8dp"
+        app:layout_constraintTop_toBottomOf="@id/searchLayout"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_birth_date"
+                android:layout_marginEnd="8dp"
+                android:textSize="14sp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <Button
+                    android:id="@+id/birthYearButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:text="@string/button_year"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
+                    android:layout_marginEnd="4dp"/>
+
+                <Button
+                    android:id="@+id/birthMonthButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:text="@string/button_month"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
+                    android:layout_marginEnd="4dp"/>
+
+                <Button
+                    android:id="@+id/birthDayButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:text="@string/button_day"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"/>
+
+                <Button
+                    android:id="@+id/clearBirthDateButton"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:text="@string/button_clear"
+                    android:textSize="14sp"
+                    android:padding="0dp"
+                    android:layout_marginStart="4dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_issue_date"
+                android:layout_marginEnd="8dp"
+                android:textSize="14sp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <Button
+                    android:id="@+id/issueYearButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:text="@string/button_year"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
+                    android:layout_marginEnd="4dp"/>
+
+                <Button
+                    android:id="@+id/issueMonthButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:text="@string/button_month"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
+                    android:layout_marginEnd="4dp"/>
+
+                <Button
+                    android:id="@+id/issueDayButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:text="@string/button_day"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"/>
+
+                <Button
+                    android:id="@+id/clearIssueDateButton"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:text="@string/button_clear"
+                    android:textSize="14sp"
+                    android:padding="0dp"
+                    android:layout_marginStart="4dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_expiry_date"
+                android:layout_marginEnd="8dp"
+                android:textSize="14sp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <Button
+                    android:id="@+id/expiryYearButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:text="@string/button_year"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
+                    android:layout_marginEnd="4dp"/>
+
+                <Button
+                    android:id="@+id/expiryMonthButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:text="@string/button_month"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"
+                    android:layout_marginEnd="4dp"/>
+
+                <Button
+                    android:id="@+id/expiryDayButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:text="@string/button_day"
+                    android:textSize="10sp"
+                    android:minWidth="50dp"
+                    android:padding="2dp"/>
+
+                <Button
+                    android:id="@+id/clearExpiryDateButton"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:text="@string/button_clear"
+                    android:textSize="14sp"
+                    android:padding="0dp"
+                    android:layout_marginStart="4dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_expiry_status"
+                android:layout_marginEnd="8dp"
+                android:textSize="14sp"/>
+
+            <Spinner
+                android:id="@+id/expiryStatusSpinner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:padding="8dp" />
+        </LinearLayout>
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/idRecyclerView"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:contentDescription="ID List"
-        app:layout_constraintTop_toBottomOf="@id/searchLayout"
+        android:contentDescription="@string/content_description_id_list"
+        app:layout_constraintTop_toBottomOf="@id/filtersLayout"
         app:layout_constraintBottom_toTopOf="@id/paginationLayout"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -67,13 +296,13 @@
             android:id="@+id/prevPageBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Previous" />
+            android:text="@string/button_previous" />
 
         <TextView
             android:id="@+id/pageNumberText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Page 1"
+            android:text="@string/text_page_number"
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
             android:textSize="16sp" />
@@ -82,7 +311,45 @@
             android:id="@+id/nextPageBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Next" />
+            android:text="@string/button_next" />
     </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:indeterminate="true"
+        android:visibility="visible"
+        android:indeterminateTint="@android:color/holo_blue_dark"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.pocketgov.util.DraggableFloatingActionButton
+        android:id="@+id/fabAiAssistant"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/ai_assistant_fab_text"
+        app:backgroundTint="@color/md_theme_primary"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:fabSize="normal" />
+
+    <TextView
+        android:id="@+id/fabAiText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="AI"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:elevation="16dp"
+        android:translationZ="8dp"
+        app:layout_constraintBottom_toBottomOf="@id/fabAiAssistant"
+        app:layout_constraintEnd_toEndOf="@id/fabAiAssistant"
+        app:layout_constraintStart_toStartOf="@id/fabAiAssistant"
+        app:layout_constraintTop_toTopOf="@id/fabAiAssistant" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
