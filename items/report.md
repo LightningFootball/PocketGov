@@ -25,13 +25,13 @@
 ## Team Members and Roles
 
 
-| UID        |  Name  |                                Role |
-|:-----------|:------:|------------------------------------:|
-| [uid]      | [Zerun Li] | [Document & Form Module Developing] |
-| [u7832189] | [Jinrui Liu] |          [Search Module Developing] |
-| [u7905019]      | [Ying Chang] |   [User Identity Module Developing] |
-| [uid]      | [Junling Yu] |              [UI Module Developing] |
-| [u7873779] | [Zhongwei Zhang] |   [P2P Messaging Module Developing] |
+| UID         |       Name       |                                Role |
+|:------------|:----------------:|------------------------------------:|
+| [u8014096]  |    [Zerun Li]    | [Document & Form Module Developing] |
+| [u7832189]  |   [Jinrui Liu]   |          [Search Module Developing] |
+| [u7905019]  |   [Ying Chang]   |   [User Identity Module Developing] |
+| [u8013765]  |   [Junling Yu]   |              [UI Module Developing] |
+| [u7873779]  | [Zhongwei Zhang] |   [P2P Messaging Module Developing] |
 
 
 ## Summary of Individual Contributions
@@ -65,6 +65,15 @@
       In this module, I developed features for managing tax information, including uploading, editing, deleting, and viewing tax records, as well as handling attachment files uploads and downloads. 
       Although the functions were implemented on the backend, they were not part of the final App presentation due to the absence of frontend development.
 
+4. **u80137365, Junling Yu**  I have % contribution, as follows: <br>
+- **Code Contribution in the final App**
+    - Frontend Home and message fragment - Package [HomeActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/activity/HomeActivity.java), [HomeFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/fragment/HomeFragment.java), [ChatFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message/view/fragment/ChatFragment.java)
+    - Part of Feature UXUI - xml [activity_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_message.xml)
+                           - xml [activity_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_chat.xml) 
+                           - xml [activity_fullscreen_image](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_fullscreen_image.xml)
+- **Others**:
+    - Report Writing.
+    - Video features.mp4 Recording, editing, voice and subtitle.
 
 ## Application Description
 
@@ -103,18 +112,8 @@
 ## Code Design and Decisions
 <hr>
 
-### Message
-- The MVP pattern decouples the frontend and backend code, reducing overall code complexity.
 
-- Interfaces are designed for the main classes to facilitate testing and the creation of mock classes.
 
-- Other classes return data to the presenter through custom callbacks, avoiding direct calls.
-
-- Chat and Message model is designed for data encapsulate
-
-- Separate the Repository layer and Network layer to enhance architecture clarity and scalability.
-
-<hr>
 
 ### Search
 

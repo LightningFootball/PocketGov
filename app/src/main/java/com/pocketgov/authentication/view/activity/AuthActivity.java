@@ -24,7 +24,11 @@ import com.pocketgov.storage.presenter.StoragePresenter;
  * LoginActivity handles user interface for authentication.
  * It implements AuthContract.View to interact with the presenter
  * following the MVP architectural pattern.
- *
+ * <p>
+ * Original by:
+ * @author Junling Yu @u8013765
+ * <p>
+ * Refined by:
  * @author Zerun Li @u8014096
  */
 public class AuthActivity extends AppCompatActivity implements AuthContract.View {

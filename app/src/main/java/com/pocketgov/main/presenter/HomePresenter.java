@@ -73,15 +73,6 @@ public class HomePresenter implements HomeContract.Presenter {
     }
 
     /**
-     * Handles profile photo click events
-     * Note: The actual click handling is implemented in the Activity
-     */
-    @Override
-    public void onProfilePhotoClicked() {
-        // The processing of clicking the profile photo is implemented in the Activity
-    }
-
-    /**
      * Returns the cached profile photo bitmap
      *
      * @return The cached profile photo bitmap, or null if it doesn't exist
