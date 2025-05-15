@@ -17,7 +17,7 @@
         android:layout_height="wrap_content"
         android:padding="12dp">
 
-        <!-- 用户头像 -->
+        <!-- user image -->
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/imageViewAvatar"
             android:layout_width="48dp"
@@ -28,7 +28,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent" />
 
-        <!-- 用户名和消息内容容器 -->
+        <!-- username and message content container -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -40,7 +40,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent">
 
-            <!-- 用户名 -->
+            <!-- username -->
             <TextView
                 android:id="@+id/textViewUsername"
                 android:layout_width="match_parent"
@@ -52,7 +52,7 @@
                 android:maxLines="1"
                 android:ellipsize="end" />
 
-            <!-- 消息摘要 -->
+            <!-- message summary -->
             <TextView
                 android:id="@+id/textViewSummary"
                 android:layout_width="match_parent"
@@ -65,7 +65,7 @@
                 android:ellipsize="end" />
         </LinearLayout>
 
-        <!-- 时间戳和未读消息指示器容器 -->
+        <!-- timestamp and unread message notice -->
         <LinearLayout
             android:id="@+id/timeLayout"
             android:layout_width="wrap_content"
@@ -75,7 +75,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
-            <!-- 时间戳 -->
+            <!-- timestamp -->
             <TextView
                 android:id="@+id/textViewTime"
                 android:layout_width="wrap_content"
@@ -84,7 +84,7 @@
                 android:textSize="12sp"
                 android:textColor="@color/md_theme_outline" />
 
-            <!-- 未读消息指示器（可选） -->
+            <!-- unread message count -->
             <TextView
                 android:id="@+id/textViewUnreadCount"
                 android:layout_width="20dp"

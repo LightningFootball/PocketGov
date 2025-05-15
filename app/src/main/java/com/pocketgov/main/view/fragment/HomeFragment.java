@@ -28,7 +28,6 @@ import com.pocketgov.storage.presenter.StoragePresenter;
  * with app main features
  * <p>
  * Original by:
- *
  * @author Junling Yu @u8013765
  * <p>
  * Refined by:

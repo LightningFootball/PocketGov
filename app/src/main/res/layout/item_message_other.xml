@@ -8,7 +8,7 @@
     android:paddingStart="12dp"
     android:paddingEnd="12dp">
 
-    <!-- 发送者名称 (可选) -->
+    <!-- sender name(optional) -->
     <TextView
         android:id="@+id/text_sender_name"
         android:layout_width="wrap_content"

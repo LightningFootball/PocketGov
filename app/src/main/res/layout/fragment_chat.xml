@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/md_theme_background">
 
-    <!-- 标题栏 -->
+    <!-- title headbar -->
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
@@ -57,7 +57,7 @@
         </androidx.appcompat.widget.Toolbar>
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- 分隔线 -->
+    <!-- divider line -->
     <View
         android:id="@+id/divider"
         android:layout_width="match_parent"
@@ -78,7 +78,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- 分隔线 -->
+    <!-- divider line -->
     <View
         android:id="@+id/dividerBottom"
         android:layout_width="match_parent"

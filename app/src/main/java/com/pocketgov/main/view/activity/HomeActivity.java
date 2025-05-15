@@ -28,8 +28,12 @@ import com.pocketgov.storage.presenter.StoragePresenter;
  * Home screen activity that implements the main user interface
  * and navigation for the application
  *
- * @author Zerun Li @u8014096
+ * <p>
+ * Original by:
  * @author Junling Yu @u8013765
+ * <p>
+ * Refined by:
+ * @author Zerun Li @u8014096
  */
 public class HomeActivity extends AppCompatActivity implements
         HomeFragment.OnHomeInteractionListener,
