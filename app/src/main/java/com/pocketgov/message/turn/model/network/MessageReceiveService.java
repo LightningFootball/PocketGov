@@ -1,25 +1,18 @@
-package com.pocketgov.message.turn.service;
+package com.pocketgov.message.turn.model.network;
 
-import android.app.Service;
-import android.content.Intent;
-import android.os.IBinder;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.firebase.Firebase;
 import com.google.firebase.database.ChildEventListener;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
-import com.pocketgov.message.turn.callback.MessageCallback;
+import com.pocketgov.message.turn.model.callback.MessageCallback;
 import com.pocketgov.message.turn.model.Message;
-import com.pocketgov.message.turn.network.IRelayClient;
-import com.pocketgov.message.turn.network.RelayClient;
-import com.pocketgov.message.turn.presenter.ChatPresenter;
 import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 
 import java.util.HashMap;

@@ -1,9 +1,8 @@
 package pocketgov.message.mockClasses;
 
-import com.pocketgov.message.turn.callback.MessageCallback;
+import com.pocketgov.message.turn.model.callback.MessageCallback;
 import com.pocketgov.message.turn.model.Message;
-import com.pocketgov.message.turn.service.IMessageReceiveService;
-import com.pocketgov.message.turn.util.ChatIdGenerator;
+import com.pocketgov.message.turn.model.network.IMessageReceiveService;
 
 /**
  * Mock implementation of the IMessageReceiveService interface for testing purposes.

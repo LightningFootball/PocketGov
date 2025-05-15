@@ -5,15 +5,15 @@ import android.util.Log;
 
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.message.turn.ChatContract;
-import com.pocketgov.message.turn.callback.ChatListCallback;
-import com.pocketgov.message.turn.callback.MessageCallback;
+import com.pocketgov.message.turn.model.callback.ChatListCallback;
+import com.pocketgov.message.turn.model.callback.MessageCallback;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
 import com.pocketgov.message.turn.model.MessageRequest;
 import com.pocketgov.message.turn.model.UserState;
-import com.pocketgov.message.turn.repository.IMessageRepository;
-import com.pocketgov.message.turn.repository.MessageRepository;
+import com.pocketgov.message.turn.model.repository.IMessageRepository;
+import com.pocketgov.message.turn.model.repository.MessageRepository;
 import com.pocketgov.message.turn.util.ChatIdGenerator;
 import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 

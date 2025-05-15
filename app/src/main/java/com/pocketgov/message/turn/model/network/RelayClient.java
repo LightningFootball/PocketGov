@@ -1,4 +1,4 @@
-package com.pocketgov.message.turn.network;
+package com.pocketgov.message.turn.model.network;
 
 
 import android.util.Log;
@@ -10,8 +10,8 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ServerValue;
 import com.google.firebase.database.ValueEventListener;
-import com.pocketgov.message.turn.callback.ChatListCallback;
-import com.pocketgov.message.turn.callback.MessageListCallback;
+import com.pocketgov.message.turn.model.callback.ChatListCallback;
+import com.pocketgov.message.turn.model.callback.MessageListCallback;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;

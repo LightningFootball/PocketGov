@@ -1,26 +1,17 @@
-package com.pocketgov.message.turn.repository;
+package com.pocketgov.message.turn.model.repository;
 
-import android.app.Service;
-
-import androidx.annotation.NonNull;
-
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.ValueEventListener;
-import com.pocketgov.message.turn.callback.ChatListCallback;
-import com.pocketgov.message.turn.callback.MessageCallback;
-import com.pocketgov.message.turn.callback.MessageListCallback;
+import com.pocketgov.message.turn.model.callback.ChatListCallback;
+import com.pocketgov.message.turn.model.callback.MessageCallback;
+import com.pocketgov.message.turn.model.callback.MessageListCallback;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
-import com.pocketgov.message.turn.network.IRelayClient;
-import com.pocketgov.message.turn.network.RelayClient;
-import com.pocketgov.message.turn.presenter.ChatPresenter;
-import com.google.firebase.database.DataSnapshot;
-import com.pocketgov.message.turn.service.IMessageReceiveService;
-import com.pocketgov.message.turn.service.MessageReceiveService;
+import com.pocketgov.message.turn.model.network.IRelayClient;
+import com.pocketgov.message.turn.model.network.RelayClient;
+import com.pocketgov.message.turn.model.network.IMessageReceiveService;
+import com.pocketgov.message.turn.model.network.MessageReceiveService;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**

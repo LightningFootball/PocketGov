@@ -1,4 +1,4 @@
-package com.pocketgov.message.turn.callback;
+package com.pocketgov.message.turn.model.callback;
 
 import com.pocketgov.message.turn.model.Message;
 

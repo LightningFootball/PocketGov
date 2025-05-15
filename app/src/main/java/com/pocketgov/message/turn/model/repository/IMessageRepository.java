@@ -1,12 +1,10 @@
-package com.pocketgov.message.turn.repository;
+package com.pocketgov.message.turn.model.repository;
 
-import com.pocketgov.message.turn.callback.ChatListCallback;
-import com.pocketgov.message.turn.callback.MessageCallback;
-import com.pocketgov.message.turn.callback.MessageListCallback;
-import com.pocketgov.message.turn.model.Chat;
-import com.pocketgov.message.turn.model.Message;
+import com.pocketgov.message.turn.model.callback.ChatListCallback;
+import com.pocketgov.message.turn.model.callback.MessageCallback;
+import com.pocketgov.message.turn.model.callback.MessageListCallback;
 import com.pocketgov.message.turn.model.MessageDTO;
-import java.util.List;
+
 /**
  * The IMessageRepository interface defines the methods fro managing messages and chats.
  * Contains methods for detaching view, which is used to clean up resources and listeners.

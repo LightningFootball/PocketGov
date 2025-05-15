@@ -1,17 +1,16 @@
 package pocketgov.message.mockClasses;
 
 import com.google.firebase.database.ValueEventListener;
-import com.pocketgov.message.turn.callback.ChatListCallback;
-import com.pocketgov.message.turn.callback.MessageListCallback;
+import com.pocketgov.message.turn.model.callback.ChatListCallback;
+import com.pocketgov.message.turn.model.callback.MessageListCallback;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.MessageDTO;
 import com.pocketgov.message.turn.model.Message;
-import com.pocketgov.message.turn.network.IRelayClient;
+import com.pocketgov.message.turn.model.network.IRelayClient;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+
 /**
  * Mock implementation of the IRelayClient interface for testing purposes.
  *

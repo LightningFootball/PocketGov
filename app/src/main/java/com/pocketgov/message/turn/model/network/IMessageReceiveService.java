@@ -1,8 +1,7 @@
-package com.pocketgov.message.turn.service;
+package com.pocketgov.message.turn.model.network;
 
-import com.google.firebase.database.DatabaseError;
-import com.pocketgov.message.turn.callback.MessageCallback;
-import com.pocketgov.message.turn.model.Message;
+import com.pocketgov.message.turn.model.callback.MessageCallback;
+
 /**
  * The IMessageReceiveService interface defines the methods for receiving messages.
  *

@@ -1,13 +1,10 @@
-package com.pocketgov.message.turn.network;
+package com.pocketgov.message.turn.model.network;
 
 import com.google.firebase.database.ValueEventListener;
-import com.pocketgov.message.turn.callback.ChatListCallback;
-import com.pocketgov.message.turn.callback.MessageListCallback;
-import com.pocketgov.message.turn.model.Chat;
-import com.pocketgov.message.turn.model.Message;
+import com.pocketgov.message.turn.model.callback.ChatListCallback;
+import com.pocketgov.message.turn.model.callback.MessageListCallback;
 import com.pocketgov.message.turn.model.MessageDTO;
 
-import java.util.List;
 /**
  * The IRelayClient interface defines the methods
  * for sending messages, listening to changes, and retrieving chat and message data.
