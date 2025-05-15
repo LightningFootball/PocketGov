@@ -10,17 +10,17 @@ public enum OperationType {
      * Read operation.
      */
     READ,
-    
+
     /**
      * Write operation.
      */
     WRITE,
-    
+
     /**
      * Delete operation.
      */
     DELETE,
-    
+
     /**
      * Unknown operation.
      */

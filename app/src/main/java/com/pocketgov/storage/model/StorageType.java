@@ -10,7 +10,7 @@ public enum StorageType {
      * Structured storage type.
      */
     STRUCTURED,
-    
+
     /**
      * Unstructured storage type.
      */

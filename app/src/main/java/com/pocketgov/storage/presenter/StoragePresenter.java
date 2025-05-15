@@ -45,10 +45,10 @@ public class StoragePresenter<T> implements StorageContract<T> {
      * This method routes the request to the appropriate repository based on the storage type
      * and applies the requested operation (read, write, delete).
      *
-     * @param <T> The type of data being stored or retrieved
+     * @param <T>     The type of data being stored or retrieved
      * @param request The storage request containing operation details, data, and metadata
      * @return A StorageResponse object containing the result of the operation, with appropriate
-     *         success or failure information
+     * success or failure information
      */
     @Override
     public <T> StorageResponse<T> executeRequest(StorageRequest<T> request) {
@@ -80,7 +80,7 @@ public class StoragePresenter<T> implements StorageContract<T> {
                             }
                             T readData = dataStorageRepository.read(uuid, classType);
                             if (readData != null) {
-                                return (StorageResponse<T>) StorageResponse.successRead("Successfully read structured data", readData, uuid);
+                                return StorageResponse.successRead("Successfully read structured data", readData, uuid);
                             } else {
                                 return StorageResponse.failure("Structured data not found for UUID: " + uuid, operationType, uuid);
                             }
@@ -91,7 +91,7 @@ public class StoragePresenter<T> implements StorageContract<T> {
                             if (data == null) {
                                 return StorageResponse.failure("Data must be provided for structured write operations", operationType, uuid);
                             }
-                            
+
                             // Select which write method to use based on whether a structured data write format is specified
                             boolean success;
                             if (dataStorageRepository instanceof FileDataStorageRepository && structuredWriteType != null) {
@@ -102,7 +102,7 @@ public class StoragePresenter<T> implements StorageContract<T> {
                                 // Use the default format (JSON)
                                 success = dataStorageRepository.write(uuid, data);
                             }
-                            
+
                             return success ?
                                     StorageResponse.successWrite("Successfully wrote structured data", uuid) :
                                     StorageResponse.failure("Failed to write structured data for UUID: " + uuid, operationType, uuid);
@@ -154,7 +154,7 @@ public class StoragePresenter<T> implements StorageContract<T> {
                             InputStream contentStream = (InputStream) data;
                             ObjectFileInfo savedInfo = objectStorageRepository.saveFile(requestFileInfo, contentStream);
                             // Assuming saveFile returns non-null on success
-                            return (StorageResponse<T>) StorageResponse.successWrite("Successfully wrote unstructured data", uuid, savedInfo);
+                            return StorageResponse.successWrite("Successfully wrote unstructured data", uuid, savedInfo);
                         case DELETE:
                             if (uuid == null) {
                                 return StorageResponse.failure("UUID must be provided for unstructured delete operations", operationType, null);
