@@ -26,8 +26,7 @@ declaration: >-
 # add as many "name+comment" entries as necessary
 # (or remove it altogether if you haven't collaborated with anyone outside your group)
 collaboration:
-  - name:
-    comment: >-
+
   
 
 # add as many "url+licence+comment" entries as necessary
@@ -41,38 +40,36 @@ code:
 # add as many "url+licence+comment" entries as necessary
 # (or remove it altogether if you haven't used any external assets)
 assets:
-  # NOTE: "Bliss" is just here as an example, you SHOULD REMOVE IT
-  - comment: "_Bliss_ by Charles O'Rear"
-    url: https://en.wikipedia.org/wiki/Bliss_(image)
-    licence: fair use
 
 
 ### Questions (answer before final submission):
 1. You (as a group) completed this work (tick the most appropriate option):
   - [ ] by yourself (as a group) without the help of others;
-      [ ] with Gen AI tools (e.g., ChatGPT, Co-Pilot).
-      [ ] using online resources (e.g., Stackoverflow, blogs)
+      [x] with Gen AI tools (e.g., ChatGPT, Co-Pilot).
+      [x] using online resources (e.g., Stackoverflow, blogs)
 
 2. If not completed by yourself only, how did the use of Gen AI tools (and which ones), contribute to completing this assignment?
-  - Tool(s): <tools used here>
+  - Tool(s): ChatGPT, Gemini.
   
 3. How did they contribute to the completion of this assignment?
-  - <your answer here>
+  They help me to learn API usage and Android developement.
+  Helpe me learn how to manage Android threads, and how to use API.
+  And I use AI tools to translate comments to English, generate English Git commit messages.
 
 4. How long did it take to complete this assignment (approximately, in hours)?
-  - 67 hours
+  - 300 hours I guess, for whole group.
 
 
 
 # for each member, sign by inputting your name and uid here (remove any empty "name+uid" entries)
 members:
-  - name:
-    uid:
-  - name:
-    uid:
-  - name:
-    uid:
-  - name:
-    uid:
-  - name:Zhongwei Zhang
-    uid:u7873779
+  - name: Zerun Li
+    uid: u8014096
+  - name: Jinrui Liu 
+    uid: u7832189
+  - name: Junling Yu 
+    uid: u8013765
+  - name: Ying Chang
+    uid: u7905019
+  - name: Zhongwei Zhang
+    uid: u7873779
