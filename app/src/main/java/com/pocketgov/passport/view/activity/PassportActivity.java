@@ -33,7 +33,6 @@ import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.passport.presenter.PassportPresenter;
 import com.pocketgov.passport.util.PassportTestDataUtil;
 import com.pocketgov.passport.view.adapter.IDListViewAdapter;
-import com.pocketgov.search.SearchContract;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.util.DraggableFloatingActionButton;
 
@@ -47,6 +46,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -76,7 +76,6 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private Button prevButton, nextButton, searchButton;
     private EditText searchEditText;
     private PassportContract.Presenter passportPresenter;
-    private SearchContract.Presenter<PassportInfo> searchPresenter;
     private IDListViewAdapter adapter;
     // Filter controls
     private Spinner expiryStatusSpinner;
@@ -126,7 +125,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Get current user from Intent
         User user = (User) getIntent().getSerializableExtra("user");
         // Initialize adapter with displayedData
-        adapter = new IDListViewAdapter(displayedData, user.getUserIdentity().name());
+        adapter = new IDListViewAdapter(displayedData, Objects.requireNonNull(user).getUserIdentity().name());
         recyclerView.setAdapter(adapter);
 
         // Set sort callback
@@ -184,9 +183,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             }
         });
 
-        searchButton.setOnClickListener(v -> {
-            performSearch();
-        });
+        searchButton.setOnClickListener(v -> performSearch());
 
         // File upload feature in the fourth column
         adapter.setUploadCallback(position -> {

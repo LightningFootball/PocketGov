@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
@@ -32,12 +31,10 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.ViewHold
     private static final int VIEW_TYPE_OTHER_MESSAGE = 2;
 
     private List<Message> messageList;
-    private final Context context;
     private final String currentUserId; // To identify user's own messages
 
     // Constructor to initialize message list
     public MessageAdapter(Context context, List<Message> messages, String currentUserId) {
-        this.context = context;
         this.messageList = messages;
         this.currentUserId = currentUserId;
     }

@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.pocketgov.R;
@@ -28,7 +29,6 @@ import java.util.List;
  */
 public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.ViewHolder> {
 
-    private final List<PassportInfo> passportList;
     private final List<String> flatData = new ArrayList<>();
     private final String userIdentity;
 
@@ -46,7 +46,6 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
      * @param userIdentity The identity of the current user, determines available actions
      */
     public IDListViewAdapter(List<PassportInfo> data, String userIdentity) {
-        this.passportList = data;
         this.userIdentity = userIdentity;
         flattenData(data);
     }
@@ -86,6 +85,7 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
         }
     }
 
+    @NonNull
     @Override
     public IDListViewAdapter.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())

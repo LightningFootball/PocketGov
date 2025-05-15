@@ -33,10 +33,6 @@ public interface AuthContract {
          */
         void showInputEmpty();
 
-        // Add other view methods as needed, e.g.:
-        // void showProgress();
-        // void hideProgress();
-        // void navigateToHomeScreen();
     }
 
     /**
@@ -57,8 +53,5 @@ public interface AuthContract {
          */
         void detachView();
 
-        // Add other presenter methods as needed, e.g.:
-        // void start(); // If presenter needs initialization logic
-        // void onForgotPasswordClicked();
     }
 }

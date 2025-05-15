@@ -8,7 +8,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -72,7 +71,6 @@ public class HomeFragment extends Fragment implements HomeContract.View {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
 
         btnMyIcon = view.findViewById(R.id.btn_my_icon);
-        TextView homeTitle = view.findViewById(R.id.home_title);
 
         // Initialize main feature buttons
         btnPassport = view.findViewById(R.id.btn_passport);
@@ -144,13 +142,9 @@ public class HomeFragment extends Fragment implements HomeContract.View {
         });
 
         // Tax and benefit buttons are not implemented yet
-        btnTax.setOnClickListener(v -> {
-            Log.d(TAG, "Tax feature not implemented yet");
-        });
+        btnTax.setOnClickListener(v -> Log.d(TAG, "Tax feature not implemented yet"));
 
-        btnBenefit.setOnClickListener(v -> {
-            Log.d(TAG, "Benefit feature not implemented yet");
-        });
+        btnBenefit.setOnClickListener(v -> Log.d(TAG, "Benefit feature not implemented yet"));
     }
 
     /**

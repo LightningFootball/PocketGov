@@ -8,6 +8,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -59,9 +60,6 @@ public class HomeActivity extends AppCompatActivity implements
 
     // Currently selected navigation item
     private LinearLayout currentSelectedNav;
-
-    // Current chat ID for chat fragment
-    private String currentChatId;
 
     // Cache for fragments to avoid recreating them
     private HomeFragment homeFragment;
@@ -249,7 +247,6 @@ public class HomeActivity extends AppCompatActivity implements
             removeTransaction.commit();
 
             // Reset state
-            currentChatId = null;
             activeChatFragment = null;
         }
     }
@@ -370,7 +367,6 @@ public class HomeActivity extends AppCompatActivity implements
         activeFragment = chatFragment;
 
         // Set the current chat ID
-        currentChatId = chatId;
     }
 
     /**
@@ -434,7 +430,6 @@ public class HomeActivity extends AppCompatActivity implements
             if (chatFragInstance != null) {
                 transaction.remove(chatFragInstance); // Ensure removal from FragmentManager
             }
-            currentChatId = null;
             activeChatFragment = null; // Reset our state tracking
         }
 
@@ -559,7 +554,7 @@ public class HomeActivity extends AppCompatActivity implements
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle outState) {
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         // Save current active fragment and navigation state
         if (activeFragment != null) {
@@ -568,25 +563,23 @@ public class HomeActivity extends AppCompatActivity implements
     }
 
     @Override
-    protected void onRestoreInstanceState(Bundle savedInstanceState) {
+    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
 
-        if (savedInstanceState != null) {
-            // Restore fragments
-            homeFragment = (HomeFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_HOME);
-            chatListFragment = (ChatListFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_CHAT_LIST);
-            profileFragment = (ProfileFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_PROFILE);
-            activeChatFragment = (ChatFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_CHAT);
+        // Restore fragments
+        homeFragment = (HomeFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_HOME);
+        chatListFragment = (ChatListFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_CHAT_LIST);
+        profileFragment = (ProfileFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_PROFILE);
+        activeChatFragment = (ChatFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_CHAT);
 
-            // Restore active fragment
-            Fragment restoredFragment = getSupportFragmentManager().getFragment(savedInstanceState, "activeFragment");
-            if (restoredFragment != null) {
-                activeFragment = restoredFragment;
-                showFragment(activeFragment);
-            } else {
-                // Default to home fragment
-                showHomeFragment();
-            }
+        // Restore active fragment
+        Fragment restoredFragment = getSupportFragmentManager().getFragment(savedInstanceState, "activeFragment");
+        if (restoredFragment != null) {
+            activeFragment = restoredFragment;
+            showFragment(activeFragment);
+        } else {
+            // Default to home fragment
+            showHomeFragment();
         }
     }
 }

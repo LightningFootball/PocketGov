@@ -6,15 +6,12 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,21 +27,19 @@ import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.UserState;
 import com.pocketgov.message.turn.presenter.ChatPresenter;
-import com.pocketgov.message.turn.util.ChatIdGenerator;
 import com.pocketgov.message.view.adapter.ChatAdapter;
 import com.pocketgov.storage.presenter.StoragePresenter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * Fragment version of the chat list interface, supporting embedded usage in containers
  * Can replace the original ChatActivity
- * 
  * Original by:
  * @author Junling Yu @u8013765, Zhongwei Zhang @u7873779
- * 
  * Refined by:
  * @author Zerun Li @u8014096
  */
@@ -59,11 +54,9 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
     private TextInputEditText editTextChatId;
     private MaterialButton buttonGoToChat;
     private TextView textNoChats;
-    private Toolbar chatListToolbar;
 
     private List<Chat> chatList = new ArrayList<>();
     private Authentication authentication;
-    private StoragePresenter storagePresenter;
     private String loginUserId;
     private User user;
     
@@ -108,7 +101,6 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
         editTextChatId = view.findViewById(R.id.editTextChatId);
         buttonGoToChat = view.findViewById(R.id.buttonGoToChat);
         textNoChats = view.findViewById(R.id.textNoChats);
-        chatListToolbar = view.findViewById(R.id.chatListToolbar);
 
         // Binding chat list UI
         recyclerViewChats = view.findViewById(R.id.recyclerViewChats);
@@ -123,7 +115,7 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
 
 
         // Get StoragePresenter instance
-        storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
+        StoragePresenter storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
 
         // Ensure test data is written to storage first
         AuthTestDataUtil.initializeTestData(storagePresenter);
@@ -149,14 +141,14 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
                 }
             },
             authentication,         // Transfer Authentication instance
-            storagePresenter,       // Transfer StoragePresenter instance
+                storagePresenter,       // Transfer StoragePresenter instance
             loginUserId,            // Transfer login user ID
             requireContext()        // Transfer context
         );
         recyclerViewChats.setAdapter(chatAdapter);
 
         buttonGoToChat.setOnClickListener(v -> {
-            String receiverId = editTextChatId.getText().toString().trim();
+            String receiverId = Objects.requireNonNull(editTextChatId.getText()).toString().trim();
             if (receiverId.isEmpty()) {
                 Toast.makeText(requireContext(), "Please enter a valid username", Toast.LENGTH_SHORT).show();
                 return;
@@ -175,7 +167,7 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
 
             String chatId = receiverId.compareTo(loginUserId) < 0 ? receiverId + "_" + loginUserId : loginUserId + "_" + receiverId;
             Log.d(TAG, "Chat ID: " + chatId);
-            if (!chatId.isEmpty() && chatSelectedListener != null) {
+            if (chatSelectedListener != null) {
                 chatSelectedListener.onChatSelected(chatId, user);
                 editTextChatId.setText(""); // 清空输入框
             } else {

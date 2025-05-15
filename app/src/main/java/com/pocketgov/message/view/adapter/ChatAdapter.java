@@ -1,5 +1,6 @@
 package com.pocketgov.message.view.adapter;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -28,10 +29,8 @@ import java.util.Optional;
 
 /**
  * This adapter load and show chat room list in the chat room page
- * 
  * Original by:
  * @author Junling Yu @u8013765
- * 
  * Refined by:
  * @author Zerun Li @u8014096
  */
@@ -42,8 +41,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
     private Authentication authentication;
     private StoragePresenter storagePresenter;
     private String currentUserId;
-    private Context context;
-    
+
     // Cache user avatar to avoid duplicate loading
     private Map<String, Bitmap> avatarCache = new HashMap<>();
 
@@ -59,10 +57,10 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
         this.authentication = authentication;
         this.storagePresenter = storagePresenter;
         this.currentUserId = currentUserId;
-        this.context = context;
     }
 
     // Replace the entire chat list
+    @SuppressLint("NotifyDataSetChanged")
     public void updateChatList(List<Chat> chats) {
         this.chatList = chats;
         notifyDataSetChanged();
