@@ -37,7 +37,7 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
     private static final String TAG = "ProfileFragment";
     private static final int REQUEST_CODE_PICK_IMAGE = 100;
     private static final String ARG_USER = "user";
-    
+
     private ProfilePresenter presenter;
     private TextView nicknameText;
     private TextView usernameText;
@@ -47,7 +47,7 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
 
     /**
      * Creates a new instance of ProfileFragment with user data
-     * 
+     *
      * @param user The user whose profile to display
      * @return A new instance of ProfileFragment
      */
@@ -71,24 +71,24 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_profile, container, false);
-        
+
         usernameText = view.findViewById(R.id.profile_username);
         nicknameText = view.findViewById(R.id.profile_nickname);
         identityText = view.findViewById(R.id.profile_identity);
         profilePhoto = view.findViewById(R.id.profile_avatar);
-        
+
         return view;
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        
+
         if (user == null) {
             Log.e(TAG, "User is null");
             return;
         }
-        
+
         StoragePresenter storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
         presenter = new ProfilePresenter(this, user, storagePresenter);
         presenter.loadUserProfile();
@@ -105,7 +105,7 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
     @Override
     public void showUsername(String username) {
         usernameText.setText(username);
-        
+
         // Also display nickname and userIdentity
         if (user != null) {
             String nickname = user.getNickname();
@@ -114,7 +114,7 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
             } else {
                 nicknameText.setText(username); // If no nickname, display username
             }
-            
+
             if (user.getUserIdentity() != null) {
                 identityText.setText(user.getUserIdentity().toString());
             } else {
@@ -164,17 +164,7 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
         intent.putExtra("user", user);
         startActivityForResult(intent, FullscreenImageActivity.REQUEST_PHOTO_UPLOAD);
     }
-    
-    /**
-     * Opens the system's photo chooser for selecting a new profile photo.
-     */
-    @Override
-    public void openPhotoChooser() {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("image/*");
-        startActivityForResult(Intent.createChooser(intent, "Choose profile photo"), REQUEST_CODE_PICK_IMAGE);
-    }
-    
+
     /**
      * Shows a toast message to the user.
      *
@@ -184,7 +174,7 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
     public void showToast(String message) {
         Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
     }
-    
+
     /**
      * Refreshes the user's profile photo after changes by triggering
      * the presenter to reload profile data.
@@ -193,19 +183,19 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
     public void refreshUserPhoto() {
         presenter.loadUserProfile();
     }
-    
+
     /**
      * Handles results from activities started for results, including
      * image selection and fullscreen photo operations.
      *
      * @param requestCode The request code originally supplied to startActivityForResult()
-     * @param resultCode The integer result code returned by the child activity
-     * @param data An Intent which can return result data to the caller
+     * @param resultCode  The integer result code returned by the child activity
+     * @param data        An Intent which can return result data to the caller
      */
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        
+
         if (requestCode == REQUEST_CODE_PICK_IMAGE && resultCode == Activity.RESULT_OK && data != null) {
             Uri selectedImageUri = data.getData();
             if (selectedImageUri != null) {
