@@ -28,18 +28,21 @@ import java.util.List;
  */
 public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.ViewHolder> {
 
-    private List<PassportInfo> passportList;
-    private List<String> flatData = new ArrayList<>();
-    private String userIdentity;
-    
+    private final List<PassportInfo> passportList;
+    private final List<String> flatData = new ArrayList<>();
+    private final String userIdentity;
+
     // Sorting related properties
     private String currentSortField = null;  // Current field for sorting
     private boolean isAscending = true;  // Sort direction
-    
+    private UploadCallback uploadCallback;
+    private DetailsCallback detailsCallback;
+    private SortCallback sortCallback;
+
     /**
      * Constructor for the adapter
      *
-     * @param data The list of passport information to display
+     * @param data         The list of passport information to display
      * @param userIdentity The identity of the current user, determines available actions
      */
     public IDListViewAdapter(List<PassportInfo> data, String userIdentity) {
@@ -53,11 +56,11 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
      *
      * @param data New list of passport information to display
      */
-    public void updateData(List<PassportInfo> data){
+    public void updateData(List<PassportInfo> data) {
         flattenData(data);
         notifyDataSetChanged();
     }
-    
+
     /**
      * Converts the passport list into a flat list suitable for the grid layout.
      * Each passport generates 4 entries (first name, last name, passport number, action).
@@ -80,25 +83,6 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
             flatData.add(passport.getLastName());
             flatData.add(passport.getPassportNumber());
             flatData.add("");
-        }
-    }
-
-    /**
-     * ViewHolder class for the adapter items
-     */
-    public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView textView;
-        Button buttonDetails;
-        Button buttonUpload;
-        // Sort indicator
-        TextView sortIcon;
-
-        public ViewHolder(View view) {
-            super(view);
-            textView = view.findViewById(R.id.item_text);
-            buttonDetails = view.findViewById(R.id.item_button_details);
-            buttonUpload = view.findViewById(R.id.item_button_upload);
-            sortIcon = view.findViewById(R.id.sort_icon);
         }
     }
 
@@ -126,7 +110,7 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
             holder.textView.setBackgroundColor(0xFFE0E0E0);
             holder.textView.setTextColor(0xFF000000);
             holder.textView.setTextSize(16);
-            
+
             // Set up sorting for header columns
             String fieldName = null;
             switch (columnIndex) {
@@ -140,7 +124,7 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
                     fieldName = "passportNumber";
                     break;
             }
-            
+
             // Add sorting functionality for the first three columns
             if (columnIndex < 3) {
                 final String finalFieldName = fieldName;
@@ -153,13 +137,13 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
                             currentSortField = finalFieldName;
                             isAscending = true;
                         }
-                        
+
                         // Notify callback
                         sortCallback.onSortRequested(finalFieldName, isAscending);
                         notifyDataSetChanged();
                     }
                 });
-                
+
                 // Show sort indicator for the current sort column
                 if (fieldName != null && fieldName.equals(currentSortField)) {
                     holder.sortIcon.setVisibility(View.VISIBLE);
@@ -205,15 +189,6 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
     }
 
     /**
-     * Interface for handling upload button clicks
-     */
-    public interface UploadCallback {
-        void onUploadClicked(int flatPosition);
-    }
-
-    private UploadCallback uploadCallback;
-
-    /**
      * Sets the callback for upload button clicks
      *
      * @param callback The callback to invoke when upload is clicked
@@ -223,15 +198,6 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
     }
 
     /**
-     * Interface for handling details button clicks
-     */
-    public interface DetailsCallback {
-        void onDetailsClicked(int flatPosition);
-    }
-
-    private DetailsCallback detailsCallback;
-
-    /**
      * Sets the callback for details button clicks
      *
      * @param callback The callback to invoke when details is clicked
@@ -239,22 +205,7 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
     public void setDetailsCallback(DetailsCallback callback) {
         this.detailsCallback = callback;
     }
-    
-    /**
-     * Interface for handling sort requests
-     */
-    public interface SortCallback {
-        /**
-         * Called when a sort is requested
-         * 
-         * @param field The field to sort by
-         * @param ascending True for ascending order, false for descending
-         */
-        void onSortRequested(String field, boolean ascending);
-    }
-    
-    private SortCallback sortCallback;
-    
+
     /**
      * Sets the callback for sort requests
      *
@@ -262,6 +213,52 @@ public class IDListViewAdapter extends RecyclerView.Adapter<IDListViewAdapter.Vi
      */
     public void setSortCallback(SortCallback callback) {
         this.sortCallback = callback;
+    }
+
+    /**
+     * Interface for handling upload button clicks
+     */
+    public interface UploadCallback {
+        void onUploadClicked(int flatPosition);
+    }
+
+    /**
+     * Interface for handling details button clicks
+     */
+    public interface DetailsCallback {
+        void onDetailsClicked(int flatPosition);
+    }
+
+    /**
+     * Interface for handling sort requests
+     */
+    public interface SortCallback {
+        /**
+         * Called when a sort is requested
+         *
+         * @param field     The field to sort by
+         * @param ascending True for ascending order, false for descending
+         */
+        void onSortRequested(String field, boolean ascending);
+    }
+
+    /**
+     * ViewHolder class for the adapter items
+     */
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        TextView textView;
+        Button buttonDetails;
+        Button buttonUpload;
+        // Sort indicator
+        TextView sortIcon;
+
+        public ViewHolder(View view) {
+            super(view);
+            textView = view.findViewById(R.id.item_text);
+            buttonDetails = view.findViewById(R.id.item_button_details);
+            buttonUpload = view.findViewById(R.id.item_button_upload);
+            sortIcon = view.findViewById(R.id.sort_icon);
+        }
     }
 }
 

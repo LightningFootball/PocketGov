@@ -3,9 +3,8 @@ package com.pocketgov.passport.presenter;
 import android.util.Log;
 
 import com.google.gson.reflect.TypeToken;
-import com.pocketgov.passport.PassportContract; // Import the contract
+import com.pocketgov.passport.PassportContract;
 import com.pocketgov.passport.model.PassportInfo;
-import com.pocketgov.search.model.engine.SearchEngine;
 import com.pocketgov.search.model.engine.SearchEngineFactory;
 import com.pocketgov.search.presenter.SearchPresenter;
 import com.pocketgov.storage.model.OperationType;
@@ -18,8 +17,8 @@ import com.pocketgov.util.IdGenerator;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -27,7 +26,7 @@ import java.util.stream.Collectors;
 /**
  * Implementation of the PassportContract.Presenter interface.
  * Handles business logic for passport management, including loading, filtering, updating,
- * and deleting passport information. This class interacts with the storage layer 
+ * and deleting passport information. This class interacts with the storage layer
  * (via StorageContract) and the View (via PassportContract.View) to manage PassportInfo data.
  *
  * @author Zerun Li @u8014096
@@ -37,13 +36,14 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
     private static final String TAG = "PassportPresenter";
     // Define a fixed UUID for the list of passports.
     private static final UUID PASSPORT_LIST_UUID = IdGenerator.generateNameBasedUuid("user_passport_collection");
-    private static final Type PASSPORT_LIST_TYPE = new TypeToken<List<PassportInfo>>() {}.getType();
+    private static final Type PASSPORT_LIST_TYPE = new TypeToken<List<PassportInfo>>() {
+    }.getType();
 
     private final StorageContract storageContract;
     private PassportContract.View view; // Add reference to the View
     private List<PassportInfo> cachedPassports; // Cache for passport list
 
-    private SearchPresenter<PassportInfo> searchPresenter;
+    private final SearchPresenter<PassportInfo> searchPresenter;
 
     /**
      * Constructor for PassportPresenter.
@@ -79,7 +79,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
 
     /**
      * Retrieves all passports, either from cache or from storage if cache is empty.
-     * 
+     *
      * @return A list of all passports
      */
     @Override
@@ -103,7 +103,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
     /**
      * Returns a filtered list of passports based on the search query.
      * Uses the search presenter to perform the actual search.
-     * 
+     *
      * @param query The search query string
      * @return A filtered list of passports matching the query
      */
@@ -130,7 +130,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
      * Updates the passport list with new or modified passport information.
      * This method merges the provided passports with the existing ones,
      * using passport number as the unique identifier.
-     * 
+     *
      * @param passportsToUpdate List of passports to add or update
      */
     @Override
@@ -182,7 +182,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
     /**
      * Deletes a passport from the list.
      * The passport is identified by its passport number.
-     * 
+     *
      * @param passportToDelete The passport to delete
      */
     @Override
@@ -232,8 +232,8 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
      * passports within a window around the current page.
      *
      * @param currentPage The current page number (0-based)
-     * @param pageSize The number of items per page
-     * @param windowSize The number of pages before and after the current page to include
+     * @param pageSize    The number of items per page
+     * @param windowSize  The number of pages before and after the current page to include
      * @return A list of passports within the specified window
      */
     @Override
@@ -261,7 +261,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
      * If no passports are available, shows an error message.
      */
     @Override
-    public void showPassport(){
+    public void showPassport() {
         if (view == null) return;
         if (cachedPassports != null && !cachedPassports.isEmpty()) {
             view.displayPassportsInfo(cachedPassports);
@@ -284,7 +284,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
 
     /**
      * Retrieves all passports from storage.
-     * 
+     *
      * @return A list of all passports from storage
      * @throws RuntimeException if the operation fails
      */
@@ -313,7 +313,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
 
     /**
      * Saves all passports to storage.
-     * 
+     *
      * @param passports The list of passports to save
      * @return true if the operation was successful, false otherwise
      * @throws RuntimeException if the operation fails
@@ -331,7 +331,7 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
                 Log.e(TAG, "Internal save failed. Message: " + response.getMessage());
             }
             if (response.isSuccess()) {
-                 cachedPassports = new ArrayList<>(passports); // Update cache with the saved list
+                cachedPassports = new ArrayList<>(passports); // Update cache with the saved list
             }
             return response.isSuccess();
         } catch (Exception e) {

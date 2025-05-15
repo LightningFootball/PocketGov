@@ -1,6 +1,5 @@
 package com.pocketgov.passport.view.activity;
 
-import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -13,7 +12,6 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
@@ -26,8 +24,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.gson.Gson;
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
 import com.pocketgov.aiassitant.view.activity.AiAssistantActivity;
@@ -36,9 +32,9 @@ import com.pocketgov.passport.PassportContract;
 import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.passport.presenter.PassportPresenter;
 import com.pocketgov.passport.util.PassportTestDataUtil;
+import com.pocketgov.passport.view.adapter.IDListViewAdapter;
 import com.pocketgov.search.SearchContract;
 import com.pocketgov.storage.presenter.StoragePresenter;
-import com.pocketgov.passport.view.adapter.IDListViewAdapter;
 import com.pocketgov.util.DraggableFloatingActionButton;
 
 import java.io.File;
@@ -54,7 +50,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * PassportActivity handles user interface for passport information display.
@@ -72,6 +67,10 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class PassportActivity extends AppCompatActivity implements PassportContract.View {
 
+    // File upload handling
+    private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
+    private static final long UPDATE_INTERVAL_MS = 100000;
+    private final int pageSize = 10;
     private RecyclerView recyclerView;
     private TextView pageText;
     private Button prevButton, nextButton, searchButton;
@@ -79,13 +78,11 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private PassportContract.Presenter passportPresenter;
     private SearchContract.Presenter<PassportInfo> searchPresenter;
     private IDListViewAdapter adapter;
-
     // Filter controls
     private Spinner expiryStatusSpinner;
     private Button birthYearButton, birthMonthButton, birthDayButton, clearBirthDateButton;
     private Button issueYearButton, issueMonthButton, issueDayButton, clearIssueDateButton;
     private Button expiryYearButton, expiryMonthButton, expiryDayButton, clearExpiryDateButton;
-    
     // Filter state
     private Integer birthYear = null, birthMonth = null, birthDay = null;
     private Integer issueYear = null, issueMonth = null, issueDay = null;
@@ -93,23 +90,15 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private String expiryStatus = null;
     private String sortField = null;
     private boolean sortAscending = true;
-
     private int currentPage = 0; // Start from page 0 internally
     private int totalPages;
-    private final int pageSize = 10;
-
-    // File upload handling
-    private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
     private int selectedRow = -1;
-
     private List<PassportInfo> displayedData = new ArrayList<>(); // Holds currently displayed data (either full or search results)
-
     // Handler and Runnable for periodic update
     private Handler updateHandler;
     private Runnable updateRunnable;
-    private static final long UPDATE_INTERVAL_MS = 100000;
-    private Random random = new Random();
-    private DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
+    private final Random random = new Random();
+    private final DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
 
     private ProgressBar progressBar; // Loading indicator
 
@@ -126,7 +115,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         searchEditText = findViewById(R.id.searchEditText);
         searchButton = findViewById(R.id.searchButton);
         progressBar = findViewById(R.id.progressBar); // Bind loading indicator
-        
+
         // Initialize filter controls
         initFilterControls();
 
@@ -139,7 +128,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Initialize adapter with displayedData
         adapter = new IDListViewAdapter(displayedData, user.getUserIdentity().name());
         recyclerView.setAdapter(adapter);
-        
+
         // Set sort callback
         adapter.setSortCallback((field, ascending) -> {
             sortField = field;
@@ -158,14 +147,14 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         executor.execute(() -> {
             // Background thread: initialize test data (time-consuming operation)
             PassportTestDataUtil.initializeTestData(storagePresenter);
-            
+
             // Get data
             List<PassportInfo> passports = passportPresenter.getAllPassports();
-            
+
             // Switch back to main thread to update UI
             runOnUiThread(() -> {
                 displayPassportsInfo(passports);
-                
+
                 // Initialize and start periodic update task
                 updateHandler = new Handler(Looper.getMainLooper());
                 updateRunnable = new Runnable() {
@@ -222,13 +211,13 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Set up AI assistant floating button click event
         DraggableFloatingActionButton fabAiAssistant = findViewById(R.id.fabAiAssistant);
         TextView fabAiText = findViewById(R.id.fabAiText);
-        
+
         // Set following text
         fabAiAssistant.setFollowingTextView(fabAiText);
-        
+
         fabAiAssistant.setOnClickListener(v -> openAiAssistant());
     }
-    
+
     /**
      * Initializes all filter control UI elements
      */
@@ -236,7 +225,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Initialize expiry status dropdown
         expiryStatusSpinner = findViewById(R.id.expiryStatusSpinner);
         String[] expiryStatuses = {"All", "Expired", "Unexpired"};
-        ArrayAdapter<String> expiryAdapter = new ArrayAdapter<>(this, 
+        ArrayAdapter<String> expiryAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, expiryStatuses);
         expiryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         expiryStatusSpinner.setAdapter(expiryAdapter);
@@ -258,31 +247,31 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
                 expiryStatus = null;
             }
         });
-        
+
         // Initialize birth date selection buttons
         birthYearButton = findViewById(R.id.birthYearButton);
         birthMonthButton = findViewById(R.id.birthMonthButton);
         birthDayButton = findViewById(R.id.birthDayButton);
         clearBirthDateButton = findViewById(R.id.clearBirthDateButton);
-        
+
         birthYearButton.setOnClickListener(v -> showYearPicker(year -> {
             birthYear = year;
             updateDateButtonText(birthYearButton, year, "Y");
             performSearch();
         }));
-        
+
         birthMonthButton.setOnClickListener(v -> showMonthPicker(month -> {
             birthMonth = month;
             updateDateButtonText(birthMonthButton, month, "M");
             performSearch();
         }));
-        
+
         birthDayButton.setOnClickListener(v -> showDayPicker(day -> {
             birthDay = day;
             updateDateButtonText(birthDayButton, day, "D");
             performSearch();
         }));
-        
+
         clearBirthDateButton.setOnClickListener(v -> {
             birthYear = null;
             birthMonth = null;
@@ -292,31 +281,31 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             birthDayButton.setText("Day");
             performSearch();
         });
-        
+
         // Initialize issue date selection buttons
         issueYearButton = findViewById(R.id.issueYearButton);
         issueMonthButton = findViewById(R.id.issueMonthButton);
         issueDayButton = findViewById(R.id.issueDayButton);
         clearIssueDateButton = findViewById(R.id.clearIssueDateButton);
-        
+
         issueYearButton.setOnClickListener(v -> showYearPicker(year -> {
             issueYear = year;
             updateDateButtonText(issueYearButton, year, "Y");
             performSearch();
         }));
-        
+
         issueMonthButton.setOnClickListener(v -> showMonthPicker(month -> {
             issueMonth = month;
             updateDateButtonText(issueMonthButton, month, "M");
             performSearch();
         }));
-        
+
         issueDayButton.setOnClickListener(v -> showDayPicker(day -> {
             issueDay = day;
             updateDateButtonText(issueDayButton, day, "D");
             performSearch();
         }));
-        
+
         clearIssueDateButton.setOnClickListener(v -> {
             issueYear = null;
             issueMonth = null;
@@ -326,31 +315,31 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             issueDayButton.setText("Day");
             performSearch();
         });
-        
+
         // Initialize expiry date selection buttons
         expiryYearButton = findViewById(R.id.expiryYearButton);
         expiryMonthButton = findViewById(R.id.expiryMonthButton);
         expiryDayButton = findViewById(R.id.expiryDayButton);
         clearExpiryDateButton = findViewById(R.id.clearExpiryDateButton);
-        
+
         expiryYearButton.setOnClickListener(v -> showYearPicker(year -> {
             expiryYear = year;
             updateDateButtonText(expiryYearButton, year, "Y");
             performSearch();
         }));
-        
+
         expiryMonthButton.setOnClickListener(v -> showMonthPicker(month -> {
             expiryMonth = month;
             updateDateButtonText(expiryMonthButton, month, "M");
             performSearch();
         }));
-        
+
         expiryDayButton.setOnClickListener(v -> showDayPicker(day -> {
             expiryDay = day;
             updateDateButtonText(expiryDayButton, day, "D");
             performSearch();
         }));
-        
+
         clearExpiryDateButton.setOnClickListener(v -> {
             expiryYear = null;
             expiryMonth = null;
@@ -361,22 +350,22 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             performSearch();
         });
     }
-    
+
     /**
      * Shows a year picker dialog
-     * 
+     *
      * @param listener Callback for when a year is selected
      */
     private void showYearPicker(OnYearSelectedListener listener) {
         final Calendar calendar = Calendar.getInstance();
         int currentYear = calendar.get(Calendar.YEAR);
-        
+
         // Create year list from 1900 to current year
         final String[] years = new String[currentYear - 1900 + 1];
-        for(int i = 0; i <= currentYear - 1900; i++) {
+        for (int i = 0; i <= currentYear - 1900; i++) {
             years[i] = String.valueOf(1900 + i);
         }
-        
+
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Select Year")
                 .setItems(years, (dialog, which) -> {
@@ -385,18 +374,18 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
                 });
         builder.create().show();
     }
-    
+
     /**
      * Shows a month picker dialog
-     * 
+     *
      * @param listener Callback for when a month is selected
      */
     private void showMonthPicker(OnMonthSelectedListener listener) {
         final String[] months = new String[12];
-        for(int i = 0; i < 12; i++) {
+        for (int i = 0; i < 12; i++) {
             months[i] = String.valueOf(i + 1);
         }
-        
+
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Select Month")
                 .setItems(months, (dialog, which) -> {
@@ -405,18 +394,18 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
                 });
         builder.create().show();
     }
-    
+
     /**
      * Shows a day picker dialog
-     * 
+     *
      * @param listener Callback for when a day is selected
      */
     private void showDayPicker(OnDaySelectedListener listener) {
         final String[] days = new String[31];
-        for(int i = 0; i < 31; i++) {
+        for (int i = 0; i < 31; i++) {
             days[i] = String.valueOf(i + 1);
         }
-        
+
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Select Day")
                 .setItems(days, (dialog, which) -> {
@@ -425,53 +414,32 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
                 });
         builder.create().show();
     }
-    
+
     /**
      * Updates the text of a date button
-     * 
+     *
      * @param button The button to update
-     * @param value The value to display
+     * @param value  The value to display
      * @param suffix The suffix to append (Y/M/D)
      */
     private void updateDateButtonText(Button button, int value, String suffix) {
         button.setText(value + suffix);
     }
-    
-    /**
-     * Interface for year selection callback
-     */
-    interface OnYearSelectedListener {
-        void onYearSelected(int year);
-    }
-    
-    /**
-     * Interface for month selection callback
-     */
-    interface OnMonthSelectedListener {
-        void onMonthSelected(int month);
-    }
-    
-    /**
-     * Interface for day selection callback
-     */
-    interface OnDaySelectedListener {
-        void onDaySelected(int day);
-    }
-    
+
     /**
      * Performs a search based on the current filter criteria
      */
     private void performSearch() {
         final String originalQuery = getSearchQuery();
         final String processedQuery = buildSearchQuery(originalQuery);
-        
+
         showLoading();
-        
+
         ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
         searchExecutor.execute(() -> {
             List<PassportInfo> searchResult;
             String message;
-            
+
             if (processedQuery.isEmpty()) {
                 // Get all passports
                 searchResult = passportPresenter.getAllPassports();
@@ -485,7 +453,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
                     message = "Found " + searchResult.size() + " results for: " + originalQuery;
                 }
             }
-            
+
             // Search complete, return to main thread to update UI
             final List<PassportInfo> finalResult = searchResult;
             final String finalMessage = message;
@@ -496,22 +464,22 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             });
         });
     }
-    
+
     /**
      * Builds a search query string based on all the filter criteria
-     * 
+     *
      * @param originalQuery The original text entered in the search box
      * @return A formatted search query string
      */
     private String buildSearchQuery(String originalQuery) {
         StringBuilder queryBuilder = new StringBuilder();
-        
+
         // Process original query if not empty
         if (originalQuery != null && !originalQuery.trim().isEmpty()) {
             // Wrap input in parentheses if non-empty
             queryBuilder.append("(").append(originalQuery.trim()).append(")");
         }
-        
+
         // Add birth date search conditions
         if (birthYear != null || birthMonth != null || birthDay != null) {
             queryBuilder.append(" @");
@@ -526,7 +494,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             }
             queryBuilder.append("+dateOfBirth");
         }
-        
+
         // Add issue date search conditions
         if (issueYear != null || issueMonth != null || issueDay != null) {
             queryBuilder.append(" @");
@@ -541,7 +509,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             }
             queryBuilder.append("+issueDate");
         }
-        
+
         // Add expiry date search conditions
         if (expiryYear != null || expiryMonth != null || expiryDay != null) {
             queryBuilder.append(" @");
@@ -556,17 +524,17 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             }
             queryBuilder.append("+expiryDate");
         }
-        
+
         // Add expiry status search conditions
         if (expiryStatus != null) {
             queryBuilder.append(" #").append(expiryStatus);
         }
-        
+
         // Add sort conditions
         if (sortField != null) {
             queryBuilder.append(" #").append(sortAscending ? "asc" : "desc").append("+").append(sortField);
         }
-        
+
         return queryBuilder.toString().trim();
     }
 
@@ -581,12 +549,10 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         passportPresenter.detachView();
     }
 
-    // --- PassportContract.View Implementation --- //
-
     @Override
     public void displayPassportsInfo(List<PassportInfo> passports) {
         if (progressBar != null) progressBar.setVisibility(View.GONE);
-        if (getSearchQuery()!=null && !getSearchQuery().isEmpty()) {
+        if (getSearchQuery() != null && !getSearchQuery().isEmpty()) {
             // If search is active, update displayedData with filtered results
             displayedData = new ArrayList<>(passportPresenter.getFilteredPassports(buildSearchQuery(getSearchQuery())));
         } else {
@@ -614,6 +580,8 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     public void showUpdateFailure(String message) {
         Toast.makeText(this, "Update failed: " + message, Toast.LENGTH_SHORT).show();
     }
+
+    // --- PassportContract.View Implementation --- //
 
     @Override
     public void showDeleteSuccess() {
@@ -650,9 +618,6 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         }
         return "";
     }
-
-
-    // --- Private Helper Methods --- //
 
     /**
      * Updates the display with current page data
@@ -698,9 +663,12 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         }
     }
 
+
+    // --- Private Helper Methods --- //
+
     /**
      * Saves a file from a URI to the app's internal storage
-     * 
+     *
      * @param uri The URI of the file to save
      */
     private void saveFileToAppFolder(Uri uri) {
@@ -737,7 +705,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
     /**
      * Gets the file name from a URI
-     * 
+     *
      * @param uri The URI to get the file name from
      * @return The file name
      */
@@ -765,7 +733,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
     /**
      * Shows a dialog with passport details
-     * 
+     *
      * @param passportInfo The passport to show details for
      */
     private void showPassportDetailsDialog(PassportInfo passportInfo) {
@@ -791,13 +759,13 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private void addNewMockPassportData() {
         // Only add one random passport
         PassportInfo randomPassport = createRandomPassport();
-        
+
         // Create a list with just one passport
         List<PassportInfo> newPassports = Collections.singletonList(randomPassport);
-        
+
         // Update passport list
         passportPresenter.updatePassports(newPassports);
-        
+
         // Retrieve all passports and display
         List<PassportInfo> updatedPassports = passportPresenter.getAllPassports();
         runOnUiThread(() -> displayPassportsInfo(updatedPassports));
@@ -805,25 +773,25 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
     /**
      * Creates a random passport with mock data
-     * 
+     *
      * @return A randomly generated PassportInfo
      */
     private PassportInfo createRandomPassport() {
         String[] firstNames = {"John", "Jane", "Alice", "Bob", "Charlie", "Diana", "Edward", "Fiona", "George", "Hannah"};
         String[] lastNames = {"Smith", "Johnson", "Williams", "Jones", "Brown", "Davis", "Miller", "Wilson", "Moore", "Taylor"};
         String[] nationalities = {"USA", "CAN", "GBR", "AUS", "NZL", "DEU", "FRA", "JPN", "CHN", "IND"};
-        
+
         // Generate random passport information
         String firstName = firstNames[random.nextInt(firstNames.length)];
         String lastName = lastNames[random.nextInt(lastNames.length)];
-        String passportNumber = String.format("%c%09d", (char)('A' + random.nextInt(26)), random.nextInt(1000000000));
+        String passportNumber = String.format("%c%09d", (char) ('A' + random.nextInt(26)), random.nextInt(1000000000));
         String nationality = nationalities[random.nextInt(nationalities.length)];
-        
+
         // Generate random dates
         LocalDate birthDate = randomDate(1950, 2010);
         LocalDate issueDate = randomDate(2010, 2023);
         LocalDate expiryDate = issueDate.plusYears(10);
-        
+
         return new PassportInfo(
                 firstName,
                 lastName,
@@ -834,12 +802,12 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
                 expiryDate.format(dateFormatter)
         );
     }
-    
+
     /**
      * Generates a random date between the given years
-     * 
+     *
      * @param startYear The start year (inclusive)
-     * @param endYear The end year (inclusive)
+     * @param endYear   The end year (inclusive)
      * @return A random LocalDate
      */
     private LocalDate randomDate(int startYear, int endYear) {
@@ -857,12 +825,33 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             // Create Intent and pass passport data identifier
             Intent intent = new Intent(this, AiAssistantActivity.class);
             intent.putExtra("extra_context_json", "user_passport_collection");
-            
+
             // Start AI Assistant Activity
             startActivity(intent);
         } catch (Exception e) {
             Log.e("PassportActivity", "Error opening AI assistant", e);
             Toast.makeText(this, "Cannot open AI assistant: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /**
+     * Interface for year selection callback
+     */
+    interface OnYearSelectedListener {
+        void onYearSelected(int year);
+    }
+
+    /**
+     * Interface for month selection callback
+     */
+    interface OnMonthSelectedListener {
+        void onMonthSelected(int month);
+    }
+
+    /**
+     * Interface for day selection callback
+     */
+    interface OnDaySelectedListener {
+        void onDaySelected(int day);
     }
 }

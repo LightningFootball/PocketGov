@@ -23,7 +23,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * Utility class for generating and managing passport test data.
  * This class provides methods to initialize the storage with sample passport data
  * and handles checking for existing data before writing new data.
- * 
+ *
  * @author Zerun Li @u8014096
  */
 public class PassportTestDataUtil {
@@ -33,17 +33,18 @@ public class PassportTestDataUtil {
      * This is a fixed, deterministic UUID based on the passport collection name.
      */
     private static final UUID PASSPORT_LIST_UUID = IdGenerator.generateNameBasedUuid("user_passport_collection");
-    
+
     /**
      * Type token for deserializing the list of PassportInfo objects.
      */
-    private static final Type PASSPORT_LIST_TYPE = new TypeToken<List<PassportInfo>>() {}.getType();
-    
+    private static final Type PASSPORT_LIST_TYPE = new TypeToken<List<PassportInfo>>() {
+    }.getType();
+
     /**
      * The number of passport records to generate for the test data.
      */
     private static final int NUMBER_OF_PASSPORTS = 2500;
-    
+
     /**
      * Flag to force re-initialization of test data, regardless of existing data.
      * When set to true, existing data will be overwritten during initialization.
@@ -52,7 +53,7 @@ public class PassportTestDataUtil {
 
     /**
      * Private constructor to prevent instantiation of this utility class.
-     * 
+     *
      * @throws IllegalStateException if an attempt is made to instantiate this class
      */
     private PassportTestDataUtil() {
