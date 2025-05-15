@@ -29,7 +29,7 @@
 |:-----------|:------:|------------------------------------:|
 | [uid]      | [Zerun Li] | [Document & Form Module Developing] |
 | [u7832189] | [Jinrui Liu] |          [Search Module Developing] |
-| [uid]      | [Ying Chang] |   [User Identity Module Developing] |
+| [u7905019]      | [Ying Chang] |   [User Identity Module Developing] |
 | [uid]      | [Junling Yu] |              [UI Module Developing] |
 | [u7873779] | [Zhongwei Zhang] |   [P2P Messaging Module Developing] |
 
@@ -52,6 +52,18 @@
 
 - **Others**:
     - Report Writing.
+
+3. **u7905019, Ying Chang**  I have % contribution, as follows: <br>
+- **Code Contribution in the final App**
+    - Feature Login Backend - Package [authentication](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/authentication)
+    - Part of Feature UXUI - xml [activity_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_home.xml)
+                           - xml [activity_passport](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_passport.xml)
+                           - xml [activity_login](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_login.xml)
+- **Others**:
+    - Report Writing.
+    - Tax Management Module Backend - Package [tax]
+      In this module, I developed features for managing tax information, including uploading, editing, deleting, and viewing tax records, as well as handling attachment files uploads and downloads. 
+      Although the functions were implemented on the backend, they were not part of the final App presentation due to the absence of frontend development.
 
 
 ## Application Description
