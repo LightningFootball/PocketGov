@@ -9,19 +9,19 @@ import pocketgov.authentication.model.UserTest;
 import pocketgov.authentication.presenter.AuthPresenterTest;
 
 /**
- * 认证模块的测试套件，包含所有认证相关测试
+ * Authentication module test suite, containing all authentication related tests
  */
 @RunWith(Suite.class)
 @Suite.SuiteClasses({
-    // 模型层测试
+    // Model layer tests
     UserTest.class,
     CredentialTest.class,
     AuthenticationTest.class,
     
-    // 表示层测试
+    // Presenter layer tests
     AuthPresenterTest.class
 })
 public class AuthenticationTestSuite {
-    // 测试套件不需要包含代码，它只是一个容器
-    // JUnit会运行在@SuiteClasses中指定的所有测试类
+    // Test suite does not need to contain code, it is just a container
+    // JUnit will run all tests specified in @SuiteClasses
 } 

@@ -282,6 +282,7 @@ public class User implements Serializable {
                 ", nickname='" + nickname + '\'' +
                 ", photoUrl='" + photoUrl + '\'' +
                 ", photoUuid=" + photoUuid +
+                ", userIdentity=" + userIdentity +
                 '}';
     }
 

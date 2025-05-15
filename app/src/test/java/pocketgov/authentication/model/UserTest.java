@@ -21,14 +21,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 /**
- * User模型类的单元测试
+ * Unit tests for User model class
  */
 public class UserTest {
     
     private User user;
     private final String username = "testuser";
     private final String password = "password123";
-    private final String nickname = "测试用户";
+    private final String nickname = "test user";
     private final String photoUrl = "https://example.com/photo.jpg";
     private final UUID photoUuid = UUID.randomUUID();
     
@@ -44,14 +44,14 @@ public class UserTest {
     
     @Test
     public void testUserConstructor() {
-        // 测试构造函数是否正确设置了属性
+        // Test that constructor correctly sets properties
         assertEquals(username, user.getUsername());
         assertEquals(nickname, user.getNickname());
         assertEquals(photoUrl, user.getPhotoUrl());
         assertEquals(photoUuid, user.getPhotoUuid());
         assertEquals(UserIdentity.CITIZEN, user.getUserIdentity());
         
-        // 验证凭证对象
+        // Verify credential object
         Credential credential = user.getCredentials();
         assertNotNull(credential);
         assertEquals(username, credential.getUsername());
@@ -60,14 +60,14 @@ public class UserTest {
     
     @Test
     public void testDefaultConstructor() {
-        // 测试默认构造函数
+        // Test default constructor
         User defaultUser = new User();
         assertEquals(UserIdentity.CITIZEN, defaultUser.getUserIdentity());
     }
     
     @Test
     public void testConstructorWithDefaultIdentity() {
-        // 测试不指定身份的构造函数
+        // Test constructor without specifying identity
         Credential credential = Credential.createWithPlainTextPassword(username, password);
         User userWithDefaultIdentity = new User(credential, nickname, photoUrl, photoUuid);
         assertEquals(UserIdentity.CITIZEN, userWithDefaultIdentity.getUserIdentity());
@@ -75,31 +75,31 @@ public class UserTest {
     
     @Test
     public void testUpdatePassword() {
-        // 测试更新密码功能
+        // Test update password functionality
         String newPassword = "newPassword456";
         user.updatePassword(newPassword);
         
-        // 验证密码已更新
+        // Verify password has been updated
         assertTrue(user.getCredentials().checkPassword(newPassword));
-        assertFalse(user.getCredentials().checkPassword(password)); // 旧密码不应再有效
+        assertFalse(user.getCredentials().checkPassword(password)); // Old password should no longer be valid
     }
     
     @Test(expected = NullPointerException.class)
     public void testUpdatePasswordWithNullValue() {
-        // 测试使用null密码更新应抛出NullPointerException
+        // Test that updating with null password should throw NullPointerException
         user.updatePassword(null);
     }
     
     @Test(expected = IllegalArgumentException.class)
     public void testUpdatePasswordWithEmptyValue() {
-        // 测试使用空密码更新应抛出IllegalArgumentException
+        // Test that updating with empty password should throw IllegalArgumentException
         user.updatePassword("");
     }
     
     @Test
     public void testSettersAndGetters() {
-        // 测试各种setter和getter方法
-        String newNickname = "新昵称";
+        // Test various setter and getter methods
+        String newNickname = "New Nickname";
         String newPhotoUrl = "https://example.com/new-photo.jpg";
         UUID newPhotoUuid = UUID.randomUUID();
         
@@ -116,29 +116,29 @@ public class UserTest {
     
     @Test
     public void testEqualsAndHashCode() {
-        // 创建相同用户名但其他属性不同的用户
+        // Create a user with the same username but different properties
         Credential credential = Credential.createWithPlainTextPassword(username, "differentPassword");
-        User sameUser = new User(credential, "不同昵称", "不同URL", UUID.randomUUID());
+        User sameUser = new User(credential, "Different Nickname", "Different URL", UUID.randomUUID());
         
-        // 创建不同用户名的用户
+        // Create a user with a different username
         User differentUser = new User(
                 Credential.createWithPlainTextPassword("different", password),
                 nickname, photoUrl, photoUuid);
         
-        // 测试相等性（基于用户名）
-        assertEquals(user, user); // 自反性
-        assertEquals(user, sameUser); // 相同用户名的用户应相等
-        assertNotEquals(user, differentUser); // 不同用户名的用户不应相等
-        assertNotEquals(user, null); // 与null比较
-        assertNotEquals(user, new Object()); // 与其他类型比较
+        // Test equality (based on username)
+        assertEquals(user, user); // Reflexivity
+        assertEquals(user, sameUser); // Users with the same username should be equal
+        assertNotEquals(user, differentUser); // Users with different usernames should not be equal
+        assertNotEquals(user, null); // Comparison with null
+        assertNotEquals(user, new Object()); // Comparison with other types
         
-        // 测试哈希码（相同用户名的用户应有相同哈希码）
+        // Test hash code (users with the same username should have the same hash code)
         assertEquals(user.hashCode(), sameUser.hashCode());
     }
     
     @Test
     public void testToString() {
-        // 测试toString方法包含重要信息
+        // Test that toString method contains important information
         String userString = user.toString();
         assertTrue(userString.contains(username));
         assertTrue(userString.contains(nickname));
@@ -147,12 +147,12 @@ public class UserTest {
     
     @Test
     public void testGetUserPhotoStream() {
-        // 模拟存储响应
+        // Mock storage response
         InputStream mockStream = mock(InputStream.class);
         when(mockStorageContract.executeRequest(any())).thenReturn(
-                StorageResponse.successRead("成功", mockStream, UUID.randomUUID()));
+                StorageResponse.successRead("Success", mockStream, UUID.randomUUID()));
         
-        // 测试获取照片流
+        // Test getting photo stream
         Optional<InputStream> photoStream = user.getUserPhotoStream(mockStorageContract);
         assertTrue(photoStream.isPresent());
         assertSame(mockStream, photoStream.get());
@@ -160,17 +160,17 @@ public class UserTest {
     
     @Test
     public void testGetUserPhotoStreamFailure() {
-        // 模拟存储响应失败
+        // Mock storage response failure
         when(mockStorageContract.executeRequest(any())).thenReturn(
-                StorageResponse.failure("失败", OperationType.READ, UUID.randomUUID()));
+                StorageResponse.failure("Failure", OperationType.READ, UUID.randomUUID()));
         
-        // 测试获取照片流失败
+        // Test getting photo stream failure
         Optional<InputStream> photoStream = user.getUserPhotoStream(mockStorageContract);
         assertFalse(photoStream.isPresent());
     }
     
-    // 辅助方法，用于创建mock对象
+    // Helper method for creating mock objects
     private <T> T mock(Class<T> classToMock) {
         return org.mockito.Mockito.mock(classToMock);
     }
-} 
+}

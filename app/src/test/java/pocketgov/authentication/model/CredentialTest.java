@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Credential模型类的单元测试
+ * Unit tests for Credential model class
  */
 public class CredentialTest {
 
@@ -16,55 +16,55 @@ public class CredentialTest {
 
     @Test
     public void testCreateWithPlainTextPassword() {
-        // 测试使用明文密码创建凭证
+        // Test creating credential with plain text password
         Credential credential = Credential.createWithPlainTextPassword(username, password);
         
-        // 验证凭证对象
+        // Verify credential object
         assertNotNull(credential);
         assertEquals(username, credential.getUsername());
         assertTrue(credential.checkPassword(password));
         assertFalse(credential.checkPassword("wrongpassword"));
         
-        // 验证密码已被加密（不应与原始密码相同）
+        // Verify password is hashed (should not match original password)
         assertNotEquals(password, credential.getHashedPassword());
     }
     
     @Test(expected = NullPointerException.class)
     public void testCreateWithNullUsername() {
-        // 测试使用null用户名应抛出NullPointerException
+        // Test that null username throws NullPointerException
         Credential.createWithPlainTextPassword(null, password);
     }
     
     @Test(expected = IllegalArgumentException.class)
     public void testCreateWithEmptyUsername() {
-        // 测试使用空用户名应抛出IllegalArgumentException
+        // Test that empty username throws IllegalArgumentException
         Credential.createWithPlainTextPassword("", password);
     }
     
     @Test(expected = NullPointerException.class)
     public void testCreateWithNullPassword() {
-        // 测试使用null密码应抛出NullPointerException
+        // Test that null password throws NullPointerException
         Credential.createWithPlainTextPassword(username, null);
     }
     
     @Test(expected = IllegalArgumentException.class)
     public void testCreateWithEmptyPassword() {
-        // 测试使用空密码应抛出IllegalArgumentException
+        // Test that empty password throws IllegalArgumentException
         Credential.createWithPlainTextPassword(username, "");
     }
     
     @Test
     public void testConstructWithHashedPassword() {
-        // 首先创建一个带有密码哈希的凭证
+        // First create a credential with password hash
         Credential original = Credential.createWithPlainTextPassword(username, password);
         String hashedPassword = original.getHashedPassword();
         
-        // 使用默认构造函数创建新凭证，然后设置哈希密码
+        // Create new credential using default constructor then set hashed password
         Credential fromHashed = new Credential();
         fromHashed.setUsername(username);
         fromHashed.setHashedPassword(hashedPassword);
         
-        // 验证新凭证对象
+        // Verify new credential object
         assertEquals(username, fromHashed.getUsername());
         assertEquals(hashedPassword, fromHashed.getHashedPassword());
         assertTrue(fromHashed.checkPassword(password));
@@ -72,7 +72,7 @@ public class CredentialTest {
     
     @Test(expected = NullPointerException.class)
     public void testConstructWithHashedPasswordNullUsername() {
-        // 测试使用null用户名应抛出NullPointerException
+        // Test that null username throws NullPointerException
         Credential credential = new Credential();
         credential.setUsername(null);
         credential.setHashedPassword("hashedpassword");
@@ -80,7 +80,7 @@ public class CredentialTest {
     
     @Test(expected = IllegalArgumentException.class)
     public void testConstructWithHashedPasswordEmptyUsername() {
-        // 测试使用空用户名应抛出IllegalArgumentException
+        // Test that empty username throws IllegalArgumentException
         Credential credential = new Credential();
         credential.setUsername("");
         credential.setHashedPassword("hashedpassword");
@@ -88,7 +88,7 @@ public class CredentialTest {
     
     @Test(expected = NullPointerException.class)
     public void testConstructWithHashedPasswordNullHash() {
-        // 测试使用null哈希应抛出NullPointerException
+        // Test that null hash throws NullPointerException
         Credential credential = new Credential();
         credential.setUsername(username);
         credential.setHashedPassword(null);
@@ -96,7 +96,7 @@ public class CredentialTest {
     
     @Test(expected = IllegalArgumentException.class)
     public void testConstructWithHashedPasswordEmptyHash() {
-        // 测试使用空哈希应抛出IllegalArgumentException
+        // Test that empty hash throws IllegalArgumentException
         Credential credential = new Credential();
         credential.setUsername(username);
         credential.setHashedPassword("");
@@ -104,24 +104,24 @@ public class CredentialTest {
     
     @Test
     public void testDefaultConstructor() {
-        // 测试默认构造函数
+        // Test default constructor
         Credential credential = new Credential();
-        assertEquals("", credential.getUsername());
-        assertEquals("", credential.getHashedPassword());
+        assertNull(credential.getUsername());
+        assertNull(credential.getHashedPassword());
     }
     
     @Test
     public void testSettersAndGetters() {
-        // 创建凭证并测试setter方法
+        // Create credential and test setter methods
         Credential credential = new Credential();
         credential.setUsername(username);
         
-        // 由于不能直接设置明文密码，我们使用另一个凭证的哈希密码
+        // Since we can't set plain text password directly, use hash from another credential
         Credential temp = Credential.createWithPlainTextPassword("temp", password);
         String hashedPassword = temp.getHashedPassword();
         credential.setHashedPassword(hashedPassword);
         
-        // 验证getter方法
+        // Verify getter methods
         assertEquals(username, credential.getUsername());
         assertEquals(hashedPassword, credential.getHashedPassword());
         assertTrue(credential.checkPassword(password));
@@ -129,32 +129,32 @@ public class CredentialTest {
     
     @Test
     public void testEqualsAndHashCode() {
-        // 创建两个具有相同用户名的凭证
+        // Create two credentials with same username
         Credential credential1 = Credential.createWithPlainTextPassword(username, password);
         Credential credential2 = Credential.createWithPlainTextPassword(username, "differentpassword");
         
-        // 创建具有不同用户名的凭证
+        // Create credential with different username
         Credential differentCredential = Credential.createWithPlainTextPassword("different", password);
         
-        // 测试相等性（基于用户名）
-        assertEquals(credential1, credential1); // 自反性
-        assertEquals(credential1, credential2); // 相同用户名的凭证应相等
-        assertNotEquals(credential1, differentCredential); // 不同用户名的凭证不应相等
-        assertNotEquals(credential1, null); // 与null比较
-        assertNotEquals(credential1, new Object()); // 与其他类型比较
+        // Test equality (based on username)
+        assertEquals(credential1, credential1); // Reflexivity
+        assertEquals(credential1, credential2); // Credentials with same username should be equal
+        assertNotEquals(credential1, differentCredential); // Credentials with different usernames should not be equal
+        assertNotEquals(credential1, null); // Comparison with null
+        assertNotEquals(credential1, new Object()); // Comparison with other type
         
-        // 测试哈希码（相同用户名的凭证应有相同哈希码）
+        // Test hash code (credentials with same username should have same hash code)
         assertEquals(credential1.hashCode(), credential2.hashCode());
     }
     
     @Test
     public void testToString() {
-        // 测试toString方法包含用户名但不包含密码
+        // Test toString contains username but not passwords
         Credential credential = Credential.createWithPlainTextPassword(username, password);
         String credentialString = credential.toString();
         
         assertTrue(credentialString.contains(username));
-        assertFalse(credentialString.contains(password)); // 明文密码不应出现
-        assertFalse(credentialString.contains(credential.getHashedPassword())); // 哈希密码不应出现
+        assertFalse(credentialString.contains(password)); // Plain text password should not appear
+        assertFalse(credentialString.contains(credential.getHashedPassword())); // Hashed password should not appear
     }
 } 

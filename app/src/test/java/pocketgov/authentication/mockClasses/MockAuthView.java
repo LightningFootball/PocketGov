@@ -4,7 +4,7 @@ import com.pocketgov.authentication.AuthContract;
 import com.pocketgov.authentication.model.User;
 
 /**
- * 模拟认证视图，实现AuthContract.View接口，用于测试
+ * Mock authentication view, implements AuthContract.View interface, used for testing
  */
 public class MockAuthView implements AuthContract.View {
     private boolean showLoginSuccessCalled = false;
@@ -31,7 +31,7 @@ public class MockAuthView implements AuthContract.View {
     }
 
     /**
-     * 重置所有标志和数据，用于每次测试之前重置状态
+     * Reset all flags and data, used to reset state before each test
      */
     public void reset() {
         showLoginSuccessCalled = false;
@@ -42,35 +42,35 @@ public class MockAuthView implements AuthContract.View {
     }
 
     /**
-     * 检查是否调用了显示登录成功方法
+     * Check if showLoginSuccess method is called
      */
     public boolean isShowLoginSuccessCalled() {
         return showLoginSuccessCalled;
     }
 
     /**
-     * 检查是否调用了显示登录失败方法
+     * Check if showLoginFailure method is called
      */
     public boolean isShowLoginFailureCalled() {
         return showLoginFailureCalled;
     }
 
     /**
-     * 检查是否调用了显示输入为空方法
+     * Check if showInputEmpty method is called
      */
     public boolean isShowInputEmptyCalled() {
         return showInputEmptyCalled;
     }
 
     /**
-     * 获取登录成功后的用户对象
+     * Get the user object after successful login
      */
     public User getLoggedInUser() {
         return loggedInUser;
     }
 
     /**
-     * 获取登录失败的错误消息
+     * Get the login failure message
      */
     public String getLoginFailureMessage() {
         return loginFailureMessage;

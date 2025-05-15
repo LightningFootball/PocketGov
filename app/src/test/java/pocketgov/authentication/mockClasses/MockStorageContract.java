@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 模拟实现StorageContract接口，用于测试认证功能
+ * Mock implementation of StorageContract interface, used for testing authentication functionality
  */
 public class MockStorageContract implements StorageContract<Object> {
     private final Map<UUID, Object> mockStorage = new HashMap<>();
@@ -24,7 +24,7 @@ public class MockStorageContract implements StorageContract<Object> {
     public <T> StorageResponse<T> executeRequest(StorageRequest<T> request) {
         if (shouldFailNextOperation) {
             shouldFailNextOperation = false;
-            return StorageResponse.failure("模拟操作失败", request.getOperationType(), request.getUuid());
+            return StorageResponse.failure("Mock operation failed", request.getOperationType(), request.getUuid());
         }
 
         OperationType operation = request.getOperationType();
@@ -36,42 +36,42 @@ public class MockStorageContract implements StorageContract<Object> {
                     try {
                         @SuppressWarnings("unchecked")
                         T data = (T) mockStorage.get(uuid);
-                        return StorageResponse.successRead("读取成功", data, uuid);
+                        return StorageResponse.successRead("Read success", data, uuid);
                     } catch (ClassCastException e) {
-                        return StorageResponse.failure("类型转换失败", operation, uuid);
+                        return StorageResponse.failure("Type conversion failed", operation, uuid);
                     }
                 } else {
-                    return StorageResponse.failure("找不到数据", operation, uuid);
+                    return StorageResponse.failure("Data not found", operation, uuid);
                 }
             case WRITE:
                 mockStorage.put(uuid, request.getData());
-                return StorageResponse.successWrite("写入成功", uuid);
+                return StorageResponse.successWrite("Write success", uuid);
             case DELETE:
                 boolean removed = mockStorage.remove(uuid) != null;
-                return StorageResponse.successDelete(removed ? "删除成功" : "找不到要删除的数据", uuid);
+                return StorageResponse.successDelete(removed ? "Delete success" : "Data not found", uuid);
             default:
-                return StorageResponse.failure("不支持的操作类型", operation, uuid);
+                return StorageResponse.failure("Unsupported operation type", operation, uuid);
         }
     }
 
     /**
-     * 设置下一次操作应该失败
+     * Set the next operation to fail
      */
     public void setNextOperationToFail() {
         shouldFailNextOperation = true;
     }
 
     /**
-     * 添加测试用户列表
-     * @param uuid 用于存储的UUID
-     * @param users 用户列表
+     * Add test user list
+     * @param uuid UUID for storage
+     * @param users user list
      */
     public void addUserListToStorage(UUID uuid, List<User> users) {
-        mockStorage.put(uuid, new ArrayList<>(users)); // 存储副本以避免外部引用修改
+        mockStorage.put(uuid, new ArrayList<>(users)); // Store a copy to avoid external reference modification
     }
 
     /**
-     * 清除所有模拟存储数据
+     * Clear all mock storage data
      */
     public void clearStorage() {
         mockStorage.clear();

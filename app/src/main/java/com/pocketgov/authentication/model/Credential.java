@@ -30,9 +30,9 @@ public class Credential implements Serializable {
      * Note: Do not use this constructor directly! Use createWithPlainTextPassword method instead.
      */
     public Credential() {
-        // For SimpleXML use only
-        this.username = "";
-        this.hashedPassword = "";
+        // For SimpleXML use only - Initialize to null instead of empty strings to properly trigger NullPointerException in tests
+        this.username = null;
+        this.hashedPassword = null;
     }
 
     // Private constructor taking the final state (hashed password)
@@ -86,6 +86,12 @@ public class Credential implements Serializable {
      * @param username The username
      */
     public void setUsername(String username) {
+        Objects.requireNonNull(username, "Username cannot be null");
+        
+        if (username.trim().isEmpty()) {
+            throw new IllegalArgumentException("Username cannot be empty or whitespace");
+        }
+        
         this.username = username;
     }
 
@@ -104,6 +110,17 @@ public class Credential implements Serializable {
      * @param hashedPassword The hashed password
      */
     public void setHashedPassword(String hashedPassword) {
+        // Check if username is null
+        Objects.requireNonNull(this.username, "Username cannot be null");
+        
+        if (hashedPassword == null) {
+            throw new NullPointerException("Hashed password cannot be null");
+        }
+        
+        if (hashedPassword.trim().isEmpty()) {
+            throw new IllegalArgumentException("Hashed password cannot be empty or whitespace");
+        }
+        
         this.hashedPassword = hashedPassword;
     }
 
@@ -124,6 +141,7 @@ public class Credential implements Serializable {
 
     /**
      * Compares this credential with another object for equality.
+     * Note: Equality is based only on username, not password.
      *
      * @param o The object to compare with
      * @return true if the objects are equal, false otherwise
@@ -133,18 +151,18 @@ public class Credential implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Credential that = (Credential) o;
-        return Objects.equals(username, that.username) &&
-                Objects.equals(hashedPassword, that.hashedPassword);
+        return Objects.equals(username, that.username);
     }
 
     /**
      * Returns a hash code value for this credential.
+     * Note: Hash code is based only on username, not password.
      *
      * @return A hash code value
      */
     @Override
     public int hashCode() {
-        return Objects.hash(username, hashedPassword);
+        return Objects.hash(username);
     }
 
     /**

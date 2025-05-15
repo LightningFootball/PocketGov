@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /**
- * AuthPresenter类的单元测试
+ * Unit tests for AuthPresenter class
  */
 public class AuthPresenterTest {
 
@@ -43,25 +43,25 @@ public class AuthPresenterTest {
     
     @Test(expected = NullPointerException.class)
     public void testConstructorWithNullView() {
-        // 使用null视图应抛出NullPointerException
+        // Using null view should throw NullPointerException
         new AuthPresenter(null, mockAuthentication);
     }
     
     @Test(expected = NullPointerException.class)
     public void testConstructorWithNullAuthentication() {
-        // 使用null模型应抛出NullPointerException
+        // Using null model should throw NullPointerException
         new AuthPresenter(mockView, null);
     }
     
     @Test
     public void testAuthenticateWithEmptyInput() {
-        // 配置模型返回空输入
+        // Configure model to return empty input
         when(mockAuthentication.isEmpty(anyString(), anyString())).thenReturn(true);
         
-        // 测试空输入认证
+        // Test authentication with empty input
         presenter.authenticate("", "");
         
-        // 验证视图调用
+        // Verify view calls
         assertTrue(mockView.isShowInputEmptyCalled());
         assertFalse(mockView.isShowLoginSuccessCalled());
         assertFalse(mockView.isShowLoginFailureCalled());
@@ -69,18 +69,18 @@ public class AuthPresenterTest {
     
     @Test
     public void testAuthenticateSuccess() {
-        // 创建测试用户
+        // Create test user
         User testUser = TestDataGenerator.createTestUser("test1", "password1");
         
-        // 配置模型返回认证成功
+        // Configure model to return successful authentication
         when(mockAuthentication.isEmpty(anyString(), anyString())).thenReturn(false);
         when(mockAuthentication.authenticate("test1", "password1")).thenReturn(true);
         when(mockAuthentication.getLoggedInUser()).thenReturn(testUser);
         
-        // 测试成功认证
+        // Test successful authentication
         presenter.authenticate("test1", "password1");
         
-        // 验证视图调用
+        // Verify view calls
         assertFalse(mockView.isShowInputEmptyCalled());
         assertTrue(mockView.isShowLoginSuccessCalled());
         assertFalse(mockView.isShowLoginFailureCalled());
@@ -89,32 +89,32 @@ public class AuthPresenterTest {
     
     @Test
     public void testAuthenticateSuccessButNoUser() {
-        // 配置模型返回认证成功但没有登录用户对象
+        // Configure model to return successful authentication but no logged-in user object
         when(mockAuthentication.isEmpty(anyString(), anyString())).thenReturn(false);
         when(mockAuthentication.authenticate("test1", "password1")).thenReturn(true);
-        when(mockAuthentication.getLoggedInUser()).thenReturn(null); // 返回null用户
+        when(mockAuthentication.getLoggedInUser()).thenReturn(null); // Return null user
         
-        // 测试返回异常情况
+        // Test exception case
         presenter.authenticate("test1", "password1");
         
-        // 验证视图调用
+        // Verify view calls
         assertFalse(mockView.isShowInputEmptyCalled());
         assertFalse(mockView.isShowLoginSuccessCalled());
         assertTrue(mockView.isShowLoginFailureCalled());
-        assertTrue(mockView.getLoginFailureMessage().contains("未能获取"));
+        assertTrue(mockView.getLoginFailureMessage().contains("failed to retrieve"));
     }
     
     @Test
     public void testAuthenticateWrongUsername() {
-        // 配置模型返回认证失败，用户名不存在
+        // Configure model to return failed authentication, username doesn't exist
         when(mockAuthentication.isEmpty(anyString(), anyString())).thenReturn(false);
         when(mockAuthentication.authenticate("nonexistent", "password")).thenReturn(false);
         when(mockAuthentication.findUserByUsername("nonexistent")).thenReturn(Optional.empty());
         
-        // 测试用户名不存在的认证
+        // Test authentication with non-existent username
         presenter.authenticate("nonexistent", "password");
         
-        // 验证视图调用
+        // Verify view calls
         assertFalse(mockView.isShowInputEmptyCalled());
         assertFalse(mockView.isShowLoginSuccessCalled());
         assertTrue(mockView.isShowLoginFailureCalled());
@@ -123,18 +123,18 @@ public class AuthPresenterTest {
     
     @Test
     public void testAuthenticateWrongPassword() {
-        // 创建测试用户
+        // Create test user
         User testUser = TestDataGenerator.createTestUser("test1", "password1");
         
-        // 配置模型返回认证失败，密码错误
+        // Configure model to return failed authentication, wrong password
         when(mockAuthentication.isEmpty(anyString(), anyString())).thenReturn(false);
         when(mockAuthentication.authenticate("test1", "wrongpassword")).thenReturn(false);
         when(mockAuthentication.findUserByUsername("test1")).thenReturn(Optional.of(testUser));
         
-        // 测试密码错误的认证
+        // Test authentication with wrong password
         presenter.authenticate("test1", "wrongpassword");
         
-        // 验证视图调用
+        // Verify view calls
         assertFalse(mockView.isShowInputEmptyCalled());
         assertFalse(mockView.isShowLoginSuccessCalled());
         assertTrue(mockView.isShowLoginFailureCalled());
@@ -143,19 +143,19 @@ public class AuthPresenterTest {
     
     @Test
     public void testDetachView() {
-        // 首先测试正常情况
+        // First test normal case
         presenter.authenticate("test1", "password1");
         
-        // 执行视图分离
+        // Execute view detachment
         presenter.detachView();
         
-        // 重置Mock视图状态
+        // Reset Mock view state
         mockView.reset();
         
-        // 分离后调用presenter应不再影响视图
+        // After detachment, calling presenter should no longer affect the view
         presenter.authenticate("test1", "password1");
         
-        // 确认视图方法没有被调用
+        // Confirm view methods were not called
         assertFalse(mockView.isShowInputEmptyCalled());
         assertFalse(mockView.isShowLoginSuccessCalled());
         assertFalse(mockView.isShowLoginFailureCalled());
@@ -163,49 +163,49 @@ public class AuthPresenterTest {
     
     @Test
     public void testIntegrationWithRealDependencies() {
-        // 创建真实依赖
+        // Create real dependencies
         MockStorageContract storageContract = new MockStorageContract();
         List<User> testUsers = TestDataGenerator.createTestUserList();
         
-        // 使用反射获取Authentication类中定义的UUID常量
+        // Use reflection to get UUID constant defined in Authentication class
         UUID AUTH_USER_LIST_UUID = null;
         try {
             java.lang.reflect.Field field = Authentication.class.getDeclaredField("AUTH_USER_LIST_UUID");
             field.setAccessible(true);
             AUTH_USER_LIST_UUID = (UUID) field.get(null);
         } catch (Exception e) {
-            fail("无法获取AUTH_USER_LIST_UUID常量: " + e.getMessage());
+            fail("Failed to get AUTH_USER_LIST_UUID constant: " + e.getMessage());
         }
         
-        // 添加用户列表到存储
+        // Add user list to storage
         storageContract.addUserListToStorage(AUTH_USER_LIST_UUID, testUsers);
         
-        // 创建真实Authentication对象和Presenter
+        // Create real Authentication object and Presenter
         Authentication authentication = new Authentication(storageContract);
         authentication.initialize();
         
         MockAuthView view = new MockAuthView();
         AuthContract.Presenter realPresenter = new AuthPresenter(view, authentication);
         
-        // 测试验证成功
+        // Test successful authentication
         realPresenter.authenticate("test1", "password1");
         assertTrue(view.isShowLoginSuccessCalled());
         assertNotNull(view.getLoggedInUser());
         assertEquals("test1", view.getLoggedInUser().getUsername());
         
-        // 重置并测试密码错误
+        // Reset and test wrong password
         view.reset();
         realPresenter.authenticate("test1", "wrongpassword");
         assertTrue(view.isShowLoginFailureCalled());
         assertEquals("Wrong Password", view.getLoginFailureMessage());
         
-        // 重置并测试用户名不存在
+        // Reset and test username doesn't exist
         view.reset();
         realPresenter.authenticate("nonexistent", "password");
         assertTrue(view.isShowLoginFailureCalled());
         assertEquals("Invalid Username", view.getLoginFailureMessage());
         
-        // 重置并测试空输入
+        // Reset and test empty input
         view.reset();
         realPresenter.authenticate("", "");
         assertTrue(view.isShowInputEmptyCalled());

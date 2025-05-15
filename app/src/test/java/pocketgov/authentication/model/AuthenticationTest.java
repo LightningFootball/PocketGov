@@ -25,7 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Authentication模型类的单元测试
+ * Unit tests for Authentication model class
  */
 public class AuthenticationTest {
 
@@ -39,47 +39,47 @@ public class AuthenticationTest {
     public void setUp() {
         MockitoAnnotations.initMocks(this);
         
-        // 创建测试用户列表
+        // Create test user list
         testUsers = TestDataGenerator.createTestUserList();
         
-        // 配置mock存储契约以返回测试用户列表
+        // Configure mock storage contract to return test user list
         when(mockStorageContract.executeRequest(any())).thenAnswer(invocation -> {
             StorageRequest<?> request = invocation.getArgument(0);
             if (request.getOperationType() == OperationType.READ) {
-                return StorageResponse.successRead("读取成功", testUsers, request.getUuid());
+                return StorageResponse.successRead("Read success", testUsers, request.getUuid());
             } else if (request.getOperationType() == OperationType.WRITE) {
-                return StorageResponse.successWrite("写入成功", request.getUuid());
+                return StorageResponse.successWrite("Write success", request.getUuid());
             }
-            return StorageResponse.failure("不支持的操作", request.getOperationType(), request.getUuid());
+            return StorageResponse.failure("Unsupported operation", request.getOperationType(), request.getUuid());
         });
         
-        // 初始化Authentication实例
+        // Initialize Authentication instance
         authentication = new Authentication(mockStorageContract);
-        authentication.initialize(); // 加载测试用户
+        authentication.initialize(); // Load test users
     }
     
     @Test
     public void testConstructorAndInitialization() {
-        // 验证构造函数和初始化
+        // Verify constructor and initialization
         verify(mockStorageContract, times(1)).executeRequest(any(StorageRequest.class));
         
-        // 确保用户列表已正确加载
+        // Ensure user list is loaded correctly
         List<User> loadedUsers = authentication.getUserList();
         assertEquals(testUsers.size(), loadedUsers.size());
         
-        // 初始状态下没有登录用户
+        // No logged in user in initial state
         assertNull(authentication.getLoggedInUser());
     }
     
     @Test(expected = NullPointerException.class)
     public void testConstructorWithNullStorageContract() {
-        // 使用null存储契约应抛出NullPointerException
+        // Using null storage contract should throw NullPointerException
         new Authentication(null);
     }
     
     @Test
     public void testIsEmpty() {
-        // 测试用户名和密码验证
+        // Test username and password validation
         assertTrue(authentication.isEmpty(null, "password"));
         assertTrue(authentication.isEmpty("", "password"));
         assertTrue(authentication.isEmpty("  ", "password"));
@@ -90,44 +90,44 @@ public class AuthenticationTest {
     
     @Test
     public void testFindUserByUsername() {
-        // 测试查找用户
+        // Test finding user by username
         Optional<User> foundUser = authentication.findUserByUsername("test1");
         assertTrue(foundUser.isPresent());
         assertEquals("test1", foundUser.get().getUsername());
         
-        // 测试找不到用户
+        // Test finding non-existent user
         Optional<User> notFoundUser = authentication.findUserByUsername("nonexistent");
         assertFalse(notFoundUser.isPresent());
         
-        // 测试空用户名或null
+        // Test empty username or null
         assertFalse(authentication.findUserByUsername("").isPresent());
         assertFalse(authentication.findUserByUsername(null).isPresent());
     }
     
     @Test
     public void testFindLoggedUser() {
-        // 测试查找用户方法的简单包装
+        // Test finding logged user method
         assertTrue(authentication.findLoggedUser("test1"));
         assertFalse(authentication.findLoggedUser("nonexistent"));
     }
     
     @Test
     public void testAuthenticate() {
-        // 测试成功认证
+        // Test successful authentication
         assertTrue(authentication.authenticate("test1", "password1"));
         assertNotNull(authentication.getLoggedInUser());
         assertEquals("test1", authentication.getLoggedInUser().getUsername());
         
-        // 测试密码错误
-        authentication.logout(); // 先登出
+        // Test wrong password
+        authentication.logout(); // Log out first
         assertFalse(authentication.authenticate("test1", "wrongpassword"));
         assertNull(authentication.getLoggedInUser());
         
-        // 测试用户不存在
+        // Test nonexistent user
         assertFalse(authentication.authenticate("nonexistent", "password"));
         assertNull(authentication.getLoggedInUser());
         
-        // 测试空用户名或密码
+        // Test empty username or password
         assertFalse(authentication.authenticate("", "password"));
         assertFalse(authentication.authenticate("username", ""));
         assertFalse(authentication.authenticate(null, null));
@@ -135,26 +135,26 @@ public class AuthenticationTest {
     
     @Test
     public void testLogout() {
-        // 登录用户
+        // Login user
         authentication.authenticate("test1", "password1");
         assertNotNull(authentication.getLoggedInUser());
         
-        // 测试登出
+        // Test logout
         authentication.logout();
         assertNull(authentication.getLoggedInUser());
     }
     
     @Test
     public void testGetLoggedInUserDetails() {
-        // 登录用户
+        // Login user
         authentication.authenticate("test1", "password1");
-        User loggedInUser = testUsers.get(0); // test1用户
+        User loggedInUser = testUsers.get(0); // test1 user
         
-        // 测试获取登录用户详情
+        // Test getting logged in user details
         assertEquals(loggedInUser.getNickname(), authentication.getLoggedInUserNickname().get());
         assertEquals(loggedInUser.getPhotoUrl(), authentication.getLoggedInUserPhotoUrl().get());
         
-        // 未登录状态下应返回空Optional
+        // Should return empty Optional in non-logged in state
         authentication.logout();
         assertFalse(authentication.getLoggedInUserNickname().isPresent());
         assertFalse(authentication.getLoggedInUserPhotoUrl().isPresent());
@@ -162,14 +162,14 @@ public class AuthenticationTest {
     
     @Test
     public void testGetUserList() {
-        // 测试获取用户列表返回的是副本
+        // Test getting user list returns a copy
         List<User> userList1 = authentication.getUserList();
         List<User> userList2 = authentication.getUserList();
         
-        // 应该是不同的对象实例（副本）
+        // Should be different object instances (copies)
         assertNotSame(userList1, userList2);
         
-        // 但内容应该相同
+        // Should be the same content
         assertEquals(userList1.size(), userList2.size());
         for (int i = 0; i < userList1.size(); i++) {
             assertEquals(userList1.get(i), userList2.get(i));
@@ -178,7 +178,7 @@ public class AuthenticationTest {
     
     @Test
     public void testUpdateUser() {
-        // 获取测试用户并创建一个副本
+        // Get test user and create a copy
         User originalUser = testUsers.get(0);
         User userToUpdate = new User(
             originalUser.getCredentials(), 
@@ -187,34 +187,34 @@ public class AuthenticationTest {
             originalUser.getPhotoUuid(),
             originalUser.getUserIdentity()
         );
-        userToUpdate.setNickname("更新的昵称");
+        userToUpdate.setNickname("updated nickname");
         
-        // 测试成功更新
+        // Test successful update
         assertTrue(authentication.updateUser(userToUpdate));
         
-        // 验证更新生效
+        // Verify update is effective
         Optional<User> updatedUser = authentication.findUserByUsername(userToUpdate.getUsername());
         assertTrue(updatedUser.isPresent());
-        assertEquals("更新的昵称", updatedUser.get().getNickname());
+        assertEquals("updated nickname", updatedUser.get().getNickname());
         
-        // 测试更新不存在的用户
+        // Test updating nonexistent user
         User nonExistentUser = TestDataGenerator.createTestUser("nonexistent", "password");
         assertFalse(authentication.updateUser(nonExistentUser));
         
-        // 测试空用户更新
+        // Test empty user update
         assertFalse(authentication.updateUser(null));
     }
     
     @Test
     public void testSaveUsersToStorage() {
-        // 测试保存用户到存储
+        // Test saving users to storage
         assertTrue(authentication.saveUsersToStorage());
         
-        // 验证是否调用了存储契约的写入方法
+        // Verify if write method of storage contract is called
         ArgumentCaptor<StorageRequest> requestCaptor = ArgumentCaptor.forClass(StorageRequest.class);
         verify(mockStorageContract, atLeastOnce()).executeRequest(requestCaptor.capture());
         
-        // 找到写操作的请求
+        // Find write operation request
         List<StorageRequest> capturedRequests = requestCaptor.getAllValues();
         boolean writeRequestFound = false;
         for (StorageRequest request : capturedRequests) {
@@ -224,36 +224,36 @@ public class AuthenticationTest {
                 break;
             }
         }
-        assertTrue("应该发送写入请求", writeRequestFound);
+        assertTrue("Should send write request", writeRequestFound);
     }
     
     @Test
     public void testLoadUsersFromStorageFailure() {
-        // 配置mock存储契约返回失败
+        // Configure mock storage contract to return failure
         reset(mockStorageContract);
         when(mockStorageContract.executeRequest(any())).thenReturn(
-                StorageResponse.failure("模拟读取失败", OperationType.READ, UUID.randomUUID()));
+                StorageResponse.failure("Mock read failure", OperationType.READ, UUID.randomUUID()));
         
-        // 重新初始化，这将尝试加载用户但会失败
+        // Reinitialize, this will attempt to load users but will fail
         Authentication authWithFailedLoad = new Authentication(mockStorageContract);
         authWithFailedLoad.initialize();
         
-        // 即使加载失败，用户列表也应该初始化为空列表，而不是null
+        // Even if loading fails, the user list should be initialized to an empty list, not null
         assertNotNull(authWithFailedLoad.getUserList());
         assertTrue(authWithFailedLoad.getUserList().isEmpty());
     }
     
     @Test
     public void testLoadUsersFromStorageException() {
-        // 配置mock存储契约抛出异常
+        // Configure mock storage contract to throw exception
         reset(mockStorageContract);
-        when(mockStorageContract.executeRequest(any())).thenThrow(new RuntimeException("模拟存储异常"));
+        when(mockStorageContract.executeRequest(any())).thenThrow(new RuntimeException("Mock storage exception"));
         
-        // 重新初始化，这将尝试加载用户但会抛出异常
+        // Reinitialize, this will attempt to load users but will throw an exception
         Authentication authWithException = new Authentication(mockStorageContract);
-        authWithException.initialize(); // 应该正常执行，内部会捕获异常并初始化为空列表
+        authWithException.initialize(); // Should execute normally, internal exception will be caught and initialized to an empty list
         
-        // 即使发生异常，用户列表也应该初始化为空列表，而不是null
+        // Even if an exception occurs, the user list should be initialized to an empty list, not null
         assertNotNull(authWithException.getUserList());
         assertTrue(authWithException.getUserList().isEmpty());
     }
