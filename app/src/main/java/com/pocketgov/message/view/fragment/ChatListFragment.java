@@ -103,13 +103,14 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_chat_list, container, false);
 
-        // 查找视图
+
+        // Searching for views
         editTextChatId = view.findViewById(R.id.editTextChatId);
         buttonGoToChat = view.findViewById(R.id.buttonGoToChat);
         textNoChats = view.findViewById(R.id.textNoChats);
         chatListToolbar = view.findViewById(R.id.chatListToolbar);
 
-        // 绑定聊天列表 UI
+        // Binding chat list UI
         recyclerViewChats = view.findViewById(R.id.recyclerViewChats);
         recyclerViewChats.setLayoutManager(new LinearLayoutManager(getContext()));
 
@@ -120,7 +121,8 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // 获取StoragePresenter实例
+
+        // Get StoragePresenter instance
         storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
 
         // Ensure test data is written to storage first
@@ -128,7 +130,7 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
 
         // Instantiate Authentication model, passing StorageContract implementation
         authentication = new Authentication(storagePresenter);
-        authentication.initialize(); // 确保初始化Authentication
+        authentication.initialize(); // Make sure to initialize the authentication model
 
         if (user != null) {
             loginUserId = user.getUsername();
@@ -146,10 +148,10 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
                     chatSelectedListener.onChatSelected(chat.getChatId(), user);
                 }
             },
-            authentication,         // 传递Authentication实例
-            storagePresenter,       // 传递StoragePresenter实例
-            loginUserId,            // 传递当前用户ID
-            requireContext()        // 传递Context
+            authentication,         // Transfer Authentication instance
+            storagePresenter,       // Transfer StoragePresenter instance
+            loginUserId,            // Transfer login user ID
+            requireContext()        // Transfer context
         );
         recyclerViewChats.setAdapter(chatAdapter);
 
@@ -210,7 +212,8 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
         chatList.addAll(chats);
         chatAdapter.updateChatList(chats);
         
-        // 显示或隐藏"无聊天记录"提示
+
+        // If the chat list is empty, show the "No chats" message
         if (chats.isEmpty()) {
             textNoChats.setVisibility(View.VISIBLE);
             recyclerViewChats.setVisibility(View.GONE);
@@ -225,7 +228,7 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
     public void updateChat(Chat chat) {
         chatAdapter.updateChat(chat);
         
-        // 确保聊天列表可见
+        // Make sure the chat list is visible
         textNoChats.setVisibility(View.GONE);
         recyclerViewChats.setVisibility(View.VISIBLE);
     }

@@ -44,6 +44,8 @@ public class RelayClient implements IRelayClient {
      * And updates the relevant nodes for the sender and receiver.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param messageDTO The message data transfer object containing message details.
      */
 
     public boolean sendMessage(MessageDTO messageDTO) {
@@ -54,7 +56,6 @@ public class RelayClient implements IRelayClient {
 
 
         if (messageId != null) {
-            // 创建消息对象
             // Create a new message object
             Message message = new Message(
                     messageId,
@@ -66,7 +67,7 @@ public class RelayClient implements IRelayClient {
             );
             IdEncodeAndDecode.encodeMessage(message);
 
-            // 构建更新数据的 Map
+
             // Build a map of updates
             Map<String, Object> updates = new HashMap<>();
             updates.put("/messages/" + messageId, MessageToMapForFirebase.convertMessageToMap(message));
@@ -86,7 +87,7 @@ public class RelayClient implements IRelayClient {
             updates.put("/user_chats/" + message.getSenderId() + "/" + messageDTO.getChatIds() + "/unreadcount",
                     ServerValue.increment( 0));
 
-            // 更新 Firebase 数据库
+
             // Update the Firebase database
             rootRef.updateChildren(updates, (databaseError, databaseReference) -> {
                 if (databaseError == null) {
@@ -106,6 +107,9 @@ public class RelayClient implements IRelayClient {
      * Listens for changes in the specified path in the Firebase database.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param path The path to listen for changes.
+     * @param listener The listener to handle changes.
      */
     public void listenToChanges(String path, ValueEventListener listener) {
         databaseReference.child(path).addValueEventListener(listener);//path is user_inbox.userId
@@ -114,6 +118,9 @@ public class RelayClient implements IRelayClient {
      * Removes the specified listener from the Firebase database.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param path The path to remove the listener from.
+     * @param listener The listener to remove.
      */
 
     public void removeListener(String path, ValueEventListener listener) {
@@ -123,6 +130,9 @@ public class RelayClient implements IRelayClient {
      * Retrieves messages by chat ID from the Firebase database.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param chatId The ID of the chat to retrieve messages for.
+     * @param callback The callback to handle the retrieved messages or error.
      */
 
     @Override
@@ -192,6 +202,9 @@ public class RelayClient implements IRelayClient {
      * Retrieves chat information by user ID from the Firebase database.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param userId The ID of the user to retrieve chats for.
+     * @param callback The callback to handle the retrieved chats or error.
      */
 
     @Override

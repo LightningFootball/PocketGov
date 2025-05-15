@@ -35,9 +35,14 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 
     /**
      * Constructor for ChatPresenter.
-     * Authenticates the user by User repository and initializes the repository and view.
+     * initializes the repository and view.
+     * Authentication is abandoned, and should be removed in the future.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param authentication The authentication object for user authentication.
+     * @param view The View layer of the chat.
+     * @param loginUserId The ID of the currently logged-in user.
      */
     public ChatPresenter(Authentication authentication, ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
@@ -47,6 +52,14 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         this.view = view;
 
     }
+    /**
+     * Constructor for ChatPresenter.
+     *
+     * @author Zhongwei Zhang @u7873779
+     *
+     * @param view The View layer of the chat.
+     * @param loginUserId The ID of the currently logged-in user.
+     */
     public ChatPresenter( ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = new MessageRepository(loginUserId);
@@ -55,6 +68,16 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         this.view = view;
 
     }
+    /**
+     * Constructor for ChatPresenter.
+     * This constructor is used for testing purposes.
+     *
+     * @author Zhongwei Zhang @u7873779
+     *
+     * @param messageRepository The repository for handling messages.
+     * @param view The View layer of the chat.
+     * @param loginUserId The ID of the currently logged-in user.
+     */
     public ChatPresenter( IMessageRepository messageRepository, ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = messageRepository;
@@ -116,6 +139,8 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      * Sends a message to a specific user using ChatId.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param message The message to be sent.
      */
     @Override
     public void sendMessage(MessageRequest message) {
@@ -183,6 +208,9 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      * Handles the message receiving logic when the user is in the message view.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param message The received message.
+     * @param userState Check the current user state to decide which way to update.
      */
     private void handleMessageViewState(Message message, UserState userState) {
 //        IdEncodeAndDecode.decodeMessage(message);
@@ -203,6 +231,8 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      * Handles the message receiving logic when the user is in the chat view.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param message The received message.
      */
     private void handleChatViewState(Message message) {
 

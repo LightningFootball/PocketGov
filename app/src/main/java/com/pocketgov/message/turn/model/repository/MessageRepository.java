@@ -29,6 +29,8 @@ public class MessageRepository implements IMessageRepository {
      * MessageRepository must know the login user ID to send messages.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param loginUserId The ID of the logged-in user.
      */
     public MessageRepository( String loginUserId) {
         this.loginUserId = loginUserId;
@@ -50,6 +52,8 @@ public class MessageRepository implements IMessageRepository {
      * Sends a message using the RelayClient.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param messageDTO The message to be sent.
      */
     public boolean sendMessage(MessageDTO messageDTO) {
         return relayClient.sendMessage(messageDTO);
@@ -59,6 +63,9 @@ public class MessageRepository implements IMessageRepository {
      * This method retrieves the messages from the RelayClient and passes them to the callback.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param chatId The ID of the chat for which to load messages.
+     * @param callback The callback to handle the loaded messages.
      */
     @Override
     public void loadInitialMessages(String chatId, MessageListCallback callback) {
@@ -82,6 +89,9 @@ public class MessageRepository implements IMessageRepository {
      * This method retrieves the chats from the RelayClient and passes them to the callback.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param userId The ID of the user for whom to load chats.
+     * @param callback The callback to handle the loaded chats.
      */
     @Override
     public void loadInitialChats(String userId, ChatListCallback callback) {
@@ -104,6 +114,8 @@ public class MessageRepository implements IMessageRepository {
      * This method sets up a callback to handle received messages.
      *
      * @author Zhongwei Zhang @u7873779
+     *
+     * @param callback The callback to handle received messages.
      */
     @Override
     public void onMessageReceived( MessageCallback callback) {

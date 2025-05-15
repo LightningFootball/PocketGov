@@ -128,18 +128,20 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
         String currentUserId = user.getUsername();
         Log.d(TAG, "Chat ID: " + chatId + ", User ID: " + currentUserId);
 
-        // 设置聊天标题
+
+        // Set chat title to show the other user's ID
         setChatTitle(chatId, currentUserId);
         
-        // 设置返回按钮点击事件
+
+        // Set up the toolbar with a back button
         ImageButton buttonBack = view.findViewById(R.id.buttonBack);
         if (buttonBack != null) {
             buttonBack.setOnClickListener(v -> {
                 if (fragmentAdapter != null) {
-                    // 通知主Activity聊天已关闭
+                    // Inform the host activity that the chat is closed
                     fragmentAdapter.onChatClosed(chatId);
                 } else if (getActivity() != null) {
-                    // 备选方案：直接使用popBackStack
+                    // Backup Plan: using popBackStack
                     getActivity().getSupportFragmentManager().popBackStack();
                 }
             });

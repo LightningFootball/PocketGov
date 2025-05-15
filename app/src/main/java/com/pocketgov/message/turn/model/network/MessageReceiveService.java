@@ -41,17 +41,26 @@ public class MessageReceiveService implements IMessageReceiveService {
     }
     public MessageReceiveService(){}
 
+    /**
+     * constructs the MessageReceiveService
+     * @param chatId the chat id
+     * @param messageCallback callback to respond to the message
+     */
+
     @Override
     public IMessageReceiveService create(String chatId, MessageCallback messageCallback) {
             return new MessageReceiveService(chatId, messageCallback);
     }
-
+    /**
+     * initialize the MessageReceiveService
+     */
     public void startListening(){
         if (dataChangeListener != null) {
             nodeReference.removeEventListener(dataChangeListener);
         }
         Log.d("MessageReceiveService", "Listening to path: " + "user_inbox/" + this.loginUserId);
         dataChangeListener = new ChildEventListener(){
+            // when a new message is added, it will be called
             @Override
             public void onChildAdded(DataSnapshot snapshot, String previousChildName) {
 //                for (DataSnapshot child : snapshot.getChildren()) {
@@ -96,25 +105,35 @@ public class MessageReceiveService implements IMessageReceiveService {
         Log.d("MessageReceiveService", "Listening to path: " + "user_inbox/" + this.loginUserId);
     }
 
-
+    /**
+     * Been called when a new message is added
+     * @param message the message to be handled
+     */
     private void handleMessage(Message message) {
         IdEncodeAndDecode.decodeMessage(message);
         messageCallback.onMessageReceived(message);
 
 
     }
-
+    /**
+     * Been called when an error occurs
+     * @param error the error to be handled
+     */
     private void handleError(DatabaseError error) {
         messageCallback.onError(error.getMessage());
 
     }
-        public void onDestroy() {
-            if (dataChangeListener != null) {
-                nodeReference.removeEventListener(dataChangeListener);
-                dataChangeListener = null;
-            }
-            if (messageCallback != null) {
-                messageCallback = null;
-            }
+    /**
+     * Clean up the listener when the service is destroyed
+     */
+    public void onDestroy() {
+        if (dataChangeListener != null) {
+            nodeReference.removeEventListener(dataChangeListener);
+
+            dataChangeListener = null;
         }
+        if (messageCallback != null) {
+            messageCallback = null;
+        }
+    }
 }
