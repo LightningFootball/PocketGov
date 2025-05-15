@@ -36,8 +36,102 @@
 
 ## Summary of Individual Contributions
 
+**Allocation of Contribution Percentages**
 
-1. **u7873779, Zhongwei Zhang**  I have 15% contribution, as follows: <br>
+The contribution percentages for all team members were determined by **Zerun Li**, communicated to the group, and accepted by everyone.
+
+At the outset of the project, on Zerun Li’s initiative and with unanimous consent, the work was roughly divided into the following modules, which each member could claim freely:
+
+| Module | Responsible Member |
+|--------|-------------------|
+| 1. Storage | Zerun Li |
+| 2. Login & Authentication | Ying Chang |
+| 3. Search | Jinrui Liu |
+| 4. P2P Communication | Zhongwei Zhang |
+| 5. UI | Junling Yu |
+
+---
+
+### Initial and Adjusted Contribution Percentages
+
+The five-person team initially split 100 percent evenly (20 % each). Adjustments were then made to reflect actual performance:
+
+1. **Zhongwei Zhang – 19 %**
+    * Implemented only part of the communication module. The module was downgraded to use Firebase as a relay server—acceptable, in my view, because this was not a core project focus.
+    * Development pace was extremely slow; despite repeated reminders and extensions, several agreed internal milestones were missed.
+    * The module was finished only a few days before the final deadline, so a nominal 1 % deduction was applied.
+
+2. **Junling Yu – 19 %**
+    * Delivered a basic UI implementation, but progress lagged behind schedule and some goals were not achieved.
+    * Although UI work involves less coding, it demands design effort. Several pages were delivered late and required further polishing; some promised front-end pages were unfinished, leaving certain features incomplete.
+    * Consequently, 1 % was deducted.
+
+3. **Jinrui Liu – 20 %**
+    * Fully implemented the search module.
+    * All deliverables were submitted on time, covering the two agreed features.
+
+4. **Ying Chang – 20 %**
+    * Produced a basic login/authentication module, but after my review it failed to meet the delivery standard, so I took it over for a second round of development.
+    * Because of the limited workload, Ying Chang proactively sought additional tasks and was assigned the Tax module, which she completed; due to schedule issues the module was not delivered, but her effort is acknowledged.
+    * She then asked for more work and successfully carried out UI aesthetic optimizations.
+
+5. **Zerun Li – 22 %**
+    * Fully implemented the storage module, covering two agreed features.
+    * After completing my own module, I handled the remaining project work, including but not limited to:
+        - Rewriting the login/authentication module
+        - Refactoring UI invocation logic
+        - Aesthetic optimizations for all UI pages
+        - UI optimizations for the communication module
+        - Implementing the passport module
+        - Adding functions and page optimizations to the profile module
+        - Independently delivering a complete surprise feature
+        - Writing tests for multiple classes
+
+---
+
+### Code Contribution Metrics (for reference only)
+
+The table below shows each member’s code additions and deletions. **Lines of code (LOC) are not a direct measure of contribution**—they do not account for code quality, efficiency, engagement, teamwork, delivery speed, punctuality, etc. For a full picture of participation, please refer to the Git history.
+
+_Command used:_
+
+```bash
+git log --format='%aN' | sort -u | while read name; do
+  echo -en "$name\t"
+  git log --author="$name" --pretty=tformat: --numstat | \
+  awk '{ add += $1; subs += $2; loc += $1 - $2 } \
+       END { printf "added lines: %s, removed lines: %s, total lines: %s\n", add, subs, loc }'
+done
+```
+
+_Output (up to 16 May 2025, the submission deadline):_
+
+```
+Bernardo Pereira Nunes  added lines: 1,    removed lines: 5,    total lines: -4
+Cathy Cheung            added lines: 1262, removed lines: 0,    total lines: 1262
+Jinrui Liu              added lines: 4577, removed lines: 1613, total lines: 2964
+Julie Yu                added lines: 54,   removed lines: 22,   total lines: 32
+Junling Yu              added lines: 4511, removed lines: 1426, total lines: 3085
+Ying Chang              added lines: 1391, removed lines: 205,  total lines: 1186
+Zerun Li                added lines: 30076,removed lines: 12448,total lines: 17628
+Zhongwei Zhang          added lines: 5121, removed lines: 2669, total lines: 2452
+```
+
+_After excluding the instructor and TA, the final list is:_
+
+```
+Jinrui Liu      added lines: 4577, removed lines: 1613, total lines: 2964
+Junling Yu      added lines: 4511, removed lines: 1426, total lines: 3085
+Ying Chang      added lines: 1391, removed lines: 205,  total lines: 1186
+Zerun Li        added lines: 30076,removed lines: 12448,total lines: 17628
+Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
+```
+
+---
+
+
+
+1. **u7873779, Zhongwei Zhang**  I have 19% contribution, as follows: <br>
    - **Code Contribution in the final App**
        - Feature Message Backend - Package message: (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message?ref_type=heads)
        - MVP Design Pattern -  class ChatContract: [Class ChatContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java)
@@ -45,7 +139,7 @@
    - **Others**:
      - Report Writing.
 
-2. **u7832189, Jinrui Liu**  I have % contribution, as follows: <br>
+2. **u7832189, Jinrui Liu**  I have 20% contribution, as follows: <br>
 - **Code Contribution in the final App**
     - Feature Search Backend - Package [search](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/search)
     - Factory Design Pattern - class [SearchEngineFactory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineFactory.java)
@@ -53,7 +147,7 @@
 - **Others**:
     - Report Writing.
 
-3. **u7905019, Ying Chang**  I have % contribution, as follows: <br>
+3. **u7905019, Ying Chang**  I have 20% contribution, as follows: <br>
 - **Code Contribution in the final App**
     - Feature Login Backend - Package [authentication](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/authentication)
     - Part of Feature UXUI - xml [activity_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_home.xml)
@@ -65,7 +159,7 @@
       In this module, I developed features for managing tax information, including uploading, editing, deleting, and viewing tax records, as well as handling attachment files uploads and downloads. 
       Although the functions were implemented on the backend, they were not part of the final App presentation due to the absence of frontend development.
 
-4. **u80137365, Junling Yu**  I have % contribution, as follows: <br>
+4. **u80137365, Junling Yu**  I have 19% contribution, as follows: <br>
 - **Code Contribution in the final App**
     - Frontend Home and message fragment - Package [HomeActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/activity/HomeActivity.java), [HomeFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/fragment/HomeFragment.java), [ChatFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message/view/fragment/ChatFragment.java)
     - Part of Feature UXUI - xml [activity_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_message.xml)
@@ -74,6 +168,8 @@
 - **Others**:
     - Report Writing.
     - Video features.mp4 Recording, editing, voice and subtitle.
+    - 
+5. **u8014096, Zerun Li**  I have 22% contribution, as follows: <br>
 
 ## Application Description
 
