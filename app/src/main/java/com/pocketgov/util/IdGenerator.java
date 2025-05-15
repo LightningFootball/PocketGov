@@ -9,6 +9,11 @@ import java.util.UUID;
  */
 public class IdGenerator {
 
+    // Private constructor to prevent instantiation
+    private IdGenerator() {
+        throw new AssertionError("Utility class should not be instantiated");
+    }
+
     /**
      * Generates a random UUID
      *
@@ -26,10 +31,5 @@ public class IdGenerator {
      */
     public static UUID generateNameBasedUuid(String name) {
         return UUID.nameUUIDFromBytes(name.getBytes());
-    }
-
-    // 私有构造函数防止实例化
-    private IdGenerator() {
-        throw new AssertionError("Utility class should not be instantiated");
     }
 }

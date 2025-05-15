@@ -1,8 +1,9 @@
 package com.pocketgov.util;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.InputStream;
+
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 
 /**
  * Utility for converting between JSON and Java objects
