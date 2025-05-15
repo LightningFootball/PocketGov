@@ -2,9 +2,7 @@ package com.pocketgov.main.presenter;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.util.Log;
 
-import com.pocketgov.R;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.main.HomeContract;
 import com.pocketgov.storage.presenter.StoragePresenter;
@@ -20,7 +18,7 @@ import java.util.Optional;
  */
 public class HomePresenter implements HomeContract.Presenter {
     private static final String TAG = "HomePresenter";
-    
+
     private final HomeContract.View view;
     private final StoragePresenter storagePresenter;
 
@@ -30,9 +28,9 @@ public class HomePresenter implements HomeContract.Presenter {
 
     /**
      * Constructor for HomePresenter
-     * 
-     * @param view the view interface implementation
-     * @param user the current user object
+     *
+     * @param view             the view interface implementation
+     * @param user             the current user object
      * @param storagePresenter the storage presenter instance for accessing user data
      */
     public HomePresenter(HomeContract.View view, User user, StoragePresenter storagePresenter) {
@@ -51,7 +49,7 @@ public class HomePresenter implements HomeContract.Presenter {
             view.showProfilePhoto(cachedProfilePhoto);
             return;
         }
-        
+
         // Read the user profile photo from the storage
         Optional<InputStream> photoStreamOptional = user.getUserPhotoStream(storagePresenter);
         if (photoStreamOptional.isPresent()) {
@@ -82,9 +80,10 @@ public class HomePresenter implements HomeContract.Presenter {
     public void onProfilePhotoClicked() {
         // The processing of clicking the profile photo is implemented in the Activity
     }
-    
+
     /**
      * Returns the cached profile photo bitmap
+     *
      * @return The cached profile photo bitmap, or null if it doesn't exist
      */
     public Bitmap getCachedProfilePhoto() {

@@ -13,7 +13,9 @@ public interface HomeContract {
      */
     interface View {
         void showProfilePhoto(Bitmap bitmap);
+
         void showDefaultPhoto();
+
         void showError(String message);
     }
 
@@ -22,6 +24,7 @@ public interface HomeContract {
      */
     interface Presenter {
         void loadUserProfile();
+
         void onProfilePhotoClicked();
     }
 } 

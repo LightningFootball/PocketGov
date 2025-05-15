@@ -26,35 +26,28 @@ import com.pocketgov.storage.presenter.StoragePresenter;
 /**
  * Home screen fragment that implements the main user interface
  * with app main features
- *
+ * <p>
  * Original by:
+ *
  * @author Junling Yu @u8013765
- * 
+ * <p>
  * Refined by:
  * @author Zerun Li @u8014096
  */
 public class HomeFragment extends Fragment implements HomeContract.View {
     private static final String TAG = "HomeFragment";
     private static final String ARG_USER = "user";
-    
+
     private HomePresenter presenter;
     private ImageView btnMyIcon;
     private MaterialButton btnPassport, btnMessage, btnTax, btnBenefit;
     private User user;
-    
+
     private OnHomeInteractionListener homeInteractionListener;
-    
-    /**
-     * Interface for communication with host activity
-     */
-    public interface OnHomeInteractionListener {
-        void onProfileClicked(User user);
-        void onMessageClicked();
-    }
-    
+
     /**
      * Creates a new instance of HomeFragment
-     * 
+     *
      * @param user The current user
      * @return A new instance of HomeFragment
      */
@@ -65,7 +58,7 @@ public class HomeFragment extends Fragment implements HomeContract.View {
         fragment.setArguments(args);
         return fragment;
     }
-    
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -73,42 +66,42 @@ public class HomeFragment extends Fragment implements HomeContract.View {
             user = (User) getArguments().getSerializable(ARG_USER);
         }
     }
-    
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
-        
+
         btnMyIcon = view.findViewById(R.id.btn_my_icon);
         TextView homeTitle = view.findViewById(R.id.home_title);
-        
+
         // Initialize main feature buttons
         btnPassport = view.findViewById(R.id.btn_passport);
         btnMessage = view.findViewById(R.id.btn_message);
         btnTax = view.findViewById(R.id.btn_tax);
         btnBenefit = view.findViewById(R.id.btn_benefit);
-        
+
         return view;
     }
-    
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        
+
         if (user == null) {
             Log.e(TAG, "User is null");
             return;
         }
-        
+
         StoragePresenter storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
-        
+
         // Create HomePresenter and load user avatar
         presenter = new HomePresenter(this, user, storagePresenter);
         presenter.loadUserProfile();
-        
+
         setupButtonListeners();
     }
-    
+
     @Override
     public void onAttach(@NonNull android.content.Context context) {
         super.onAttach(context);
@@ -118,13 +111,13 @@ public class HomeFragment extends Fragment implements HomeContract.View {
             throw new ClassCastException(context + " must implement OnHomeInteractionListener");
         }
     }
-    
+
     @Override
     public void onDetach() {
         super.onDetach();
         homeInteractionListener = null;
     }
-    
+
     /**
      * Sets up click listeners for all buttons in the home screen
      */
@@ -135,7 +128,7 @@ public class HomeFragment extends Fragment implements HomeContract.View {
                 homeInteractionListener.onProfileClicked(user);
             }
         });
-        
+
         // Passport button click event
         btnPassport.setOnClickListener(v -> {
             // Navigate to passport page
@@ -143,26 +136,27 @@ public class HomeFragment extends Fragment implements HomeContract.View {
             intent.putExtra("user", user);
             startActivity(intent);
         });
-        
+
         // Message button click event
         btnMessage.setOnClickListener(v -> {
             if (homeInteractionListener != null) {
                 homeInteractionListener.onMessageClicked();
             }
         });
-        
+
         // Tax and benefit buttons are not implemented yet
         btnTax.setOnClickListener(v -> {
             Log.d(TAG, "Tax feature not implemented yet");
         });
-        
+
         btnBenefit.setOnClickListener(v -> {
             Log.d(TAG, "Benefit feature not implemented yet");
         });
     }
-    
+
     /**
      * Shows the user's profile photo
+     *
      * @param bitmap The bitmap image to display
      */
     @Override
@@ -180,6 +174,7 @@ public class HomeFragment extends Fragment implements HomeContract.View {
 
     /**
      * Shows an error message and displays the default photo
+     *
      * @param message The error message to log
      */
     @Override
@@ -187,7 +182,7 @@ public class HomeFragment extends Fragment implements HomeContract.View {
         Log.e(TAG, message);
         showDefaultPhoto();
     }
-    
+
     /**
      * Method to refresh the user profile when returning from other screens
      */
@@ -195,5 +190,14 @@ public class HomeFragment extends Fragment implements HomeContract.View {
         if (presenter != null) {
             presenter.loadUserProfile();
         }
+    }
+
+    /**
+     * Interface for communication with host activity
+     */
+    public interface OnHomeInteractionListener {
+        void onProfileClicked(User user);
+
+        void onMessageClicked();
     }
 } 
