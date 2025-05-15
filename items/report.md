@@ -27,10 +27,10 @@
 
 | UID        |  Name  |                                Role |
 |:-----------|:------:|------------------------------------:|
-| [uid]      | [Zerun Li] | [Document & Form Module Developing] |
+| [u8014096]      | [Zerun Li] | [Document & Form Module Developing] |
 | [u7832189] | [Jinrui Liu] |          [Search Module Developing] |
 | [u7905019]      | [Ying Chang] |   [User Identity Module Developing] |
-| [uid]      | [Junling Yu] |              [UI Module Developing] |
+| [u8013765]      | [Junling Yu] |              [UI Module Developing] |
 | [u7873779] | [Zhongwei Zhang] |   [P2P Messaging Module Developing] |
 
 
@@ -103,18 +103,8 @@
 ## Code Design and Decisions
 <hr>
 
-### Message
-- The MVP pattern decouples the frontend and backend code, reducing overall code complexity.
 
-- Interfaces are designed for the main classes to facilitate testing and the creation of mock classes.
 
-- Other classes return data to the presenter through custom callbacks, avoiding direct calls.
-
-- Chat and Message model is designed for data encapsulate
-
-- Separate the Repository layer and Network layer to enhance architecture clarity and scalability.
-
-<hr>
 
 ### Search
 
