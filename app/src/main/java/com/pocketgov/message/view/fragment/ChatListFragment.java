@@ -59,6 +59,7 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
     private Authentication authentication;
     private String loginUserId;
     private User user;
+    private StoragePresenter storagePresenter;
     
     private OnChatSelectedListener chatSelectedListener;
 
@@ -115,7 +116,7 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
 
 
         // Get StoragePresenter instance
-        StoragePresenter storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
+        storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
 
         // Ensure test data is written to storage first
         AuthTestDataUtil.initializeTestData(storagePresenter);
@@ -141,7 +142,7 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
                 }
             },
             authentication,         // Transfer Authentication instance
-                storagePresenter,       // Transfer StoragePresenter instance
+            storagePresenter,       // Transfer StoragePresenter instance
             loginUserId,            // Transfer login user ID
             requireContext()        // Transfer context
         );
