@@ -15,6 +15,8 @@ import java.util.UUID;
 
 /**
  * Mock implementation of StorageContract interface, used for testing authentication functionality
+ * 
+ * @author Zerun Li @u8014096
  */
 public class MockStorageContract implements StorageContract<Object> {
     private final Map<UUID, Object> mockStorage = new HashMap<>();

@@ -5,6 +5,8 @@ import com.pocketgov.authentication.model.User;
 
 /**
  * Mock authentication view, implements AuthContract.View interface, used for testing
+ * 
+ * @author Zerun Li @u8014096
  */
 public class MockAuthView implements AuthContract.View {
     private boolean showLoginSuccessCalled = false;

@@ -22,6 +22,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Unit tests for User model class
+ * 
+ * @author Zerun Li @u8014096
  */
 public class UserTest {
     

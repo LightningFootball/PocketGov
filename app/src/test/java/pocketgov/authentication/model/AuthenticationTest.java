@@ -26,6 +26,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for Authentication model class
+ * 
+ * @author Zerun Li @u8014096
  */
 public class AuthenticationTest {
 

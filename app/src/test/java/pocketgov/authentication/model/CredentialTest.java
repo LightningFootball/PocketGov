@@ -8,6 +8,8 @@ import static org.junit.Assert.*;
 
 /**
  * Unit tests for Credential model class
+ * 
+ * @author Zerun Li @u8014096
  */
 public class CredentialTest {
 

@@ -10,6 +10,8 @@ import java.util.UUID;
 
 /**
  * Utility class for generating sample data for tests
+ * 
+ * @author Zerun Li @u8014096
  */
 public class TestDataGenerator {
 

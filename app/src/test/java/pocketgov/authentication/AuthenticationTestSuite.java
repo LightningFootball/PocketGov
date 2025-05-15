@@ -10,6 +10,8 @@ import pocketgov.authentication.presenter.AuthPresenterTest;
 
 /**
  * Authentication module test suite, containing all authentication related tests
+ * 
+ * @author Zerun Li @u8014096
  */
 @RunWith(Suite.class)
 @Suite.SuiteClasses({

@@ -25,6 +25,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for AuthPresenter class
+ * 
+ * @author Zerun Li @u8014096
  */
 public class AuthPresenterTest {
 
