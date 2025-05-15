@@ -17,8 +17,8 @@ import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.presenter.AuthPresenter;
 import com.pocketgov.authentication.utils.AuthTestDataUtil;
-import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.main.view.activity.HomeActivity;
+import com.pocketgov.storage.presenter.StoragePresenter;
 
 /**
  * LoginActivity handles user interface for authentication.

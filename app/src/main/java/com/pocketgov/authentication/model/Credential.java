@@ -2,12 +2,11 @@ package com.pocketgov.authentication.model;
 
 import com.pocketgov.authentication.utils.PasswordUtil;
 
-import java.io.Serializable;
-import java.util.Objects;
-
-// Add SimpleXML required annotations
 import org.simpleframework.xml.Element;
 import org.simpleframework.xml.Root;
+
+import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * Represents user credential (username and hashed password).
@@ -21,7 +20,7 @@ public class Credential implements Serializable {
     // Fields are no longer final to support SimpleXML serialization
     @Element(name = "username", required = true)
     private String username;
-    
+
     // Stores the HASHED password
     @Element(name = "hashedPassword", required = true)
     private String hashedPassword;
@@ -35,7 +34,7 @@ public class Credential implements Serializable {
         this.username = "";
         this.hashedPassword = "";
     }
-    
+
     // Private constructor taking the final state (hashed password)
     private Credential(String username, String hashedPassword) {
         this.username = Objects.requireNonNull(username, "Username cannot be null");
@@ -49,10 +48,10 @@ public class Credential implements Serializable {
      * Creates a Credentials instance from a username and a plain text password.
      * The password will be securely hashed before storage.
      *
-     * @param username The username.
+     * @param username          The username.
      * @param plainTextPassword The plain text password to be hashed.
      * @return A new Credentials instance.
-     * @throws NullPointerException if username or plainTextPassword is null.
+     * @throws NullPointerException     if username or plainTextPassword is null.
      * @throws IllegalArgumentException if username or plainTextPassword is empty/blank.
      */
     public static Credential createWithPlainTextPassword(String username, String plainTextPassword) {
@@ -74,7 +73,7 @@ public class Credential implements Serializable {
 
     /**
      * Gets the username.
-     * 
+     *
      * @return The username
      */
     public String getUsername() {
@@ -82,26 +81,26 @@ public class Credential implements Serializable {
     }
 
     /**
-     * Gets the hashed password.
-     * 
-     * @return The hashed password
-     */
-    public String getHashedPassword() {
-        return hashedPassword;
-    }
-    
-    /**
      * Sets the username - for SimpleXML use only.
-     * 
+     *
      * @param username The username
      */
     public void setUsername(String username) {
         this.username = username;
     }
-    
+
+    /**
+     * Gets the hashed password.
+     *
+     * @return The hashed password
+     */
+    public String getHashedPassword() {
+        return hashedPassword;
+    }
+
     /**
      * Sets the hashed password - for SimpleXML use only.
-     * 
+     *
      * @param hashedPassword The hashed password
      */
     public void setHashedPassword(String hashedPassword) {

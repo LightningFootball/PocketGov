@@ -1,22 +1,19 @@
 package com.pocketgov.authentication.model;
 
-import java.io.Serializable;
-import java.util.Objects;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
 import com.pocketgov.storage.model.StorageType;
 import com.pocketgov.storage.presenter.StorageContract;
 
+import org.simpleframework.xml.Element;
+import org.simpleframework.xml.Root;
+
 import java.io.InputStream;
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-
-// 添加SimpleXML所需的注解
-import org.simpleframework.xml.Element;
-import org.simpleframework.xml.Root;
 
 /**
  * Represents a user in the system.
@@ -78,10 +75,10 @@ public class User implements Serializable {
      * Constructs a new User with the given details.
      * The username is derived from the provided Credentials object.
      *
-     * @param credentials The user's credentials (containing username and hashed password). Must not be null.
-     * @param nickname    The user's nickname.
-     * @param photoUrl    The URL of the user's photo.
-     * @param photoUuid   The UUID of the user's photo.
+     * @param credentials  The user's credentials (containing username and hashed password). Must not be null.
+     * @param nickname     The user's nickname.
+     * @param photoUrl     The URL of the user's photo.
+     * @param photoUuid    The UUID of the user's photo.
      * @param userIdentity The identity of the user. Defaults to CITIZEN if null.
      * @throws NullPointerException if credentials is null.
      */
@@ -104,17 +101,27 @@ public class User implements Serializable {
      * @param photoUrl    The URL of the user's photo.
      * @param photoUuid   The UUID of the user's photo.
      */
-     public User(Credential credentials, String nickname, String photoUrl, UUID photoUuid) {
+    public User(Credential credentials, String nickname, String photoUrl, UUID photoUuid) {
         this(credentials, nickname, photoUrl, photoUuid, UserIdentity.CITIZEN); // Default to CITIZEN
-     }
+    }
 
     /**
      * Gets the user's username.
      *
      * @return The username.
      */
-    public String getUsername(){
+    public String getUsername() {
         return username;
+    }
+
+    /**
+     * Sets the username.
+     * For use by serialization/deserialization frameworks only. External applications should not call this method directly.
+     *
+     * @param username The username to set.
+     */
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     /**
@@ -124,6 +131,16 @@ public class User implements Serializable {
      */
     public Credential getCredentials() {
         return credentials;
+    }
+
+    /**
+     * Sets the user's credentials.
+     * For use by serialization/deserialization frameworks only. External applications should not call this method directly.
+     *
+     * @param credentials The credentials to set.
+     */
+    public void setCredentials(Credential credentials) {
+        this.credentials = credentials;
     }
 
     /**
@@ -154,6 +171,15 @@ public class User implements Serializable {
     }
 
     /**
+     * Sets the user's photo URL.
+     *
+     * @param photoUrl The photo URL to set.
+     */
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
+    }
+
+    /**
      * Gets the UUID of the user's photo.
      *
      * @return The photo UUID.
@@ -181,12 +207,21 @@ public class User implements Serializable {
     }
 
     /**
+     * Sets the user's identity.
+     *
+     * @param userIdentity The identity to set.
+     */
+    public void setUserIdentity(UserIdentity userIdentity) {
+        this.userIdentity = userIdentity;
+    }
+
+    /**
      * Updates the user's credentials with a new password.
      * This creates a new Credentials object with the same username but a newly hashed password,
      * replacing the old one.
      *
      * @param newPlainTextPassword The new plain text password. Must not be null or empty.
-     * @throws NullPointerException if newPlainTextPassword is null.
+     * @throws NullPointerException     if newPlainTextPassword is null.
      * @throws IllegalArgumentException if newPlainTextPassword is empty.
      */
     public void updatePassword(String newPlainTextPassword) {
@@ -194,44 +229,6 @@ public class User implements Serializable {
         // createWithPlainTextPassword handles null and empty password checks.
         Credential newCredentials = Credential.createWithPlainTextPassword(this.username, newPlainTextPassword);
         this.credentials = newCredentials;
-    }
-
-    /**
-     * Sets the username.
-     * For use by serialization/deserialization frameworks only. External applications should not call this method directly.
-     *
-     * @param username The username to set.
-     */
-    public void setUsername(String username) {
-        this.username = username;
-    }
-    
-    /**
-     * Sets the user's credentials.
-     * For use by serialization/deserialization frameworks only. External applications should not call this method directly.
-     *
-     * @param credentials The credentials to set.
-     */
-    public void setCredentials(Credential credentials) {
-        this.credentials = credentials;
-    }
-    
-    /**
-     * Sets the user's photo URL.
-     *
-     * @param photoUrl The photo URL to set.
-     */
-    public void setPhotoUrl(String photoUrl) {
-        this.photoUrl = photoUrl;
-    }
-    
-    /**
-     * Sets the user's identity.
-     *
-     * @param userIdentity The identity to set.
-     */
-    public void setUserIdentity(UserIdentity userIdentity) {
-        this.userIdentity = userIdentity;
     }
 
     /**
@@ -293,7 +290,7 @@ public class User implements Serializable {
      *
      * @param storageContract The storage contract implementation to use for data loading.
      * @return An Optional containing the InputStream of the photo if found and successfully retrieved,
-     *         otherwise an empty Optional.
+     * otherwise an empty Optional.
      */
     public Optional<InputStream> getUserPhotoStream(StorageContract storageContract) {
         if (this.photoUuid == null) {

@@ -9,7 +9,7 @@ import java.util.Objects;
 /**
  * Implementation of the Authentication Presenter contract.
  * Handles the communication between the View and the Authentication model.
- * 
+ *
  * @author Zerun Li @u8014096
  */
 public class AuthPresenter implements AuthContract.Presenter {
@@ -18,8 +18,8 @@ public class AuthPresenter implements AuthContract.Presenter {
 
     /**
      * Constructs the presenter.
-     * 
-     * @param view The view associated with this presenter.
+     *
+     * @param view                The view associated with this presenter.
      * @param authenticationModel The authentication model (logic handler).
      * @throws NullPointerException if either view or authenticationModel is null
      */
@@ -31,7 +31,7 @@ public class AuthPresenter implements AuthContract.Presenter {
     /**
      * Authenticates a user with the provided credentials.
      * Shows appropriate messages on the view based on authentication result.
-     * 
+     *
      * @param username The username entered by the user.
      * @param password The password entered by the user.
      */
