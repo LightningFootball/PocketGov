@@ -141,18 +141,16 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Initialize presenter
         passportPresenter = new PassportPresenter(storagePresenter, this);
 
-        // Use background thread for time-consuming operations
+        // Use a background thread to perform time-consuming operations
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             // Background thread: initialize test data (time-consuming operation)
             PassportTestDataUtil.initializeTestData(storagePresenter);
 
-            // Get data
-            List<PassportInfo> passports = passportPresenter.getAllPassports();
-
-            // Switch back to main thread to update UI
+            // After initialization, return to main thread to execute first search and update UI
             runOnUiThread(() -> {
-                displayPassportsInfo(passports);
+                // Execute initial search to load and display data
+                performSearch();
 
                 // Initialize and start periodic update task
                 updateHandler = new Handler(Looper.getMainLooper());
@@ -425,6 +423,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
     /**
      * Performs a search based on the current filter criteria
+     * This is the single entry point for all search condition changes
      */
     private void performSearch() {
         final String originalQuery = getSearchQuery();
@@ -455,7 +454,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             final List<PassportInfo> finalResult = searchResult;
             final String finalMessage = message;
             runOnUiThread(() -> {
-                // Update UI with results
+                // Update UI with results - only call displayPassportsInfo once
                 displayPassportsInfo(finalResult);
                 Toast.makeText(PassportActivity.this, finalMessage, Toast.LENGTH_SHORT).show();
             });
@@ -549,17 +548,13 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     @Override
     public void displayPassportsInfo(List<PassportInfo> passports) {
         if (progressBar != null) progressBar.setVisibility(View.GONE);
-        if (getSearchQuery() != null && !getSearchQuery().isEmpty()) {
-            // If search is active, update displayedData with filtered results
-            displayedData = new ArrayList<>(passportPresenter.getFilteredPassports(buildSearchQuery(getSearchQuery())));
-        } else {
-            // Otherwise, show all passports
-            displayedData = new ArrayList<>(passports);
-        }
+        
+        // Use the incoming passport data, no longer execute search operation
+        displayedData = new ArrayList<>(passports);
 
-        // Recalculate total pages based on the potentially updated full data
+        // Recalculate total pages
         this.totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
-        // Reset to first page or maintain current page if valid
+        // Reset to first page or maintain current page (if valid)
         if (currentPage >= totalPages && totalPages > 0) {
             currentPage = totalPages - 1;
         } else if (totalPages == 0) {
@@ -751,7 +746,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     }
 
     /**
-     * Adds a new randomly generated passport to the data
+     * Adds a randomly generated passport to the data
      */
     private void addNewMockPassportData() {
         // Only add one random passport
@@ -763,9 +758,9 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Update passport list
         passportPresenter.updatePassports(newPassports);
 
-        // Retrieve all passports and display
-        List<PassportInfo> updatedPassports = passportPresenter.getAllPassports();
-        runOnUiThread(() -> displayPassportsInfo(updatedPassports));
+        // Execute search to reflect current search conditions
+        // Note: no longer directly call displayPassportsInfo, but through performSearch method
+        runOnUiThread(() -> performSearch());
     }
 
     /**
