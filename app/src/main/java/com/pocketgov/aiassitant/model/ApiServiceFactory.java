@@ -4,7 +4,7 @@ import android.util.Log;
 
 /**
  * Factory class for creating API service instances
- * 
+ *
  * @author Zerun Li @u8014096
  */
 public class ApiServiceFactory {
@@ -12,7 +12,7 @@ public class ApiServiceFactory {
 
     /**
      * Creates an API service instance
-     * 
+     *
      * @param backend backend type, "HuggingFace" or "OpenAI"
      * @return API service instance
      */
@@ -26,21 +26,21 @@ public class ApiServiceFactory {
             return new HuggingFaceApiService();
         }
     }
-    
+
     /**
      * Generic API callback interface
      */
     public interface ApiCallback {
         /**
          * Called when API request is successful
-         * 
+         *
          * @param response generated response text
          */
         void onSuccess(String response);
-        
+
         /**
          * Called when API request fails
-         * 
+         *
          * @param errorMessage error message
          */
         void onFailure(String errorMessage);

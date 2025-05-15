@@ -18,37 +18,34 @@ import java.util.UUID;
 
 /**
  * Utility class for initializing OpenAI API configuration
- * 
+ *
  * @author Zerun Li @u8014096
  */
 public class OpenAIConfigUtil {
-    private static final String TAG = "OpenAIConfigUtil";
-    
-    // Generate a name-based UUID for the API configuration file
-    private static final UUID OPENAI_CONFIG_UUID = IdGenerator.generateNameBasedUuid("openai_api_config");
-    
-    // Type for JSON serialization/deserialization
-    private static final Type CONFIG_MAP_TYPE = new TypeToken<Map<String, Object>>() {}.getType();
-    
-    // Whether to force reinitialization regardless of whether the configuration exists
-    private static final boolean FORCE_REINITIALIZE = true;
-    
     // OpenAI API configuration
     public static final String DEFAULT_API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/";
     public static final String DEFAULT_API_KEY = "AIzaSyDJiVrVEhbezIFzOHa2vM2YMs0NQ24qMJ0";
     public static final String DEFAULT_MODEL_ID = "gemini-2.0-flash";
     public static final int DEFAULT_MAX_TOKENS = 500;
     public static final double DEFAULT_TEMPERATURE = 0.7;
-    
+    private static final String TAG = "OpenAIConfigUtil";
+    // Generate a name-based UUID for the API configuration file
+    private static final UUID OPENAI_CONFIG_UUID = IdGenerator.generateNameBasedUuid("openai_api_config");
+    // Type for JSON serialization/deserialization
+    private static final Type CONFIG_MAP_TYPE = new TypeToken<Map<String, Object>>() {
+    }.getType();
+    // Whether to force reinitialization regardless of whether the configuration exists
+    private static final boolean FORCE_REINITIALIZE = true;
+
     // Private constructor to prevent instantiation
     private OpenAIConfigUtil() {
         throw new IllegalStateException("Utility class should not be instantiated");
     }
-    
+
     /**
      * Initializes OpenAI API configuration
      * Writes default configuration if the configuration doesn't exist or FORCE_REINITIALIZE is true
-     * 
+     *
      * @param storageContract Storage contract implementation
      * @return Whether the initialization was successful
      */
@@ -64,7 +61,7 @@ public class OpenAIConfigUtil {
                     .uuid(OPENAI_CONFIG_UUID)
                     .classType(CONFIG_MAP_TYPE)
                     .build();
-                    
+
             try {
                 StorageResponse<Map<String, Object>> readResponse = storageContract.executeRequest(readRequest);
                 // If the configuration already exists and contains all necessary fields, initialization is not needed
@@ -82,11 +79,11 @@ public class OpenAIConfigUtil {
                 Log.e(TAG, "Error checking OpenAI API configuration, UUID: " + OPENAI_CONFIG_UUID + ". Proceeding with initialization. Error: " + e.getMessage());
             }
         }
-        
+
         // Generate and write default configuration
         Log.d(TAG, "Initializing/overwriting OpenAI API configuration, UUID: " + OPENAI_CONFIG_UUID);
         Map<String, Object> defaultConfig = createDefaultConfig();
-        
+
         StorageRequest<Map<String, Object>> writeRequest = new StorageRequest.Builder<Map<String, Object>>()
                 .operationType(OperationType.WRITE)
                 .storageType(StorageType.STRUCTURED)
@@ -94,7 +91,7 @@ public class OpenAIConfigUtil {
                 .data(defaultConfig)
                 .structuredWriteType(FileType.JSON)
                 .build();
-                
+
         try {
             StorageResponse<Map<String, Object>> writeResponse = storageContract.executeRequest(writeRequest);
             if (!writeResponse.isSuccess()) {
@@ -109,24 +106,24 @@ public class OpenAIConfigUtil {
             return false;
         }
     }
-    
+
     /**
      * Checks if the configuration contains all necessary fields
-     * 
+     *
      * @param config Configuration Map
      * @return Whether the configuration is valid
      */
     private static boolean isValidConfig(Map<String, Object> config) {
-        return config.containsKey("apiUrl") && 
-               config.containsKey("apiKey") && 
-               config.containsKey("modelId") && 
-               config.containsKey("maxTokens") && 
-               config.containsKey("temperature");
+        return config.containsKey("apiUrl") &&
+                config.containsKey("apiKey") &&
+                config.containsKey("modelId") &&
+                config.containsKey("maxTokens") &&
+                config.containsKey("temperature");
     }
-    
+
     /**
      * Creates default configuration Map
-     * 
+     *
      * @return Map containing default configuration
      */
     private static Map<String, Object> createDefaultConfig() {
@@ -138,10 +135,10 @@ public class OpenAIConfigUtil {
         config.put("temperature", DEFAULT_TEMPERATURE);
         return config;
     }
-    
+
     /**
      * Reads OpenAI API configuration
-     * 
+     *
      * @param storageContract Storage contract implementation
      * @return Configuration Map, returns default configuration if reading fails
      */
@@ -152,7 +149,7 @@ public class OpenAIConfigUtil {
                 .uuid(OPENAI_CONFIG_UUID)
                 .classType(CONFIG_MAP_TYPE)
                 .build();
-                
+
         try {
             StorageResponse<Map<String, Object>> readResponse = storageContract.executeRequest(readRequest);
             if (readResponse.isSuccess() && readResponse.getData() != null) {
@@ -161,7 +158,7 @@ public class OpenAIConfigUtil {
         } catch (Exception e) {
             Log.e(TAG, "Error reading OpenAI API configuration: " + e.getMessage());
         }
-        
+
         // If reading fails, return default configuration
         return createDefaultConfig();
     }

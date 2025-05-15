@@ -2,27 +2,20 @@ package com.pocketgov.aiassitant.model;
 
 /**
  * Represents a message in the chat conversation
- * 
+ *
  * @author Zerun Li @u8014096
  */
 public class ChatMessage {
-    // Message type: user message or AI message
-    public enum MessageType {
-        USER,
-        AI
-    }
-
-    private String messageId;
-    private String content;
-    private MessageType type;
-    private long timestamp;
-
+    private final String messageId;
+    private final String content;
+    private final MessageType type;
+    private final long timestamp;
     /**
      * Creates a new chat message
-     * 
+     *
      * @param messageId message ID
-     * @param content message content
-     * @param type message type (USER or AI)
+     * @param content   message content
+     * @param type      message type (USER or AI)
      * @param timestamp message timestamp
      */
     public ChatMessage(String messageId, String content, MessageType type, long timestamp) {
@@ -34,7 +27,7 @@ public class ChatMessage {
 
     /**
      * Convenience method to create a user message
-     * 
+     *
      * @param content message content
      * @return message object of USER type
      */
@@ -49,7 +42,7 @@ public class ChatMessage {
 
     /**
      * Convenience method to create an AI message
-     * 
+     *
      * @param content message content
      * @return message object of AI type
      */
@@ -85,5 +78,11 @@ public class ChatMessage {
 
     public boolean isAiMessage() {
         return type == MessageType.AI;
+    }
+
+    // Message type: user message or AI message
+    public enum MessageType {
+        USER,
+        AI
     }
 } 

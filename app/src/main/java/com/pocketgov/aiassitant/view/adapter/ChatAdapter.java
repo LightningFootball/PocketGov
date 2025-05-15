@@ -21,22 +21,22 @@ import java.util.Locale;
 
 /**
  * Adapter for displaying chat messages in a RecyclerView
- * 
+ *
  * @author Zerun Li @u8014096
  */
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHolder> {
-    
+
     // View type constants
     private static final int VIEW_TYPE_USER = 1;
     private static final int VIEW_TYPE_AI = 2;
-    
+
     private final List<ChatMessage> messages;
     private final Context context;
     private final SimpleDateFormat timeFormat;
-    
+
     /**
      * Creates a new ChatAdapter instance
-     * 
+     *
      * @param context context
      */
     public ChatAdapter(Context context) {
@@ -44,20 +44,20 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
         this.messages = new ArrayList<>();
         this.timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
     }
-    
+
     /**
      * Adds a new message and notifies view update
-     * 
+     *
      * @param message message to add
      */
     public void addMessage(ChatMessage message) {
         this.messages.add(message);
         notifyItemInserted(messages.size() - 1);
     }
-    
+
     /**
      * Sets the message list and notifies data set change
-     * 
+     *
      * @param messages message list
      */
     public void setMessages(List<ChatMessage> messages) {
@@ -67,18 +67,18 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
         }
         notifyDataSetChanged();
     }
-    
+
     @Override
     public int getItemViewType(int position) {
         ChatMessage message = messages.get(position);
         return message.isUserMessage() ? VIEW_TYPE_USER : VIEW_TYPE_AI;
     }
-    
+
     @NonNull
     @Override
     public MessageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        
+
         // Select different layout based on message type
         View view;
         if (viewType == VIEW_TYPE_USER) {
@@ -86,21 +86,21 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
         } else {
             view = inflater.inflate(R.layout.item_ai_message, parent, false);
         }
-        
+
         return new MessageViewHolder(view);
     }
-    
+
     @Override
     public void onBindViewHolder(@NonNull MessageViewHolder holder, int position) {
         ChatMessage message = messages.get(position);
-        
+
         // Set message content
         holder.messageTextView.setText(message.getContent());
-        
+
         // Set timestamp
         String formattedTime = timeFormat.format(new Date(message.getTimestamp()));
         holder.timeTextView.setText(formattedTime);
-        
+
         // Set bubble style based on message type
         int bubbleColor;
         if (message.isUserMessage()) {
@@ -110,12 +110,12 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
         }
         holder.cardView.setCardBackgroundColor(bubbleColor);
     }
-    
+
     @Override
     public int getItemCount() {
         return messages.size();
     }
-    
+
     /**
      * Message ViewHolder
      */
@@ -123,7 +123,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
         final TextView messageTextView;
         final TextView timeTextView;
         final CardView cardView;
-        
+
         MessageViewHolder(@NonNull View itemView) {
             super(itemView);
             messageTextView = itemView.findViewById(R.id.text_message_content);
