@@ -1,38 +1,19 @@
 package com.pocketgov;
 
 import android.app.Application;
-import android.content.Intent;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.StrictMode;
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.content.ContextCompat;
-
 import com.google.android.material.color.DynamicColors;
-import com.pocketgov.authentication.utils.AuthTestDataUtil;
-import com.pocketgov.passport.PassportContract;
-import com.pocketgov.passport.model.PassportInfo;
-import com.pocketgov.passport.presenter.PassportPresenter;
 import com.pocketgov.repository.datastructured.file.FileStorageConfig;
 import com.pocketgov.repository.objectstorage.local.LocalStorageConfig;
-import com.pocketgov.repository.objectstorage.local.LocalStorageRepository;
 import com.pocketgov.repository.objectstorage.minio.MinioConfig;
-import com.pocketgov.search.SearchContract;
-import com.pocketgov.search.model.engine.SearchEngineFactory;
-import com.pocketgov.search.presenter.SearchPresenter;
 import com.pocketgov.storage.config.StorageConfig;
 import com.pocketgov.storage.presenter.StoragePresenter;
 
-import com.pocketgov.storage.presenter.StorageContract;
-
-import java.util.List;
-
 /**
  * PocketGovApp is the main application class for the PocketGov project.
- * It provides a global StoragePresenter instance that can be accessed throughout the application.
- * 
+ *
  * @author Zerun Li @u8014096
  * @author Junling Yu @u8013765
  */
@@ -45,8 +26,11 @@ public class PocketGovApp extends Application {
     public void onCreate() {
         super.onCreate();
 
-        // 启用Material You的动态颜色功能（莫奈系统）
-        // 在Android 12+设备上自动应用动态颜色
+        // Using Monet color scheme concept
+        // If the device is running Android 12 (API 31) or higher
+        // Apply dynamic color theme to all activities
+        // API level 31 and above use Material 3
+        // API level 30 and below use Material You
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             DynamicColors.applyToActivitiesIfAvailable(this);
         }
@@ -64,6 +48,7 @@ public class PocketGovApp extends Application {
         StrictMode.setThreadPolicy(newPolicy);
 
 
+        // Provides a global StoragePresenter instance that can be accessed throughout the application.
         // Initialize the StorageConfig instance
         StorageConfig.initialize(getApplicationContext());
 
@@ -74,7 +59,7 @@ public class PocketGovApp extends Application {
         LocalStorageConfig.initialize(getApplicationContext());
         MinioConfig.initialize(getApplicationContext());
 
-        
+
         // Initialize the shared StoragePresenter instance
         storagePresenterInstance = new StoragePresenter<>();
     }
