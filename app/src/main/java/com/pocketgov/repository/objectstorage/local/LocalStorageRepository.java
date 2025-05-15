@@ -26,14 +26,14 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * 本地文件系统的对象存储实现
+ * Local file system implementation of object storage
  *
  * @author Zerun Li @u8014096
  */
 public class LocalStorageRepository implements ObjectStorageRepository {
     private static final String TAG = "LocalStorageRepository";
 
-    // 存储区域名称
+    // Storage area names
     private static final String FILES_DIR = "files";
     private static final String METADATA_DIR = "metadata";
     private static final int BUFFER_SIZE = 8192;
@@ -46,7 +46,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
         this.filesDirectory = new File(baseDir, FILES_DIR);
         this.metadataDirectory = new File(baseDir, METADATA_DIR);
 
-        // 确保目录存在
+        // Ensure directories exist
         if (!filesDirectory.exists()) {
             filesDirectory.mkdirs();
         }
@@ -63,15 +63,15 @@ public class LocalStorageRepository implements ObjectStorageRepository {
         File metaFile = getMetadataFileForId(fileId);
 
         try {
-            // 保存文件内容
+            // Save file content
             saveFileContent(content, targetFile);
 
-            // 保存元数据
+            // Save metadata
             saveMetadata(fileInfo, metaFile);
 
             return fileInfo;
         } catch (IOException e) {
-            throw new ObjectStorageException("保存文件失败: " + fileId, e);
+            throw new ObjectStorageException("Failed to save file: " + fileId, e);
         }
     }
 
@@ -80,13 +80,13 @@ public class LocalStorageRepository implements ObjectStorageRepository {
         File file = getFileForId(fileId);
 
         if (!file.exists()) {
-            throw new ObjectStorageException("文件不存在: " + fileId);
+            throw new ObjectStorageException("File does not exist: " + fileId);
         }
 
         try {
             return new BufferedInputStream(new FileInputStream(file));
         } catch (FileNotFoundException e) {
-            throw new ObjectStorageException("加载文件失败: " + fileId, e);
+            throw new ObjectStorageException("Failed to load file: " + fileId, e);
         }
     }
 
@@ -102,7 +102,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
             ObjectFileInfo fileInfo = loadMetadata(metaFile);
             return Optional.of(fileInfo);
         } catch (IOException | JSONException e) {
-            throw new ObjectStorageException("获取文件信息失败: " + fileId, e);
+            throw new ObjectStorageException("Failed to get file info: " + fileId, e);
         }
     }
 
@@ -115,7 +115,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
         boolean metaDeleted = !metaFile.exists() || metaFile.delete();
 
         if (!fileDeleted || !metaDeleted) {
-            throw new ObjectStorageException("删除文件失败: " + fileId);
+            throw new ObjectStorageException("Failed to delete file: " + fileId);
         }
 
         return true;
@@ -134,16 +134,16 @@ public class LocalStorageRepository implements ObjectStorageRepository {
         UUID fileId = fileInfo.getUuid();
 
         if (!fileExists(fileId)) {
-            throw new ObjectStorageException("文件不存在，无法更新: " + fileId);
+            throw new ObjectStorageException("File does not exist, cannot update: " + fileId);
         }
 
-        // 更新文件内容和元数据
+        // Update file content and metadata
         try {
-            // 更新文件内容
+            // Update file content
             File targetFile = getFileForId(fileId);
             saveFileContent(content, targetFile);
 
-            // 更新元数据（修改时间等）
+            // Update metadata (modification time, etc.)
             ObjectFileInfo updatedInfo = ObjectFileInfo.builder(
                             fileInfo.getUuid(),
                             fileInfo.getName(),
@@ -161,7 +161,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
 
             return updatedInfo;
         } catch (IOException e) {
-            throw new ObjectStorageException("更新文件失败: " + fileId, e);
+            throw new ObjectStorageException("Failed to update file: " + fileId, e);
         }
     }
 
@@ -170,12 +170,12 @@ public class LocalStorageRepository implements ObjectStorageRepository {
         Optional<ObjectFileInfo> existing = getFileInfo(fileId);
 
         if (!existing.isPresent()) {
-            throw new ObjectStorageException("文件不存在，无法更新元数据: " + fileId);
+            throw new ObjectStorageException("File does not exist, cannot update metadata: " + fileId);
         }
 
         ObjectFileInfo existingInfo = existing.get();
 
-        // 创建新的文件信息对象，更新元数据
+        // Create new file info object, update metadata
         ObjectFileInfo.Builder builder = ObjectFileInfo.builder(
                 existingInfo.getUuid(),
                 existingInfo.getName(),
@@ -185,7 +185,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
                 existingInfo.getVersion()
         );
 
-        // 添加元数据
+        // Add metadata
         builder.withMetadata(metadata)
                 .withModifiedTime(Instant.now());
 
@@ -200,11 +200,11 @@ public class LocalStorageRepository implements ObjectStorageRepository {
             saveMetadata(updatedInfo, metaFile);
             return updatedInfo;
         } catch (IOException e) {
-            throw new ObjectStorageException("更新元数据失败: " + fileId, e);
+            throw new ObjectStorageException("Failed to update metadata: " + fileId, e);
         }
     }
 
-    // 辅助方法
+    // Helper methods
 
     private File getFileForId(UUID id) {
         return new File(filesDirectory, id.toString());
@@ -239,7 +239,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
                 json.put("modifiedTime", fileInfo.getModifiedTime().toString());
             }
 
-            // 添加元数据
+            // Add metadata
             JSONObject metadataJson = new JSONObject();
             for (Map.Entry<String, String> entry : fileInfo.getMetadata().entrySet()) {
                 metadataJson.put(entry.getKey(), entry.getValue());
@@ -250,7 +250,7 @@ public class LocalStorageRepository implements ObjectStorageRepository {
                 out.write(json.toString().getBytes(StandardCharsets.UTF_8));
             }
         } catch (JSONException e) {
-            throw new IOException("创建元数据JSON失败", e);
+            throw new IOException("Failed to create metadata JSON", e);
         }
     }
 
@@ -277,12 +277,12 @@ public class LocalStorageRepository implements ObjectStorageRepository {
                 id, name, size, type, createdTime, version
         );
 
-        // 如果有修改时间，则添加
+        // Add modification time if available
         if (json.has("modifiedTime")) {
             builder.withModifiedTime(Instant.parse(json.getString("modifiedTime")));
         }
 
-        // 添加元数据
+        // Add metadata
         if (json.has("metadata")) {
             JSONObject metadataJson = json.getJSONObject("metadata");
             Map<String, String> metadata = new HashMap<>();

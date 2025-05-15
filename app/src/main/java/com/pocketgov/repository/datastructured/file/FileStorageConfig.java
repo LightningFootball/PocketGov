@@ -15,15 +15,14 @@ import java.util.UUID;
  * @author Zerun Li @u8014096
  */
 public class FileStorageConfig {
+    // Directory name constants
+    private static final String STRUCTURED_DATA_DIR = "structured_data";
     private static Context applicationContext;
     private static File dataDirectory;
 
-    // Directory name constants
-    private static final String STRUCTURED_DATA_DIR = "structured_data";
-
     /**
      * Initialize the configuration
-     * 
+     *
      * @param context Application context
      */
     public static void initialize(Context context) {
@@ -45,7 +44,7 @@ public class FileStorageConfig {
 
     /**
      * Get the application context
-     * 
+     *
      * @return Application context
      */
     public static Context getContext() {
@@ -55,7 +54,7 @@ public class FileStorageConfig {
 
     /**
      * Get the root directory for structured data storage
-     * 
+     *
      * @return Storage directory
      */
     public static File getDataDirectory() {
@@ -65,7 +64,7 @@ public class FileStorageConfig {
 
     /**
      * Get file path based on UUID
-     * 
+     *
      * @param fileId File UUID
      * @return Corresponding file path
      */

@@ -1,16 +1,17 @@
 package com.pocketgov.repository.datastructured.util;
 
 import com.pocketgov.authentication.model.UserIdentity;
+
 import org.simpleframework.xml.transform.Transform;
 
 /**
  * XML Transformer for UserIdentity enum
  * Handles serialization and deserialization of UserIdentity enum values
- * 
+ *
  * @author Zerun Li @u8014096
  */
 public class UserIdentityTransform implements Transform<UserIdentity> {
-    
+
     /**
      * Convert string to UserIdentity enum
      *
@@ -22,7 +23,7 @@ public class UserIdentityTransform implements Transform<UserIdentity> {
     public UserIdentity read(String value) throws Exception {
         return UserIdentity.fromValue(value);
     }
-    
+
     /**
      * Convert UserIdentity enum to string
      *

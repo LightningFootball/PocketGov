@@ -2,7 +2,7 @@ package com.pocketgov.repository;
 
 /**
  * FileType enumeration class
- *
+ * <p>
  * This class defines various file types and their corresponding MIME types.
  * Used for file type identification and MIME type resolution in the application.
  *
@@ -47,7 +47,7 @@ public enum FileType {
 
     /**
      * Constructor for FileType enum
-     * 
+     *
      * @param fileType The MIME type string for this file type
      */
     FileType(String fileType) {
@@ -56,7 +56,7 @@ public enum FileType {
 
     /**
      * Get the MIME type string for this file type
-     * 
+     *
      * @return String representation of the MIME type
      */
     public String getFileType() {
