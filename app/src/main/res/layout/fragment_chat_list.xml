@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+   Author: Junling Yu u8013765
+   Author: Zhongwei Zhang u7873779
+   Author: Zerun Li u8014096
+   Description: Chat list fragment layout
+-->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -6,7 +12,7 @@
     android:layout_height="match_parent"
     android:background="@color/md_theme_background">
 
-    <!-- 标题栏 -->
+    <!-- title headbar -->
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
@@ -31,7 +37,7 @@
         </androidx.appcompat.widget.Toolbar>
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- 分隔线 -->
+    <!-- divider line -->
     <View
         android:id="@+id/divider"
         android:layout_width="match_parent"
@@ -100,7 +106,7 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- 提示文本 (可选) -->
+    <!-- reminder text -->
     <TextView
         android:id="@+id/textNoChats"
         android:layout_width="wrap_content"

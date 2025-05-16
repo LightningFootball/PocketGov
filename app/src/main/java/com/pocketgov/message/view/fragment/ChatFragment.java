@@ -7,14 +7,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -37,10 +35,8 @@ import java.util.List;
 /**
  * Chat interface implemented as a Fragment, supporting embedded usage in containers
  * Can replace the original MessageActivity
- * 
  * Original by:
  * @author Junling Yu @u8013765, Zhongwei Zhang @u7873779
- * 
  * Refined by:
  * @author Zerun Li @u8014096
  */
@@ -55,7 +51,6 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
     private TextInputEditText editTextMessage;
     private Button buttonSend;
     private TextView textViewChatTitle;
-    private Toolbar chatToolbar;
 
     private ChatPresenter presenter;
     private String chatId;
@@ -100,7 +95,6 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
         editTextMessage = view.findViewById(R.id.editTextMessage);
         buttonSend = view.findViewById(R.id.buttonSend);
         textViewChatTitle = view.findViewById(R.id.textViewChatTitle);
-        chatToolbar = view.findViewById(R.id.chatToolbar);
 
         // Set RecyclerView with updated adapter
         String currentUserId = user != null ? user.getUsername() : "";
@@ -191,22 +185,8 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
      */
     public void setAuthentication(Authentication authentication) {
         this.authentication = authentication;
-        if (presenter != null) {
-            // If presenter is already created, it may need to update its Authentication
-            // This depends on the presenter's implementation
-        }
-    }
-
-    /**
-     * Set the FragmentAdapter, allowing injection of Adapter after Fragment creation
-     * 
-     * @param adapter ChatFragmentAdapter instance
-     */
-    public void setFragmentAdapter(ChatFragmentAdapter adapter) {
-        this.fragmentAdapter = adapter;
-        if (adapter != null) {
-            this.authentication = adapter.getAuthentication();
-        }
+        // If presenter is already created, it may need to update its Authentication
+        // This depends on the presenter's implementation
     }
 
     // Display initial complete message list
@@ -276,7 +256,7 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
     }
 
     /**
-     * 设置聊天标题，显示对方的ID
+     * set chat title, display target user's ID
      */
     private void setChatTitle(String chatId, String currentUserId) {
         String receiverId = getReceiverIdFromChatId(chatId, currentUserId);

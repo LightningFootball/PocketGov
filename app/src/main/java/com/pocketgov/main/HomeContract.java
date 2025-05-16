@@ -24,7 +24,5 @@ public interface HomeContract {
      */
     interface Presenter {
         void loadUserProfile();
-
-        void onProfilePhotoClicked();
     }
 } 

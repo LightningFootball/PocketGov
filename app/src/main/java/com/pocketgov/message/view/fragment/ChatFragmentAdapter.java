@@ -5,10 +5,8 @@ import com.pocketgov.authentication.model.Authentication;
 /**
  * Communication interface between ChatFragment and host Activity
  * Host Activity needs to implement this interface to provide authentication information
- * 
  * Original by:
  * @author Junling Yu @u8013765 @u8013765, Zhongwei Zhang @u7873779
- * 
  * Refined by:
  * @author Zerun Li @u8014096
  */

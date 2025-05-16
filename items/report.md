@@ -25,27 +25,122 @@
 ## Team Members and Roles
 
 
-| UID        |  Name  |                                Role |
-|:-----------|:------:|------------------------------------:|
-| [uid]      | [Zerun Li] | [Document & Form Module Developing] |
-| [u7832189] | [Jinrui Liu] |          [Search Module Developing] |
-| [u7905019]      | [Ying Chang] |   [User Identity Module Developing] |
-| [uid]      | [Junling Yu] |              [UI Module Developing] |
-| [u7873779] | [Zhongwei Zhang] |   [P2P Messaging Module Developing] |
+| UID         |       Name       |                                Role |
+|:------------|:----------------:|------------------------------------:|
+| [u8014096]  |    [Zerun Li]    | [Document & Form Module Developing] |
+| [u7832189]  |   [Jinrui Liu]   |          [Search Module Developing] |
+| [u7905019]  |   [Ying Chang]   |   [User Identity Module Developing] |
+| [u8013765]  |   [Junling Yu]   |              [UI Module Developing] |
+| [u7873779]  | [Zhongwei Zhang] |   [P2P Messaging Module Developing] |
 
 
 ## Summary of Individual Contributions
 
+**Allocation of Contribution Percentages**
 
-1. **u7873779, Zhongwei Zhang**  I have 15% contribution, as follows: <br>
+The contribution percentages for all team members were determined by **Zerun Li**, communicated to the group, and accepted by everyone.
+
+At the outset of the project, on Zerun Li’s initiative and with unanimous consent, the work was roughly divided into the following modules, which each member could claim freely:
+
+| Module | Responsible Member |
+|--------|-------------------|
+| 1. Storage | Zerun Li |
+| 2. Login & Authentication | Ying Chang |
+| 3. Search | Jinrui Liu |
+| 4. P2P Communication | Zhongwei Zhang |
+| 5. UI | Junling Yu |
+
+---
+
+### Initial and Adjusted Contribution Percentages
+
+The five-person team initially split 100 percent evenly (20 % each). Adjustments were then made to reflect actual performance:
+
+1. **Zhongwei Zhang – 19 %**
+    * Implemented only part of the communication module. The module was downgraded to use Firebase as a relay server—acceptable, in my view, because this was not a core project focus.
+    * Development pace was extremely slow; despite repeated reminders and extensions, several agreed internal milestones were missed.
+    * The module was finished only a few days before the final deadline, so a nominal 1 % deduction was applied.
+
+2. **Junling Yu – 19 %**
+    * Delivered a basic UI implementation, but progress lagged behind schedule and some goals were not achieved.
+    * Although UI work involves less coding, it demands design effort. Several pages were delivered late and required further polishing; some promised front-end pages were unfinished, leaving certain features incomplete.
+    * Consequently, 1 % was deducted.
+
+3. **Jinrui Liu – 20 %**
+    * Fully implemented the search module.
+    * All deliverables were submitted on time, covering the two agreed features.
+
+4. **Ying Chang – 20 %**
+    * Produced a basic login/authentication module, but after my review it failed to meet the delivery standard, so I took it over for a second round of development.
+    * Because of the limited workload, Ying Chang proactively sought additional tasks and was assigned the Tax module, which she completed; due to schedule issues the module was not delivered, but her effort is acknowledged.
+    * She then asked for more work and successfully carried out UI aesthetic optimizations.
+
+5. **Zerun Li – 22 %**
+    * Fully implemented the storage module, covering two agreed features.
+    * After completing my own module, I handled the remaining project work, including but not limited to:
+        - Rewriting the login/authentication module
+        - Refactoring UI invocation logic
+        - Aesthetic optimizations for all UI pages
+        - UI optimizations for the communication module
+        - Implementing the passport module
+        - Adding functions and page optimizations to the profile module
+        - Independently delivering a complete surprise feature
+        - Writing tests for multiple classes
+
+---
+
+### Code Contribution Metrics (for reference only)
+
+The table below shows each member’s code additions and deletions. **Lines of code (LOC) are not a direct measure of contribution**—they do not account for code quality, efficiency, engagement, teamwork, delivery speed, punctuality, etc. For a full picture of participation, please refer to the Git history.
+
+_Command used:_
+
+```bash
+git log --format='%aN' | sort -u | while read name; do
+  echo -en "$name\t"
+  git log --author="$name" --pretty=tformat: --numstat | \
+  awk '{ add += $1; subs += $2; loc += $1 - $2 } \
+       END { printf "added lines: %s, removed lines: %s, total lines: %s\n", add, subs, loc }'
+done
+```
+
+_Output (up to 16 May 2025, the submission deadline):_
+
+```
+Bernardo Pereira Nunes  added lines: 1,    removed lines: 5,    total lines: -4
+Cathy Cheung            added lines: 1262, removed lines: 0,    total lines: 1262
+Jinrui Liu              added lines: 4577, removed lines: 1613, total lines: 2964
+Julie Yu                added lines: 54,   removed lines: 22,   total lines: 32
+Junling Yu              added lines: 4511, removed lines: 1426, total lines: 3085
+Ying Chang              added lines: 1391, removed lines: 205,  total lines: 1186
+Zerun Li                added lines: 30076,removed lines: 12448,total lines: 17628
+Zhongwei Zhang          added lines: 5121, removed lines: 2669, total lines: 2452
+```
+
+_After excluding the instructor and TA, the final list is:_
+
+```
+Jinrui Liu      added lines: 4577, removed lines: 1613, total lines: 2964
+Junling Yu      added lines: 4511, removed lines: 1426, total lines: 3085
+Ying Chang      added lines: 1391, removed lines: 205,  total lines: 1186
+Zerun Li        added lines: 30076,removed lines: 12448,total lines: 17628
+Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
+```
+
+---
+
+
+
+1. **u7873779, Zhongwei Zhang**  I have 19% contribution, as follows: <br>
    - **Code Contribution in the final App**
        - Feature Message Backend - Package message: (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message?ref_type=heads)
+       - Feature Message Firebase Repository Link: <https://fir-rtc-f9eab-default-rtdb.firebaseio.com>
        - MVP Design Pattern -  class ChatContract: [Class ChatContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java)
        - Part Of Feature Message Frontend - [Class ChatActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/view/activity/ChatActivity.java), [MessageActivity class](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/view/activity/MessageActivity.java?ref_type=heads) <br><br>
    - **Others**:
      - Report Writing.
 
-2. **u7832189, Jinrui Liu**  I have % contribution, as follows: <br>
+2. **u7832189, Jinrui Liu**  I have 20% contribution, as follows: <br>
 - **Code Contribution in the final App**
     - Feature Search Backend - Package [search](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/search)
     - Factory Design Pattern - class [SearchEngineFactory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineFactory.java)
@@ -53,7 +148,7 @@
 - **Others**:
     - Report Writing.
 
-3. **u7905019, Ying Chang**  I have % contribution, as follows: <br>
+3. **u7905019, Ying Chang**  I have 20% contribution, as follows: <br>
 - **Code Contribution in the final App**
     - Feature Login Backend - Package [authentication](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/authentication)
     - Part of Feature UXUI - xml [activity_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_home.xml)
@@ -65,6 +160,17 @@
       In this module, I developed features for managing tax information, including uploading, editing, deleting, and viewing tax records, as well as handling attachment files uploads and downloads. 
       Although the functions were implemented on the backend, they were not part of the final App presentation due to the absence of frontend development.
 
+4. **u80137365, Junling Yu**  I have 19% contribution, as follows: <br>
+- **Code Contribution in the final App**
+    - Frontend Home and message fragment - Package [HomeActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/activity/HomeActivity.java), [HomeFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/fragment/HomeFragment.java), [ChatFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message/view/fragment/ChatFragment.java)
+    - Part of Feature UXUI - xml [activity_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_message.xml)
+                           - xml [activity_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_chat.xml) 
+                           - xml [activity_fullscreen_image](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_fullscreen_image.xml)
+- **Others**:
+    - Report Writing.
+    - Video features.mp4 Recording, editing, voice and subtitle.
+    - 
+5. **u8014096, Zerun Li**  I have 22% contribution, as follows: <br>
 
 ## Application Description
 
@@ -103,18 +209,8 @@
 ## Code Design and Decisions
 <hr>
 
-### Message
-- The MVP pattern decouples the frontend and backend code, reducing overall code complexity.
 
-- Interfaces are designed for the main classes to facilitate testing and the creation of mock classes.
 
-- Other classes return data to the presenter through custom callbacks, avoiding direct calls.
-
-- Chat and Message model is designed for data encapsulate
-
-- Separate the Repository layer and Network layer to enhance architecture clarity and scalability.
-
-<hr>
 
 ### Search
 
@@ -195,8 +291,7 @@
 
 3. *HashMap*
     * *Objective: Used for storing user chat records and unread message counts.* 
-    * *Code Locations: defined in [Class MessageToMapForFirebase](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/MessageToMapForFirebase.java);*
-    * *Code Locations: defined in  [Class RelayClient](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.java); processed using [sendMessage(MessageDTO messageDTO), lines 71](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.javaL71)*
+    * *Code Locations: defined in [Class MessageToMapForFirebase](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/MessageToMapForFirebase.java) and [Class RelayClient](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.java); processed using [sendMessage(MessageDTO messageDTO), lines 71](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.javaL71)*
     * *Reasons:*
         * *Provides fast key-value lookups with O(1) time complexity.*
         * *Ideal for mapping user IDs to their corresponding chat data.*
@@ -237,10 +332,7 @@
    * *Reasons:*
    * *Ensures real-time updates to the UI when new messages are received or existing messages are modified.*
    * *Decouples the message handling logic from the UI logic, improving maintainability and testability.*
-   * *Objective: used for storing xxxx for xxx feature.*
-   * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
-   * *Reasons:*
-     * ...
+
 
 3. *Factory Pattern*
    * *Objective: used for storing `SearchEngine` for Search feature.*
@@ -269,43 +361,46 @@
 
 ### Basic Features
 1. [LogIn]. The app must support user login functionality using existing credentials. User registration (sign-up) is not required.  (easy)
-   * Code: [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
-   * Description of feature: ... <br>
-   * Description of your implementation: ... <br>
+   * Code: [Authentication](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/authentication)
+   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030, username: govease, password: goveaseAdmin
+   * Description of your implementation: Users can input username and passwords and press login button to login.
 
 2. [DataFiles]. The application must utilize a dataset — either provided or created by the development team — where each entry represents a meaningful piece of information relevant to the app’s functionality. The dataset must be stored in a structured format, consistent with the representations taught in the course (e.g., JSON, XML). It must include a minimum of 2,500 valid entries. (easy)
-   * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
-   * Link to the Firebase repo: ...
+   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df, username: govease, password: goveaseAdmin
+   * Description of your implementation: The json file we use to store passport data contains 2528 entries.
 
 3. [LoadShowData]. The app must load and display data instances from the data set. Data must be retrieved from either a local file (e.g., JSON, XML) or Firebase. (easy)
-    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
-    * Link to the Firebase repo: ...
+   * Code: Load and display data implemented in [Passport Package](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/passport), 
+   * Retrieve data from minio implemented in [Storage Package](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/storage)
+   * Convert json files into java objects implemented in [JsonUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/util/JsonUtil)
+   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df, username: govease, password: goveaseAdmin
+   * Description of your implementation: The passport page load data from the json file, and display data in the passport list.
    
 4. [DataStream]. The app must simulate user interactions through data streams. These data streams must be used to feed the app so that when a user is logged in (or enters a specific activity), the data is loaded at regular time intervals and the app is updated automatically. (medium)
-    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
-    * Link to the Firebase repo: ...
+   * Code: Load at regular interval implemented in[PassportActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/passport/view/activity/PassportActivity).
+   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df, username: govease, password: goveaseAdmin
+   * Description of your implementation: In the passport page, data in the passport list will update when user enter the page, do search and after regular time intervals.
 
 5. [Search]. The app must allow users to search for information. Based on the user's input, adhering to pre-defined grammar(s), a query processor must interpret the input and retrieve relevant information matching the user's query. The implementation of this functionality should align with the app’s theme. The application must incorporate a tokenizer and parser utilizing a formal grammar created specifically for this purpose. (medium)
-    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
-    * Link to the Firebase repo: ...
+    * Code: [Search](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/search)
+    * Description of your implementation: When users type a keyword or label and press the search button, the search function will return the result, and the displayed passport list will update according to the result. More details are in the [search section](###Search).
 
 6.  [UXUI]. The app must maintain a consistent design language throughout, including colors, fonts, and UI element styles, to provide a cohesive user experience. The app must also handle orientation changes (portrait to landscape and vice versa) gracefully, ensuring that the layout adjusts appropriately. (easy)
-    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
-    * Link to the Firebase repo: ...
+    * Code: [res directory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/res).
+    * Description of your implementation: The app maintains a consistent design language using a gray background with blue accents. For some pages, layout-land xml files are used to rearrange components for better display in landscape mode.
 
 7. [UIFeedback]. The UI must provide clear and informative feedback for user actions, including error messages to guide users effectively. (easy)
-    * Code to the Data File [users_interaction.json](link-to-file), [search-queries.xml](link-to-file), ...
-    * Link to the Firebase repo: ...
-
-
+    * Code: [Package View in most parent packages](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/authentication/view), (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view), etc.
+    * Description of your implementation: This app provides UI feedback like switch to certain page when user cilcks a function button. It also pops up useful messages. When you log in and uses the wrong account information, it will pop up wrong password or invalid account. When you do search, it will pop up the number of items found.
    <br>
 
 ### Custom Features
 Feature Category: Peer to Peer Messaging <br>
-1. [P2P-DM].   (hard)
+1. [P2P-DM]. The app must provide users with the ability to send direct, private messages to each other. (hard)
     * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message) 
    * Description of your implementation: Users can view existing chats they have created and initiate a new chat by entering the receiver's ID. The chat interface supports real-time messaging and displays the chat history for better user experience. <br>
       <br>
+
 Feature Category: Search-related features <br>
 2. [Search-Invalid]. The search functionality must not only provide results for valid search queries (extension of the basic [Search] feature) but also process and correctly handle partially invalid search queries, returning meaningful results. Refer to the Feature Request Example for further explanation of this feature. (medium)
    - **Code:**
@@ -315,26 +410,34 @@ Feature Category: Search-related features <br>
      - The `Tokenizer` class applies the **Levenshtein Distance algorithm** during tokenization to detect and correct partially invalid keywords.
      - If a token is invalid but closely matches a known keyword or tag or field, the search engine replaces the invalid token with the closest valid keyword, maintaining query robustness.
      - In addition to fuzzy matching, the `Tokenizer` also detects and filters out various invalid user inputs, such as consecutive logical operators, unmatched parentheses, and invalid date formats. (Refer to the Tokenizer section for detailed error handling mechanisms.)
+
 3. [Search-Filter]. The app must provide functionality to sort and filter a list of items returned from searches using appropriate UI components. (easy)
    - **Code:**
      - Sorting logic implemented in [SearchEngine.java, method `search`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngine.java#L75)
      - Sorting and filtering applied in [SearchEngineImpl.java, lines l98](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineImpl.java#L98)
      - Filtering logic implemented in [Class Tokenizer](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Tokenizer.java) and [Class Parser](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/parser/Parser.java)
+     - UI feedback implemented in [PassportActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/passport/view/activity/PassportActivity.java)
    - **Description of Implementation:**
      - Sorting Directives: Sorting directives (`#asc+field` and `#desc+field`) are parsed during query processing and stored in the `sortField` and `sortDirection` attributes in the `Parser`.
      - Filtering Logic: Field-specific tokens (e.g., `#expired``@date+expiryDate`) are parsed to extract matching records, allowing users to apply dynamic filters to search results.
      - UI Integration: UI components provide sorting options and dynamic filters, allowing users to refine search results based on selected fields and conditions.
-
 <br><br>
+
 Feature Category:Greater Data Usage, Handling and Sophistication <br>
-4. [Data-Formats] Description of the feature (easy)
-   * Code: [Class X, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
-   * [Class B](../src/path/to/class/file.java#L30-85): methods A, B, C, lines of code: 30 to 85
-   * Description of your implementation: ... <br>
-5. [Data-Profile]
-   * Code: [Class X, entire file](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and Class Y, ...
-   * [Class B](../src/path/to/class/file.java#L30-85): methods A, B, C, lines of code: 30 to 85
-   * Description of your implementation: ... <br>
+4. [Data-Formats] The app must read data from local files in at least two different formats, such as JSON, XML, etc. (easy)
+   * Code: Json file implemented in [JsonUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/JsonUtil.java)
+   * Xml file implemented in [XmlUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/XmlUtil.java)
+   * Description of your implementation: Passport data is stored in json file, and login user data is stored in xml file.
+   * Link to the minio repo: 
+   * username: govease, password: goveaseAdmin
+   * json file: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df
+   * xml file: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030
+<br>
+
+5. [Data-Profile] The app must include a Profile Page for users (or any relevant entity within your app’s theme) that displays a media file, such as an image, animation (e.g., GIF), or video. (easy)
+   * Code: Profile page implemented in [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)
+   * Avatar image download and update implemented in [FullscreenImageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/activity/FullscreenImageActivity.java)
+   * Description of your implementation: When user clicks the top left avatar button, or click the profile icon in the bottom right, it will switch to the user profile page. In the profile page, you can see the user's avatar, username and user credential type. When you click the avatar image in this profile page, you can enter the full screen image page, and download this avatar, or upload a new image as your avatar. <br>
 
 <hr>
 
