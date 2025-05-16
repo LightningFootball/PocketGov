@@ -1,8 +1,10 @@
 package com.pocketgov.tax.presenter;
 
-import com.pocketgov.repository.FileType;
-import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
-import com.pocketgov.repository.objectstorage.common.ObjectStorageRepository;
+import android.util.Log;
+
+import com.pocketgov.passport.model.PassportInfo;
+import com.pocketgov.search.model.engine.SearchEngineFactory;
+import com.pocketgov.search.presenter.SearchPresenter;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -14,9 +16,9 @@ import com.pocketgov.tax.util.TaxContract;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.Instant;
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,6 +31,9 @@ import java.util.UUID;
 public class TaxPresenter implements TaxContract.Presenter {
     private final Tax tax;
     private final StorageContract storageContract;
+    private List<TaxInfo> cachedTaxInfos; // Cache for passport list
+    private static final String TAG = "TaxPresenter";
+   // private final SearchPresenter<TaxInfo> searchPresenter;
 
 
     private TaxContract.View view; // View can be detached
@@ -38,19 +43,22 @@ public class TaxPresenter implements TaxContract.Presenter {
      *
      * @param storageContract the StorageContract used for storage operations
      */
-    public TaxPresenter(Tax tax, StorageContract storageContract) {
-        this.tax = tax;
+    public TaxPresenter(StorageContract storageContract, Tax tax) {
         this.storageContract = storageContract;
+        this.tax = tax;
+        //this.searchPresenter = new SearchPresenter<>(SearchEngineFactory.forTax());
     }
 
     /**
      * Loads all stored TaxInfo records and passes them to the View for display.
      */
     @Override
-    public void loadAllTaxInfos() {
+    public List<TaxInfo> loadAllTaxInfos() {
         List<TaxInfo> allTaxInfoList = tax.getTaxInfoList();
-        if (view != null) {
-            view.showAllTaxInfo(allTaxInfoList);
+        if(allTaxInfoList.size() == 0){
+            return List.of();
+        }else{
+            return allTaxInfoList;
         }
     }
 
@@ -148,6 +156,34 @@ public class TaxPresenter implements TaxContract.Presenter {
             view.showFilteredTaxInfo(taxInfos);
         }
     }
+
+    /**
+     * Returns a filtered list of passports based on the search query.
+     * Uses the search presenter to perform the actual search.
+     *
+     * @param query The search query string
+     * @return A filtered list of passports matching the query
+     */
+    @Override
+    public List<TaxInfo> getFilteredTaxInfos(String query) {
+        if (cachedTaxInfos == null || cachedTaxInfos.isEmpty()) {
+            return Collections.emptyList(); // Return empty list if no passports are cached
+        }
+
+        if (query == null || query.trim().isEmpty()) {
+            return new ArrayList<>(cachedTaxInfos);
+
+        }
+
+        try {
+            //return searchPresenter.performSearch(query, cachedTaxInfos);
+            return null;
+        } catch (Exception e) {
+            Log.e(TAG, "Error during search operation", e);
+            return Collections.emptyList(); // Return empty list on error
+        }
+    }
+
 
 
     /**

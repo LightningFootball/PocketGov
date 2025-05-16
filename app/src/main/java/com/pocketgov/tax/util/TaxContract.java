@@ -22,10 +22,23 @@ public interface TaxContract {
         //void showFillingHistory(List<TaxRecord> records);
         //void showPreview(TaxPreview taxRecord);
 
+        void showPageNumber(int pageNumber);
+
         void showAllTaxInfo(List<TaxInfo> taxInfos);
         void showFilteredTaxInfo(List<TaxInfo> taxInfos);
         void showSuccess(String message);
         void showError(String message);
+
+        void displayTaxInfo(List<TaxInfo> taxInfos);
+
+        void showLoading();
+
+        /**
+         * Retrieves the current search query entered by the user.
+         *
+         * @return The current search query string
+         */
+        String getSearchQuery();
     }
 
     interface Presenter {
@@ -40,7 +53,7 @@ public interface TaxContract {
         // Delete
         void deleteTaxInfo(TaxInfo taxInfoToDelete);
         // Show all tax info
-        void loadAllTaxInfos();
+        List<TaxInfo> loadAllTaxInfos();
 
         // Find
         void loadTaxInfoByUserAndYear(String taxPayerId, Year year);
@@ -54,5 +67,7 @@ public interface TaxContract {
         // Download file
         InputStream downloadFile(UUID fileUuid) throws IOException;
         void detachView();
+
+        List<TaxInfo> getFilteredTaxInfos(String processedQuery);
     }
 }
