@@ -134,6 +134,7 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 1. **u7873779, Zhongwei Zhang**  I have 19% contribution, as follows: <br>
    - **Code Contribution in the final App**
        - Feature Message Backend - Package message: (https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message?ref_type=heads)
+       - Feature Message Firebase Repository Link: <https://fir-rtc-f9eab-default-rtdb.firebaseio.com>
        - MVP Design Pattern -  class ChatContract: [Class ChatContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/turn/ChatContract.java)
        - Part Of Feature Message Frontend - [Class ChatActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/view/activity/ChatActivity.java), [MessageActivity class](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/view/activity/MessageActivity.java?ref_type=heads) <br><br>
    - **Others**:
@@ -290,8 +291,7 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 
 3. *HashMap*
     * *Objective: Used for storing user chat records and unread message counts.* 
-    * *Code Locations: defined in [Class MessageToMapForFirebase](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/MessageToMapForFirebase.java);*
-    * *Code Locations: defined in  [Class RelayClient](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.java); processed using [sendMessage(MessageDTO messageDTO), lines 71](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.javaL71)*
+    * *Code Locations: defined in [Class MessageToMapForFirebase](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/util/MessageToMapForFirebase.java) and [Class RelayClient](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.java); processed using [sendMessage(MessageDTO messageDTO), lines 71](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/feature/message/app/src/main/java/com/pocketgov/message/turn/network/RelayClient.javaL71)*
     * *Reasons:*
         * *Provides fast key-value lookups with O(1) time complexity.*
         * *Ideal for mapping user IDs to their corresponding chat data.*
@@ -332,10 +332,7 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
    * *Reasons:*
    * *Ensures real-time updates to the UI when new messages are received or existing messages are modified.*
    * *Decouples the message handling logic from the UI logic, improving maintainability and testability.*
-   * *Objective: used for storing xxxx for xxx feature.*
-   * *Code Locations: defined in [Class X, methods Z, Y](https://gitlab.cecs.anu.edu.au/comp2100/group-project/ga-23s2/-/blob/main/items/media/_examples/Dummy.java#L22-43) and [class AnotherClass, lines l1-l2](url); processed using [dataStructureHandlerMethod](url) and ...
-   * *Reasons:*
-     * ...
+
 
 3. *Factory Pattern*
    * *Objective: used for storing `SearchEngine` for Search feature.*
