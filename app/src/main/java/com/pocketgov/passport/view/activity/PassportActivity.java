@@ -549,12 +549,11 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     public void displayPassportsInfo(List<PassportInfo> passports) {
         // Deal with error messages if not null
         String error = passportPresenter.getErrorResult();
-        if (error != null && !error.isEmpty()) {
+        if(error!= null && !error.isEmpty()) {
             showLoadingError(error);
         }
-
         if (progressBar != null) progressBar.setVisibility(View.GONE);
-        
+
         // Use the incoming passport data, no longer execute search operation
         displayedData = new ArrayList<>(passports);
 
