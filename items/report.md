@@ -380,13 +380,13 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
    * Description of your implementation: The passport page load data from the json file, and display data in the passport list.
    
 4. [DataStream]. The app must simulate user interactions through data streams. These data streams must be used to feed the app so that when a user is logged in (or enters a specific activity), the data is loaded at regular time intervals and the app is updated automatically. (medium)
-   * Code: Load at regular interval implemented in[PassportActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/passport/view/activity/PassportActivity), Method initializeTestData, and updateHandler in onCreate funtion.
+   * Code: Load at regular interval implemented in[PassportActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/passport/view/activity/PassportActivity).
    * Link to the minio repo: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df, username: govease, password: goveaseAdmin
    * Description of your implementation: In the passport page, data in the passport list will update when user enter the page, do search and after regular time intervals.
 
 5. [Search]. The app must allow users to search for information. Based on the user's input, adhering to pre-defined grammar(s), a query processor must interpret the input and retrieve relevant information matching the user's query. The implementation of this functionality should align with the app’s theme. The application must incorporate a tokenizer and parser utilizing a formal grammar created specifically for this purpose. (medium)
     * Code: [Search](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/search)
-    * Description of your implementation: When users type a keyword or label and press the search button, the search function will return the result, and the displayed passport list will update according to the result. More details are in the [search section](#Search).
+    * Description of your implementation: When users type a keyword or label and press the search button, the search function will return the result, and the displayed passport list will update according to the result. More details are in the [search section](###Search).
 
 6.  [UXUI]. The app must maintain a consistent design language throughout, including colors, fonts, and UI element styles, to provide a cohesive user experience. The app must also handle orientation changes (portrait to landscape and vice versa) gracefully, ensuring that the layout adjusts appropriately. (easy)
     * Code: [res directory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/res).
@@ -403,6 +403,7 @@ Feature Category: Peer to Peer Messaging <br>
     * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message) 
    * Description of your implementation: Users can view existing chats they have created and initiate a new chat by entering the receiver's ID. The chat interface supports real-time messaging and displays the chat history for better user experience. <br>
       <br>
+
 Feature Category: Search-related features <br>
 2. [Search-Invalid]. The search functionality must not only provide results for valid search queries (extension of the basic [Search] feature) but also process and correctly handle partially invalid search queries, returning meaningful results. Refer to the Feature Request Example for further explanation of this feature. (medium)
    - **Code:**
@@ -412,6 +413,7 @@ Feature Category: Search-related features <br>
      - The `Tokenizer` class applies the **Levenshtein Distance algorithm** during tokenization to detect and correct partially invalid keywords.
      - If a token is invalid but closely matches a known keyword or tag or field, the search engine replaces the invalid token with the closest valid keyword, maintaining query robustness.
      - In addition to fuzzy matching, the `Tokenizer` also detects and filters out various invalid user inputs, such as consecutive logical operators, unmatched parentheses, and invalid date formats. (Refer to the Tokenizer section for detailed error handling mechanisms.)
+
 3. [Search-Filter]. The app must provide functionality to sort and filter a list of items returned from searches using appropriate UI components. (easy)
    - **Code:**
      - Sorting logic implemented in [SearchEngine.java, method `search`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngine.java#L75)
@@ -433,7 +435,8 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
    * username: govease, password: goveaseAdmin
    * json file: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df
    * xml file: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030
-   * <br>
+<br>
+
 5. [Data-Profile] The app must include a Profile Page for users (or any relevant entity within your app’s theme) that displays a media file, such as an image, animation (e.g., GIF), or video. (easy)
    * Code: Profile page implemented in [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)
    * Avatar image download and update implemented in [FullscreenImageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/activity/FullscreenImageActivity.java)
