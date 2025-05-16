@@ -16,24 +16,30 @@
 ## Administrative
 
 - Firebase Repository Link: [https://fir-rtc-f9eab-default-rtdb.firebaseio.com](https://fir-rtc-f9eab-default-rtdb.firebaseio.com)
+
   - Confirm: [x] I have already added comp21006442@gmail.com as a Editor to the Firebase project prior to due date.
 - Two user accounts for markers' access are usable on the app's APK :
+
   - Username: comp2100@anu.edu.au	Password: comp2100 [x]
   - Username: comp6442@anu.edu.au	Password: comp6442 [x]
+  - Username: gov                 Password: gov (this is a far more easy account for input, so if you want, you can use this account to test the app)
 - Minio Backend Management Console Link: [https://minio.govease.zelanhome.com/browser/testbucket](https://minio.govease.zelanhome.com/browser/testbucket)
+
   - Account: govease
   - Password: goveaseAdmin
+
+  (The server that hosts the MinIO backend is in LA, so if you encounter any issues, please switch your network or use the free Warp VPN, or just contact Zerun Li by email)
 
 ## Team Members and Roles
 
 
-| UID      |       Name       |                                                                                                                        Role |
-| :------- | :--------------: | --------------------------------------------------------------------------------------------------------------------------: |
-| u8014096 |     Zerun Li     | [Storage middleware,Repository, Passport, Authentication, Special feature Module Developing. Overall project optimization.] |
-| u7832189 |    Jinrui Liu    |                                                                                                  [Search Module Developing] |
-| u7905019 |    Ying Chang    |                                                                                           [User Identity Module Developing] |
-| u8013765 |   [Junling Yu]   |                                                                                                      [UI Module Developing] |
-| u7873779 | [Zhongwei Zhang] |                                                                                           [P2P Messaging Module Developing] |
+| UID      |      Name      |                                                                                                                        Role |
+| :------- | :------------: | --------------------------------------------------------------------------------------------------------------------------: |
+| u8014096 |    Zerun Li    | [Storage middleware,Repository, Passport, Authentication, Special feature Module Developing. Overall project optimization.] |
+| u7832189 |   Jinrui Liu   |                                                                                                  [Search Module Developing] |
+| u7905019 |   Ying Chang   |                                                                                           [User Identity Module Developing] |
+| u8013765 |   Junling Yu   |                                                                                                      [UI Module Developing] |
+| u7873779 | Zhongwei Zhang |                                                                                           [P2P Messaging Module Developing] |
 
 ## Summary of Individual Contributions
 
@@ -42,13 +48,13 @@ The contribution percentages for all team members were determined by **Zerun Li*
 At the outset of the project, on Zerun Li’s initiative and with unanimous consent, the work was roughly divided into the following modules, which each member could claim freely:
 
 
-| Module                    | Responsible Member |
-| ------------------------- | ------------------ |
-| 1. Storage                | Zerun Li           |
-| 2. Login & Authentication | Ying Chang         |
-| 3. Search                 | Jinrui Liu         |
-| 4. P2P Communication      | Zhongwei Zhang     |
-| 5. UI                     | Junling Yu         |
+| Module               | Responsible Member |
+| -------------------- | ------------------ |
+| 1. Storage           | Zerun Li           |
+| 2. Authentication    | Ying Chang         |
+| 3. Search            | Jinrui Liu         |
+| 4. P2P Communication | Zhongwei Zhang     |
+| 5. UI                | Junling Yu         |
 
 ---
 
@@ -198,33 +204,31 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 
 ## Application Description
 
-* PocketGov is a government service application targeting public service for individual person and companies, it provides passport request, tax service, DM for staffs.
+* PocketGov is a government service application targeting public service for individual person, it provides passport (and tax) related function, DM for Users.
 
 ### Problem Statement
 
-*The purpose of PocketGov is to provide individuals and businesses with efficient access to government services, addressing issues such as inefficiency and poor communication in traditional service delivery. The app aims to enhance user experience and service efficiency through features like passport applications, tax services, and real-time messaging with staff.*
+The purpose of PocketGov is to provide a efficient access to government services for individuals, and managment abilities for govrnment employee, and the bridge of communication between them, addressing issues such as inefficiency and poor communication in traditional service delivery. The app aims to enhance user experience and service efficiency through features like passport applications, tax services, and real-time messaging.
 
 ### Application Use Cases and/or Examples
 
-* Alex wants to shout out a Problem about tax policy
 
-1. * Alex notices there is some problem about the tax policy
-2. * He find the staff who is handle tax policy
-3. * Bella is the staff handling tax policy
-4. * Alex send a DM to Bella about tax policy
-5. * Bella response Alex about processing
-6. * Tax issues is fixed
-
-* Alice wants to apply for a passport
-
-1. * Alice is a student who wants to apply for a passport
-2. * She finds the staff who is handling passport application
 
 <hr>
 
 ### Application UML
 
-![ClassDiagramExample](media/_examples/ClassDiagramExample.png) <br>
+![aiassitant.png](uml/png/aiassitant.png)
+![authentication.png](uml/png/authentication.png)
+![main.png](uml/png/main.png)
+![message.png](uml/png/message.png)
+![passport.png](uml/png/passport.png)
+![profile.png](uml/png/profile.png)
+![repository.png](uml/png/repository.png)
+![search.png](uml/png/search.png)
+![storage.png](uml/png/storage.png)
+![util.png](uml/png/util.png)
+
 
 <hr>
 

@@ -2,6 +2,7 @@ package com.pocketgov.search.model.engine;
 
 import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.search.model.accessor.PassportFieldAccessor;
+import com.pocketgov.search.model.accessor.TaxFieldAccessor;
 
 /**
  * A factory class for creating {@link SearchEngine} instances tailored to specific data models.
@@ -31,6 +32,8 @@ public class SearchEngineFactory {
         return new SearchEngineImpl<>(new PassportFieldAccessor());
     }
 
-    // more
-    // public static SearchEngine<User> forUser() { ... }
+
+    public static SearchEngine<TaxInfo> forTax() {
+        return new SearchEngineImpl<>(new TaxFieldAccessor());
+    }
 }
