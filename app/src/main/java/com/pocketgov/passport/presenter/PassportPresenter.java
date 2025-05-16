@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -125,6 +126,28 @@ public class PassportPresenter implements PassportContract.Presenter { // Implem
             return Collections.emptyList(); // Return empty list on error
         }
     }
+
+    /**
+     * Get error messages from the search operation.
+     * Change the type from Set<String> to String to be displayed.
+     *
+     * @return a String containing error messages from the search operation.
+     * @author Ying Chang @u7905019
+     */
+    public String getErrorResult(){
+        // Get error String set from searchPresenter.
+        Set<String> errorSet = searchPresenter.getErrorList();
+        StringBuilder errorMsg = new StringBuilder();
+        // Display errors (Here, assuming you have a TextView to display errors)
+        if (errorSet.size()!=0) {
+            errorMsg = new StringBuilder("Search Errors:\n");
+            for (String error : errorSet) {
+                errorMsg.append("- ").append(error).append("\n");
+            }
+        }
+        return errorMsg.toString();
+    }
+
 
     /**
      * Updates the passport list with new or modified passport information.
