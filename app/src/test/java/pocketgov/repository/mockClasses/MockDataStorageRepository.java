@@ -11,11 +11,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 数据存储仓库的模拟实现，用于测试
+ * Mock implementation of the data storage repository for testing
  * <p>
- * 这个类提供了一个内存中的结构化数据存储实现，可用于单元测试
+ * This class provides an in-memory structured data storage implementation for unit testing
  *
- * @author 测试团队
+ * @author Zerun Li
  */
 public class MockDataStorageRepository implements DataStorageRepository {
 
@@ -23,10 +23,10 @@ public class MockDataStorageRepository implements DataStorageRepository {
     private final Gson gson;
 
     /**
-     * 构造函数
+     * Constructor
      */
     public MockDataStorageRepository() {
-        // 创建带有类型适配器的 Gson 实例，以支持特殊类型的序列化
+        // Create Gson instance with type adapters to support serialization of special types
         gson = new GsonBuilder()
                 .registerTypeAdapter(Instant.class, new InstantTypeAdapter())
                 .registerTypeAdapter(UUID.class, new UUIDTypeAdapter())
@@ -36,7 +36,7 @@ public class MockDataStorageRepository implements DataStorageRepository {
     @Override
     public <T> boolean write(UUID uuid, T data) {
         try {
-            // 将对象序列化为 JSON 字符串
+            // Serialize object to JSON string
             String jsonData = gson.toJson(data);
             dataStore.put(uuid, jsonData);
             return true;
@@ -54,7 +54,7 @@ public class MockDataStorageRepository implements DataStorageRepository {
         }
         
         try {
-            // 从 JSON 字符串反序列化为对象
+            // Deserialize from JSON string to object
             return gson.fromJson(jsonData, type);
         } catch (Exception e) {
             e.printStackTrace();
@@ -71,36 +71,36 @@ public class MockDataStorageRepository implements DataStorageRepository {
         return true;
     }
     
-    // 用于测试的辅助方法
+    // Helper methods for testing
     
     /**
-     * 清空存储的所有数据
+     * Clears all stored data
      */
     public void clear() {
         dataStore.clear();
     }
     
     /**
-     * 获取存储中的数据项数量
+     * Gets the number of items stored
      * 
-     * @return 数据项数量
+     * @return The number of stored items
      */
     public int getStoredItemCount() {
         return dataStore.size();
     }
     
     /**
-     * 检查指定 UUID 的数据是否存在
+     * Checks if data with the specified UUID exists
      * 
-     * @param uuid 要检查的 UUID
-     * @return 如果数据存在则返回 true，否则返回 false
+     * @param uuid The UUID to check
+     * @return true if data exists, false otherwise
      */
     public boolean contains(UUID uuid) {
         return dataStore.containsKey(uuid);
     }
     
     /**
-     * Instant 类型适配器，用于 Gson 序列化和反序列化
+     * Instant type adapter for Gson serialization and deserialization
      */
     private static class InstantTypeAdapter implements com.google.gson.JsonSerializer<Instant>,
             com.google.gson.JsonDeserializer<Instant> {
@@ -120,7 +120,7 @@ public class MockDataStorageRepository implements DataStorageRepository {
     }
     
     /**
-     * UUID 类型适配器，用于 Gson 序列化和反序列化
+     * UUID type adapter for Gson serialization and deserialization
      */
     private static class UUIDTypeAdapter implements com.google.gson.JsonSerializer<UUID>,
             com.google.gson.JsonDeserializer<UUID> {

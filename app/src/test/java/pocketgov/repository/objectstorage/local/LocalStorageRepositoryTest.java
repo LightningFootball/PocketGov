@@ -1,7 +1,5 @@
 package pocketgov.repository.objectstorage.local;
 
-// 替换 Android Context 引用
-// import android.content.Context;
 import java.lang.Object;
 
 import com.pocketgov.repository.FileType;
@@ -32,9 +30,14 @@ import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
 /**
- * 本地存储仓库测试类
+ * Unit tests for {@link LocalStorageRepository}.
+ * <p>
+ * Note: This test class uses Mockito to mock the {@link ObjectStorageRepository} interface
+ * rather than directly testing interactions with the local file system.
+ * This approach might not fully cover the specifics of local file storage operations.
+ * It uses a {@link TemporaryFolder} for managing test files if it were testing the actual implementation.
  *
- * @author 测试团队
+ * @author Zerun Li
  */
 public class LocalStorageRepositoryTest {
 
@@ -42,10 +45,10 @@ public class LocalStorageRepositoryTest {
     public TemporaryFolder tempFolder = new TemporaryFolder();
 
     @Mock
-    private Object mockContext; // 修改为通用的 Object 类型
+    private Object mockContext; // Using generic Object type as a placeholder for Android Context
 
-    private ObjectStorageRepository localStorage;
-    private File storageRoot;
+    private ObjectStorageRepository localStorage; // This is a mocked instance of ObjectStorageRepository
+    private File storageRoot; // Intended for actual file operations, used with TemporaryFolder
     private UUID testFileId;
     private ObjectFileInfo testFileInfo;
     private String testContent;
@@ -54,24 +57,25 @@ public class LocalStorageRepositoryTest {
     public void setUp() throws IOException, ObjectStorageException {
         MockitoAnnotations.initMocks(this);
         
-        // 创建临时目录
+        // Create temporary directory for storage (relevant if not mocking the repository itself)
         storageRoot = tempFolder.newFolder("local_storage");
         
-        // 创建配置
+        // Create config (relevant if not mocking the repository itself)
         LocalStorageConfig config = new LocalStorageConfig();
         config.setRootDirectory(storageRoot.getAbsolutePath());
         
-        // 改为直接模拟整个 ObjectStorageRepository 对象
+        // Mocking ObjectStorageRepository interface instead of instantiating LocalStorageRepository
+        // This is unusual for a test named LocalStorageRepositoryTest
         localStorage = mock(ObjectStorageRepository.class);
         
-        // 准备测试数据
+        // Prepare test data
         testFileId = UUID.randomUUID();
-        testContent = "这是本地存储的测试内容";
+        testContent = "This is test content for local storage";
         
-        // 准备测试文件信息
+        // Prepare test file info
         Map<String, String> metadata = new HashMap<>();
         metadata.put("owner", "localUser");
-        metadata.put("description", "本地存储测试文件");
+        metadata.put("description", "Local storage test file");
         
         testFileInfo = ObjectFileInfo.builder(
             testFileId,
@@ -84,37 +88,37 @@ public class LocalStorageRepositoryTest {
         .withMetadata(metadata)
         .build();
         
-        // 设置模拟存储库的行为
+        // Set up mock behavior for the ObjectStorageRepository mock
         setupMockStorageRepository();
     }
     
     /**
-     * 设置模拟存储库的行为
-     * @throws ObjectStorageException 如果模拟存储仓库操作失败
+     * Sets up the behavior for the mocked {@link ObjectStorageRepository}.
+     * @throws ObjectStorageException if mocking storage operations fails (though not expected here).
      */
     private void setupMockStorageRepository() throws ObjectStorageException {
-        // 模拟 saveFile 方法
+        // Mock saveFile method
         when(localStorage.saveFile(any(ObjectFileInfo.class), any(InputStream.class)))
             .thenReturn(testFileInfo);
         
-        // 模拟 loadFile 方法
+        // Mock loadFile method
         when(localStorage.loadFile(eq(testFileId)))
             .thenReturn(new ByteArrayInputStream(testContent.getBytes(StandardCharsets.UTF_8)));
         
-        // 模拟 getFileInfo 方法
+        // Mock getFileInfo method
         when(localStorage.getFileInfo(eq(testFileId)))
             .thenReturn(Optional.of(testFileInfo));
         
-        // 模拟 fileExists 方法
+        // Mock fileExists method - true first, then false (simulating deletion)
         when(localStorage.fileExists(eq(testFileId)))
-            .thenReturn(true) // 第一次调用返回true
-            .thenReturn(false); // 第二次调用返回false
+            .thenReturn(true) // First call
+            .thenReturn(false); // Second call
         
-        // 模拟 deleteFile 方法
+        // Mock deleteFile method
         when(localStorage.deleteFile(eq(testFileId)))
             .thenReturn(true);
         
-        // 模拟 updateMetadata 方法
+        // Mock updateMetadata method
         when(localStorage.updateMetadata(eq(testFileId), any(Map.class)))
             .thenAnswer(invocation -> {
                 Map<String, String> newMetadata = invocation.getArgument(1);
@@ -133,140 +137,174 @@ public class LocalStorageRepositoryTest {
                 .build();
             });
         
-        // 模拟 updateFile 方法
+        // Mock updateFile method
         when(localStorage.updateFile(any(ObjectFileInfo.class), any(InputStream.class)))
             .thenAnswer(invocation -> {
-                ObjectFileInfo updatedFileInfo = invocation.getArgument(0);
-                String updatedContent = "这是更新后的本地存储内容";
+                ObjectFileInfo updatedFileInfoArg = invocation.getArgument(0);
+                // Simulate that after update, loadFile would return new content.
+                // This is a bit complex for a simple mock setup; ideally, the mock behavior is simpler.
+                String updatedMockContent = "This is updated local storage content"; 
                 when(localStorage.loadFile(eq(testFileId)))
-                    .thenReturn(new ByteArrayInputStream(updatedContent.getBytes(StandardCharsets.UTF_8)));
-                return updatedFileInfo;
+                    .thenReturn(new ByteArrayInputStream(updatedMockContent.getBytes(StandardCharsets.UTF_8)));
+                return updatedFileInfoArg;
             });
     }
 
+    /**
+     * Tests saving and loading a file using the mocked repository.
+     * @throws ObjectStorageException if a storage error occurs.
+     * @throws IOException if an I/O error occurs.
+     */
     @Test
     public void testSaveAndLoadFile() throws ObjectStorageException, IOException {
-        // 保存文件
+        // Save file
         InputStream contentStream = new ByteArrayInputStream(testContent.getBytes(StandardCharsets.UTF_8));
         ObjectFileInfo savedFileInfo = localStorage.saveFile(testFileInfo, contentStream);
         
-        // 验证保存结果
-        assertNotNull("保存的文件信息不应为空", savedFileInfo);
-        assertEquals("文件ID应匹配", testFileId, savedFileInfo.getUuid());
+        // Verify save result
+        assertNotNull("Saved file info should not be null", savedFileInfo);
+        assertEquals("File ID should match", testFileId, savedFileInfo.getUuid());
         
-        // 验证文件是否存在
-        assertTrue("文件应该存在", localStorage.fileExists(testFileId));
+        // Verify file exists (as per mock setup)
+        assertTrue("File should exist after save", localStorage.fileExists(testFileId));
         
-        // 加载文件
+        // Load file
         InputStream loadedContentStream = localStorage.loadFile(testFileId);
-        assertNotNull("加载的文件内容不应为空", loadedContentStream);
+        assertNotNull("Loaded file content should not be null", loadedContentStream);
         
-        // 读取加载的内容
+        // Read loaded content
         try {
             byte[] buffer = new byte[1024];
             int bytesRead = loadedContentStream.read(buffer);
             String loadedContent = new String(buffer, 0, bytesRead, StandardCharsets.UTF_8);
-            assertEquals("加载的内容应与原始内容匹配", testContent, loadedContent);
+            assertEquals("Loaded content should match original content", testContent, loadedContent);
         } catch (Exception e) {
-            fail("读取文件内容时出错: " + e.getMessage());
+            fail("Error reading file content: " + e.getMessage());
         } finally {
             loadedContentStream.close();
+            contentStream.close();
         }
     }
     
+    /**
+     * Tests retrieving file information using the mocked repository.
+     * @throws ObjectStorageException if a storage error occurs.
+     * @throws IOException if an I/O error occurs.
+     */
     @Test
     public void testGetFileInfo() throws ObjectStorageException, IOException {
-        // 获取文件信息
+        // Get file info
         Optional<ObjectFileInfo> fileInfoOpt = localStorage.getFileInfo(testFileId);
-        assertTrue("应该能找到文件信息", fileInfoOpt.isPresent());
+        assertTrue("File info should be found", fileInfoOpt.isPresent());
         
         ObjectFileInfo retrievedFileInfo = fileInfoOpt.get();
-        assertEquals("文件名称应匹配", "local_test.txt", retrievedFileInfo.getName());
-        assertEquals("文件类型应匹配", FileType.TXT, retrievedFileInfo.getFileType());
+        assertEquals("File name should match", "local_test.txt", retrievedFileInfo.getName());
+        assertEquals("File type should match", FileType.TXT, retrievedFileInfo.getFileType());
         
-        // 检查元数据
+        // Check metadata
         Map<String, String> metadata = retrievedFileInfo.getMetadata();
-        assertTrue("应该包含元数据", metadata.size() >= 2);
-        assertEquals("owner元数据应匹配", "localUser", metadata.get("owner"));
-        assertEquals("description元数据应匹配", "本地存储测试文件", metadata.get("description"));
+        assertTrue("Metadata should exist and contain items", metadata.size() >= 2);
+        assertEquals("Owner metadata should match", "localUser", metadata.get("owner"));
+        assertEquals("Description metadata should match", "Local storage test file", metadata.get("description"));
     }
     
+    /**
+     * Tests updating metadata using the mocked repository.
+     * @throws ObjectStorageException if a storage error occurs.
+     * @throws IOException if an I/O error occurs.
+     */
     @Test
     public void testUpdateMetadata() throws ObjectStorageException, IOException {
-        // 准备新的元数据
+        // Prepare new metadata
         Map<String, String> newMetadata = new HashMap<>();
         newMetadata.put("status", "updated");
         newMetadata.put("owner", "newLocalUser");
         
-        // 更新元数据
+        // Update metadata
         ObjectFileInfo updatedInfo = localStorage.updateMetadata(testFileId, newMetadata);
-        assertNotNull("更新后的文件信息不应为空", updatedInfo);
+        assertNotNull("Updated file info should not be null", updatedInfo);
         
-        // 验证元数据更新
-        Map<String, String> updatedMetadata = updatedInfo.getMetadata();
-        assertTrue("元数据项数应至少为3", updatedMetadata.size() >= 3);
-        assertEquals("owner元数据应被更新", "newLocalUser", updatedMetadata.get("owner"));
-        assertEquals("status元数据应被添加", "updated", updatedMetadata.get("status"));
-        assertEquals("description元数据应保留", "本地存储测试文件", updatedMetadata.get("description"));
+        // Verify metadata update
+        Map<String, String> resultMetadata = updatedInfo.getMetadata();
+        assertTrue("Metadata size should be at least 3", resultMetadata.size() >= 3);
+        assertEquals("Owner metadata should be updated", "newLocalUser", resultMetadata.get("owner"));
+        assertEquals("Status metadata should be added", "updated", resultMetadata.get("status"));
+        assertEquals("Description metadata should be preserved", "Local storage test file", resultMetadata.get("description"));
     }
     
+    /**
+     * Tests deleting a file using the mocked repository.
+     * @throws ObjectStorageException if a storage error occurs.
+     * @throws IOException if an I/O error occurs.
+     */
     @Test
     public void testDeleteFile() throws ObjectStorageException, IOException {
-        // 验证文件存在
-        assertTrue("文件应该存在", localStorage.fileExists(testFileId));
+        // Verify file exists (first call to fileExists in mock setup returns true)
+        assertTrue("File should exist before deletion", localStorage.fileExists(testFileId));
         
-        // 删除文件
+        // Delete file
         boolean deleted = localStorage.deleteFile(testFileId);
-        assertTrue("删除应该成功", deleted);
+        assertTrue("Deletion should be successful", deleted);
         
-        // 验证文件已不存在
-        assertFalse("文件应该不存在", localStorage.fileExists(testFileId));
+        // Verify file no longer exists (second call to fileExists in mock setup returns false)
+        assertFalse("File should not exist after deletion", localStorage.fileExists(testFileId));
     }
     
+    /**
+     * Tests updating a file using the mocked repository.
+     * @throws ObjectStorageException if a storage error occurs.
+     * @throws IOException if an I/O error occurs.
+     */
     @Test
     public void testUpdateFile() throws ObjectStorageException, IOException {
-        // 准备更新内容
-        String updatedContent = "这是更新后的本地存储内容";
-        InputStream updatedContentStream = new ByteArrayInputStream(updatedContent.getBytes(StandardCharsets.UTF_8));
+        // Prepare updated content
+        String updatedContentString = "This is updated local storage content";
+        InputStream updatedContentStream = new ByteArrayInputStream(updatedContentString.getBytes(StandardCharsets.UTF_8));
         
-        // 创建更新后的文件信息
+        // Create updated file info
         ObjectFileInfo updatedFileInfo = ObjectFileInfo.builder(
             testFileId,
             "local_test.txt",
-            updatedContent.getBytes(StandardCharsets.UTF_8).length,
+            updatedContentString.getBytes(StandardCharsets.UTF_8).length,
             FileType.TXT,
             testFileInfo.getCreatedTime(),
-            2
+            2 // Incremented version
         )
         .withModifiedTime(Instant.now())
         .withMetadata(testFileInfo.getMetadata())
         .build();
         
-        // 更新文件
+        // Update file
         ObjectFileInfo result = localStorage.updateFile(updatedFileInfo, updatedContentStream);
-        assertNotNull("更新结果不应为空", result);
-        assertEquals("版本应该更新", 2, result.getVersion());
+        assertNotNull("Update result should not be null", result);
+        assertEquals("Version should be updated", 2, result.getVersion());
         
-        // 验证更新后的内容
-        InputStream loadedContentStream = localStorage.loadFile(testFileId);
-        try {
-            byte[] buffer = new byte[1024];
-            int bytesRead = loadedContentStream.read(buffer);
-            String loadedContent = new String(buffer, 0, bytesRead, StandardCharsets.UTF_8);
-            assertEquals("更新后的内容应匹配", updatedContent, loadedContent);
-        } catch (Exception e) {
-            fail("读取更新后的文件内容时出错: " + e.getMessage());
-        } finally {
-            loadedContentStream.close();
-        }
+        // Verify updated content by calling loadFile (which is mocked to return updated content now)
+        InputStream loadedStream = localStorage.loadFile(testFileId);
+        byte[] buffer = new byte[1024];
+        int bytesRead = loadedStream.read(buffer);
+        String loadedContent = new String(buffer, 0, bytesRead, StandardCharsets.UTF_8);
+        assertEquals("Loaded content should match updated content", updatedContentString, loadedContent);
+
+        updatedContentStream.close();
+        loadedStream.close();
     }
     
+    /**
+     * Tests that loading a non-existent file throws an ObjectStorageException.
+     * @throws ObjectStorageException Expected exception.
+     */
     @Test(expected = ObjectStorageException.class)
     public void testLoadNonExistentFile() throws ObjectStorageException {
-        // 模拟抛出异常
-        when(localStorage.loadFile(any(UUID.class))).thenThrow(new ObjectStorageException("文件不存在"));
+        // Mock to throw exception when loading any non-testFileId UUID
+        UUID nonExistentUuid = UUID.randomUUID();
+        when(localStorage.loadFile(eq(nonExistentUuid))).thenThrow(new ObjectStorageException("File does not exist"));
         
-        // 尝试加载不存在的文件应抛出异常
-        localStorage.loadFile(UUID.randomUUID());
+        // Attempting to load a non-existent file should throw an exception
+        localStorage.loadFile(nonExistentUuid);
     }
+    
+    // It's good practice to also test what happens if operations like saveFile or deleteFile fail.
+    // For example, if saveFile were to throw an ObjectStorageException.
+    // These would require further mocking of failure scenarios.
 } 
