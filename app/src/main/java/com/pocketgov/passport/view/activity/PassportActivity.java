@@ -548,8 +548,8 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     @Override
     public void displayPassportsInfo(List<PassportInfo> passports) {
         // Deal with error messages if not null
-        if (passports == null) {
-            String error = passportPresenter.getErrorResult();
+        String error = passportPresenter.getErrorResult();
+        if (error != null && !error.isEmpty()) {
             showLoadingError(error);
         }
 
