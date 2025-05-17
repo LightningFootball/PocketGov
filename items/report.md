@@ -525,6 +525,7 @@ Implemented features in this project are as follows.
 Feature Category: Peer to Peer Messaging <br>
 
 1. [P2P-DM]. The app must provide users with the ability to send direct, private messages to each other. (hard)
+
    * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message)
    * Description of your implementation: Users can view existing chats they have created and initiate a new chat by entering the receiver's ID. The chat interface supports real-time messaging and displays the chat history for better user experience. <br>
      <br>
@@ -558,16 +559,17 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
 
 4. [Data-Formats] The app must read data from local files in at least two different formats, such as JSON, XML, etc. (easy)
 
-* Code: Json file implemented in [JsonUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/JsonUtil.java)
-* Xml file implemented in [XmlUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/XmlUtil.java)
-* Description of your implementation: Passport data is stored in json file, and login user data is stored in xml file.
-* Link to the minio repo:
-* username: govease, password: goveaseAdmin
-* json file: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df
-* xml file: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030
-  <br>
+   * Code: Json file implemented in [JsonUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/JsonUtil.java)
+   * Xml file implemented in [XmlUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/XmlUtil.java)
+   * Description of your implementation: Passport data is stored in json file, and login user data is stored in xml file.
+   * Link to the minio repo:
+   * username: govease, password: goveaseAdmin
+   * json file: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df
+   * xml file: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030
+     <br>
 
 5. [Data-Profile] The app must include a Profile Page for users (or any relevant entity within your app’s theme) that displays a media file, such as an image, animation (e.g., GIF), or video. (easy)
+
    * Code: Profile page implemented in [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)
    * Avatar image download and update implemented in [FullscreenImageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/activity/FullscreenImageActivity.java)
    * Description of your implementation: When user clicks the top left avatar button, or click the profile icon in the bottom right, it will switch to the user profile page. In the profile page, you can see the user's avatar, username and user identity type. When you click the avatar image in this profile page, you can enter the full screen image page, and download this avatar, or upload a new image as your avatar. <br>
@@ -754,14 +756,10 @@ This license balances:
 ### Conflict Resolution Protocol
 
 1. **Team management process**
-
-Our team follows a centralized management process. Zerun Li is our team leader, he decides the overall structure of our project, and divides tasks into multiple modules, and we choose a designated part of the project. Each member is responsible for his/her own module to reduce potential conflicts. We hold regular meetings to track our process and to keep everyone aligned.
+ - Our team follows a centralized management process. Zerun Li is our team leader, he decides the overall structure of our project, and divides tasks into multiple modules, and we choose a designated part of the project. Each member is responsible for his/her own module to reduce potential conflicts. We hold regular meetings to track our process and to keep everyone aligned.
 2. **Unexpected incidents and workload redistribution**
-
-When unexpected situations arise (e.g., illness or personal emergencies), the affected member is expected to promptly inform the Team Leader. The team will then hold a short meeting to re-discuss and adjust task allocations based on current capacity and project priorities. The impacted tasks will be reallocated accordingly, and the team will offer support to the member in difficulty, while striving to maintain the overall project timeline as closely as possible.
+ - When unexpected situations arise (e.g., illness or personal emergencies), the affected member is expected to promptly inform the Team Leader. The team will then hold a short meeting to re-discuss and adjust task allocations based on current capacity and project priorities. The impacted tasks will be reallocated accordingly, and the team will offer support to the member in difficulty, while striving to maintain the overall project timeline as closely as possible.
 3. **Unreachable member and uncompleted tasks**
-
-If a feature cannot be fully completed by a checkpoint, we will prioritize the basic implementation of required features. The Team Leader help identify the essential scope to be completed before the checkpoint. We will also document incomplete areas for following improvements.
+ - If a feature cannot be fully completed by a checkpoint, we will prioritize the basic implementation of required features. The Team Leader help identify the essential scope to be completed before the checkpoint. We will also document incomplete areas for following improvements.
 4. **Multiunderstanding of tasks**
-
-We will discuss our understanding in wechat(our communication channel) or hold an online meeting to discuss the problem. If we cannot reach a consensus, one or more of us will enquire the tutor or post on Ed for answer. The final direction will be based on the tutor’s guidance to ensure alignment with expectations.
+ - We will discuss our understanding in wechat(our communication channel) or hold an online meeting to discuss the problem. If we cannot reach a consensus, one or more of us will enquire the tutor or post on Ed for answer. The final direction will be based on the tutor’s guidance to ensure alignment with expectations.
