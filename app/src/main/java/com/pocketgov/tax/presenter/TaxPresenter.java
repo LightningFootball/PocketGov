@@ -29,8 +29,9 @@ import java.util.UUID;
  * deleting tax records, updating tax information, and retrieving stored tax records.
  */
 public class TaxPresenter implements TaxContract.Presenter {
-    private final Tax tax;
+    private Tax tax;
     private final StorageContract storageContract;
+    private final SearchPresenter<TaxInfo> searchPresenter;
     private List<TaxInfo> cachedTaxInfos; // Cache for passport list
     private static final String TAG = "TaxPresenter";
    // private final SearchPresenter<TaxInfo> searchPresenter;
@@ -43,10 +44,11 @@ public class TaxPresenter implements TaxContract.Presenter {
      *
      * @param storageContract the StorageContract used for storage operations
      */
-    public TaxPresenter(StorageContract storageContract, Tax tax) {
+    public TaxPresenter(StorageContract storageContract, TaxContract.View view) {
         this.storageContract = storageContract;
-        this.tax = tax;
-        //this.searchPresenter = new SearchPresenter<>(SearchEngineFactory.forTax());
+        this.view = view;
+        this.searchPresenter = new SearchPresenter<>(SearchEngineFactory.forTax());
+        this.tax = new Tax(storageContract);
     }
 
     /**

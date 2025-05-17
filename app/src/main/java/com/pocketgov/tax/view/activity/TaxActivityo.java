@@ -115,7 +115,7 @@ public class TaxActivityo extends AppCompatActivity implements TaxContract.View 
         showLoading();
 
         // Initialize presenter
-        taxPresenter = new TaxPresenter(storagePresenter,tax);
+        taxPresenter = new TaxPresenter(storagePresenter,this);
 
 
 

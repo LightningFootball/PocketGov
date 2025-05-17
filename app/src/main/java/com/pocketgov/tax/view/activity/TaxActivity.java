@@ -72,6 +72,8 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
     private final Random random = new Random();
     private final DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
 
+    private TaxContract.View view;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -110,7 +112,8 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         showLoading();
 
         // Initialize presenter
-        taxPresenter = new TaxPresenter(storagePresenter,tax);
+        // add view
+        taxPresenter = new TaxPresenter(storagePresenter,this);
 
         // Use background thread for time-consuming operations
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -120,6 +123,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
 
             // Get data
             List<TaxInfo> taxInfos = taxPresenter.loadAllTaxInfos();
+
 
             // Switch back to main thread to update UI
             runOnUiThread(() -> {
