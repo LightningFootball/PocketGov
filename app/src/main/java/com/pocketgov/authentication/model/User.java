@@ -1,5 +1,7 @@
 package com.pocketgov.authentication.model;
 
+import android.util.Log;
+
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -19,16 +21,21 @@ import java.util.UUID;
 /**
  * Represents a user in the system.
  * Contains user profile information and associated credentials for authentication.
- * The username is treated as the primary identifier and is generally immutable after creation.
+ * The personalIdentityNumber is treated as the primary identifier and is generally immutable after creation.
  *
  * @author Zerun Li @u8014096
  * @author Ying Chang @u7905019
  */
 @Root(name = "user")
 public class User implements Serializable {
+/**
+     * Personal identity number (ID card number) used as a unique identifier across systems.
+     */
+    @Element(name = "personalIdentityNumber")
+    private String personalIdentityNumber;
+
     /**
-     * The unique username for the user. Also stored within the Credentials object.
-     * Considered the primary identifier for equality checks.
+     * The username for the user. Also stored within the Credentials object.
      */
     @Element(name = "username")
     private String username;
@@ -44,13 +51,7 @@ public class User implements Serializable {
      */
     @Element(name = "nickname", required = false)
     private String nickname;
-
-    /**
-     * URL for the user's profile photo.
-     */
-    @Element(name = "photoUrl", required = false)
-    private String photoUrl;
-
+    
     /**
      * UUID for the user's profile photo.
      */
@@ -62,6 +63,18 @@ public class User implements Serializable {
      */
     @Element(name = "userIdentity")
     private UserIdentity userIdentity;
+    
+    /**
+     * User's first name.
+     */
+    @Element(name = "firstName", required = false)
+    private String firstName;
+    
+    /**
+     * User's last name.
+     */
+    @Element(name = "lastName", required = false)
+    private String lastName;
 
     /**
      * Default constructor.
@@ -69,43 +82,35 @@ public class User implements Serializable {
      */
     public User() {
         // Used by frameworks or for manual object creation followed by setters.
-        this.userIdentity = UserIdentity.CITIZEN; // Set default value
     }
 
     /**
      * Constructs a new User with the given details.
      * The username is derived from the provided Credentials object.
      *
+     * @param personalIdentityNumber The user's personal identity number. Must not be null.
      * @param credentials  The user's credentials (containing username and hashed password). Must not be null.
      * @param nickname     The user's nickname.
-     * @param photoUrl     The URL of the user's photo.
      * @param photoUuid    The UUID of the user's photo.
-     * @param userIdentity The identity of the user. Defaults to CITIZEN if null.
+     * @param userIdentity The identity of the user.
+     * @param firstName    The user's first name.
+     * @param lastName     The user's last name.
      * @throws NullPointerException if credentials is null.
      */
-    public User(Credential credentials, String nickname, String photoUrl, UUID photoUuid, UserIdentity userIdentity) {
+    public User(String personalIdentityNumber, Credential credentials, String nickname,  UUID photoUuid, 
+                UserIdentity userIdentity, String firstName, String lastName) {
+        Objects.requireNonNull(personalIdentityNumber, "Personal identity number cannot be null");
         Objects.requireNonNull(credentials, "Credentials cannot be null");
+        this.personalIdentityNumber = personalIdentityNumber;
         this.username = credentials.getUsername(); // Get username from Credentials
         this.credentials = credentials;
         this.nickname = nickname;
-        this.photoUrl = photoUrl;
         this.photoUuid = photoUuid;
-        // Assign default identity if null is provided
-        this.userIdentity = (userIdentity != null) ? userIdentity : UserIdentity.CITIZEN;
+        this.userIdentity = userIdentity;
+        this.firstName = firstName;
+        this.lastName = lastName;
     }
-
-    /**
-     * Convenience constructor that defaults userIdentity to CITIZEN.
-     *
-     * @param credentials The user's credentials (containing username and hashed password). Must not be null.
-     * @param nickname    The user's nickname.
-     * @param photoUrl    The URL of the user's photo.
-     * @param photoUuid   The UUID of the user's photo.
-     */
-    public User(Credential credentials, String nickname, String photoUrl, UUID photoUuid) {
-        this(credentials, nickname, photoUrl, photoUuid, UserIdentity.CITIZEN); // Default to CITIZEN
-    }
-
+    
     /**
      * Gets the user's username.
      *
@@ -163,24 +168,6 @@ public class User implements Serializable {
     }
 
     /**
-     * Gets the URL of the user's photo.
-     *
-     * @return The photo URL string.
-     */
-    public String getPhotoUrl() {
-        return photoUrl;
-    }
-
-    /**
-     * Sets the user's photo URL.
-     *
-     * @param photoUrl The photo URL to set.
-     */
-    public void setPhotoUrl(String photoUrl) {
-        this.photoUrl = photoUrl;
-    }
-
-    /**
      * Gets the UUID of the user's photo.
      *
      * @return The photo UUID.
@@ -233,8 +220,66 @@ public class User implements Serializable {
     }
 
     /**
+     * Gets the user's first name.
+     *
+     * @return The first name.
+     */
+    public String getFirstName() {
+        return firstName;
+    }
+
+    /**
+     * Sets the user's first name.
+     *
+     * @param firstName The first name to set.
+     */
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    /**
+     * Gets the user's last name.
+     *
+     * @return The last name.
+     */
+    public String getLastName() {
+        return lastName;
+    }
+
+    /**
+     * Sets the user's last name.
+     *
+     * @param lastName The last name to set.
+     */
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    /**
+     * Gets the user's personal identity number.
+     *
+     * @return The personal identity number.
+     */
+    public String getPersonalIdentityNumber() {
+        return personalIdentityNumber;
+    }
+
+    /**
+     * Sets the user's personal identity number.
+     *
+     * @param personalIdentityNumber The personal identity number to set.
+     */
+    public void setPersonalIdentityNumber(String personalIdentityNumber) {
+        Objects.requireNonNull(personalIdentityNumber, "Personal identity number cannot be null");
+        if (personalIdentityNumber.trim().isEmpty()) {
+            throw new IllegalArgumentException("Personal identity number cannot be empty or whitespace");
+        }
+        this.personalIdentityNumber = personalIdentityNumber;
+    }
+
+    /**
      * Indicates whether some other object is "equal to" this one.
-     * Equality is primarily based on the username, as it's the unique identifier.
+     * Equality is primarily based on the personalIdentityNumber, as it's the unique identifier across systems.
      *
      * @param o The reference object with which to compare.
      * @return true if this object is the same as the obj argument; false otherwise.
@@ -244,29 +289,19 @@ public class User implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         User user = (User) o;
-        // Primarily compare based on username, as it's the main identifier.
-        // Other fields considered part of the core identity could also be included.
-        return Objects.equals(username, user.username);
-        // Alternatively, for stricter equality check:
-        // return Objects.equals(username, user.username) &&
-        //        Objects.equals(credentials, user.credentials) && // Comparing Credentials might involve comparing hashes
-        //        Objects.equals(nickname, user.nickname) &&
-        //        Objects.equals(photoUrl, user.photoUrl) &&
-        //        Objects.equals(photoUuid, user.photoUuid);
+        return Objects.equals(personalIdentityNumber, user.personalIdentityNumber);
     }
 
     /**
      * Returns a hash code value for the object.
-     * Primarily based on the username to be consistent with the equals() method.
+     * Primarily based on the personalIdentityNumber to be consistent with the equals() method.
      *
      * @return A hash code value for this object.
      */
     @Override
     public int hashCode() {
-        // Generate hash code primarily based on username.
-        return Objects.hash(username);
-        // Alternatively, if equals compares more fields:
-        // return Objects.hash(username, credentials, nickname, photoUrl, photoUuid);
+        // Generate hash code primarily based on personalIdentityNumber
+        return Objects.hash(personalIdentityNumber);
     }
 
     /**
@@ -281,9 +316,11 @@ public class User implements Serializable {
                 "username='" + username + '\'' +
                 ", credentials=" + credentials +
                 ", nickname='" + nickname + '\'' +
-                ", photoUrl='" + photoUrl + '\'' +
                 ", photoUuid=" + photoUuid +
                 ", userIdentity=" + userIdentity +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", personalIdentityNumber='" + personalIdentityNumber + '\'' +
                 '}';
     }
 
@@ -296,7 +333,7 @@ public class User implements Serializable {
      */
     public Optional<InputStream> getUserPhotoStream(StorageContract storageContract) {
         if (this.photoUuid == null) {
-            System.err.println("User " + this.username + " does not have a photo UUID.");
+            Log.e("User", "User " + this.username + " does not have a photo UUID.");
             return Optional.empty();
         }
 
@@ -310,15 +347,15 @@ public class User implements Serializable {
         try {
             StorageResponse<InputStream> response = storageContract.executeRequest(readRequest);
             if (response.isSuccess() && response.getData() != null) {
-                System.out.println("Successfully retrieved photo stream for user: " + this.username);
+                Log.d("User", "Successfully retrieved photo stream for user: " + this.username);
                 // Note: The caller is responsible for closing the InputStream.
                 return Optional.of(response.getData());
             } else {
-                System.err.println("Failed to retrieve photo stream for user " + this.username + ": " + response.getMessage());
+                Log.e("User", "Failed to retrieve photo stream for user " + this.username + ": " + response.getMessage());
                 return Optional.empty();
             }
         } catch (Exception e) {
-            System.err.println("Exception occurred while retrieving photo stream for user " + this.username + " with UUID: " + this.photoUuid);
+            Log.e("User", "Exception occurred while retrieving photo stream for user " + this.username + " with UUID: " + this.photoUuid);
             e.printStackTrace();
             return Optional.empty();
         }

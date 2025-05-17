@@ -28,10 +28,11 @@ import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
 import com.pocketgov.aiassitant.view.activity.AiAssistantActivity;
 import com.pocketgov.authentication.model.User;
+import com.pocketgov.init.DataInitializer;
+import com.pocketgov.init.UserDataBundle;
 import com.pocketgov.passport.PassportContract;
 import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.passport.presenter.PassportPresenter;
-import com.pocketgov.passport.util.PassportTestDataUtil;
 import com.pocketgov.passport.view.adapter.IDListViewAdapter;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.util.DraggableFloatingActionButton;
@@ -50,6 +51,7 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * PassportActivity handles user interface for passport information display.
@@ -150,7 +152,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             // Background thread: initialize test data (time-consuming operation)
-            PassportTestDataUtil.initializeTestData(storagePresenter);
+
 
             // After initialization, return to main thread to execute first search and update UI
             runOnUiThread(() -> {
@@ -785,29 +787,24 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
      * @return A randomly generated PassportInfo
      */
     private PassportInfo createRandomPassport() {
-        String[] firstNames = {"John", "Jane", "Alice", "Bob", "Charlie", "Diana", "Edward", "Fiona", "George", "Hannah"};
-        String[] lastNames = {"Smith", "Johnson", "Williams", "Jones", "Brown", "Davis", "Miller", "Wilson", "Moore", "Taylor"};
-        String[] nationalities = {"USA", "CAN", "GBR", "AUS", "NZL", "DEU", "FRA", "JPN", "CHN", "IND"};
+        UserDataBundle userDataBundle = DataInitializer.createUserData();
 
-        // Generate random passport information
-        String firstName = firstNames[random.nextInt(firstNames.length)];
-        String lastName = lastNames[random.nextInt(lastNames.length)];
-        String passportNumber = String.format("%c%09d", (char) ('A' + random.nextInt(26)), random.nextInt(1000000000));
-        String nationality = nationalities[random.nextInt(nationalities.length)];
+        String passportNumber = "P" + String.format("%08d", random.nextInt(100000000));
 
-        // Generate random dates
-        LocalDate birthDate = randomDate(1950, 2010);
-        LocalDate issueDate = randomDate(2010, 2023);
-        LocalDate expiryDate = issueDate.plusYears(10);
+        long minDayIssue = userDataBundle.getBirthDate().plusYears(18).toEpochDay();
+        long maxDayIssue = LocalDate.now().minusDays(1).toEpochDay();
+        long randomDayIssue = ThreadLocalRandom.current().nextLong(minDayIssue, maxDayIssue + 1);
+        LocalDate issueDate = LocalDate.ofEpochDay(randomDayIssue);
 
         return new PassportInfo(
-                firstName,
-                lastName,
+                userDataBundle.getPersonalIdentityNumber(),
+                userDataBundle.getFirstName(),
+                userDataBundle.getLastName(),
                 passportNumber,
-                nationality,
-                birthDate.format(dateFormatter),
+                userDataBundle.getNationality(),
+                userDataBundle.getBirthDate().format(dateFormatter),
                 issueDate.format(dateFormatter),
-                expiryDate.format(dateFormatter)
+                issueDate.plusYears(10).format(dateFormatter)
         );
     }
 
