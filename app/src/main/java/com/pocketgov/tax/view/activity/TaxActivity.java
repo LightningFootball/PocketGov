@@ -76,6 +76,8 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
 
     private TaxContract.View view;
 
+    private List<TaxInfo> cachedTaxInfos = new ArrayList<>();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -123,7 +125,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
 
             // Get data
             List<TaxInfo> taxInfos = taxPresenter.loadAllTaxInfos();
-
+            cachedTaxInfos = taxInfos;
 
             // Switch back to main thread to update UI
             runOnUiThread(() -> {
@@ -160,7 +162,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         });
 
         searchButton.setOnClickListener(v -> {
-            //performSearch();
+            performSearch();
         });
 
         // File upload feature in the fourth column
@@ -217,7 +219,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         if (progressBar != null) progressBar.setVisibility(View.GONE);
         if (getSearchQuery() != null && !getSearchQuery().isEmpty()) {
             // If search is active, update displayedData with filtered results
-            List<TaxInfo> result = taxPresenter.getFilteredTaxInfos(getSearchQuery());
+            List<TaxInfo> result = taxPresenter.getFilteredTaxInfos(getSearchQuery(),cachedTaxInfos);
             displayedData = new ArrayList<>(result);
         } else {
             // Otherwise, show all passports
@@ -360,9 +362,10 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
                 message = "Showing all taxInfos";
             } else {
                 // Execute search
-                searchResult = taxPresenter.getFilteredTaxInfos(processedQuery);
+                Log.d("DEBUG", "processUuery="+processedQuery);
+                searchResult = taxPresenter.getFilteredTaxInfos(processedQuery, cachedTaxInfos);
                 if (searchResult.isEmpty()) {
-                    message = "No results found for: " + originalQuery;
+                    message = "No results found for: " + processedQuery;
                 } else {
                     message = "Found " + searchResult.size() + " results for: " + originalQuery;
                 }
@@ -398,10 +401,13 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         if (taxYear != null) {
             queryBuilder.append(" @");
             if (taxYear != null) {
-                queryBuilder.append(taxYear.toString());
+                queryBuilder.append(taxYear);
+            }else{
+                Log.d("DEBUG", "taxYear = " + taxYear);
             }
+            Log.d("DEBUG",queryBuilder.toString());
 
-           // queryBuilder.append("+yearOfTax");
+           queryBuilder.append("+year");
         }
 
         // Add sort conditions

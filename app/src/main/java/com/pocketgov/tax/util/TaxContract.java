@@ -1,14 +1,9 @@
 package com.pocketgov.tax.util;
 
-import com.pocketgov.tax.model.Deduction;
-import com.pocketgov.tax.model.Income;
 import com.pocketgov.tax.model.TaxInfo;
-import com.pocketgov.tax.model.TaxPreview;
-import com.pocketgov.tax.model.TaxRecord;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.Year;
 import java.util.List;
 import java.util.UUID;
 
@@ -68,6 +63,6 @@ public interface TaxContract {
         InputStream downloadFile(UUID fileUuid) throws IOException;
         void detachView();
 
-        List<TaxInfo> getFilteredTaxInfos(String processedQuery);
+        List<TaxInfo> getFilteredTaxInfos(String processedQuery, List<TaxInfo> cachedTaxInfos);
     }
 }

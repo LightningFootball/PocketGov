@@ -3,7 +3,6 @@ package com.pocketgov.tax.view.activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -76,7 +75,7 @@ public class TaxActivityo extends AppCompatActivity implements TaxContract.View 
     private final DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
 
     private ProgressBar progressBar; // Loading indicator
-
+    private List<TaxInfo> cachedTaxInfos = new ArrayList<>();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -357,7 +356,7 @@ public class TaxActivityo extends AppCompatActivity implements TaxContract.View 
             } else {
                 // Execute search
                 //TODO:
-                searchResult = taxPresenter.getFilteredTaxInfos(processedQuery);
+                searchResult = taxPresenter.getFilteredTaxInfos(processedQuery, cachedTaxInfos);
                 if (searchResult.isEmpty()) {
                     message = "No results found for: " + originalQuery;
                 } else {
@@ -416,7 +415,7 @@ public class TaxActivityo extends AppCompatActivity implements TaxContract.View 
         if (progressBar != null) progressBar.setVisibility(View.GONE);
         if (getSearchQuery() != null && !getSearchQuery().isEmpty()) {
             // If search is active, update displayedData with filtered results
-            List<TaxInfo> result = taxPresenter.getFilteredTaxInfos(getSearchQuery());
+            List<TaxInfo> result = taxPresenter.getFilteredTaxInfos(getSearchQuery(), cachedTaxInfos);
             displayedData = new ArrayList<>(result);
         } else {
             // Otherwise, show all passports

@@ -32,7 +32,7 @@ public class TaxPresenter implements TaxContract.Presenter {
     private Tax tax;
     private final StorageContract storageContract;
     private final SearchPresenter<TaxInfo> searchPresenter;
-    private List<TaxInfo> cachedTaxInfos; // Cache for passport list
+    private List<TaxInfo> cachedTaxInfos= loadAllTaxInfos();; // Cache for passport list
     private static final String TAG = "TaxPresenter";
    // private final SearchPresenter<TaxInfo> searchPresenter;
 
@@ -181,19 +181,21 @@ public class TaxPresenter implements TaxContract.Presenter {
      * @return A filtered list of passports matching the query
      */
     @Override
-    public List<TaxInfo> getFilteredTaxInfos(String query) {
-        if (cachedTaxInfos == null || cachedTaxInfos.isEmpty()) {
+    public List<TaxInfo> getFilteredTaxInfos(String query,List<TaxInfo> taxInfoList) {
+        Log.d("DEBUG", "cached tax info list = "+taxInfoList.size());
+        if (taxInfoList == null || taxInfoList.isEmpty()) {
             return Collections.emptyList(); // Return empty list if no passports are cached
         }
 
         if (query == null || query.trim().isEmpty()) {
-            return new ArrayList<>(cachedTaxInfos);
+            return new ArrayList<>(taxInfoList);
 
         }
 
         try {
-            //return searchPresenter.performSearch(query, cachedTaxInfos);
-            return null;
+
+            return searchPresenter.performSearch(query, taxInfoList);
+
         } catch (Exception e) {
             Log.e(TAG, "Error during search operation", e);
             return Collections.emptyList(); // Return empty list on error
