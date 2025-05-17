@@ -1,4 +1,4 @@
-# [pocketgov] Report
+# [G51 - PocketGov Dev Team] Report
 
 ## Table of Contents
 
@@ -136,6 +136,9 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 
 ---
 
+## Individual contribution self-evaluation
+Following are individual contribution written by everyone.
+
 1. **u7873779, Zhongwei Zhang**  I have 19% contribution, as follows: <br>
 
    - **Code Contribution in the final App**
@@ -172,12 +175,15 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 
 - **Code Contribution in the final App**
   - Frontend Home and message fragment - Package [HomeActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/activity/HomeActivity.java), [HomeFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/fragment/HomeFragment.java), [ChatFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message/view/fragment/ChatFragment.java)
-  - Part of Feature UXUI - xml [activity_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_message.xml)
+  - Most of Feature UXUI - xml [activity_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_message.xml)
     - xml [activity_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_chat.xml)
     - xml [activity_fullscreen_image](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_fullscreen_image.xml)
+- **Code and App Design**
+  - UI Design: At the early stage of the project, based on our project purpose, I design the functional modules required for the application and drafted the overall UI layout. I documented the functionality of each screen using Microsoft Word and utilized AI tools to generate part of the UI mockups (although the proposed color scheme was later revised and not adopted). For the remaining interfaces, I created hand-drawn sketches to visualize the application's layout and user flow.
 - **Others**:
   - Report Writing.
   - Video features.mp4 Recording, editing, voice and subtitle.
+  - Final check and refinement of project documents.
 
 **u8014096, Zerun Li**  I have 22% contribution, as follows:
 
@@ -207,11 +213,21 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 
 ### Problem Statement
 
-The purpose of PocketGov is to provide a efficient access to government services for individuals, and managment abilities for govrnment employee, and the bridge of communication between them, addressing issues such as inefficiency and poor communication in traditional service delivery. The app aims to enhance user experience and service efficiency through features like passport applications, tax services, and real-time messaging.
+The purpose of PocketGov is to provide a efficient access to government services for individuals, and managment abilities for government employee, and the bridge of communication between them, addressing issues such as inefficiency and poor communication in traditional service delivery. The app aims to enhance user experience and service efficiency through features like passport applications, tax services, and real-time messaging.
 
 ### Application Use Cases and/or Examples
 
+Target user: citizens
 
+- A local resident, Li, has an urgent question about passport renewal requirements. She opens the PocketGov app and uses the DM feature to directly message the relevant government department. After getting necessary information from government's account, Ms. Li marks the conversation as resolved and gives positive feedback.
+- Jessica is confused about the process for household registration transfer.  She sends a private message to the local authority using PocketGov. She gets a detailed response within hours and follows the steps to complete the process smoothly. She no longer need to go to the access center or phone to get necessary information.
+- Andy needs to file and pay her annual taxes. She checks her tax summary in PocketGov, quickly finds out how much she has already filed and left amount to pay.
+
+Target user: government employees
+
+- Lina is an officer at Australian Passport Office. She opens PocketGov to quickly view expired passports and a message via the in-app chat to inform the citizen he/she need to update passport if he/she wants to go abroad.
+- Liu, a tax officer, receives a question from a citizen about deductible items. He checks the user’s profile and replies directly through the PocketGov messaging system. The issue is resolved, and the conversation is logged for record-keeping.
+- Arsit is a service representative, with PocketGov, she can now quickly reply citizens their questions, and tell them who to enquire if the problem is related to a specific department.
 
 <hr>
 
@@ -426,8 +442,6 @@ The project was modularized at the code level to achieve high cohesion and low c
 
 ### Design Patterns
 
-*[What design patterns did your team utilise? Where and why?]*
-
 1. *MVP Pattern*
 
    * *Objective: Decouples the frontend and backend logic, making the codebase more modular and testable.*
@@ -458,15 +472,14 @@ The project was modularized at the code level to achieve high cohesion and low c
 
 ### Others
 
-*[What other design decisions have you made which you feel are relevant? Feel free to separate these into their own subheadings.]*
+None.
 
 <br>
 <hr>
 
 ## Implemented Features
 
-*[What features have you implemented? where, how, and why?]* <br>
-*List all features you have completed in their separate categories with their featureId. THe features must be one of the basic/custom features, or an approved feature from Voice Four Feature.*
+Implemented features in this project are as follows.
 
 ### Basic Features
 
@@ -552,7 +565,7 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
 5. [Data-Profile] The app must include a Profile Page for users (or any relevant entity within your app’s theme) that displays a media file, such as an image, animation (e.g., GIF), or video. (easy)
    * Code: Profile page implemented in [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)
    * Avatar image download and update implemented in [FullscreenImageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/activity/FullscreenImageActivity.java)
-   * Description of your implementation: When user clicks the top left avatar button, or click the profile icon in the bottom right, it will switch to the user profile page. In the profile page, you can see the user's avatar, username and user credential type. When you click the avatar image in this profile page, you can enter the full screen image page, and download this avatar, or upload a new image as your avatar. <br>
+   * Description of your implementation: When user clicks the top left avatar button, or click the profile icon in the bottom right, it will switch to the user profile page. In the profile page, you can see the user's avatar, username and user identity type. When you click the avatar image in this profile page, you can enter the full screen image page, and download this avatar, or upload a new image as your avatar. <br>
 
 <hr>
 
@@ -729,7 +742,7 @@ This license balances:
 - [Team Meeting 2](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-04-15-second-meeting.md)
 - [Team Meeting 3](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-04-20-third-meeting.md)
 - [Team Meeting 4](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-05-01-forth-meeting.md)
-- [Team Meeting 5](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-05-10-fifth-meeting.md)
+- [Team Meeting 5](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-05-02-fifth-meeting.md)
 
 <hr>
 
