@@ -117,7 +117,7 @@ public class Tax {
      * @param year the tax year to filter by
      * @return a list of TaxInfo objects matching the criteria, or an empty list if no records are found
      */
-    public List<TaxInfo> getTaxInfoByUserAndYear(String taxPayerId, Year year) {
+    public List<TaxInfo> getTaxInfoByUserAndYear(String taxPayerId, String year) {
         try {
             // Get all TaxInfo list
             List<TaxInfo> allTaxInfos = getTaxInfoList();
@@ -129,7 +129,7 @@ public class Tax {
             // Filter selected TaxInfo by taxPayerId and year
             List<TaxInfo> filteredTaxInfos = allTaxInfos.stream()
                     .filter(taxInfo -> taxInfo != null && taxInfo.getTaxPayerId() != null
-                            && taxInfo.getTaxPayerId().equals(taxPayerId) && taxInfo.getYear() == year)
+                            && taxInfo.getTaxPayerId().equals(taxPayerId) && taxInfo.getYear().equals(year))
                     .collect(Collectors.toList());
 
             return filteredTaxInfos;

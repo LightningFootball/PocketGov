@@ -81,7 +81,7 @@ public class TaxListViewAdapter extends RecyclerView.Adapter<TaxListViewAdapter.
         // Add data rows
         for (TaxInfo tax : data) {
             flatData.add(tax.getTaxPayerName());
-            flatData.add(tax.getYear().toString());
+            flatData.add(tax.getYear());
             flatData.add(tax.getRecordId().toString());
             flatData.add("");
         }

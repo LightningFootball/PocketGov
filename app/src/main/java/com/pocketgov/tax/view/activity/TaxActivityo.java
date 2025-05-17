@@ -287,7 +287,8 @@ public class TaxActivityo extends AppCompatActivity implements TaxContract.View 
         double deductionAmount = 500 + (10000 - 500) * random.nextDouble();      // 随机扣除：500 ~ 10000
         UUID recordId = UUID.randomUUID();
         UUID attachedFile = random.nextBoolean() ? UUID.randomUUID() : null;     // 可能有附件，也可能没有
-        Year year = Year.of(random.nextInt(currentYear - 2000 + 1) + 2000);      // 年份 2000 ~ 当前年
+        //int currentYear = Year.now().getValue();
+        String year = String.valueOf(random.nextInt(currentYear - 2000 + 1) + 2000);      // 年份 2000 ~ 当前年
 
         return new TaxInfo(
                 recordId,

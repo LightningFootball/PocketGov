@@ -56,7 +56,7 @@ public interface TaxContract {
         List<TaxInfo> loadAllTaxInfos();
 
         // Find
-        void loadTaxInfoByUserAndYear(String taxPayerId, Year year);
+        void loadTaxInfoByUserAndYear(String taxPayerId, String year);
 
         // Update
         void updateTaxInfo(TaxInfo taxInfoToUpdate);

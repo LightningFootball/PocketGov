@@ -52,7 +52,7 @@ public class TaxPresenter implements TaxContract.Presenter {
     }
 
     /**
-     * Loads all stored TaxInfo records and passes them to the View for display.
+     * Loads all stored TaxInfo records and pasFses them to the View for display.
      */
     @Override
     public List<TaxInfo> loadAllTaxInfos() {
@@ -166,7 +166,7 @@ public class TaxPresenter implements TaxContract.Presenter {
      * @param year the tax year
      */
     @Override
-    public void loadTaxInfoByUserAndYear(String taxPayerId, Year year) {
+    public void loadTaxInfoByUserAndYear(String taxPayerId, String year) {
         List<TaxInfo> taxInfos = tax.getTaxInfoByUserAndYear(taxPayerId, year);
         if (view != null) {
             view.showFilteredTaxInfo(taxInfos);

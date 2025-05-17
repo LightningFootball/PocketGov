@@ -89,7 +89,8 @@ public class TaxTestDataUtil {
             double deduction = 500 + random.nextDouble() * 9500;
             UUID recordId = UUID.randomUUID();
             UUID attachedFile = random.nextBoolean() ? UUID.randomUUID() : null;
-            Year year = Year.of(2000 + random.nextInt(Year.now().getValue() - 2000 + 1));
+            int currentYear = Year.now().getValue();
+            String year = String.valueOf(random.nextInt(currentYear - 2000 + 1) + 2000);
 
             list.add(new TaxInfo(recordId, name, id, income, deduction, attachedFile, year));
         }

@@ -113,9 +113,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
 
         // Initialize presenter
         // add view
-        taxPresenter = new TaxPresenter(storagePresenter,this);
-
-        // Use background thread for time-consuming operations
+        taxPresenter = new TaxPresenter(storagePresenter,this);// Use background thread for time-consuming operations
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             // Background thread: initialize test data (time-consuming operation)
@@ -268,8 +266,8 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         double deductionAmount = 500 + (10000 - 500) * random.nextDouble();      // 随机扣除：500 ~ 10000
         UUID recordId = UUID.randomUUID();
         UUID attachedFile = random.nextBoolean() ? UUID.randomUUID() : null;     // 可能有附件，也可能没有
-        Year year = Year.of(random.nextInt(currentYear - 2000 + 1) + 2000);      // 年份 2000 ~ 当前年
-
+        String year = String.valueOf(random.nextInt(currentYear - 2000 + 1) + 2000);      // 年份 2000 ~ 当前年
+        //Year year = Year.of(2022);
         return new TaxInfo(
                 recordId,
                 taxPayerName,
@@ -391,7 +389,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
                 "Income Amount: $" + String.format("%.2f", taxInfo.getIncomeAmount()) + "\n" +
                 "Deduction Amount: $" + String.format("%.2f", taxInfo.getDeductionAmount()) + "\n" +
                 "Attached File ID: " + (taxInfo.getAttachedFile() != null ? taxInfo.getAttachedFile().toString() : "None") + "\n" +
-                "Tax Year: " + taxInfo.getYear().toString();
+                "Tax Year: " + taxInfo.getYear();
 
         builder.setMessage(details);
         builder.setPositiveButton("Close", (dialog, which) -> dialog.dismiss());
