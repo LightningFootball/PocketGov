@@ -9,7 +9,7 @@ import java.util.UUID;
  * Supports conversion between UUID objects and strings
  * Note: Must be a public class to be accessible by SimpleXML
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class UUIDTransform implements Transform<UUID> {
     /**

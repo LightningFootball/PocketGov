@@ -4,7 +4,7 @@ package com.pocketgov.search.util;
  * Utility class to calculate the Levenshtein distance between two strings.
  * This is used for fuzzy matching in search queries.
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class LevenshteinDistanceUtil {
 

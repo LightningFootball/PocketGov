@@ -1,14 +1,13 @@
 package pocketgov.message.mockClasses;
 
-import com.pocketgov.message.turn.callback.MessageCallback;
+import com.pocketgov.message.turn.model.callback.MessageCallback;
 import com.pocketgov.message.turn.model.Message;
-import com.pocketgov.message.turn.service.IMessageReceiveService;
-import com.pocketgov.message.turn.util.ChatIdGenerator;
+import com.pocketgov.message.turn.model.network.IMessageReceiveService;
 
 /**
  * Mock implementation of the IMessageReceiveService interface for testing purposes.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779 @u7873779
  */
 public class MockMessageReceiveService implements IMessageReceiveService {
     private String loginUserId;

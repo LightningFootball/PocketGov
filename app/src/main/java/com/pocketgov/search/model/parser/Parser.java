@@ -58,7 +58,7 @@ import java.util.stream.Stream;
  *   <li>SORT_DESC "expiryDate"</li>
  * </ul>
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class Parser {
 

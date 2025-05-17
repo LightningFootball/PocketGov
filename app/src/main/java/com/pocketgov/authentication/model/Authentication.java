@@ -21,15 +21,15 @@ import java.util.UUID;
  * Handles user authentication logic and manages user data.
  * Loads user data from storage upon initialization.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class Authentication implements Serializable {
+    private static final UUID AUTH_USER_LIST_UUID = IdGenerator.generateNameBasedUuid("auth_user_collection");
+    private static final Type AUTH_USER_LIST_TYPE = new TypeReference<List<User>>() {
+    }.getType();
+    private final StorageContract storageContract;
     private List<User> userList = new ArrayList<>();
     private User loggedInUser = null;
-    private final StorageContract storageContract;
-
-    private static final UUID AUTH_USER_LIST_UUID = IdGenerator.generateNameBasedUuid("auth_user_collection");
-    private static final Type AUTH_USER_LIST_TYPE = new TypeReference<List<User>>() {}.getType();
 
     /**
      * Constructs an Authentication instance.
@@ -157,9 +157,9 @@ public class Authentication implements Serializable {
 
     /**
      * Gets the nickname of the currently logged-in user.
-     * 
+     *
      * @return An Optional containing the nickname if a user is logged in,
-     *         otherwise an empty Optional.
+     * otherwise an empty Optional.
      */
     public Optional<String> getLoggedInUserNickname() {
         return Optional.ofNullable(loggedInUser).map(User::getNickname);
@@ -167,9 +167,9 @@ public class Authentication implements Serializable {
 
     /**
      * Gets the photo URL of the currently logged-in user.
-     * 
+     *
      * @return An Optional containing the photo URL if a user is logged in,
-     *         otherwise an empty Optional.
+     * otherwise an empty Optional.
      */
     public Optional<String> getLoggedInUserPhotoUrl() {
         return Optional.ofNullable(loggedInUser).map(User::getPhotoUrl);
@@ -177,16 +177,16 @@ public class Authentication implements Serializable {
 
     /**
      * Gets the complete list of users.
-     * 
+     *
      * @return A copy of the current user list to prevent external modification.
      */
     public List<User> getUserList() {
         return new ArrayList<>(userList); // Return a copy to prevent external modification
     }
-    
+
     /**
      * Updates user information and saves to storage.
-     * 
+     *
      * @param user The updated user object.
      * @return true if the update and save were successful, false otherwise.
      */
@@ -194,28 +194,28 @@ public class Authentication implements Serializable {
         if (user == null || user.getUsername() == null) {
             return false;
         }
-        
+
         // Find and replace the user
         for (int i = 0; i < userList.size(); i++) {
             if (userList.get(i).getUsername().equals(user.getUsername())) {
                 userList.set(i, user);
-                
+
                 // Also update the logged-in user object if it's the current user
                 if (loggedInUser != null && loggedInUser.getUsername().equals(user.getUsername())) {
                     loggedInUser = user;
                 }
-                
+
                 // Save the updated user list
                 return saveUsersToStorage();
             }
         }
-        
+
         return false; // User not found
     }
-    
+
     /**
      * Saves the current user list to the storage system.
-     * 
+     *
      * @return true if saved successfully, false otherwise.
      */
     public boolean saveUsersToStorage() {
@@ -226,7 +226,7 @@ public class Authentication implements Serializable {
                 .data(userList)
                 .structuredWriteType(FileType.XML)
                 .build();
-                
+
         try {
             StorageResponse<List<User>> response = storageContract.executeRequest(writeRequest);
             if (response.isSuccess()) {

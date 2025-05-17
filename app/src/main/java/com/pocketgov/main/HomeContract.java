@@ -5,7 +5,7 @@ import android.graphics.Bitmap;
 /**
  * Contract class that defines the interaction interfaces between View and Presenter
  *
- * @author  Zerun Li
+ * @author Zerun Li @u8014096
  */
 public interface HomeContract {
     /**
@@ -13,7 +13,9 @@ public interface HomeContract {
      */
     interface View {
         void showProfilePhoto(Bitmap bitmap);
+
         void showDefaultPhoto();
+
         void showError(String message);
     }
 
@@ -22,6 +24,5 @@ public interface HomeContract {
      */
     interface Presenter {
         void loadUserProfile();
-        void onProfilePhotoClicked();
     }
 } 

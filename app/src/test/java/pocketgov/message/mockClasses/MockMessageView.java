@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * Mock implementation of the ChatContract.MessageView interface for testing purposes.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class MockMessageView implements ChatContract.MessageView {
 

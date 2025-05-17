@@ -5,8 +5,8 @@ import java.util.Objects;
 /**
  * PassportInfo class represents the information of a passport.
  * This is a data model class that contains all the relevant passport details.
- * 
- * @author Zerun Li
+ *
+ * @author Zerun Li @u8014096
  */
 public class PassportInfo {
     private String firstName;
@@ -25,14 +25,14 @@ public class PassportInfo {
 
     /**
      * Constructor with all passport information fields
-     * 
-     * @param firstName The first name of the passport holder
-     * @param lastName The last name of the passport holder
+     *
+     * @param firstName      The first name of the passport holder
+     * @param lastName       The last name of the passport holder
      * @param passportNumber The passport number (unique identifier)
-     * @param nationality The nationality of the passport holder
-     * @param dateOfBirth The date of birth of the passport holder
-     * @param issueDate The date when the passport was issued
-     * @param expiryDate The date when the passport expires
+     * @param nationality    The nationality of the passport holder
+     * @param dateOfBirth    The date of birth of the passport holder
+     * @param issueDate      The date when the passport was issued
+     * @param expiryDate     The date when the passport expires
      */
     public PassportInfo(String firstName, String lastName, String passportNumber, String nationality, String dateOfBirth, String issueDate, String expiryDate) {
         this.firstName = firstName;
@@ -49,53 +49,53 @@ public class PassportInfo {
         return firstName;
     }
 
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getPassportNumber() {
-        return passportNumber;
-    }
-
-    public String getNationality() {
-        return nationality;
-    }
-
-    public String getDateOfBirth() {
-        return dateOfBirth;
-    }
-
-    public String getIssueDate() {
-        return issueDate;
-    }
-
-    public String getExpiryDate() {
-        return expiryDate;
-    }
-
     // Setters
     public void setFirstName(String firstName) {
         this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
     }
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
     }
 
+    public String getPassportNumber() {
+        return passportNumber;
+    }
+
     public void setPassportNumber(String passportNumber) {
         this.passportNumber = passportNumber;
+    }
+
+    public String getNationality() {
+        return nationality;
     }
 
     public void setNationality(String nationality) {
         this.nationality = nationality;
     }
 
+    public String getDateOfBirth() {
+        return dateOfBirth;
+    }
+
     public void setDateOfBirth(String dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
     }
 
+    public String getIssueDate() {
+        return issueDate;
+    }
+
     public void setIssueDate(String issueDate) {
         this.issueDate = issueDate;
+    }
+
+    public String getExpiryDate() {
+        return expiryDate;
     }
 
     public void setExpiryDate(String expiryDate) {
@@ -105,7 +105,7 @@ public class PassportInfo {
     /**
      * Checks if this passport is equal to another object.
      * Two passports are considered equal if they have the same passport number.
-     * 
+     *
      * @param o The object to compare with
      * @return true if the objects are equal, false otherwise
      */
@@ -119,7 +119,7 @@ public class PassportInfo {
 
     /**
      * Generates a hash code for this passport based on the passport number.
-     * 
+     *
      * @return The hash code
      */
     @Override
@@ -129,7 +129,7 @@ public class PassportInfo {
 
     /**
      * Returns a string representation of this passport with all its fields.
-     * 
+     *
      * @return A string representation of this passport
      */
     @Override

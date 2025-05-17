@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * The MessageToMapForFirebase class provides a method to convert a Message object
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class MessageToMapForFirebase {
     public static Map<String, Object> convertMessageToMap(Message message) {

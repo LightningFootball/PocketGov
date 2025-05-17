@@ -12,7 +12,7 @@ import static org.junit.Assert.assertThrows;
 /**
  * Unit tests for {@link IdEncodeAndDecode}.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 
 public class IdEncodeAndDecodeTest {

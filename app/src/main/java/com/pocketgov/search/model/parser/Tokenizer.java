@@ -53,7 +53,7 @@ import java.util.Set;
  *   <li>Ignores case (input is normalized to lowercase)</li>
  * </ul>
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class Tokenizer {
 
@@ -70,12 +70,13 @@ public class Tokenizer {
     /**
      * collected tokens
      */
-    private final List<Token> tokens = new ArrayList<>();
+    private final List<Token> tokens;
 
     public Tokenizer(String input, ValidDictionary dictionary) {
         this.input = input;
         this.dictionary = dictionary;
         errors = new ArrayList<>();
+        tokens = new ArrayList<>();
         tokenizeAll();
     }
 

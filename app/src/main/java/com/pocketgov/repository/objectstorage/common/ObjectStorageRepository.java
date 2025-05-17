@@ -6,77 +6,77 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * 对象存储仓库接口，定义对象存储的核心操作
+ * Object storage repository interface defining core operations for object storage
  * <p>
- * 该接口为所有对象存储实现提供统一的抽象
+ * This interface provides a unified abstraction for all object storage implementations
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public interface ObjectStorageRepository {
 
     /**
-     * 保存文件到对象存储
+     * Save a file to object storage
      *
-     * @param fileInfo 文件信息对象
-     * @param content 文件内容流
-     * @return 保存成功的文件信息
-     * @throws ObjectStorageException 存储操作异常
+     * @param fileInfo File information object
+     * @param content  File content stream
+     * @return File information of the successfully saved file
+     * @throws ObjectStorageException Storage operation exception
      */
     ObjectFileInfo saveFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException;
 
     /**
-     * 加载文件内容
+     * Load file content
      *
-     * @param fileId 文件ID
-     * @return 文件内容流
-     * @throws ObjectStorageException 存储操作异常
+     * @param fileId File ID
+     * @return File content stream
+     * @throws ObjectStorageException Storage operation exception
      */
     InputStream loadFile(UUID fileId) throws ObjectStorageException;
 
     /**
-     * 获取文件信息
+     * Get file information
      *
-     * @param fileId 文件ID
-     * @return 文件信息对象，如果不存在返回空Optional
-     * @throws ObjectStorageException 存储操作异常
+     * @param fileId File ID
+     * @return File information object, or empty Optional if it doesn't exist
+     * @throws ObjectStorageException Storage operation exception
      */
     Optional<ObjectFileInfo> getFileInfo(UUID fileId) throws ObjectStorageException;
 
     /**
-     * 删除文件
+     * Delete a file
      *
-     * @param fileId 文件ID
-     * @return 是否删除成功
-     * @throws ObjectStorageException 存储操作异常
+     * @param fileId File ID
+     * @return Whether deletion was successful
+     * @throws ObjectStorageException Storage operation exception
      */
     boolean deleteFile(UUID fileId) throws ObjectStorageException;
 
     /**
-     * 检查文件是否存在
+     * Check if a file exists
      *
-     * @param fileId 文件ID
-     * @return 文件是否存在
-     * @throws ObjectStorageException 存储操作异常
+     * @param fileId File ID
+     * @return Whether the file exists
+     * @throws ObjectStorageException Storage operation exception
      */
     boolean fileExists(UUID fileId) throws ObjectStorageException;
 
     /**
-     * 更新文件内容
+     * Update file content
      *
-     * @param fileInfo 更新的文件信息
-     * @param content 更新的文件内容流
-     * @return 更新后的文件信息
-     * @throws ObjectStorageException 存储操作异常
+     * @param fileInfo Updated file information
+     * @param content  Updated file content stream
+     * @return Updated file information
+     * @throws ObjectStorageException Storage operation exception
      */
     ObjectFileInfo updateFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException;
 
     /**
-     * 更新文件元数据
+     * Update file metadata
      *
-     * @param fileId 文件ID
-     * @param metadata 要更新的元数据
-     * @return 更新后的文件信息
-     * @throws ObjectStorageException 存储操作异常
+     * @param fileId   File ID
+     * @param metadata Metadata to update
+     * @return Updated file information
+     * @throws ObjectStorageException Storage operation exception
      */
     ObjectFileInfo updateMetadata(UUID fileId, Map<String, String> metadata) throws ObjectStorageException;
 }

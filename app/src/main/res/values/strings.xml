@@ -57,6 +57,7 @@
     <!-- Chat List Fragment Strings -->
     <string name="hint_enter_recipient_username">Enter recipient username</string>
     <string name="button_start_chat">Start Chat</string>
+    <string name="no_chats_yet">No chat history</string>
 
     <!-- Home Activity Strings -->
     <string name="nav_title_home">Home</string>
@@ -73,6 +74,8 @@
     <!-- Chat Fragment Strings -->
     <string name="hint_enter_message">Enter message</string>
     <string name="button_send">Send</string>
+    <string name="chat_title_default">Chat</string>
+    <string name="message_status">Message Status</string>
 
     <!-- Chat Activity Strings -->
     <string name="hint_enter_receiver_name">Enter Receiver Name</string>

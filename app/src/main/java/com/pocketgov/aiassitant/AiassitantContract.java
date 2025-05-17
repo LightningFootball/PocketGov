@@ -6,8 +6,8 @@ import java.util.List;
 
 /**
  * Defines the contract between View and Presenter for AI assistant functionality
- * 
- * @author Zerun Li
+ *
+ * @author Zerun Li @u8014096
  */
 public interface AiassitantContract {
 
@@ -17,12 +17,14 @@ public interface AiassitantContract {
     interface View {
         /**
          * Display message list
+         *
          * @param messages list of messages
          */
         void displayMessages(List<ChatMessage> messages);
 
         /**
          * Add new message to UI
+         *
          * @param message new message
          */
         void addMessage(ChatMessage message);
@@ -39,6 +41,7 @@ public interface AiassitantContract {
 
         /**
          * Show error message
+         *
          * @param errorMessage error message
          */
         void showError(String errorMessage);
@@ -65,6 +68,7 @@ public interface AiassitantContract {
     interface Presenter {
         /**
          * Set View
+         *
          * @param view View interface
          */
         void attachView(View view);
@@ -76,18 +80,21 @@ public interface AiassitantContract {
 
         /**
          * Initialize chat
+         *
          * @param contextJson context JSON for background
          */
         void initChat(String contextJson);
 
         /**
          * Send user message
+         *
          * @param messageText user message text
          */
         void sendUserMessage(String messageText);
 
         /**
          * Get all messages
+         *
          * @return list of messages
          */
         List<ChatMessage> getAllMessages();

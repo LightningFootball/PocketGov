@@ -9,7 +9,7 @@ import java.util.List;
  * This interface follows the Model-View-Presenter (MVP) architecture pattern,
  * clearly separating UI concerns from business logic.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public interface PassportContract {
 
@@ -79,7 +79,7 @@ public interface PassportContract {
 
     /**
      * Defines the operations available from the Presenter.
-     * The Presenter handles business logic, data manipulation, and mediates 
+     * The Presenter handles business logic, data manipulation, and mediates
      * between the View and data sources.
      */
     interface Presenter {
@@ -137,10 +137,12 @@ public interface PassportContract {
          * This implements a windowed pagination approach, only loading the data needed for display.
          *
          * @param currentPage Current page (starting from 0)
-         * @param pageSize Number of items per page
-         * @param windowSize Window size (e.g., 3 means 3 pages before and after the current page)
+         * @param pageSize    Number of items per page
+         * @param windowSize  Window size (e.g., 3 means 3 pages before and after the current page)
          * @return Passport data within the specified window
          */
         List<PassportInfo> getPassportsByPageWindow(int currentPage, int pageSize, int windowSize);
+
+        String getErrorResult();
     }
 }

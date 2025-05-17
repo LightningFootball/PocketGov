@@ -9,15 +9,15 @@ import com.pocketgov.storage.config.StorageConfig;
 
 /**
  * Factory class for creating appropriate storage repository instances based on the application's configuration.
- *
+ * <p>
  * This factory abstracts the details of repository creation, allowing the application to obtain properly
  * configured repository instances without needing to know implementation details. It uses the storage
  * configurations defined in {@link StorageConfig} to determine which implementation to provide.
- *
+ * <p>
  * The factory supports different storage implementations for both structured data (e.g., file-based
  * or database-based) and unstructured data (e.g., local file system or MinIO object storage).
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  * @see StorageConfig For the configuration of storage modes
  * @see DataStorageRepository For structured data storage
  * @see ObjectStorageRepository For unstructured object storage
@@ -25,11 +25,12 @@ import com.pocketgov.storage.config.StorageConfig;
 public class StorageFactory {
 
     // Prevent instantiation
-    private StorageFactory() {}
+    private StorageFactory() {
+    }
 
     /**
      * Gets a DataStorageRepository instance based on the current configuration.
-     *
+     * <p>
      * This method reads the structured storage mode from the configuration and
      * returns the appropriate implementation of DataStorageRepository.
      *
@@ -50,7 +51,7 @@ public class StorageFactory {
 
     /**
      * Gets an ObjectStorageRepository instance based on the current configuration.
-     *
+     * <p>
      * This method reads the unstructured storage mode from the configuration and
      * returns the appropriate implementation of ObjectStorageRepository.
      *

@@ -24,7 +24,7 @@ import com.pocketgov.search.model.accessor.SearchFieldAccessor;
  * }</pre>
  * </p>
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class OrExp extends Exp {
 

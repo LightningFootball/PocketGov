@@ -10,29 +10,29 @@ import java.util.UUID;
  * Use case: StorageRequest
  * // Writing structured data with XML format
  * StorageRequest<MyData> request = new StorageRequest.Builder<MyData>()
- *     .operationType(OperationType.WRITE)
- *     .storageType(StorageType.STRUCTURED)
- *     .uuid(UUID.randomUUID())
- *     .data(myData)
- *     .structuredWriteType(FileType.XML)
- *     .build();
- *
+ * .operationType(OperationType.WRITE)
+ * .storageType(StorageType.STRUCTURED)
+ * .uuid(UUID.randomUUID())
+ * .data(myData)
+ * .structuredWriteType(FileType.XML)
+ * .build();
+ * <p>
  * // Writing structured data with JSON format
  * StorageRequest<MyData> request = new StorageRequest.Builder<MyData>()
- *     .operationType(OperationType.WRITE)
- *     .storageType(StorageType.STRUCTURED)
- *     .uuid(UUID.randomUUID())
- *     .data(myData)
- *     .structuredWriteType(FileType.JSON)
- *     .build();
- *
+ * .operationType(OperationType.WRITE)
+ * .storageType(StorageType.STRUCTURED)
+ * .uuid(UUID.randomUUID())
+ * .data(myData)
+ * .structuredWriteType(FileType.JSON)
+ * .build();
+ * <p>
  * // Reading structured data (auto-detect format)
  * StorageRequest<MyData> request = new StorageRequest.Builder<MyData>()
- *     .operationType(OperationType.READ)
- *     .storageType(StorageType.STRUCTURED)
- *     .uuid(uuid)
- *     .classType(MyData.class)
- *     .build();
+ * .operationType(OperationType.READ)
+ * .storageType(StorageType.STRUCTURED)
+ * .uuid(uuid)
+ * .classType(MyData.class)
+ * .build();
  */
 
 /**
@@ -45,7 +45,7 @@ import java.util.UUID;
  * - STRUCTURED and UNSTRUCTURED storage types
  * - Appropriate validation for each operation/storage type combination
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  * @param <T> The type of data being stored or retrieved
  */
 public class StorageRequest<T> {
@@ -135,7 +135,7 @@ public class StorageRequest<T> {
 
     /**
      * Gets the structured data write format type (JSON or XML).
-     * 
+     *
      * @return The FileType specifying the format to use for structured data write operations,
      *         or null if not specified (defaults to JSON)
      */
@@ -265,40 +265,40 @@ public class StorageRequest<T> {
                 if (data != null) {
                     throw new IllegalArgumentException("Data cannot be provided for READ operations.");
                 }
-                
+
                 // STRUCTURED READ operations must have class type
                 if (storageType == StorageType.STRUCTURED && classType == null) {
                     throw new IllegalArgumentException("Class type must be provided for STRUCTURED READ operations.");
                 }
-                
+
                 // READ operations should not have file info
                 if (fileInfo != null) {
                     throw new IllegalArgumentException("FileInfo cannot be provided for READ operations.");
                 }
-                
+
                 // READ operations should not have structuredWriteType
                 if (structuredWriteType != null) {
                     throw new IllegalArgumentException("StructuredWriteType cannot be provided for READ operations.");
                 }
             }
-            
+
             // Validate WRITE operations
             if (operationType == OperationType.WRITE) {
                 // All WRITE operations must have data
                 if (data == null) {
                     throw new IllegalArgumentException("Data must be provided for WRITE operations.");
                 }
-                
+
                 // STRUCTURED WRITE specific validations
                 if (storageType == StorageType.STRUCTURED) {
                     if (fileInfo != null) {
                         throw new IllegalArgumentException("FileInfo cannot be provided for STRUCTURED WRITE operations.");
                     }
-                    
+
                     // Validate structuredWriteType if provided
-                    if (structuredWriteType != null && 
-                        structuredWriteType != FileType.JSON && 
-                        structuredWriteType != FileType.XML) {
+                    if (structuredWriteType != null &&
+                            structuredWriteType != FileType.JSON &&
+                            structuredWriteType != FileType.XML) {
                         throw new IllegalArgumentException("StructuredWriteType must be either FileType.JSON or FileType.XML.");
                     }
                 } else {
@@ -307,7 +307,7 @@ public class StorageRequest<T> {
                         throw new IllegalArgumentException("StructuredWriteType cannot be provided for UNSTRUCTURED operations.");
                     }
                 }
-                
+
                 // UNSTRUCTURED WRITE specific validations
                 if (storageType == StorageType.UNSTRUCTURED) {
                     if (fileInfo == null) {
@@ -318,19 +318,19 @@ public class StorageRequest<T> {
                     }
                 }
             }
-            
+
             // Validate DELETE operations
             if (operationType == OperationType.DELETE) {
                 // DELETE operations should not have data
                 if (data != null) {
                     throw new IllegalArgumentException("Data cannot be provided for DELETE operations.");
                 }
-                
+
                 // DELETE operations should not have file info
                 if (fileInfo != null) {
                     throw new IllegalArgumentException("FileInfo cannot be provided for DELETE operations.");
                 }
-                
+
                 // DELETE operations should not have structuredWriteType
                 if (structuredWriteType != null) {
                     throw new IllegalArgumentException("StructuredWriteType cannot be provided for DELETE operations.");

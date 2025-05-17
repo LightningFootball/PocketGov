@@ -6,15 +6,15 @@ import java.util.UUID;
 
 /**
  * Represents the response of a storage operation.
- *
+ * <p>
  * This class encapsulates all details related to the outcome of a storage operation,
  * including success status, message, operation type, associated UUID, and any returned data.
  * It supports different types of storage operations (read, write, delete) and provides
  * type safety through generic parameters.
  *
  * @param <T> The type of data returned (e.g., InputStream for unstructured read,
- *           DataRecord for structured read)
- * @author Zerun Li
+ *            DataRecord for structured read)
+ * @author Zerun Li @u8014096
  * @see StorageRequest The corresponding request class
  * @see com.pocketgov.storage.presenter.StorageContract The service contract interface
  */
@@ -33,12 +33,12 @@ public class StorageResponse<T> {
      * Private constructor used by the Builder.
      * Direct instantiation is not allowed to ensure data validation.
      *
-     * @param success Whether the operation was successful
-     * @param message A descriptive message about the operation result
-     * @param data The returned data (for READ operations)
+     * @param success       Whether the operation was successful
+     * @param message       A descriptive message about the operation result
+     * @param data          The returned data (for READ operations)
      * @param operationType The type of operation that was performed
-     * @param uuid The unique identifier of the resource
-     * @param fileInfo File metadata (for unstructured READ or WRITE operations)
+     * @param uuid          The unique identifier of the resource
+     * @param fileInfo      File metadata (for unstructured READ or WRITE operations)
      */
     private StorageResponse(boolean success, String message, T data, OperationType operationType, UUID uuid, ObjectFileInfo fileInfo) {
         this.success = success;
@@ -47,6 +47,135 @@ public class StorageResponse<T> {
         this.operationType = operationType;
         this.uuid = uuid;
         this.fileInfo = fileInfo;
+    }
+
+    /**
+     * Creates a new builder instance for constructing StorageResponse objects.
+     *
+     * @param <T> The type of data to be included in the response
+     * @return A new builder instance
+     */
+    public static <T> Builder<T> builder() {
+        return new Builder<>();
+    }
+
+    /**
+     * Convenience factory method for creating successful READ responses without fileInfo.
+     *
+     * @param <T>     The type of data being read
+     * @param message A descriptive message about the operation
+     * @param data    The data read from storage
+     * @param uuid    The identifier of the resource
+     * @return A successful READ response
+     */
+    public static <T> StorageResponse<T> successRead(String message, T data, UUID uuid) {
+        return StorageResponse.<T>builder()
+                .success(true)
+                .message(message)
+                .data(data)
+                .operationType(OperationType.READ)
+                .uuid(uuid)
+                .fileInfo(null)
+                .build();
+    }
+
+    /**
+     * Convenience factory method for creating successful READ responses with fileInfo.
+     *
+     * @param <T>      The type of data being read
+     * @param message  A descriptive message about the operation
+     * @param data     The data read from storage
+     * @param uuid     The identifier of the resource
+     * @param fileInfo File metadata (for unstructured data)
+     * @return A successful READ response
+     */
+    public static <T> StorageResponse<T> successRead(String message, T data, UUID uuid, ObjectFileInfo fileInfo) {
+        return StorageResponse.<T>builder()
+                .success(true)
+                .message(message)
+                .data(data)
+                .operationType(OperationType.READ)
+                .uuid(uuid)
+                .fileInfo(fileInfo)
+                .build();
+    }
+
+    /**
+     * Convenience factory method for creating successful WRITE responses without fileInfo.
+     *
+     * @param <T>     The type parameter to maintain generic compatibility
+     * @param message A descriptive message about the operation
+     * @param uuid    The identifier of the resource
+     * @return A successful WRITE response
+     */
+    public static <T> StorageResponse<T> successWrite(String message, UUID uuid) {
+        return StorageResponse.<T>builder()
+                .success(true)
+                .message(message)
+                .data(null)
+                .operationType(OperationType.WRITE)
+                .uuid(uuid)
+                .fileInfo(null)
+                .build();
+    }
+
+    /**
+     * Convenience factory method for creating successful WRITE responses with fileInfo.
+     *
+     * @param <T>      The type parameter to maintain generic compatibility
+     * @param message  A descriptive message about the operation
+     * @param uuid     The identifier of the resource
+     * @param fileInfo Updated file metadata after write (for unstructured data)
+     * @return A successful WRITE response
+     */
+    public static <T> StorageResponse<T> successWrite(String message, UUID uuid, ObjectFileInfo fileInfo) {
+        return StorageResponse.<T>builder()
+                .success(true)
+                .message(message)
+                .data(null)
+                .operationType(OperationType.WRITE)
+                .uuid(uuid)
+                .fileInfo(fileInfo)
+                .build();
+    }
+
+    /**
+     * Convenience factory method for creating successful DELETE responses.
+     *
+     * @param <T>     The type parameter to maintain generic compatibility
+     * @param message A descriptive message about the operation
+     * @param uuid    The identifier of the deleted resource
+     * @return A successful DELETE response
+     */
+    public static <T> StorageResponse<T> successDelete(String message, UUID uuid) {
+        return StorageResponse.<T>builder()
+                .success(true)
+                .message(message)
+                .data(null)
+                .operationType(OperationType.DELETE)
+                .uuid(uuid)
+                .fileInfo(null)
+                .build();
+    }
+
+    /**
+     * Convenience factory method for creating failure responses for any operation type.
+     *
+     * @param <T>           The type parameter to maintain generic compatibility
+     * @param message       A descriptive error message
+     * @param operationType The type of operation that failed
+     * @param uuid          The identifier of the resource
+     * @return A failure response
+     */
+    public static <T> StorageResponse<T> failure(String message, OperationType operationType, UUID uuid) {
+        return StorageResponse.<T>builder()
+                .success(false)
+                .message(message)
+                .data(null)
+                .operationType(operationType)
+                .uuid(uuid)
+                .fileInfo(null)
+                .build();
     }
 
     /**
@@ -74,7 +203,7 @@ public class StorageResponse<T> {
      * @throws IllegalStateException If attempting to retrieve data from a failed operation
      */
     public T getData() {
-        if (!success){
+        if (!success) {
             throw new IllegalStateException("Cannot retrieve data from a failed operation.");
         }
         return data;
@@ -129,7 +258,8 @@ public class StorageResponse<T> {
         /**
          * Private constructor for builder, use factory methods to create.
          */
-        private Builder() {}
+        private Builder() {
+        }
 
         /**
          * Sets the success status of the response.
@@ -200,16 +330,16 @@ public class StorageResponse<T> {
 
         /**
          * Builds and validates the StorageResponse object.
-         *
+         * <p>
          * Validates that:
          * 1. Required fields are present (operationType, message, UUID)
          * 2. Data is only provided for READ operations
          * 3. FileInfo is only provided for unstructured READ operations (data is InputStream for unstructured)
-         *    or for WRITE operations with unstructured data
+         * or for WRITE operations with unstructured data
          * 4. Successful READ operations must have non-null data
          *
          * @return A validated, immutable StorageResponse object
-         * @throws IllegalStateException If required fields are missing
+         * @throws IllegalStateException    If required fields are missing
          * @throws IllegalArgumentException If field combinations are invalid
          */
         public StorageResponse<T> build() {
@@ -247,134 +377,5 @@ public class StorageResponse<T> {
 
             return new StorageResponse<>(success, message, data, operationType, uuid, fileInfo);
         }
-    }
-
-    /**
-     * Creates a new builder instance for constructing StorageResponse objects.
-     *
-     * @param <T> The type of data to be included in the response
-     * @return A new builder instance
-     */
-    public static <T> Builder<T> builder() {
-        return new Builder<>();
-    }
-
-    /**
-     * Convenience factory method for creating successful READ responses without fileInfo.
-     *
-     * @param <T> The type of data being read
-     * @param message A descriptive message about the operation
-     * @param data The data read from storage
-     * @param uuid The identifier of the resource
-     * @return A successful READ response
-     */
-    public static <T> StorageResponse<T> successRead(String message, T data, UUID uuid) {
-        return StorageResponse.<T>builder()
-                .success(true)
-                .message(message)
-                .data(data)
-                .operationType(OperationType.READ)
-                .uuid(uuid)
-                .fileInfo(null)
-                .build();
-    }
-
-    /**
-     * Convenience factory method for creating successful READ responses with fileInfo.
-     *
-     * @param <T> The type of data being read
-     * @param message A descriptive message about the operation
-     * @param data The data read from storage
-     * @param uuid The identifier of the resource
-     * @param fileInfo File metadata (for unstructured data)
-     * @return A successful READ response
-     */
-    public static <T> StorageResponse<T> successRead(String message, T data, UUID uuid, ObjectFileInfo fileInfo) {
-        return StorageResponse.<T>builder()
-                .success(true)
-                .message(message)
-                .data(data)
-                .operationType(OperationType.READ)
-                .uuid(uuid)
-                .fileInfo(fileInfo)
-                .build();
-    }
-
-    /**
-     * Convenience factory method for creating successful WRITE responses without fileInfo.
-     *
-     * @param <T> The type parameter to maintain generic compatibility
-     * @param message A descriptive message about the operation
-     * @param uuid The identifier of the resource
-     * @return A successful WRITE response
-     */
-    public static <T> StorageResponse<T> successWrite(String message, UUID uuid) {
-        return StorageResponse.<T>builder()
-                .success(true)
-                .message(message)
-                .data(null)
-                .operationType(OperationType.WRITE)
-                .uuid(uuid)
-                .fileInfo(null)
-                .build();
-    }
-
-    /**
-     * Convenience factory method for creating successful WRITE responses with fileInfo.
-     *
-     * @param <T> The type parameter to maintain generic compatibility
-     * @param message A descriptive message about the operation
-     * @param uuid The identifier of the resource
-     * @param fileInfo Updated file metadata after write (for unstructured data)
-     * @return A successful WRITE response
-     */
-    public static <T> StorageResponse<T> successWrite(String message, UUID uuid, ObjectFileInfo fileInfo) {
-        return StorageResponse.<T>builder()
-                .success(true)
-                .message(message)
-                .data(null)
-                .operationType(OperationType.WRITE)
-                .uuid(uuid)
-                .fileInfo(fileInfo)
-                .build();
-    }
-
-    /**
-     * Convenience factory method for creating successful DELETE responses.
-     *
-     * @param <T> The type parameter to maintain generic compatibility
-     * @param message A descriptive message about the operation
-     * @param uuid The identifier of the deleted resource
-     * @return A successful DELETE response
-     */
-    public static <T> StorageResponse<T> successDelete(String message, UUID uuid) {
-        return StorageResponse.<T>builder()
-                .success(true)
-                .message(message)
-                .data(null)
-                .operationType(OperationType.DELETE)
-                .uuid(uuid)
-                .fileInfo(null)
-                .build();
-    }
-
-    /**
-     * Convenience factory method for creating failure responses for any operation type.
-     *
-     * @param <T> The type parameter to maintain generic compatibility
-     * @param message A descriptive error message
-     * @param operationType The type of operation that failed
-     * @param uuid The identifier of the resource
-     * @return A failure response
-     */
-    public static <T> StorageResponse<T> failure(String message, OperationType operationType, UUID uuid) {
-        return StorageResponse.<T>builder()
-                .success(false)
-                .message(message)
-                .data(null)
-                .operationType(operationType)
-                .uuid(uuid)
-                .fileInfo(null)
-                .build();
     }
 }

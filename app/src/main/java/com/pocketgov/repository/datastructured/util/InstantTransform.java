@@ -9,7 +9,7 @@ import java.time.Instant;
  * Supports conversion between Instant objects and strings
  * Note: Must be a public class to be accessible by SimpleXML
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class InstantTransform implements Transform<Instant> {
     /**

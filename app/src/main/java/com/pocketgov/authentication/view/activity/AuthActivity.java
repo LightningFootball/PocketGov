@@ -17,15 +17,19 @@ import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.presenter.AuthPresenter;
 import com.pocketgov.authentication.utils.AuthTestDataUtil;
-import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.main.view.activity.HomeActivity;
+import com.pocketgov.storage.presenter.StoragePresenter;
 
 /**
  * LoginActivity handles user interface for authentication.
  * It implements AuthContract.View to interact with the presenter
  * following the MVP architectural pattern.
- *
- * @author Zerun Li
+ * <p>
+ * Original by:
+ * @author Junling Yu @u8013765
+ * <p>
+ * Refined by:
+ * @author Zerun Li @u8014096
  */
 public class AuthActivity extends AppCompatActivity implements AuthContract.View {
     private EditText usernameEditText, passwordEditText;

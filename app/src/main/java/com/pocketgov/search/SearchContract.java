@@ -1,6 +1,7 @@
 package com.pocketgov.search;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * MVP Contract for structured search functionality.
@@ -49,7 +50,7 @@ import java.util.List;
  *
  * @param <T> the type of search result (e.g., PassportInfo)
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public interface SearchContract<T> {
 
@@ -77,5 +78,7 @@ public interface SearchContract<T> {
          * @param data  the list of all possible items to search within
          */
         List<T> performSearch(String query, List<T> data);
+
+        Set<String> getErrorList();
     }
 }

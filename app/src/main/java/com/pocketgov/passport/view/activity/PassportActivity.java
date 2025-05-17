@@ -1,6 +1,5 @@
 package com.pocketgov.passport.view.activity;
 
-import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -13,7 +12,6 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
@@ -26,8 +24,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.gson.Gson;
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
 import com.pocketgov.aiassitant.view.activity.AiAssistantActivity;
@@ -36,9 +32,8 @@ import com.pocketgov.passport.PassportContract;
 import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.passport.presenter.PassportPresenter;
 import com.pocketgov.passport.util.PassportTestDataUtil;
-import com.pocketgov.search.SearchContract;
-import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.passport.view.adapter.IDListViewAdapter;
+import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.util.DraggableFloatingActionButton;
 
 import java.io.File;
@@ -51,10 +46,10 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * PassportActivity handles user interface for passport information display.
@@ -67,25 +62,26 @@ import java.util.concurrent.ThreadLocalRandom;
  * - File upload functionality
  * - AI assistant integration
  *
- * @author Zerun Li
- * @author Junling Yu
+ * @author Zerun Li @u8014096
+ * @author Junling Yu @u8013765
  */
 public class PassportActivity extends AppCompatActivity implements PassportContract.View {
 
+    // File upload handling
+    private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
+    private static final long UPDATE_INTERVAL_MS = 100000;
+    private final int pageSize = 10;
     private RecyclerView recyclerView;
     private TextView pageText;
     private Button prevButton, nextButton, searchButton;
     private EditText searchEditText;
     private PassportContract.Presenter passportPresenter;
-    private SearchContract.Presenter<PassportInfo> searchPresenter;
     private IDListViewAdapter adapter;
-
     // Filter controls
     private Spinner expiryStatusSpinner;
     private Button birthYearButton, birthMonthButton, birthDayButton, clearBirthDateButton;
     private Button issueYearButton, issueMonthButton, issueDayButton, clearIssueDateButton;
     private Button expiryYearButton, expiryMonthButton, expiryDayButton, clearExpiryDateButton;
-
     // Filter state
     private Integer birthYear = null, birthMonth = null, birthDay = null;
     private Integer issueYear = null, issueMonth = null, issueDay = null;
@@ -93,25 +89,19 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     private String expiryStatus = null;
     private String sortField = null;
     private boolean sortAscending = true;
-
     private int currentPage = 0; // Start from page 0 internally
     private int totalPages;
-    private final int pageSize = 10;
-
-    // File upload handling
-    private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
     private int selectedRow = -1;
-
     private List<PassportInfo> displayedData = new ArrayList<>(); // Holds currently displayed data (either full or search results)
-
     // Handler and Runnable for periodic update
     private Handler updateHandler;
     private Runnable updateRunnable;
-    private static final long UPDATE_INTERVAL_MS = 100000;
-    private Random random = new Random();
-    private DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
+    private final Random random = new Random();
+    private final DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
 
     private ProgressBar progressBar; // Loading indicator
+
+    private boolean isFirstExpiryStatusSelection = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -137,7 +127,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Get current user from Intent
         User user = (User) getIntent().getSerializableExtra("user");
         // Initialize adapter with displayedData
-        adapter = new IDListViewAdapter(displayedData, user.getUserIdentity().name());
+        adapter = new IDListViewAdapter(displayedData, Objects.requireNonNull(user).getUserIdentity().name());
         recyclerView.setAdapter(adapter);
 
         // Set sort callback
@@ -153,18 +143,16 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Initialize presenter
         passportPresenter = new PassportPresenter(storagePresenter, this);
 
-        // Use background thread for time-consuming operations
+        // Use a background thread to perform time-consuming operations
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             // Background thread: initialize test data (time-consuming operation)
             PassportTestDataUtil.initializeTestData(storagePresenter);
 
-            // Get data
-            List<PassportInfo> passports = passportPresenter.getAllPassports();
-
-            // Switch back to main thread to update UI
+            // After initialization, return to main thread to execute first search and update UI
             runOnUiThread(() -> {
-                displayPassportsInfo(passports);
+                // Execute initial search to load and display data
+                performSearch();
 
                 // Initialize and start periodic update task
                 updateHandler = new Handler(Looper.getMainLooper());
@@ -195,9 +183,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             }
         });
 
-        searchButton.setOnClickListener(v -> {
-            performSearch();
-        });
+        searchButton.setOnClickListener(v -> performSearch());
 
         // File upload feature in the fourth column
         adapter.setUploadCallback(position -> {
@@ -243,6 +229,12 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         expiryStatusSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                // skip perform search when initialize to avoid multiple pop-up of "showing all passports" when opening the page
+                if (isFirstExpiryStatusSelection) {
+                    isFirstExpiryStatusSelection = false;
+                    return;
+                }
+
                 if (position == 0) {
                     expiryStatus = null;
                 } else if (position == 1) {
@@ -438,28 +430,8 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     }
 
     /**
-     * Interface for year selection callback
-     */
-    interface OnYearSelectedListener {
-        void onYearSelected(int year);
-    }
-
-    /**
-     * Interface for month selection callback
-     */
-    interface OnMonthSelectedListener {
-        void onMonthSelected(int month);
-    }
-
-    /**
-     * Interface for day selection callback
-     */
-    interface OnDaySelectedListener {
-        void onDaySelected(int day);
-    }
-
-    /**
      * Performs a search based on the current filter criteria
+     * This is the single entry point for all search condition changes
      */
     private void performSearch() {
         final String originalQuery = getSearchQuery();
@@ -480,17 +452,9 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
                 // Execute search
                 searchResult = passportPresenter.getFilteredPassports(processedQuery);
                 if (searchResult.isEmpty()) {
-                    if (originalQuery == "") {
-                        message = "No results found for current filter";
-                    } else {
-                        message = "No results found for: " + originalQuery;
-                    }
+                    message = "No results found for: " + originalQuery;
                 } else {
-                    if (originalQuery == "") {
-                        message = "No results found for current filter";
-                    } else {
-                        message = "Found " + searchResult.size() + " results for: " + originalQuery;
-                    }
+                    message = "Found " + searchResult.size() + " results for: " + originalQuery;
                 }
             }
 
@@ -498,7 +462,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             final List<PassportInfo> finalResult = searchResult;
             final String finalMessage = message;
             runOnUiThread(() -> {
-                // Update UI with results
+                // Update UI with results - only call displayPassportsInfo once
                 displayPassportsInfo(finalResult);
                 Toast.makeText(PassportActivity.this, finalMessage, Toast.LENGTH_SHORT).show();
             });
@@ -589,22 +553,21 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         passportPresenter.detachView();
     }
 
-    // --- PassportContract.View Implementation --- //
-
     @Override
     public void displayPassportsInfo(List<PassportInfo> passports) {
-        if (progressBar != null) progressBar.setVisibility(View.GONE);
-        if (getSearchQuery() != null && !getSearchQuery().isEmpty()) {
-            // If search is active, update displayedData with filtered results
-            displayedData = new ArrayList<>(passportPresenter.getFilteredPassports(buildSearchQuery(getSearchQuery())));
-        } else {
-            // Otherwise, show all passports
-            displayedData = new ArrayList<>(passports);
+        // Deal with error messages if not null
+        String error = passportPresenter.getErrorResult();
+        if(error!= null && !error.isEmpty()) {
+            showLoadingError(error);
         }
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
 
-        // Recalculate total pages based on the potentially updated full data
+        // Use the incoming passport data, no longer execute search operation
+        displayedData = new ArrayList<>(passports);
+
+        // Recalculate total pages
         this.totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
-        // Reset to first page or maintain current page if valid
+        // Reset to first page or maintain current page (if valid)
         if (currentPage >= totalPages && totalPages > 0) {
             currentPage = totalPages - 1;
         } else if (totalPages == 0) {
@@ -622,6 +585,8 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     public void showUpdateFailure(String message) {
         Toast.makeText(this, "Update failed: " + message, Toast.LENGTH_SHORT).show();
     }
+
+    // --- PassportContract.View Implementation --- //
 
     @Override
     public void showDeleteSuccess() {
@@ -658,9 +623,6 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         }
         return "";
     }
-
-
-    // --- Private Helper Methods --- //
 
     /**
      * Updates the display with current page data
@@ -705,6 +667,9 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             }
         }
     }
+
+
+    // --- Private Helper Methods --- //
 
     /**
      * Saves a file from a URI to the app's internal storage
@@ -794,7 +759,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
     }
 
     /**
-     * Adds a new randomly generated passport to the data
+     * Adds a randomly generated passport to the data
      */
     private void addNewMockPassportData() {
         // Only add one random passport
@@ -806,9 +771,9 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         // Update passport list
         passportPresenter.updatePassports(newPassports);
 
-        // Retrieve all passports and display
-        List<PassportInfo> updatedPassports = passportPresenter.getAllPassports();
-        runOnUiThread(() -> displayPassportsInfo(updatedPassports));
+        // Execute search to reflect current search conditions
+        // Note: no longer directly call displayPassportsInfo, but through performSearch method
+        runOnUiThread(() -> performSearch());
     }
 
     /**
@@ -872,5 +837,26 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             Log.e("PassportActivity", "Error opening AI assistant", e);
             Toast.makeText(this, "Cannot open AI assistant: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /**
+     * Interface for year selection callback
+     */
+    interface OnYearSelectedListener {
+        void onYearSelected(int year);
+    }
+
+    /**
+     * Interface for month selection callback
+     */
+    interface OnMonthSelectedListener {
+        void onMonthSelected(int month);
+    }
+
+    /**
+     * Interface for day selection callback
+     */
+    interface OnDaySelectedListener {
+        void onDaySelected(int day);
     }
 }

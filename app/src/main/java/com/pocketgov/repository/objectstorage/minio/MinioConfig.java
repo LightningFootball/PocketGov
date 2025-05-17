@@ -4,9 +4,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * MinioConfig 安卓版本，提供MinIO配置管理
+ * MinioConfig Android version, provides MinIO configuration management
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class MinioConfig {
     private static final String PREFS_NAME = "minio_config";
@@ -15,7 +15,7 @@ public class MinioConfig {
     private static final String KEY_SECRET_KEY = "secretKey";
     private static final String KEY_BUCKET = "bucket";
 
-    // 默认值（开发环境配置）
+    // Default values (development environment configuration)
     private static final String DEFAULT_ENDPOINT = "https://s3.govease.zelanhome.com";
     private static final String DEFAULT_ACCESS_KEY = "govease";
     private static final String DEFAULT_SECRET_KEY = "goveaseAdmin";
@@ -48,7 +48,7 @@ public class MinioConfig {
         return prefs.getString(KEY_BUCKET, DEFAULT_BUCKET);
     }
 
-    // 提供修改配置的方法（可用于应用设置页面）
+    // Methods for updating configuration (can be used in application settings)
     public static void updateConfiguration(String endpoint, String accessKey,
                                            String secretKey, String bucket) {
         validateInitialization();
@@ -62,7 +62,7 @@ public class MinioConfig {
 
     private static void validateInitialization() {
         if (prefs == null) {
-            throw new IllegalStateException("MinioConfig 未初始化。请先调用 initialize(Context) 方法");
+            throw new IllegalStateException("MinioConfig is not initialized. Please call initialize(Context) method first");
         }
     }
 }

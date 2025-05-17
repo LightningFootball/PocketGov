@@ -1,8 +1,8 @@
 package pocketgov.message;
 
-import com.pocketgov.message.turn.callback.ChatListCallback;
-import com.pocketgov.message.turn.callback.MessageCallback;
-import com.pocketgov.message.turn.callback.MessageListCallback;
+import com.pocketgov.message.turn.model.callback.ChatListCallback;
+import com.pocketgov.message.turn.model.callback.MessageCallback;
+import com.pocketgov.message.turn.model.callback.MessageListCallback;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
@@ -10,23 +10,19 @@ import com.pocketgov.message.turn.model.MessageDTO;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import com.pocketgov.message.turn.presenter.ChatPresenter;
-import com.pocketgov.message.turn.repository.MessageRepository;
-import com.pocketgov.message.turn.util.ChatIdGenerator;
+import com.pocketgov.message.turn.model.repository.MessageRepository;
 
 import pocketgov.message.mockClasses.MockMessageReceiveService;
 import pocketgov.message.mockClasses.MockRelayClient;
-import pocketgov.message.util.ChatIdGeneratorTest;
 
 import static org.junit.Assert.assertEquals;
 
 /**
  * Unit tests for {@link MessageRepository}.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779 @u7873779
  */
 public class MessageRepositoryTest {
 

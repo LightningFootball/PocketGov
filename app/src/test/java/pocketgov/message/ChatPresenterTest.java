@@ -4,17 +4,14 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mockStatic;
 import static org.junit.Assert.assertEquals;
 
-import android.util.Log;
-
 import com.pocketgov.message.turn.ChatContract;
-import com.pocketgov.message.turn.callback.ChatListCallback;
+import com.pocketgov.message.turn.model.callback.ChatListCallback;
 import com.pocketgov.message.turn.model.Chat;
 
 import com.pocketgov.message.turn.model.MessageRequest;
 
 import com.pocketgov.message.turn.presenter.ChatPresenter;
-import com.pocketgov.message.turn.repository.IMessageRepository;
-import com.pocketgov.search.util.LevenshteinDistanceUtil;
+import com.pocketgov.message.turn.model.repository.IMessageRepository;
 
 import org.junit.Test;
 import java.util.List;
@@ -24,7 +21,7 @@ import static org.mockito.Mockito.*;
 /**
  * Unit tests for {@link ChatPresenter}.
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 
 public class ChatPresenterTest {

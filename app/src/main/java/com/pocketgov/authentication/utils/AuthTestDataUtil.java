@@ -22,13 +22,14 @@ import java.util.UUID;
  * Utility class for initializing authentication test data using StorageContract.
  * Generates a list of random User objects and stores them via the storage middleware.
  *
- * @author Zerun Li
+ * @author Zerun Li @u8014096
  */
 public class AuthTestDataUtil {
 
     // Define a UUID and Type for the user list storage
     private static final UUID AUTH_USER_LIST_UUID = IdGenerator.generateNameBasedUuid("auth_user_collection");
-    private static final Type AUTH_USER_LIST_TYPE = new TypeReference<List<User>>() {}.getType();
+    private static final Type AUTH_USER_LIST_TYPE = new TypeReference<List<User>>() {
+    }.getType();
     private static final int NUMBER_OF_USERS = 2500; // Number of users to generate
 
     /**
@@ -102,8 +103,8 @@ public class AuthTestDataUtil {
             if (!writeResponse.isSuccess()) {
                 System.err.println("Failed to initialize auth test data via storage: " + writeResponse.getMessage());
             } else {
-                 // Update the success message to reflect the intended number of users
-                 System.out.println("Successfully wrote/overwrote " + userList.size() + " users (intended: " + NUMBER_OF_USERS + ") to storage with UUID: " + AUTH_USER_LIST_UUID);
+                // Update the success message to reflect the intended number of users
+                System.out.println("Successfully wrote/overwrote " + userList.size() + " users (intended: " + NUMBER_OF_USERS + ") to storage with UUID: " + AUTH_USER_LIST_UUID);
             }
             return writeResponse.isSuccess();
         } catch (Exception e) {
@@ -125,20 +126,20 @@ public class AuthTestDataUtil {
 
         // Add fixed user data first (Assigning identities)
         Credential cred1 = Credential.createWithPlainTextPassword("comp2100@anu.edu.au", "comp2100");
-        User user1 = new User(cred1, "COMP2100 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("avatar_0"), UserIdentity.CITIZEN);
+        User user1 = new User(cred1, "COMP2100 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("comp2100@anu.edu.au_avatar"), UserIdentity.CITIZEN);
         users.add(user1);
 
         Credential cred2 = Credential.createWithPlainTextPassword("comp6442@anu.edu.au", "comp6442");
-        User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("avatar_1"), UserIdentity.GOVERNMENT_EMPLOYEE);
+        User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("comp6442@anu.edu.au_avatar"), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user2);
-        
+
         // Fixed user avatar UUID for testing. This value is generated from 'gov_avatar'.
         Credential cred3 = Credential.createWithPlainTextPassword("gov", "gov");
-        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", UUID.fromString("1bca8d21-e067-35ae-8b8c-bc5603df707e"), UserIdentity.GOVERNMENT_EMPLOYEE);
+        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", IdGenerator.generateNameBasedUuid("gov_avatar"), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user3);
 
         Credential credCitizen = Credential.createWithPlainTextPassword("citizen", "citizen");
-        User user4 = new User(credCitizen, "Test User", "https://example.com/photos/test.jpg", IdGenerator.generateNameBasedUuid("avatar_1"), UserIdentity.CITIZEN);
+        User user4 = new User(credCitizen, "Test User", "https://example.com/photos/test.jpg", IdGenerator.generateNameBasedUuid("citizen_avatar"), UserIdentity.CITIZEN);
         users.add(user4);
 
         // Adjust the count for random users
@@ -154,7 +155,7 @@ public class AuthTestDataUtil {
             // Ensure username uniqueness is handled if necessary, here it's probabilistic
             String username = (firstName.toLowerCase() + "." + lastName.toLowerCase() + random.nextInt(1000) + "@" + domains[random.nextInt(domains.length)]).replaceAll(" ", "");
             String password = "password" + random.nextInt(10000); // Simple password generation
-            String nickname = firstName + " " + lastName.substring(0, 1) + ".";
+            String nickname = firstName + " " + lastName.charAt(0) + ".";
 
             String avatarName = "avatar_" + (random.nextInt(5) + 2);
             UUID photoUuid = IdGenerator.generateNameBasedUuid(avatarName);

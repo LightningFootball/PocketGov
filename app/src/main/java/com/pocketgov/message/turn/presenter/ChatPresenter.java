@@ -5,15 +5,15 @@ import android.util.Log;
 
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.message.turn.ChatContract;
-import com.pocketgov.message.turn.callback.ChatListCallback;
-import com.pocketgov.message.turn.callback.MessageCallback;
+import com.pocketgov.message.turn.model.callback.ChatListCallback;
+import com.pocketgov.message.turn.model.callback.MessageCallback;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
 import com.pocketgov.message.turn.model.MessageDTO;
 import com.pocketgov.message.turn.model.MessageRequest;
 import com.pocketgov.message.turn.model.UserState;
-import com.pocketgov.message.turn.repository.IMessageRepository;
-import com.pocketgov.message.turn.repository.MessageRepository;
+import com.pocketgov.message.turn.model.repository.IMessageRepository;
+import com.pocketgov.message.turn.model.repository.MessageRepository;
 import com.pocketgov.message.turn.util.ChatIdGenerator;
 import com.pocketgov.message.turn.util.IdEncodeAndDecode;
 
@@ -23,7 +23,7 @@ import java.util.List;
  * The ChatPresenter class implements the MessagePresenter interface
  * and handles the presentation logic
  *
- * @author Zhongwei Zhang
+ * @author Zhongwei Zhang @u7873779
  */
 public class ChatPresenter implements ChatContract.MessagePresenter {
     private final IMessageRepository repository;
@@ -35,9 +35,14 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
 
     /**
      * Constructor for ChatPresenter.
-     * Authenticates the user by User repository and initializes the repository and view.
+     * initializes the repository and view.
+     * Authentication is abandoned, and should be removed in the future.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
+     *
+     * @param authentication The authentication object for user authentication.
+     * @param view The View layer of the chat.
+     * @param loginUserId The ID of the currently logged-in user.
      */
     public ChatPresenter(Authentication authentication, ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
@@ -47,6 +52,14 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         this.view = view;
 
     }
+    /**
+     * Constructor for ChatPresenter.
+     *
+     * @author Zhongwei Zhang @u7873779
+     *
+     * @param view The View layer of the chat.
+     * @param loginUserId The ID of the currently logged-in user.
+     */
     public ChatPresenter( ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = new MessageRepository(loginUserId);
@@ -55,6 +68,16 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
         this.view = view;
 
     }
+    /**
+     * Constructor for ChatPresenter.
+     * This constructor is used for testing purposes.
+     *
+     * @author Zhongwei Zhang @u7873779
+     *
+     * @param messageRepository The repository for handling messages.
+     * @param view The View layer of the chat.
+     * @param loginUserId The ID of the currently logged-in user.
+     */
     public ChatPresenter( IMessageRepository messageRepository, ChatContract.MessageView view, String loginUserId) {
         this.loginUserId = loginUserId;
         this.repository = messageRepository;
@@ -69,7 +92,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
       * Initializes the presenter by starting to listen for incoming messages.
       * This method sets up the necessary listeners to handle real-time message updates.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
       */
 
     public void initialize() {
@@ -79,7 +102,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      * Loads the initial messages for a specific chat.
      *
      * @deprecated  This method is deprecated and should not be used.
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
     @Override
     public void loadInitialMessages(String ChatId) {}
@@ -87,7 +110,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     /**
      * Loads the initial chat list for the user.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
     @Override
     public void loadInitialChats() {
@@ -115,7 +138,9 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     /**
      * Sends a message to a specific user using ChatId.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
+     *
+     * @param message The message to be sent.
      */
     @Override
     public void sendMessage(MessageRequest message) {
@@ -153,7 +178,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     /**
      * Starts listening for incoming messages.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
     public void startListeningForMessages() {
         isListening = true;
@@ -182,7 +207,10 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     /**
      * Handles the message receiving logic when the user is in the message view.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
+     *
+     * @param message The received message.
+     * @param userState Check the current user state to decide which way to update.
      */
     private void handleMessageViewState(Message message, UserState userState) {
 //        IdEncodeAndDecode.decodeMessage(message);
@@ -202,7 +230,9 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
     /**
      * Handles the message receiving logic when the user is in the chat view.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
+     *
+     * @param message The received message.
      */
     private void handleChatViewState(Message message) {
 
@@ -221,7 +251,7 @@ public class ChatPresenter implements ChatContract.MessagePresenter {
      * This method is called when the view is no longer needed.
      * And cleans up the resources.
      *
-     * @author Zhongwei Zhang
+     * @author Zhongwei Zhang @u7873779
      */
     @Override
     public void detachView() {

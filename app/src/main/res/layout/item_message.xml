@@ -1,3 +1,8 @@
+<!-- 
+   Author: Junling Yu u8013765
+   Author: Zerun Li u8014096
+   Description: Message item layout
+-->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

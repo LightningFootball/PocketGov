@@ -31,7 +31,7 @@ import java.util.function.Function;
  *     e.evaluate(someObj, accessor); // true if expiryDate is before today
  * }</pre>
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class ValueExp extends Exp {
     private final Token token;

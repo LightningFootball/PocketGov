@@ -38,7 +38,7 @@ import java.util.stream.Stream;
  *
  * @param <T> the type of object to search
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public class SearchEngineImpl<T> implements SearchEngine<T> {
 
@@ -70,8 +70,7 @@ public class SearchEngineImpl<T> implements SearchEngine<T> {
      */
     @Override
     public List<T> search(String query, List<T> list) throws Exception {
-
-
+        errors.clear();
         ValidDictionary dict = new ValidDictionary(
                 accessor.getValidFields(), accessor.getValidTags(), accessor.setValidKeywords(list));
 //        ValidDictionary dict = new ValidDictionary(null,null,null);

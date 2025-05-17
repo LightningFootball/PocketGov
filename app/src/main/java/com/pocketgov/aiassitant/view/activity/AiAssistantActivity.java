@@ -48,73 +48,74 @@ import java.util.concurrent.Executors;
 
 /**
  * AI Assistant chat interface Activity
- * 
- * @author Zerun Li
+ *
+ * @author Zerun Li @u8014096
  */
 public class AiAssistantActivity extends AppCompatActivity implements AiassitantContract.View {
-    
+
     private static final String TAG = "AiAssistantActivity";
     private static final String EXTRA_CONTEXT_JSON = "extra_context_json";
-    private static final Type PASSPORT_LIST_TYPE = new TypeToken<List<PassportInfo>>() {}.getType();
-    
+    private static final Type PASSPORT_LIST_TYPE = new TypeToken<List<PassportInfo>>() {
+    }.getType();
+
     private AiassitantContract.Presenter presenter;
     private ChatAdapter chatAdapter;
-    
+
     private RecyclerView recyclerMessages;
     private EditText editMessage;
     private ImageButton buttonSend;
     private ProgressBar progressLoading;
-    
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ai_assistant);
-        
+
         // Get StoragePresenter instance
         StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
-        
+
         // Initialize HuggingFace configuration
         initializeHuggingFaceConfig(storagePresenter);
-        
+
         // Initialize OpenAI configuration
         initializeOpenAIConfig(storagePresenter);
-        
+
         // Initialize views
         initViews();
-        
+
         // Initialize Presenter
         presenter = new AiAssistantPresenter();
         presenter.attachView(this);
-        
+
         // Handle incoming context data
         handleIntent(getIntent());
     }
-    
+
     /**
      * Initialize HuggingFace API configuration
      * Uses background thread to avoid blocking UI thread
-     * 
+     *
      * @param storagePresenter Storage middleware Presenter
      */
     private void initializeHuggingFaceConfig(StoragePresenter storagePresenter) {
         // First initialize SharedPreferences configuration
         HuggingFaceConfig.initialize(getApplicationContext());
-        
+
         // Immediately update SharedPreferences with default configuration
         HuggingFaceConfig.updateConfiguration(
-            HuggingFaceConfigUtil.DEFAULT_API_URL,
-            HuggingFaceConfigUtil.DEFAULT_API_KEY,
-            HuggingFaceConfigUtil.DEFAULT_MODEL_ID,
-            HuggingFaceConfigUtil.DEFAULT_MAX_LENGTH,
-            (float) HuggingFaceConfigUtil.DEFAULT_TEMPERATURE
+                HuggingFaceConfigUtil.DEFAULT_API_URL,
+                HuggingFaceConfigUtil.DEFAULT_API_KEY,
+                HuggingFaceConfigUtil.DEFAULT_MODEL_ID,
+                HuggingFaceConfigUtil.DEFAULT_MAX_LENGTH,
+                (float) HuggingFaceConfigUtil.DEFAULT_TEMPERATURE
         );
-        
+
         // Use background thread to initialize config file
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             // Initialize HuggingFace config file
             boolean success = HuggingFaceConfigUtil.initializeHuggingFaceConfig(storagePresenter);
-            
+
             // Update on UI thread
             runOnUiThread(() -> {
                 if (!success) {
@@ -123,32 +124,32 @@ public class AiAssistantActivity extends AppCompatActivity implements Aiassitant
             });
         });
     }
-    
+
     /**
      * Initialize OpenAI API configuration
      * Uses background thread to avoid blocking UI thread
-     * 
+     *
      * @param storagePresenter Storage middleware Presenter
      */
     private void initializeOpenAIConfig(StoragePresenter storagePresenter) {
         // First initialize SharedPreferences configuration
         OpenAIConfig.initialize(getApplicationContext());
-        
+
         // Immediately update SharedPreferences with default configuration
         OpenAIConfig.updateConfiguration(
-            OpenAIConfigUtil.DEFAULT_API_URL,
-            OpenAIConfigUtil.DEFAULT_API_KEY,
-            OpenAIConfigUtil.DEFAULT_MODEL_ID,
-            OpenAIConfigUtil.DEFAULT_MAX_TOKENS,
-            (float) OpenAIConfigUtil.DEFAULT_TEMPERATURE
+                OpenAIConfigUtil.DEFAULT_API_URL,
+                OpenAIConfigUtil.DEFAULT_API_KEY,
+                OpenAIConfigUtil.DEFAULT_MODEL_ID,
+                OpenAIConfigUtil.DEFAULT_MAX_TOKENS,
+                (float) OpenAIConfigUtil.DEFAULT_TEMPERATURE
         );
-        
+
         // Use background thread to initialize config file
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             // Initialize OpenAI config file
             boolean success = OpenAIConfigUtil.initializeOpenAIConfig(storagePresenter);
-            
+
             // Update on UI thread
             runOnUiThread(() -> {
                 if (!success) {
@@ -157,13 +158,13 @@ public class AiAssistantActivity extends AppCompatActivity implements Aiassitant
             });
         });
     }
-    
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
         presenter.detachView();
     }
-    
+
     /**
      * Initialize view components
      */
@@ -171,22 +172,22 @@ public class AiAssistantActivity extends AppCompatActivity implements Aiassitant
         // Set up toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        
+
         // Initialize RecyclerView
         recyclerMessages = findViewById(R.id.recycler_messages);
         LinearLayoutManager layoutManager = new LinearLayoutManager(this);
         layoutManager.setStackFromEnd(true); // Display from bottom
         recyclerMessages.setLayoutManager(layoutManager);
-        
+
         // Initialize adapter
         chatAdapter = new ChatAdapter(this);
         recyclerMessages.setAdapter(chatAdapter);
-        
+
         // Initialize input area
         editMessage = findViewById(R.id.edit_message);
         buttonSend = findViewById(R.id.button_send);
         progressLoading = findViewById(R.id.progress_loading);
-        
+
         // Set send button click event
         buttonSend.setOnClickListener(v -> {
             String message = editMessage.getText().toString().trim();
@@ -194,13 +195,13 @@ public class AiAssistantActivity extends AppCompatActivity implements Aiassitant
                 presenter.sendUserMessage(message);
             }
         });
-        
+
         // Monitor input box content changes, control send button visibility
         editMessage.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
-            
+
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 if (s.length() > 0) {
@@ -209,30 +210,30 @@ public class AiAssistantActivity extends AppCompatActivity implements Aiassitant
                     disableSendButton();
                 }
             }
-            
+
             @Override
             public void afterTextChanged(Editable s) {
             }
         });
     }
-    
+
     /**
      * Handle incoming Intent
-     * 
+     *
      * @param intent Incoming Intent
      */
     private void handleIntent(Intent intent) {
         if (intent != null && intent.hasExtra(EXTRA_CONTEXT_JSON)) {
             String contextIdentifier = intent.getStringExtra(EXTRA_CONTEXT_JSON);
-            
+
             // If it's a passport data identifier
             if ("user_passport_collection".equals(contextIdentifier)) {
                 // Get storage middleware
                 StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
-                
+
                 // Use same UUID as Passport module
                 UUID passportListUuid = IdGenerator.generateNameBasedUuid("user_passport_collection");
-                
+
                 // Use background thread to read data
                 ExecutorService executor = Executors.newSingleThreadExecutor();
                 executor.execute(() -> {
@@ -244,14 +245,14 @@ public class AiAssistantActivity extends AppCompatActivity implements Aiassitant
                                 .uuid(passportListUuid)
                                 .classType(PASSPORT_LIST_TYPE)
                                 .build();
-                                
+
                         // Execute read request
                         StorageResponse<List<PassportInfo>> readResponse = storagePresenter.executeRequest(readRequest);
-                        
+
                         if (readResponse.isSuccess() && readResponse.getData() != null) {
                             Gson gson = new Gson();
                             String passportJson = gson.toJson(readResponse.getData());
-                            
+
                             // Initialize chat on UI thread
                             runOnUiThread(() -> {
                                 presenter.initChat(passportJson);
@@ -274,7 +275,7 @@ public class AiAssistantActivity extends AppCompatActivity implements Aiassitant
                 try {
                     // Validate JSON format
                     new JSONObject(contextIdentifier);
-                    
+
                     // Initialize chat
                     presenter.initChat(contextIdentifier);
                 } catch (JSONException e) {
@@ -283,7 +284,7 @@ public class AiAssistantActivity extends AppCompatActivity implements Aiassitant
             }
         }
     }
-    
+
     /**
      * Scroll to bottom of list
      */
@@ -295,46 +296,46 @@ public class AiAssistantActivity extends AppCompatActivity implements Aiassitant
             }
         });
     }
-    
+
     // -------- AiassitantContract.View interface implementation --------
-    
+
     @Override
     public void displayMessages(List<ChatMessage> messages) {
         chatAdapter.setMessages(messages);
         scrollToBottom();
     }
-    
+
     @Override
     public void addMessage(ChatMessage message) {
         chatAdapter.addMessage(message);
         scrollToBottom();
     }
-    
+
     @Override
     public void showLoading() {
         progressLoading.setVisibility(View.VISIBLE);
     }
-    
+
     @Override
     public void hideLoading() {
         progressLoading.setVisibility(View.GONE);
     }
-    
+
     @Override
     public void showError(String errorMessage) {
         Toast.makeText(this, errorMessage, Toast.LENGTH_SHORT).show();
     }
-    
+
     @Override
     public void clearInput() {
         editMessage.setText("");
     }
-    
+
     @Override
     public void enableSendButton() {
         buttonSend.setVisibility(View.VISIBLE);
     }
-    
+
     @Override
     public void disableSendButton() {
         buttonSend.setVisibility(View.GONE);

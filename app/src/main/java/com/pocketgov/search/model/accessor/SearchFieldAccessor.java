@@ -23,7 +23,7 @@ import java.util.function.Function;
  *
  * @param <T> the data model type to be accessed (e.g., PassportInfo)
  *
- * @author Jinrui Liu
+ * @author Jinrui Liu @u7832189
  */
 public interface SearchFieldAccessor<T> {
 

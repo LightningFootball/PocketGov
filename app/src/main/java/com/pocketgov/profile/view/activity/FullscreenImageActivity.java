@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
@@ -25,8 +24,6 @@ import com.pocketgov.profile.ProfileContract;
 import com.pocketgov.profile.presenter.ProfilePresenter;
 import com.pocketgov.storage.presenter.StoragePresenter;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.OutputStream;
 
 /**
@@ -34,17 +31,15 @@ import java.io.OutputStream;
  * Allows users to save the photo to gallery or upload a new photo.
  * Also implements ProfileContract.View to handle photo-related UI operations.
  *
- * @author Junling Yu
- * @author Zerun Li
+ * @author Junling Yu @u8013765
+ * @author Zerun Li @u8014096
  */
 public class FullscreenImageActivity extends AppCompatActivity implements ProfileContract.View {
 
     public static final int REQUEST_PHOTO_UPLOAD = 200;
-    private static final int REQUEST_CODE_PICK_IMAGE = 101;
-    
+
     private ImageView imageView;
     private int imageResId;
-    private User user;
     private ProfilePresenter profilePresenter;
     private boolean photoChanged = false;
 
@@ -54,8 +49,8 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
      * Initializes the activity, sets up UI components, registers the image picker launcher,
      * and attempts to load and display the user's profile photo.
      *
-     * @param savedInstanceState If the activity is being re-initialized after previously 
-     *                           being shut down, this contains the data it most recently 
+     * @param savedInstanceState If the activity is being re-initialized after previously
+     *                           being shut down, this contains the data it most recently
      *                           supplied in onSaveInstanceState(Bundle)
      */
     @Override
@@ -69,32 +64,32 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
 
         // Register image picker result handler
         imagePickerLauncher = registerForActivityResult(
-            new ActivityResultContracts.GetContent(),
-            uri -> {
-                if (uri != null) {
-                    // If user selected an image
-                    if (profilePresenter != null) {
-                        profilePresenter.uploadProfilePhoto(uri);
-                    } else {
-                        Toast.makeText(this, "Unable to upload image: ProfilePresenter not initialized", Toast.LENGTH_SHORT).show();
+                new ActivityResultContracts.GetContent(),
+                uri -> {
+                    if (uri != null) {
+                        // If user selected an image
+                        if (profilePresenter != null) {
+                            profilePresenter.uploadProfilePhoto(uri);
+                        } else {
+                            Toast.makeText(this, "Unable to upload image: ProfilePresenter not initialized", Toast.LENGTH_SHORT).show();
+                        }
                     }
                 }
-            }
         );
 
         // Receive passed parameters
         imageResId = getIntent().getIntExtra("imageResId", -1);
-        user = (User) getIntent().getSerializableExtra("user");
-        
+        User user = (User) getIntent().getSerializableExtra("user");
+
         // Create own ProfilePresenter instance
         if (user != null) {
             StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
             profilePresenter = new ProfilePresenter(this, user, storagePresenter);
-            
+
             // Try to load user avatar (will also load into cache)
             profilePresenter.loadUserProfile();
         }
-        
+
         // Check if there's a cached avatar, prioritize showing cached avatar
         if (profilePresenter != null && profilePresenter.getCachedProfilePhoto() != null) {
             imageView.setImageBitmap(profilePresenter.getCachedProfilePhoto());
@@ -104,13 +99,13 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
         }
 
         saveBtn.setOnClickListener(v -> saveImageToGallery());
-        
+
         uploadBtn.setOnClickListener(v -> {
             // Open system gallery to select image
             imagePickerLauncher.launch("image/*");
         });
     }
-    
+
     /**
      * Sets the result data when the activity finishes.
      * Includes whether the profile photo has changed.
@@ -130,7 +125,7 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
      */
     private void saveImageToGallery() {
         Bitmap bitmap;
-        
+
         // Prioritize using cached avatar to save to gallery
         if (profilePresenter != null && profilePresenter.getCachedProfilePhoto() != null) {
             bitmap = profilePresenter.getCachedProfilePhoto();
@@ -142,25 +137,15 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
         OutputStream fos;
 
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ContentValues values = new ContentValues();
-                values.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
-                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/PocketGov");
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
+            values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/PocketGov");
 
-                ContentResolver resolver = getContentResolver();
-                Uri imageUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+            ContentResolver resolver = getContentResolver();
+            Uri imageUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
 
-                fos = resolver.openOutputStream(imageUri);
-            } else {
-                File directory = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "PocketGov");
-                if (!directory.exists()) {
-                    directory.mkdirs();
-                }
-                File file = new File(directory, filename);
-                fos = new FileOutputStream(file);
-                sendBroadcast(new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(file)));
-            }
+            fos = resolver.openOutputStream(imageUri);
 
             bitmap.compress(Bitmap.CompressFormat.JPEG, 100, fos);
             fos.flush();
@@ -172,9 +157,9 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
             Toast.makeText(this, "Save failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
-    
+
     // Implement ProfileContract.View interface methods
-    
+
     /**
      * Not implemented as username display is not needed in fullscreen mode.
      */
@@ -204,13 +189,14 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
     }
 
     /**
-     * Displays an error message as a toast.
+     * Displays an error message and shows default photo as fallback
      *
-     * @param message The error message to display
+     * @param message The error message to log
      */
     @Override
     public void showError(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        showToast(message);
+        showDefaultPhoto();
     }
 
     /**
@@ -219,14 +205,6 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
     @Override
     public void openFullScreenPhoto(int imageResId) {
         // Not needed to implement, already in fullscreen mode
-    }
-
-    /**
-     * Not implemented as photo choosing is handled by the upload button.
-     */
-    @Override
-    public void openPhotoChooser() {
-        // Handled by uploadBtn click event
     }
 
     /**
