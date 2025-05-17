@@ -232,7 +232,7 @@ public class HomeActivity extends AppCompatActivity implements
     }
 
     /**
-     * Clear active chat fragment
+     * Clear active chat fragment when quitting message page
      */
     private void clearActiveChatFragment() {
         if (activeChatFragment != null) {
@@ -534,14 +534,29 @@ public class HomeActivity extends AppCompatActivity implements
     /**
      * Implementation of ChatFragmentAdapter
      * Called when a chat is closed
+     * Ignore rotation actions
      */
     @Override
     public void onChatClosed(String chatId) {
+        // if changing state(e.g. rotation)
+        if (isChangingConfigurations()) {
+            Log.w(TAG, "Skipping clearActiveChatFragment due to configuration change");
+            return;
+        }
+
+        // save current fragment state
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.isStateSaved()) {
+            Log.w(TAG, "Skipping clearActiveChatFragment: FragmentManager state saved");
+            return;
+        }
+
         // Avoid nested transactions, use new Handler to delay execution
         new Handler(Looper.getMainLooper()).post(() -> {
             clearActiveChatFragment();
             showChatListFragment();
         });
+
     }
 
     /**
@@ -560,6 +575,9 @@ public class HomeActivity extends AppCompatActivity implements
         if (activeFragment != null) {
             getSupportFragmentManager().putFragment(outState, "activeFragment", activeFragment);
         }
+        if (activeChatFragment != null) {
+            outState.putString("activeChatId", activeChatFragment.getChatId());
+        }
     }
 
     @Override
@@ -574,12 +592,23 @@ public class HomeActivity extends AppCompatActivity implements
 
         // Restore active fragment
         Fragment restoredFragment = getSupportFragmentManager().getFragment(savedInstanceState, "activeFragment");
-        if (restoredFragment != null) {
+
+        // Restore active fragment
+        if (restoredFragment instanceof ChatFragment) {
+            activeChatFragment = (ChatFragment) restoredFragment;
+            activeFragment = activeChatFragment;
+            // Restore message page
+            FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+            if (homeFragment != null) transaction.hide(homeFragment);
+            if (chatListFragment != null) transaction.hide(chatListFragment);
+            if (profileFragment != null) transaction.hide(profileFragment);
+            transaction.show(activeChatFragment);
+            transaction.commit();
+        } else if (restoredFragment != null) {
             activeFragment = restoredFragment;
             showFragment(activeFragment);
         } else {
-            // Default to home fragment
-            showHomeFragment();
+            showHomeFragment(); // Default to home fragment
         }
     }
 }
