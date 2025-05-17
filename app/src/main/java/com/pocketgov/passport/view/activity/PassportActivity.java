@@ -101,6 +101,8 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
     private ProgressBar progressBar; // Loading indicator
 
+    private boolean isFirstExpiryStatusSelection = true;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -227,6 +229,12 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         expiryStatusSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                // skip perform search when initialize to avoid multiple pop-up of "showing all passports" when opening the page
+                if (isFirstExpiryStatusSelection) {
+                    isFirstExpiryStatusSelection = false;
+                    return;
+                }
+
                 if (position == 0) {
                     expiryStatus = null;
                 } else if (position == 1) {
