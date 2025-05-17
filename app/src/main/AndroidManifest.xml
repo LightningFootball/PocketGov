@@ -27,6 +27,11 @@
             android:theme="@style/Theme.PocketGov" />
 
         <activity
+            android:name=".tax.view.activity.TaxActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PocketGov" />
+
+        <activity
             android:name=".message.view.activity.ChatActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />

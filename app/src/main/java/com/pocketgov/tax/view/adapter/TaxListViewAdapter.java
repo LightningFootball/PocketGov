@@ -73,8 +73,8 @@ public class TaxListViewAdapter extends RecyclerView.Adapter<TaxListViewAdapter.
         flatData.clear();
 
         // Add header row
-        flatData.add("First Name");
-        flatData.add("Last Name");
+        flatData.add("Name");
+        flatData.add("Year");
         flatData.add("Tax No.");
         flatData.add("Action");
 

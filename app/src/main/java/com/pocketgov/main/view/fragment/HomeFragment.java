@@ -21,6 +21,7 @@ import com.pocketgov.main.HomeContract;
 import com.pocketgov.main.presenter.HomePresenter;
 import com.pocketgov.passport.view.activity.PassportActivity;
 import com.pocketgov.storage.presenter.StoragePresenter;
+import com.pocketgov.tax.view.activity.TaxActivity;
 
 /**
  * Home screen fragment that implements the main user interface
@@ -141,8 +142,16 @@ public class HomeFragment extends Fragment implements HomeContract.View {
             }
         });
 
+        // Tax button click event
+        btnTax.setOnClickListener(v -> {
+            // Navigate to tax page
+            Intent intent = new Intent(requireActivity(), TaxActivity.class);
+            intent.putExtra("user", user);
+            startActivity(intent);
+        });
+
         // Tax and benefit buttons are not implemented yet
-        btnTax.setOnClickListener(v -> Log.d(TAG, "Tax feature not implemented yet"));
+        //btnTax.setOnClickListener(v -> Log.d(TAG, "Tax feature not implemented yet"));
 
         btnBenefit.setOnClickListener(v -> Log.d(TAG, "Benefit feature not implemented yet"));
     }

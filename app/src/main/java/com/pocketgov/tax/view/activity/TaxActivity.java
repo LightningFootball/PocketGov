@@ -1,6 +1,7 @@
 package com.pocketgov.tax.view.activity;
 
-import android.content.Intent;
+import static androidx.databinding.DataBindingUtil.setContentView;
+
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -11,7 +12,6 @@ import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,21 +20,15 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
-import com.pocketgov.aiassitant.view.activity.AiAssistantActivity;
 import com.pocketgov.authentication.model.User;
-import com.pocketgov.tax.util.TaxTestDataUtil;
-import com.pocketgov.search.SearchContract;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.tax.model.Tax;
 import com.pocketgov.tax.model.TaxInfo;
 import com.pocketgov.tax.presenter.TaxPresenter;
 import com.pocketgov.tax.util.TaxContract;
+import com.pocketgov.tax.util.TaxTestDataUtil;
 import com.pocketgov.tax.view.adapter.TaxListViewAdapter;
-import com.pocketgov.util.DraggableFloatingActionButton;
 
-
-import java.io.IOException;
-import java.time.LocalDate;
 import java.time.Year;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -46,7 +40,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class TaxActivity extends AppCompatActivity implements TaxContract.View {
+public class TaxActivity extends AppCompatActivity implements TaxContract.View  {
     // File upload handling
     private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
     private static final long UPDATE_INTERVAL_MS = 100000;
@@ -58,7 +52,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
     private EditText searchEditText;
     private TaxContract.Presenter taxPresenter;
     private TaxListViewAdapter adapter;
-
+    private ProgressBar progressBar; // Loading indicator
     // Filter controls
     private Spinner expiryStatusSpinner;
     private Button taxYearButton,clearTaxYearButton;
@@ -78,13 +72,11 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
     private final Random random = new Random();
     private final DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
 
-    private ProgressBar progressBar; // Loading indicator
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 设置布局
         setContentView(R.layout.activity_tax);
-
         // Initialize UI components
         recyclerView = findViewById(R.id.idRecyclerView);
         pageText = findViewById(R.id.pageNumberText);
@@ -93,8 +85,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
         searchEditText = findViewById(R.id.searchEditText);
         searchButton = findViewById(R.id.searchButton);
         progressBar = findViewById(R.id.progressBar); // Bind loading indicator
-
-        // Initialize filter controls
+// Initialize filter controls
         initFilterControls();
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 4));
@@ -103,6 +94,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
 
         // Get current user from Intent
         User user = (User) getIntent().getSerializableExtra("user");
+
         // Initialize adapter with displayedData
         adapter = new TaxListViewAdapter(displayedData, user.getUserIdentity().name());
         recyclerView.setAdapter(adapter);
@@ -111,7 +103,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
         adapter.setSortCallback((field, ascending) -> {
             sortField = field;
             sortAscending = ascending;
-            performSearch();
+           // performSearch();
         });
 
         // Show loading indicator
@@ -148,28 +140,29 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
             });
         });
 
+
         // Setup button listeners
         prevButton.setOnClickListener(v -> {
             if (currentPage > 0) {
                 currentPage--;
-                updatePageDisplay();
+                //updatePageDisplay();
             }
         });
         nextButton.setOnClickListener(v -> {
             if (currentPage < totalPages - 1) {
                 currentPage++;
-                updatePageDisplay();
+               // updatePageDisplay();
             }
         });
 
         searchButton.setOnClickListener(v -> {
-            performSearch();
+            //performSearch();
         });
 
         // File upload feature in the fourth column
         adapter.setUploadCallback(position -> {
             selectedRow = position / 4;
-            openFileChooser();
+            //openFileChooser();
         });
 
         adapter.setDetailsCallback(position -> {
@@ -186,63 +179,55 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
             }
         });
 
-        // Set up AI assistant floating button click event
-        DraggableFloatingActionButton fabAiAssistant = findViewById(R.id.fabAiAssistant);
-        TextView fabAiText = findViewById(R.id.fabAiText);
-
-        // Set following text
-        fabAiAssistant.setFollowingTextView(fabAiText);
-
-        fabAiAssistant.setOnClickListener(v -> openAiAssistant());
     }
 
+    @Override
+    public void showPageNumber(int pageNumber) {
 
+    }
 
-    /**
-     * Initializes all filter control UI elements
-     */
-    private void initFilterControls() {
-        // Initialize expiry status dropdown
-       // expiryStatusSpinner = findViewById(R.id.expiryStatusSpinner);
-        //String[] expiryStatuses = {"All", "Expired", "Unexpired"};
-        /*ArrayAdapter<String> expiryAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, expiryStatuses);*/
-       /* expiryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        expiryStatusSpinner.setAdapter(expiryAdapter);
-        expiryStatusSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (position == 0) {
-                    expiryStatus = null;
-                } else if (position == 1) {
-                    expiryStatus = "expired";
-                } else {
-                    expiryStatus = "unexpired";
-                }
-                performSearch();
-            }
+    @Override
+    public void showAllTaxInfo(List<TaxInfo> taxInfos) {
 
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-                expiryStatus = null;
-            }
-        });
-*/
-        // Initialize birth date selection buttons
-        taxYearButton = findViewById(R.id.taxYearButton);
-        clearTaxYearButton = findViewById(R.id.clearTaxYearButton);
+    }
 
-        taxYearButton.setOnClickListener(v -> showYearPicker(year -> {
-            taxYear = year;
-            updateYearButtonText(taxYearButton, year, "Y");
-            performSearch();
-        }));
+    @Override
+    public void showFilteredTaxInfo(List<TaxInfo> taxInfos) {
 
-        clearTaxYearButton.setOnClickListener(v -> {
-            taxYear = null;
-            taxYearButton.setText("Year");
-            performSearch();
-        });
+    }
+
+    @Override
+    public void showSuccess(String message) {
+
+    }
+
+    @Override
+    public void showError(String message) {
+
+    }
+
+    @Override
+    public void displayTaxInfo(List<TaxInfo> taxInfos) {
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
+        if (getSearchQuery() != null && !getSearchQuery().isEmpty()) {
+            // If search is active, update displayedData with filtered results
+            List<TaxInfo> result = taxPresenter.getFilteredTaxInfos(getSearchQuery());
+            displayedData = new ArrayList<>(result);
+        } else {
+            // Otherwise, show all passports
+            displayedData = new ArrayList<>(taxInfos);
+        }
+
+        // Recalculate total pages based on the potentially updated full data
+        this.totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
+        // Reset to first page or maintain current page if valid
+        if (currentPage >= totalPages && totalPages > 0) {
+            currentPage = totalPages - 1;
+        } else if (totalPages == 0) {
+            currentPage = 0;
+        }
+        updatePageDisplay();
+
     }
     /**
      * Adds a new randomly generated passport to the data
@@ -261,14 +246,6 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
         // Retrieve all passports and display
         List<TaxInfo> updatedTaxInfos = taxPresenter.loadAllTaxInfos();
         runOnUiThread(() -> displayTaxInfo(updatedTaxInfos));
-    }
-    /**
-     * Opens the file chooser for uploading documents
-     */
-    private void openFileChooser() {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("*/*");
-        startActivityForResult(intent, REQUEST_CODE_UPLOAD_FILE);
     }
     /**
      * Creates a random passport with mock data
@@ -300,138 +277,6 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
         );
     }
 
-
-    /**
-     * Shows a year picker dialog
-     *
-     * @param listener Callback for when a year is selected
-     */
-    private void showYearPicker(OnYearSelectedListener listener) {
-        final Calendar calendar = Calendar.getInstance();
-        int currentYear = calendar.get(Calendar.YEAR);
-
-        // Create year list from 1900 to current year
-        final String[] years = new String[currentYear - 1900 + 1];
-        for (int i = 0; i <= currentYear - 1900; i++) {
-            years[i] = String.valueOf(1900 + i);
-        }
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Select Year")
-                .setItems(years, (dialog, which) -> {
-                    int selectedYear = Integer.parseInt(years[which]);
-                    listener.onYearSelected(selectedYear);
-                });
-        builder.create().show();
-    }
-    /**
-     * Updates the text of a date button
-     *
-     * @param button The button to update
-     * @param value  The value to display
-     * @param suffix The suffix to append (Y/M/D)
-     */
-    private void updateYearButtonText(Button button, int value, String suffix) {
-        button.setText(value + suffix);
-    }
-
-    /**
-     * Performs a search based on the current filter criteria
-     */
-    private void performSearch() {
-        final String originalQuery = getSearchQuery();
-        final String processedQuery = buildSearchQuery(originalQuery);
-
-        showLoading();
-
-        ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
-        searchExecutor.execute(() -> {
-            List<TaxInfo> searchResult;
-            String message;
-
-            if (processedQuery.isEmpty()) {
-                // Get all passports
-                searchResult = taxPresenter.loadAllTaxInfos();
-                message = "Showing all taxInfos";
-            } else {
-                // Execute search
-                //TODO:
-                searchResult = taxPresenter.getFilteredTaxInfos(processedQuery);
-                if (searchResult.isEmpty()) {
-                    message = "No results found for: " + originalQuery;
-                } else {
-                    message = "Found " + searchResult.size() + " results for: " + originalQuery;
-                }
-            }
-
-            // Search complete, return to main thread to update UI
-            final List<TaxInfo> finalResult = searchResult;
-            final String finalMessage = message;
-            runOnUiThread(() -> {
-                // Update UI with results
-                displayTaxInfo(finalResult);
-                Toast.makeText(TaxActivity.this, finalMessage, Toast.LENGTH_SHORT).show();
-            });
-        });
-    }
-
-
-    /**
-     * Builds a search query string based on all the filter criteria
-     *
-     * @param originalQuery The original text entered in the search box
-     * @return A formatted search query string
-     */
-    private String buildSearchQuery(String originalQuery) {
-        StringBuilder queryBuilder = new StringBuilder();
-
-        // Process original query if not empty
-        if (originalQuery != null && !originalQuery.trim().isEmpty()) {
-            // Wrap input in parentheses if non-empty
-            queryBuilder.append("(").append(originalQuery.trim()).append(")");
-        }
-
-        // Add birth date search conditions
-        if (taxYear != null) {
-            queryBuilder.append(" @");
-            if (taxYear != null) {
-                queryBuilder.append(taxYear);
-            }
-
-            queryBuilder.append("+yearOfTax");
-        }
-
-        // Add sort conditions
-        if (sortField != null) {
-            queryBuilder.append(" #").append(sortAscending ? "asc" : "desc").append("+").append(sortField);
-        }
-
-        return queryBuilder.toString().trim();
-    }
-
-
-    @Override
-    public void displayTaxInfo(List<TaxInfo> taxInfos) {
-        if (progressBar != null) progressBar.setVisibility(View.GONE);
-        if (getSearchQuery() != null && !getSearchQuery().isEmpty()) {
-            // If search is active, update displayedData with filtered results
-            List<TaxInfo> result = taxPresenter.getFilteredTaxInfos(getSearchQuery());
-            displayedData = new ArrayList<>(result);
-        } else {
-            // Otherwise, show all passports
-            displayedData = new ArrayList<>(taxInfos);
-        }
-
-        // Recalculate total pages based on the potentially updated full data
-        this.totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
-        // Reset to first page or maintain current page if valid
-        if (currentPage >= totalPages && totalPages > 0) {
-            currentPage = totalPages - 1;
-        } else if (totalPages == 0) {
-            currentPage = 0;
-        }
-        updatePageDisplay();
-    }
     /**
      * Updates the display with current page data
      */
@@ -455,6 +300,78 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
         prevButton.setEnabled(currentPage > 0);
         nextButton.setEnabled(currentPage < totalPages - 1);
     }
+
+    @Override
+    public void showLoading() {
+        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
+    }
+
+    @Override
+    public String getSearchQuery() {
+        return "";
+    }
+
+    /**
+     * Initializes all filter control UI elements
+     */
+    private void initFilterControls() {
+        // Initialize birth date selection buttons
+        taxYearButton = findViewById(R.id.taxYearButton);
+        clearTaxYearButton = findViewById(R.id.clearTaxYearButton);
+
+        taxYearButton.setOnClickListener(v -> showYearPicker(year -> {
+            taxYear = year;
+            updateYearButtonText(taxYearButton, year, "Y");
+           // performSearch();
+        }));
+
+        clearTaxYearButton.setOnClickListener(v -> {
+            taxYear = null;
+            taxYearButton.setText("Year");
+          //  performSearch();
+        });
+    }
+    /**
+     * Shows a year picker dialog
+     *
+     * @param listener Callback for when a year is selected
+     */
+    private void showYearPicker(TaxActivity.OnYearSelectedListener listener) {
+        final Calendar calendar = Calendar.getInstance();
+        int currentYear = calendar.get(Calendar.YEAR);
+
+        // Create year list from 1900 to current year
+        final String[] years = new String[currentYear - 1900 + 1];
+        for (int i = 0; i <= currentYear - 1900; i++) {
+            years[i] = String.valueOf(1900 + i);
+        }
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Select Year")
+                .setItems(years, (dialog, which) -> {
+                    int selectedYear = Integer.parseInt(years[which]);
+                    listener.onYearSelected(selectedYear);
+                });
+        builder.create().show();
+    }
+
+    /**
+     * Updates the text of a date button
+     *
+     * @param button The button to update
+     * @param value  The value to display
+     * @param suffix The suffix to append (Y/M/D)
+     */
+    private void updateYearButtonText(Button button, int value, String suffix) {
+        button.setText(value + suffix);
+    }
+
+    /**
+     * Interface for year selection callback
+     */
+    interface OnYearSelectedListener {
+        void onYearSelected(int year);
+    }
     /**
      * Shows a dialog with tax record details
      *
@@ -477,63 +394,6 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View {
         builder.create().show();
     }
 
-    /**
-     * Opens the AI assistant and passes passport data
-     */
-    private void openAiAssistant() {
-        try {
-            // Create Intent and pass tax data identifier
-            Intent intent = new Intent(this, AiAssistantActivity.class);
-            intent.putExtra("extra_context_json", "user_tax_collection");
 
-            // Start AI Assistant Activity
-            startActivity(intent);
-        } catch (Exception e) {
-            Log.e("TaxActivity", "Error opening AI assistant", e);
-            Toast.makeText(this, "Cannot open AI assistant: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
-    }
-    @Override
-    public void showLoading() {
-        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
-    }
 
-    @Override
-    public String getSearchQuery() {
-        if (searchEditText != null) {
-            return searchEditText.getText().toString().trim();
-        }
-        return "";
-    }
-    @Override
-    public void showPageNumber(int pageNumber) {
-        if (pageText != null) {
-            pageText.setText("Page " + (pageNumber + 1));
-        }
-    }
-    @Override
-    public void showAllTaxInfo(List<TaxInfo> taxInfos) {
-
-    }
-
-    @Override
-    public void showFilteredTaxInfo(List<TaxInfo> taxInfos) {
-
-    }
-
-    @Override
-    public void showSuccess(String message) {
-
-    }
-
-    @Override
-    public void showError(String message) {
-
-    }
-    /**
-     * Interface for year selection callback
-     */
-    interface OnYearSelectedListener {
-        void onYearSelected(int year);
-    }
 }
