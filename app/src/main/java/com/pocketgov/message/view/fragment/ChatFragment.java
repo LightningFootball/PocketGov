@@ -263,12 +263,7 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
             UserState.Messageview.setChatId(null);
             presenter.detachView();
         }
-        
-        // Notify host Activity that chat has been closed
 
-        if (!requireActivity().isChangingConfigurations() && fragmentAdapter != null) {
-            fragmentAdapter.onChatClosed(chatId);
-        }
     }
 
     /**
