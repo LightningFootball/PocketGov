@@ -16,10 +16,11 @@ import com.pocketgov.tax.util.TaxContract;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.Year;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -173,6 +174,34 @@ public class TaxPresenter implements TaxContract.Presenter {
         }
     }
 
+    @Override
+    public void updateTaxInfo(List<TaxInfo> taxInfoToUpdate) {
+        if (view == null) return;
+        if (taxInfoToUpdate == null || taxInfoToUpdate.isEmpty()) {
+            view.showUpdateSuccess(); // Nothing to update, consider it success
+            return;
+        }
+
+        try {
+
+            boolean success = true;
+            for(int i = 0; i < taxInfoToUpdate.size(); i++){
+                if(!updateSingleTaxInfo(taxInfoToUpdate.get(i))){
+                    success = false;
+                    break; // Stop updating if any single update fails
+                }
+            }
+            if (success) {
+                view.showUpdateSuccess();
+            } else {
+                view.showUpdateFailure("Failed to save updated passport list.");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error during passport update process", e);
+            view.showUpdateFailure("An error occurred during update: " + e.getMessage());
+        }
+    }
+
     /**
      * Returns a filtered list of passports based on the search query.
      * Uses the search presenter to perform the actual search.
@@ -210,10 +239,11 @@ public class TaxPresenter implements TaxContract.Presenter {
      * @param taxInfoToUpdate the updated TaxInfo object
      */
     @Override
-    public void updateTaxInfo(TaxInfo taxInfoToUpdate) {
+    public boolean updateSingleTaxInfo(TaxInfo taxInfoToUpdate) {
         // Validate input TaxInfo object and its record ID
         if (taxInfoToUpdate == null || taxInfoToUpdate.getRecordId() == null) {
             view.showError("Invalid TaxInfo object or missing record ID.");
+            return false;
         }
 
         try {
@@ -221,6 +251,7 @@ public class TaxPresenter implements TaxContract.Presenter {
             List<TaxInfo> currentTaxInfos = tax.getTaxInfoList();
             if (currentTaxInfos == null || currentTaxInfos.isEmpty()) {
                 view.showError("No TaxInfo found in storage.");
+                return true;
             }
 
             // Search for the existing TaxInfo entry to update
@@ -235,6 +266,11 @@ public class TaxPresenter implements TaxContract.Presenter {
             // If no matching record is found, return false
             if (existingTaxInfo == null) {
                 view.showError("TaxInfo with the given record ID not found.");
+                List<TaxInfo> newList = new ArrayList<>(currentTaxInfos);
+                newList.add(taxInfoToUpdate);
+                cachedTaxInfos = newList;
+                boolean success = tax.saveAllTaxInfo(newList);
+                return success;
             }
 
             // Update all fields of the found TaxInfo record
@@ -248,14 +284,18 @@ public class TaxPresenter implements TaxContract.Presenter {
             // Save the updated list back to storage
             boolean isSaved = tax.saveAllTaxInfo(currentTaxInfos);
             if(isSaved){
+                cachedTaxInfos = currentTaxInfos;
                 view.showSuccess("TaxInfo updated successfully.");
+                return true;
             }else{
                 view.showError("Failed to update TaxInfo.");
+                return false;
             }
 
         } catch (Exception e) {
             view.showError("Error during updating TaxInfo: " + e.getMessage());
         }
+        return false;
     }
 
     /**
@@ -289,7 +329,7 @@ public class TaxPresenter implements TaxContract.Presenter {
                 fileUuid,
                 toUpdateTaxInfo.getYear()
         );
-        updateTaxInfo(updatedTaxInfo);
+        updateSingleTaxInfo(updatedTaxInfo);
     }
 
     @Override

@@ -34,6 +34,10 @@ public interface TaxContract {
          * @return The current search query string
          */
         String getSearchQuery();
+
+        void showUpdateSuccess();
+
+        void showUpdateFailure(String s);
     }
 
     interface Presenter {
@@ -54,7 +58,9 @@ public interface TaxContract {
         void loadTaxInfoByUserAndYear(String taxPayerId, String year);
 
         // Update
-        void updateTaxInfo(TaxInfo taxInfoToUpdate);
+        void updateTaxInfo(List<TaxInfo> taxInfoToUpdate);
+
+        boolean updateSingleTaxInfo(TaxInfo taxInfoToUpdate);
 
         // Upload file
         void uploadFile(UUID recordId, InputStream inputStream, String fileName, long fileSize) throws IOException;
