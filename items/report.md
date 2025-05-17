@@ -128,7 +128,7 @@ _After excluding the instructor and TA, the final list is:_
 
 ```
 Jinrui Liu      added lines: 4577, removed lines: 1613, total lines: 2964
-Junling Yu      added lines: 4511, removed lines: 1426, total lines: 3085
+Junling Yu      added lines: 4565, removed lines: 1448, total lines: 3117
 Ying Chang      added lines: 1391, removed lines: 205,  total lines: 1186
 Zerun Li        added lines: 30076,removed lines: 12448,total lines: 17628
 Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
@@ -178,7 +178,6 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 - **Others**:
   - Report Writing.
   - Video features.mp4 Recording, editing, voice and subtitle.
-  -
 
 **u8014096, Zerun Li**  I have 22% contribution, as follows:
 
@@ -726,25 +725,21 @@ This license balances:
 
 ### Meeting Minutes
 
-- [Team Meeting 1](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-11-first-meeting.md)
-- [Team Meeting 2](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-15-second-meeting.md)
-- [Team Meeting 3](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-20-third-meeting.md)
-- [Team Meeting 4](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-05-01-forth-meeting.md)
-- [Team Meeting 5](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-05-10-fifth-meeting.md)
+- [Team Meeting 1](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-04-11-first-meeting.md)
+- [Team Meeting 2](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-04-15-second-meeting.md)
+- [Team Meeting 3](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-04-20-third-meeting.md)
+- [Team Meeting 4](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-05-01-forth-meeting.md)
+- [Team Meeting 5](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-05-10-fifth-meeting.md)
 
 <hr>
 
 ### Conflict Resolution Protocol
 
-*[Write a well defined protocol your team can use to handle conflicts. That is, if your group has problems, what is the procedure for reaching consensus or solving a problem?
-(If you choose to make this an external document, link to it here)]*
-
-*If your group has issues, how will your group reach consensus or solve the problem?*
-*- e.g., if a member gets sick, what is the solution? Alternatively, what is your plan to mitigate the impact of unforeseen incidents for this 6-to-8-week project?*
-
-This shall include an agreed procedure for situations including (but not limited to):
-
-- A member is sick in the final week of the project.
-- A member didn't complete the assigned task which should've been completed before the checkpoint, and the checkpoint is approaching.
-- A member is unreachable (didn't respond messages in your agreed communication channels and emails in two days).
-- The team have different understandings toward the requirement of the assignment.
+1. **Team management process**
+ - Our team follows a centralized management process. Zerun Li is our team leader, he decides the overall structure of our project, and divides tasks into multiple modules, and we choose a designated part of the project. Each member is responsible for his/her own module to reduce potential conflicts. We hold regular meetings to track our process and to keep everyone aligned.
+2. **Unexpected incidents and workload redistribution**
+ - When unexpected situations arise (e.g., illness or personal emergencies), the affected member is expected to promptly inform the Team Leader. The team will then hold a short meeting to re-discuss and adjust task allocations based on current capacity and project priorities. The impacted tasks will be reallocated accordingly, and the team will offer support to the member in difficulty, while striving to maintain the overall project timeline as closely as possible.
+3. **Unreachable member and uncompleted tasks**
+ - If a feature cannot be fully completed by a checkpoint, we will prioritize the basic implementation of required features. The Team Leader help identify the essential scope to be completed before the checkpoint. We will also document incomplete areas for following improvements.
+4. **Multiunderstanding of tasks**
+ - We will discuss our understanding in wechat(our communication channel) or hold an online meeting to discuss the problem. If we cannot reach a consensus, one or more of us will enquire the tutor or post on Ed for answer. The final direction will be based on the tutor’s guidance to ensure alignment with expectations.
