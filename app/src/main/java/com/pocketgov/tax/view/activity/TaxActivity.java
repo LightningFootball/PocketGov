@@ -87,7 +87,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         searchEditText = findViewById(R.id.searchEditText);
         searchButton = findViewById(R.id.searchButton);
         progressBar = findViewById(R.id.progressBar); // Bind loading indicator
-// Initialize filter controls
+        // Initialize filter controls
         initFilterControls();
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 4));
@@ -147,13 +147,13 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         prevButton.setOnClickListener(v -> {
             if (currentPage > 0) {
                 currentPage--;
-                //updatePageDisplay();
+                updatePageDisplay();
             }
         });
         nextButton.setOnClickListener(v -> {
             if (currentPage < totalPages - 1) {
                 currentPage++;
-               // updatePageDisplay();
+                updatePageDisplay();
             }
         });
 
@@ -185,7 +185,9 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
 
     @Override
     public void showPageNumber(int pageNumber) {
-
+        if (pageText != null) {
+            pageText.setText("Page " + (pageNumber + 1));
+        }
     }
 
     @Override
