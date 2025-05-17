@@ -28,8 +28,11 @@ import com.pocketgov.storage.presenter.StoragePresenter;
  * Original by:
  * @author Junling Yu @u8013765
  * <p>
- * Refined by:
+ * Refactored by:
  * @author Zerun Li @u8014096
+ * <p>
+ * Refined by:
+ * @author Zerun Li @u8014096, Junling Yu @u8013765
  */
 public class AuthActivity extends AppCompatActivity implements AuthContract.View {
     private EditText usernameEditText, passwordEditText;

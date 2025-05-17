@@ -31,7 +31,7 @@ import com.pocketgov.tax.view.activity.TaxActivity;
  * @author Junling Yu @u8013765
  * <p>
  * Refined by:
- * @author Zerun Li @u8014096
+ * @author Zerun Li @u8014096, Junling Yu @u8013765, Ying Chang @u7905019
  */
 public class HomeFragment extends Fragment implements HomeContract.View {
     private static final String TAG = "HomeFragment";

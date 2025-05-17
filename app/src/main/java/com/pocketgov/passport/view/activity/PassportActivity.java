@@ -61,9 +61,12 @@ import java.util.concurrent.Executors;
  * - Viewing passport details
  * - File upload functionality
  * - AI assistant integration
- *
+ * Original by:
+ * @author Junling Yu @u8013765, Zhongwei Zhang @u7873779
+ * Refactored by:
  * @author Zerun Li @u8014096
- * @author Junling Yu @u8013765
+ * Refined by:
+ * @author Zerun Li @u8014096, Junling Yu @u8013765, Jinrui Liu @u7832189, Ying Chang @u7905019
  */
 public class PassportActivity extends AppCompatActivity implements PassportContract.View {
 
