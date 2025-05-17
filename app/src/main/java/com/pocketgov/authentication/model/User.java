@@ -5,6 +5,7 @@ import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
 import com.pocketgov.storage.model.StorageType;
 import com.pocketgov.storage.presenter.StorageContract;
+import com.pocketgov.util.IdGenerator;
 
 import org.simpleframework.xml.Element;
 import org.simpleframework.xml.Root;
@@ -302,7 +303,7 @@ public class User implements Serializable {
         StorageRequest<InputStream> readRequest = new StorageRequest.Builder<InputStream>()
                 .operationType(OperationType.READ)
                 .storageType(StorageType.UNSTRUCTURED)
-                .uuid(this.photoUuid)
+                .uuid(IdGenerator.generateNameBasedUuid(this.username+"_avatar"))
                 // No classType needed for UNSTRUCTURED READ
                 .build();
 

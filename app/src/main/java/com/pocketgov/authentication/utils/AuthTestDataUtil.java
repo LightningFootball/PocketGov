@@ -126,20 +126,20 @@ public class AuthTestDataUtil {
 
         // Add fixed user data first (Assigning identities)
         Credential cred1 = Credential.createWithPlainTextPassword("comp2100@anu.edu.au", "comp2100");
-        User user1 = new User(cred1, "COMP2100 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("avatar_0"), UserIdentity.CITIZEN);
+        User user1 = new User(cred1, "COMP2100 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("comp2100@anu.edu.au_avatar"), UserIdentity.CITIZEN);
         users.add(user1);
 
         Credential cred2 = Credential.createWithPlainTextPassword("comp6442@anu.edu.au", "comp6442");
-        User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("avatar_1"), UserIdentity.GOVERNMENT_EMPLOYEE);
+        User user2 = new User(cred2, "COMP6442 Student", "https://example.com/photos/default.jpg", IdGenerator.generateNameBasedUuid("comp6442@anu.edu.au_avatar"), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user2);
 
         // Fixed user avatar UUID for testing. This value is generated from 'gov_avatar'.
         Credential cred3 = Credential.createWithPlainTextPassword("gov", "gov");
-        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", UUID.fromString("1bca8d21-e067-35ae-8b8c-bc5603df707e"), UserIdentity.GOVERNMENT_EMPLOYEE);
+        User user3 = new User(cred3, "Admin User", "https://example.com/photos/gov.jpg", IdGenerator.generateNameBasedUuid("gov_avatar"), UserIdentity.GOVERNMENT_EMPLOYEE);
         users.add(user3);
 
         Credential credCitizen = Credential.createWithPlainTextPassword("citizen", "citizen");
-        User user4 = new User(credCitizen, "Test User", "https://example.com/photos/test.jpg", IdGenerator.generateNameBasedUuid("avatar_1"), UserIdentity.CITIZEN);
+        User user4 = new User(credCitizen, "Test User", "https://example.com/photos/test.jpg", IdGenerator.generateNameBasedUuid("citizen_avatar"), UserIdentity.CITIZEN);
         users.add(user4);
 
         // Adjust the count for random users

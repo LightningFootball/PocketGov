@@ -142,5 +142,7 @@ public interface PassportContract {
          * @return Passport data within the specified window
          */
         List<PassportInfo> getPassportsByPageWindow(int currentPage, int pageSize, int windowSize);
+
+        String getErrorResult();
     }
 }
