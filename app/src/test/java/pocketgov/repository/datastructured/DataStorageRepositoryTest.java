@@ -17,9 +17,10 @@ import pocketgov.repository.mockClasses.MockDataStorageRepository;
 import static org.junit.Assert.*;
 
 /**
- * 数据存储仓库接口实现的单元测试
+ * Unit tests for implementations of the {@link DataStorageRepository} interface.
+ * It uses a mock implementation {@link MockDataStorageRepository} for testing.
  *
- * @author 测试团队
+ * @author Zerun Li
  */
 public class DataStorageRepositoryTest {
 
@@ -30,165 +31,192 @@ public class DataStorageRepositoryTest {
         dataStorage = new MockDataStorageRepository();
     }
 
+    /**
+     * Tests writing and reading a simple String.
+     */
     @Test
     public void testWriteAndReadString() {
-        // 测试简单字符串的写入和读取
+        // Test writing and reading a simple string
         UUID uuid = UUID.randomUUID();
-        String testData = "测试数据";
+        String testData = "Test Data";
         
-        // 写入数据
+        // Write data
         boolean writeResult = dataStorage.write(uuid, testData);
-        assertTrue("写入应该成功", writeResult);
+        assertTrue("Write should be successful", writeResult);
         
-        // 读取数据
+        // Read data
         String readData = dataStorage.read(uuid, String.class);
-        assertNotNull("读取的数据不应为空", readData);
-        assertEquals("读取的数据应匹配写入的数据", testData, readData);
-    }
-    
-    @Test
-    public void testWriteAndReadInteger() {
-        // 测试整数的写入和读取
-        UUID uuid = UUID.randomUUID();
-        Integer testData = 12345;
-        
-        // 写入数据
-        boolean writeResult = dataStorage.write(uuid, testData);
-        assertTrue("写入应该成功", writeResult);
-        
-        // 读取数据
-        Integer readData = dataStorage.read(uuid, Integer.class);
-        assertNotNull("读取的数据不应为空", readData);
-        assertEquals("读取的数据应匹配写入的数据", testData, readData);
-    }
-    
-    @Test
-    public void testWriteAndReadComplexObject() {
-        // 测试复杂对象的写入和读取
-        UUID uuid = UUID.randomUUID();
-        TestPerson testData = new TestPerson("张三", 30, Instant.now());
-        
-        // 写入数据
-        boolean writeResult = dataStorage.write(uuid, testData);
-        assertTrue("写入应该成功", writeResult);
-        
-        // 读取数据
-        TestPerson readData = dataStorage.read(uuid, TestPerson.class);
-        assertNotNull("读取的数据不应为空", readData);
-        assertEquals("姓名应匹配", testData.getName(), readData.getName());
-        assertEquals("年龄应匹配", testData.getAge(), readData.getAge());
-        assertEquals("创建时间应匹配", testData.getCreatedAt().toString(), readData.getCreatedAt().toString());
-    }
-    
-    @Test
-    public void testWriteAndReadList() {
-        // 测试列表的写入和读取
-        UUID uuid = UUID.randomUUID();
-        List<String> testData = Arrays.asList("项目1", "项目2", "项目3");
-        
-        // 写入数据
-        boolean writeResult = dataStorage.write(uuid, testData);
-        assertTrue("写入应该成功", writeResult);
-        
-        // 读取数据 - 使用 TypeToken 获取带泛型的类型
-        List<String> readData = dataStorage.read(uuid, new com.google.gson.reflect.TypeToken<List<String>>(){}.getType());
-        assertNotNull("读取的数据不应为空", readData);
-        assertEquals("列表大小应匹配", testData.size(), readData.size());
-        assertEquals("列表内容应匹配", testData, readData);
-    }
-    
-    @Test
-    public void testWriteAndReadMap() {
-        // 测试映射的写入和读取
-        UUID uuid = UUID.randomUUID();
-        Map<String, Object> testData = new HashMap<>();
-        testData.put("name", "张三");
-        testData.put("age", 30);
-        testData.put("isActive", true);
-        
-        // 写入数据
-        boolean writeResult = dataStorage.write(uuid, testData);
-        assertTrue("写入应该成功", writeResult);
-        
-        // 读取数据
-        Map<String, Object> readData = dataStorage.read(uuid, 
-                new com.google.gson.reflect.TypeToken<Map<String, Object>>(){}.getType());
-        assertNotNull("读取的数据不应为空", readData);
-        assertEquals("映射大小应匹配", testData.size(), readData.size());
-        assertEquals("name 值应匹配", testData.get("name"), readData.get("name"));
-        assertEquals("映射内容应包含所有键", testData.keySet(), readData.keySet());
-    }
-    
-    @Test
-    public void testDelete() {
-        // 测试数据的删除
-        UUID uuid = UUID.randomUUID();
-        String testData = "要删除的数据";
-        
-        // 写入数据
-        dataStorage.write(uuid, testData);
-        
-        // 验证数据存在
-        String readData = dataStorage.read(uuid, String.class);
-        assertNotNull("数据应该存在", readData);
-        
-        // 删除数据
-        boolean deleteResult = dataStorage.delete(uuid);
-        assertTrue("删除应该成功", deleteResult);
-        
-        // 验证数据已被删除
-        readData = dataStorage.read(uuid, String.class);
-        assertNull("数据应该已被删除", readData);
-    }
-    
-    @Test
-    public void testDeleteNonExistentData() {
-        // 测试删除不存在的数据
-        UUID uuid = UUID.randomUUID();
-        
-        // 尝试删除不存在的数据
-        boolean deleteResult = dataStorage.delete(uuid);
-        assertFalse("删除不存在的数据应返回 false", deleteResult);
-    }
-    
-    @Test
-    public void testReadNonExistentData() {
-        // 测试读取不存在的数据
-        UUID uuid = UUID.randomUUID();
-        
-        // 尝试读取不存在的数据
-        String readData = dataStorage.read(uuid, String.class);
-        assertNull("读取不存在的数据应返回 null", readData);
-    }
-    
-    @Test
-    public void testOverwriteData() {
-        // 测试覆盖已存在的数据
-        UUID uuid = UUID.randomUUID();
-        String originalData = "原始数据";
-        String newData = "新数据";
-        
-        // 写入原始数据
-        dataStorage.write(uuid, originalData);
-        
-        // 覆盖写入新数据
-        boolean writeResult = dataStorage.write(uuid, newData);
-        assertTrue("覆盖写入应该成功", writeResult);
-        
-        // 读取数据并验证是否被覆盖
-        String readData = dataStorage.read(uuid, String.class);
-        assertEquals("数据应该被新值覆盖", newData, readData);
+        assertNotNull("Read data should not be null", readData);
+        assertEquals("Read data should match written data", testData, readData);
     }
     
     /**
-     * 用于测试的简单POJO类
+     * Tests writing and reading an Integer.
+     */
+    @Test
+    public void testWriteAndReadInteger() {
+        // Test writing and reading an integer
+        UUID uuid = UUID.randomUUID();
+        Integer testData = 12345;
+        
+        // Write data
+        boolean writeResult = dataStorage.write(uuid, testData);
+        assertTrue("Write should be successful", writeResult);
+        
+        // Read data
+        Integer readData = dataStorage.read(uuid, Integer.class);
+        assertNotNull("Read data should not be null", readData);
+        assertEquals("Read data should match written data", testData, readData);
+    }
+    
+    /**
+     * Tests writing and reading a complex object (TestPerson).
+     */
+    @Test
+    public void testWriteAndReadComplexObject() {
+        // Test writing and reading a complex object
+        UUID uuid = UUID.randomUUID();
+        TestPerson testData = new TestPerson("John Doe", 30, Instant.now());
+        
+        // Write data
+        boolean writeResult = dataStorage.write(uuid, testData);
+        assertTrue("Write should be successful", writeResult);
+        
+        // Read data
+        TestPerson readData = dataStorage.read(uuid, TestPerson.class);
+        assertNotNull("Read data should not be null", readData);
+        assertEquals("Name should match", testData.getName(), readData.getName());
+        assertEquals("Age should match", testData.getAge(), readData.getAge());
+        assertEquals("Creation time should match", testData.getCreatedAt().toString(), readData.getCreatedAt().toString());
+    }
+    
+    /**
+     * Tests writing and reading a List of Strings.
+     */
+    @Test
+    public void testWriteAndReadList() {
+        // Test writing and reading a list
+        UUID uuid = UUID.randomUUID();
+        List<String> testData = Arrays.asList("Item1", "Item2", "Item3");
+        
+        // Write data
+        boolean writeResult = dataStorage.write(uuid, testData);
+        assertTrue("Write should be successful", writeResult);
+        
+        // Read data - using TypeToken to get the generic type
+        List<String> readData = dataStorage.read(uuid, new com.google.gson.reflect.TypeToken<List<String>>(){}.getType());
+        assertNotNull("Read data should not be null", readData);
+        assertEquals("List size should match", testData.size(), readData.size());
+        assertEquals("List content should match", testData, readData);
+    }
+    
+    /**
+     * Tests writing and reading a Map.
+     */
+    @Test
+    public void testWriteAndReadMap() {
+        // Test writing and reading a map
+        UUID uuid = UUID.randomUUID();
+        Map<String, Object> testData = new HashMap<>();
+        testData.put("name", "Jane Doe");
+        testData.put("age", 30);
+        testData.put("isActive", true);
+        
+        // Write data
+        boolean writeResult = dataStorage.write(uuid, testData);
+        assertTrue("Write should be successful", writeResult);
+        
+        // Read data
+        Map<String, Object> readData = dataStorage.read(uuid, 
+                new com.google.gson.reflect.TypeToken<Map<String, Object>>(){}.getType());
+        assertNotNull("Read data should not be null", readData);
+        assertEquals("Map size should match", testData.size(), readData.size());
+        assertEquals("Name value should match", testData.get("name"), readData.get("name"));
+        assertEquals("Map content should contain all keys", testData.keySet(), readData.keySet());
+    }
+    
+    /**
+     * Tests deleting data.
+     */
+    @Test
+    public void testDelete() {
+        // Test deleting data
+        UUID uuid = UUID.randomUUID();
+        String testData = "Data to be deleted";
+        
+        // Write data
+        dataStorage.write(uuid, testData);
+        
+        // Verify data exists
+        String readData = dataStorage.read(uuid, String.class);
+        assertNotNull("Data should exist before deletion", readData);
+        
+        // Delete data
+        boolean deleteResult = dataStorage.delete(uuid);
+        assertTrue("Delete should be successful", deleteResult);
+        
+        // Verify data has been deleted
+        readData = dataStorage.read(uuid, String.class);
+        assertNull("Data should be deleted", readData);
+    }
+    
+    /**
+     * Tests attempting to delete non-existent data.
+     */
+    @Test
+    public void testDeleteNonExistentData() {
+        // Test deleting non-existent data
+        UUID uuid = UUID.randomUUID();
+        
+        // Attempt to delete non-existent data
+        boolean deleteResult = dataStorage.delete(uuid);
+        assertFalse("Deleting non-existent data should return false", deleteResult);
+    }
+    
+    /**
+     * Tests attempting to read non-existent data.
+     */
+    @Test
+    public void testReadNonExistentData() {
+        // Test reading non-existent data
+        UUID uuid = UUID.randomUUID();
+        
+        // Attempt to read non-existent data
+        String readData = dataStorage.read(uuid, String.class);
+        assertNull("Reading non-existent data should return null", readData);
+    }
+    
+    /**
+     * Tests overwriting existing data.
+     */
+    @Test
+    public void testOverwriteData() {
+        // Test overwriting existing data
+        UUID uuid = UUID.randomUUID();
+        String originalData = "Original Data";
+        String newData = "New Data";
+        
+        // Write original data
+        dataStorage.write(uuid, originalData);
+        
+        // Overwrite with new data
+        boolean writeResult = dataStorage.write(uuid, newData);
+        assertTrue("Overwrite should be successful", writeResult);
+        
+        // Read data and verify it's the new data
+        String readData = dataStorage.read(uuid, String.class);
+        assertEquals("Data should be overwritten with the new value", newData, readData);
+    }
+    
+    /**
+     * Simple POJO class for testing purposes.
      */
     public static class TestPerson {
         private String name;
         private int age;
         private Instant createdAt;
         
-        // 无参构造函数，用于反序列化
+        // No-argument constructor for deserialization
         public TestPerson() {
         }
         

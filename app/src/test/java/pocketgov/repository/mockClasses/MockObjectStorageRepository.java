@@ -15,11 +15,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * 模拟对象存储仓库实现，用于测试
+ * Mock object storage repository implementation for testing
  * <p>
- * 这个类提供了一个内存中的存储实现，可以用于单元测试
+ * This class provides an in-memory storage implementation for unit testing
  *
- * @author 测试团队
+ * @author Zerun Li
  */
 public class MockObjectStorageRepository implements ObjectStorageRepository {
 
@@ -30,7 +30,7 @@ public class MockObjectStorageRepository implements ObjectStorageRepository {
     public ObjectFileInfo saveFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException {
         UUID fileId = fileInfo.getUuid();
         try {
-            // 保存文件内容
+            // Save file content
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
             byte[] buffer = new byte[1024];
             int bytesRead;
@@ -41,14 +41,14 @@ public class MockObjectStorageRepository implements ObjectStorageRepository {
             fileInfoMap.put(fileId, fileInfo);
             return fileInfo;
         } catch (IOException e) {
-            throw new ObjectStorageException("保存文件失败: " + e.getMessage(), e);
+            throw new ObjectStorageException("Failed to save file: " + e.getMessage(), e);
         }
     }
 
     @Override
     public InputStream loadFile(UUID fileId) throws ObjectStorageException {
         if (!fileContentsMap.containsKey(fileId)) {
-            throw new ObjectStorageException("文件不存在: " + fileId);
+            throw new ObjectStorageException("File not found: " + fileId);
         }
         return new ByteArrayInputStream(fileContentsMap.get(fileId));
     }
@@ -77,11 +77,11 @@ public class MockObjectStorageRepository implements ObjectStorageRepository {
     public ObjectFileInfo updateFile(ObjectFileInfo fileInfo, InputStream content) throws ObjectStorageException {
         UUID fileId = fileInfo.getUuid();
         if (!fileContentsMap.containsKey(fileId)) {
-            throw new ObjectStorageException("更新的文件不存在: " + fileId);
+            throw new ObjectStorageException("File to be updated not found: " + fileId);
         }
         
         try {
-            // 更新文件内容
+            // Update file content
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
             byte[] buffer = new byte[1024];
             int bytesRead;
@@ -92,21 +92,21 @@ public class MockObjectStorageRepository implements ObjectStorageRepository {
             fileInfoMap.put(fileId, fileInfo);
             return fileInfo;
         } catch (IOException e) {
-            throw new ObjectStorageException("更新文件失败: " + e.getMessage(), e);
+            throw new ObjectStorageException("Failed to update file: " + e.getMessage(), e);
         }
     }
 
     @Override
     public ObjectFileInfo updateMetadata(UUID fileId, Map<String, String> metadata) throws ObjectStorageException {
         if (!fileInfoMap.containsKey(fileId)) {
-            throw new ObjectStorageException("要更新元数据的文件不存在: " + fileId);
+            throw new ObjectStorageException("File for metadata update not found: " + fileId);
         }
         
         ObjectFileInfo fileInfo = fileInfoMap.get(fileId);
         Map<String, String> updatedMetadata = new HashMap<>(fileInfo.getMetadata());
         updatedMetadata.putAll(metadata);
         
-        // 使用构建器创建更新后的文件信息对象
+        // Create updated file info object using builder
         ObjectFileInfo updatedFileInfo = ObjectFileInfo.builder(
             fileInfo.getUuid(),
             fileInfo.getName(),
@@ -123,7 +123,7 @@ public class MockObjectStorageRepository implements ObjectStorageRepository {
         return updatedFileInfo;
     }
     
-    // 用于测试的辅助方法
+    // Helper methods for testing
     public void clear() {
         fileInfoMap.clear();
         fileContentsMap.clear();

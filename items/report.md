@@ -234,7 +234,93 @@ The purpose of PocketGov is to provide a efficient access to government services
 
 ## Code Design and Decisions
 
-<hr>
+This section elaborates on the project's architectural design at the code level, the implementation strategies for key modules and components, core technology selections, team collaboration conventions, and testing and debugging approaches.
+
+**I. Overall Architectural Design**
+
+This project adopted the Model-View-Presenter (MVP) design pattern for its overall architecture. After team discussion, we concluded that the MVP architecture, compared to the traditional Model-View-Controller (MVC) architecture, is better suited for the scale of our five-person graduate student group project, as well as the specific characteristics of Android platform and Java language development.
+
+In Android development, the preference for the MVP pattern is primarily based on the following considerations:
+
+1.  **Clearer Separation of Responsibilities**:
+    In MVC, direct dependencies might exist between the View and the Model (e.g., the View listening for changes in the Model), which can lead to the View containing some logic, thereby blurring its responsibilities. In MVP, the View is a passive entity that does not interact directly with the Model at all; all logic is concentrated in the Presenter, resulting in a more thorough separation of responsibilities. This design better adheres to the "Single Responsibility Principle."
+
+2.  **Better Suited for Android's Activity/Fragment Characteristics**:
+    Android's Activities and Fragments, while serving as the View layer (responsible for UI presentation), are often misused by developers as Controllers (handling logic), leading to bloated and hard-to-maintain code. MVP, by introducing the Presenter, decouples logic from Activities/Fragments. Consequently, Activities/Fragments are solely responsible for UI display and forwarding user input, while the Presenter handles logic and data updates. This approach is more conducive to managing the lifecycle of Android components.
+
+3.  **Facilitates Unit Testing**:
+    The Presenter in MVP is a plain Java/Kotlin class, independent of the Android framework (unlike Activities/Fragments), allowing it to be unit-tested женщине. In MVC, the Controller might be tightly coupled with the View (Activity/Fragment), making testing more difficult as it often requires an emulated Android environment.
+
+4.  **Decoupling and Maintainability**:
+    MVP enforces decoupling between the View and the Model. The View only needs to implement an interface (e.g., a View interface), and the Presenter communicates with the View through this interface. This design allows for flexible replacement of View implementations (e.g., substituting with a Mock View for testing). MVC, due to potential direct interaction between View and Model, tends to have higher coupling, leading to poorer maintainability and extensibility.
+
+Therefore, based on the aforementioned advantages, team member Zerun Li proposed adopting this design pattern at the project's outset, and it received unanimous agreement from the group members.
+
+**II. Key Class and Component Design**
+
+The project was modularized at the code level to achieve high cohesion and low coupling. The main modules and their design considerations are as follows:
+
+*   **Storage Middleware (`storage`) and Storage Implementation (`repository`)**:
+    The `storage` module acts as middleware, utilizing the Singleton pattern for shared use within the application. It encapsulates storage requests and serves as a data router, providing an in-application persistent data solution. It works in conjunction with the `repository` module, which implements the actual storage. The `repository` module applies the Factory design pattern to offer different storage solutions based on varying data types and conditions.
+
+*   **Authentication (`authentication`)**:
+    This module serves as the unified identity management core within the application. All in-app functionalities depend on the `authentication` module's authorization interfaces and identity-related information interfaces. It holds the user's unique identity information and, based on this, grants different capabilities to other classes for different identities.
+
+*   **Profile (`profile`)**:
+    Manages user profile information.
+
+*   **Message (`message`)**:
+    Responsible for in-app message passing and data exchange functionalities.
+
+*   **Search (`search`)**:
+    Provides in-app content search and retrieval capabilities.
+
+*   **AI Assistant (`aiassitant`)**:
+    As a special feature of this project, the `aiassitant` module also employs the Factory pattern, allowing flexible switching of AI service providers under different conditions to offer intelligent assistance.
+
+*   **Passport (`passport`)**:
+    This module is the primary business logic class within the application, used for managing user passport information. It not only depends on the `authentication` module for identity verification but also utilizes the `search` module for in-app information retrieval and integrates the `aiassitant` module to provide AI-powered auxiliary inquiry services.
+
+*   **Main (`main`)**:
+    As the main UI logic management module, the `main` module uses a bottom navigation bar to switch between different Fragments, facilitating efficient navigation for users across multiple functional areas.
+
+*   **Utility (`util`)**:
+    This module provides application-level utility classes, such as a text-based UUID (Universally Unique Identifier) generator.
+
+**III. Key Technology Decisions**
+
+1.  **Development Language**:
+    This project strictly adhered to requirements by using Java as the primary development language.
+
+2.  **User Interface (UI) Implementation**:
+    In the main interface design, we employed a single Activity as the base container. This Activity solely comprises a bottom navigation bar and a top blank content area. Buttons on the navigation bar are used to switch between different Fragments, which are displayed in the top blank area. The base Activity manages the lifecycle of these Fragments and optimizes UI responsiveness through strategies like lazy loading and memory residency to enhance user experience.
+
+3.  **Core Libraries and Tools Selection**:
+    To facilitate efficient project implementation, we selected a range of mature libraries and tools, including:
+    *   **MinIO**: An object storage system supporting HTTP/S3 protocol access, licensed under the GNU Affero General Public License v3.0 (AGPLv3) (details regarding the license will be elaborated in a subsequent section on licenses). MinIO is used in the project for implementing remote persistent data storage.
+    *   **Gson**: An open-source Java library developed by Google, used for efficient serialization and deserialization between Java objects and JSON data.
+    *   **Simple XML Framework**: A high-performance XML serialization and configuration framework for Java. Gson and Simple XML Framework are primarily used for converting between structured data and file content.
+    *   **Spring Security Crypto**: A cryptography library implementation provided by the Spring Framework, based on the bcrypt algorithm, used to enhance data security.
+    *   **Firebase**: A mobile and web application development platform provided by Google. The `message` module in this project utilizes Firebase for data exchange and persistence.
+
+**IV. Code Style and Team Collaboration Conventions**
+
+1.  **Code Conventions**:
+    To ensure code quality and team collaboration efficiency, we adhered to unified and standardized Java development conventions. We primarily referenced the *Alibaba Java Coding Guidelines* and combined them with standard Java development rules. During the project's finalization phase, we utilized the built-in code formalization tools in JetBrains IDEs to perform code cleaning and formatting.
+
+2.  **Git Version Control**:
+    The project had clear module planning from its inception, based on which a standardized Git management strategy was implemented. We branched off a `dev` (development) branch from the `main` branch for daily development. Subsequently, multiple feature branches were created from the `dev` branch, including `feature/storage`, `feature/login`, `feature/search`, `feature/ui`, and `feature/message`, with a `feature/tax` branch added later in the project according to requirements. Each team member conducted individual development on their respective feature branches. After making significant changes or achieving milestones, their work was merged into the `dev` branch. During the project delivery phase, the stable code from the `dev` branch was then merged into the `main` branch. Furthermore, we established detailed specifications for Git commit messages and provided a guiding document for Git usage, details of which can be found in the `git_guidelines.md` file in the project repository.
+
+**V. Testing and Debugging**
+
+1.  **Unit Testing**:
+    We conducted unit tests for the main modules of the project, covering core modules such as `aiassitant`, `authentication`, `message`, `repository`, and `search`. The testing process utilized the JUnit testing framework, MinIO (for simulating storage environment interactions), and Android testing-related tools.
+
+2.  **Debugging Strategy**:
+    During the programming phase, we incorporated detailed logging (Log) at critical steps in the code. Real-time debugging and status output can be performed using Android's Logcat tool. When you run the application, you can observe the project's operational status via Logcat, including but not limited to: the initialization status of the program, modules, and configuration files; results of data interactions and potential error messages from the storage module; monitoring of output content from the AI module; and information related to the search functionality. All major modules are covered by corresponding log messages, allowing you to observe the real-time running status of the program during testing.
+    The specific testing content, such as for the `search` section, will be detailed according to the specific descriptions provided below.
+
+---
 
 ### Search
 
