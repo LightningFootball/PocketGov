@@ -56,12 +56,26 @@ public class TaxPresenter implements TaxContract.Presenter {
      */
     @Override
     public List<TaxInfo> loadAllTaxInfos() {
-        List<TaxInfo> allTaxInfoList = tax.getTaxInfoList();
-        if(allTaxInfoList.size() == 0){
-            return List.of();
-        }else{
-            return allTaxInfoList;
+        if (tax == null) {
+            Log.e(TAG, "Tax object in TaxPresenter is null. This might be due to an error in the constructor, possibly during SearchPresenter initialization.");
+            if (view != null) {
+                view.showError("Fatal error: Tax module not initialized correctly.");
+            }
+            return Collections.emptyList();
         }
+        // Ensure data is loaded from storage into the Tax object's internal list.
+        tax.readAllTaxInfos(); 
+        List<TaxInfo> allTaxInfoList = tax.getTaxInfoList();
+        
+        if (allTaxInfoList == null) {
+            Log.e(TAG, "tax.getTaxInfoList() returned null after readAllTaxInfos()");
+            if (view != null) {
+                view.showError("Failed to load tax data.");
+            }
+            return Collections.emptyList();
+        }
+        
+        return allTaxInfoList;
     }
 
     /**

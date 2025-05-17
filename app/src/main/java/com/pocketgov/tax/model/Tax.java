@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 public class Tax {
     private List<TaxInfo> taxInfoList = new ArrayList<>();
     private final StorageContract storageContract;
-    private static final UUID TAX_INFO_UUID = IdGenerator.generateNameBasedUuid("user_tax_info_collection");
+    private static final UUID TAX_INFO_UUID = IdGenerator.generateNameBasedUuid("user_tax_collection");
     private static final Type TAX_LIST_TYPE = new TypeToken<List<TaxInfo>>() {}.getType();
 
 
