@@ -2,6 +2,7 @@ package com.pocketgov.tax.view.activity;
 
 import static androidx.databinding.DataBindingUtil.setContentView;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -12,6 +13,7 @@ import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -164,7 +166,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         // File upload feature in the fourth column
         adapter.setUploadCallback(position -> {
             selectedRow = position / 4;
-            //openFileChooser();
+            openFileChooser();
         });
 
         adapter.setDetailsCallback(position -> {
@@ -312,6 +314,9 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
 
     @Override
     public String getSearchQuery() {
+        if (searchEditText != null) {
+            return searchEditText.getText().toString().trim();
+        }
         return "";
     }
 
@@ -326,15 +331,88 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         taxYearButton.setOnClickListener(v -> showYearPicker(year -> {
             taxYear = year;
             updateYearButtonText(taxYearButton, year, "Y");
-           // performSearch();
+            performSearch();
         }));
 
         clearTaxYearButton.setOnClickListener(v -> {
             taxYear = null;
             taxYearButton.setText("Year");
-          //  performSearch();
+            performSearch();
         });
     }
+    /**
+     * Performs a search based on the current filter criteria
+     */
+    private void performSearch() {
+        final String originalQuery = getSearchQuery();
+        final String processedQuery = buildSearchQuery(originalQuery);
+
+        showLoading();
+
+        ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
+        searchExecutor.execute(() -> {
+            List<TaxInfo> searchResult;
+            String message;
+
+            if (processedQuery.isEmpty()) {
+                // Get all passports
+                searchResult = taxPresenter.loadAllTaxInfos();
+                message = "Showing all taxInfos";
+            } else {
+                // Execute search
+                searchResult = taxPresenter.getFilteredTaxInfos(processedQuery);
+                if (searchResult.isEmpty()) {
+                    message = "No results found for: " + originalQuery;
+                } else {
+                    message = "Found " + searchResult.size() + " results for: " + originalQuery;
+                }
+            }
+
+            // Search complete, return to main thread to update UI
+            final List<TaxInfo> finalResult = searchResult;
+            final String finalMessage = message;
+            runOnUiThread(() -> {
+                // Update UI with results
+                displayTaxInfo(finalResult);
+                Toast.makeText(TaxActivity.this, finalMessage, Toast.LENGTH_SHORT).show();
+            });
+        });
+    }
+
+    /**
+     * Builds a search query string based on all the filter criteria
+     *
+     * @param originalQuery The original text entered in the search box
+     * @return A formatted search query string
+     */
+    private String buildSearchQuery(String originalQuery) {
+        StringBuilder queryBuilder = new StringBuilder();
+
+        // Process original query if not empty
+        if (originalQuery != null && !originalQuery.trim().isEmpty()) {
+            // Wrap input in parentheses if non-empty
+            queryBuilder.append("(").append(originalQuery.trim()).append(")");
+        }
+
+        // Add tax year search conditions
+        if (taxYear != null) {
+            queryBuilder.append(" @");
+            if (taxYear != null) {
+                queryBuilder.append(taxYear.toString());
+            }
+
+           // queryBuilder.append("+yearOfTax");
+        }
+
+        // Add sort conditions
+        if (sortField != null) {
+            queryBuilder.append(" #").append(sortAscending ? "asc" : "desc").append("+").append(sortField);
+        }
+
+        return queryBuilder.toString().trim();
+    }
+
+
     /**
      * Shows a year picker dialog
      *
@@ -396,6 +474,14 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         builder.setMessage(details);
         builder.setPositiveButton("Close", (dialog, which) -> dialog.dismiss());
         builder.create().show();
+    }
+    /**
+     * Opens the file chooser for uploading documents
+     */
+    private void openFileChooser() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("*/*");
+        startActivityForResult(intent, REQUEST_CODE_UPLOAD_FILE);
     }
 
 

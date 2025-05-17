@@ -57,7 +57,7 @@ public class TaxFieldAccessor implements SearchFieldAccessor<TaxInfo> {
             fields.add(part);
         }
         fields.add(info.getTaxPayerId());
-        fields.add(info.getYear().toString());
+        fields.add(info.getYear());
         return fields;
     }
 
@@ -66,12 +66,12 @@ public class TaxFieldAccessor implements SearchFieldAccessor<TaxInfo> {
      * used for evaluating @date-style expressions.
      *
      * @param info the tax object
-     * @return list of date strings (e.g. year)
+     * @return list of date strings (e.g. )
      */
     @Override
     public List<String> getDateFields(TaxInfo info) {
         return List.of(
-                info.getYear().toString()
+                info.getYear()
         );
     }
 
@@ -90,7 +90,7 @@ public class TaxFieldAccessor implements SearchFieldAccessor<TaxInfo> {
             case "taxpayerid":
                 return TaxInfo::getTaxPayerId;
             case "year":
-                return TaxInfo -> TaxInfo.getYear().toString();
+                return TaxInfo -> TaxInfo.getYear();
             default:
                 return null;
         }
