@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -231,6 +232,20 @@ public class TaxPresenter implements TaxContract.Presenter {
         }
     }
 
+    @Override
+    public String getErrorResult() {
+        // Get error String set from searchPresenter.
+        Set<String> errorSet = searchPresenter.getErrorList();
+        StringBuilder errorMsg = new StringBuilder();
+        // Display errors (Here, assuming you have a TextView to display errors)
+        if (errorSet.size()!=0) {
+            errorMsg = new StringBuilder("Search Errors:\n");
+            for (String error : errorSet) {
+                errorMsg.append("- ").append(error).append("\n");
+            }
+        }
+        return errorMsg.toString();
+    }
 
 
     /**

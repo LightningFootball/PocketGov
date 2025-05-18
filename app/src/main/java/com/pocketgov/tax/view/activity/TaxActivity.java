@@ -216,22 +216,12 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
 
     @Override
     public void displayTaxInfo(List<TaxInfo> taxInfos) {
-       // String error = taxPresenter.getErrorResult();
-        //if(error!= null && !error.isEmpty()) {
-           // showLoadingError(error);
-       // }
-        if (progressBar != null) progressBar.setVisibility(View.GONE);
-        /*if (getSearchQuery() != null && !getSearchQuery().isEmpty()) {
-            // If search is active, update displayedData with filtered results
-            List<TaxInfo> result = taxPresenter.getFilteredTaxInfos(getSearchQuery(),cachedTaxInfos);
-            Log.e("error","size = "+cachedTaxInfos.size());
-            Log.d("debug","result list = "+ result.size());
-            displayedData = new ArrayList<>(result);
-            Log.d("debug","display list = "+ result.size());
-        } else {
-            // Otherwise, show all passports
-            displayedData = new ArrayList<>(taxInfos);
+       /* String error = taxPresenter.getErrorResult();
+        if(error!= null && !error.isEmpty()) {
+            showLoadingError(error);
         }*/
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
+
         displayedData = new ArrayList<>(taxInfos);
 
         // Recalculate total pages based on the potentially updated full data
@@ -245,6 +235,12 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         updatePageDisplay();
 
     }
+
+    private void showLoadingError(String error) {
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
+        Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+    }
+
     /**
      * Adds a new randomly generated passport to the data
      */

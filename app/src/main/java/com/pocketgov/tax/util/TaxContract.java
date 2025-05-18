@@ -70,5 +70,7 @@ public interface TaxContract {
         void detachView();
 
         List<TaxInfo> getFilteredTaxInfos(String processedQuery, List<TaxInfo> cachedTaxInfos);
+
+        String getErrorResult();
     }
 }
