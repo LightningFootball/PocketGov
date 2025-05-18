@@ -70,6 +70,8 @@
     <string name="placeholder_fragment_user_nickname">User Nickname</string>
     <string name="placeholder_fragment_username">Username</string>
     <string name="label_fragment_citizen_identity">Citizen</string>
+    <string name="placeholder_fragment_real_name">Real Name</string>
+    <string name="placeholder_fragment_id_number">ID Number</string>
 
     <!-- Chat Fragment Strings -->
     <string name="hint_enter_message">Enter message</string>

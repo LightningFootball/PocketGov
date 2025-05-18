@@ -23,6 +23,20 @@ public interface ProfileContract {
         void showUsername(String username);
 
         /**
+         * Displays the user's real name (firstName + lastName) on the UI
+         *
+         * @param realName The real name to display
+         */
+        void showRealName(String realName);
+        
+        /**
+         * Displays the user's personal identity number on the UI
+         *
+         * @param personalIdentityNumber The personal identity number to display
+         */
+        void showPersonalIdentityNumber(String personalIdentityNumber);
+
+        /**
          * Displays the user's profile photo using provided bitmap
          *
          * @param bitmap The bitmap representing the profile photo

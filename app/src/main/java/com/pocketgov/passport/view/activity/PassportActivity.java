@@ -74,7 +74,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
     // File upload handling
     private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
-    private static final long UPDATE_INTERVAL_MS = 100000;
+    private static final long UPDATE_INTERVAL_MS = 10000;
     private final int pageSize = 10;
     private RecyclerView recyclerView;
     private TextView pageText;
@@ -368,10 +368,10 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
         final Calendar calendar = Calendar.getInstance();
         int currentYear = calendar.get(Calendar.YEAR);
 
-        // Create year list from 1900 to current year
-        final String[] years = new String[currentYear - 1900 + 1];
-        for (int i = 0; i <= currentYear - 1900; i++) {
-            years[i] = String.valueOf(1900 + i);
+        // Create year list from 1970 to current year
+        final String[] years = new String[currentYear - 1970 + 1];
+        for (int i = 0; i <= currentYear - 1970; i++) {
+            years[i] = String.valueOf(1970 + i);
         }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -452,7 +452,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             if (processedQuery.isEmpty()) {
                 // Get all passports
                 searchResult = passportPresenter.getAllPassports();
-                message = "Showing all passports";
+                message = "Showing all passports with " + searchResult.size() + " results";
             } else {
                 // Execute search
                 searchResult = passportPresenter.getFilteredPassports(processedQuery);
@@ -704,7 +704,6 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
             // For example, updating the database to link this file with the passport
             if (selectedRow >= 0 && selectedRow < displayedData.size()) {
                 PassportInfo passport = displayedData.get(selectedRow);
-                // TODO: Associate file with passport (implement this logic)
             }
 
         } catch (Exception e) {
