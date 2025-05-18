@@ -24,7 +24,16 @@
 
         <activity
             android:name=".passport.view.activity.PassportActivity"
-            android:exported="true"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="@string/title_id_list"
+            android:theme="@style/Theme.PocketGov" />
+
+        <activity
+            android:name=".passport.view.activity.PassportCitizenActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="@string/passport_info"
             android:theme="@style/Theme.PocketGov" />
 
         <activity

@@ -17,9 +17,11 @@ import com.google.android.material.button.MaterialButton;
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.R;
 import com.pocketgov.authentication.model.User;
+import com.pocketgov.authentication.model.UserIdentity;
 import com.pocketgov.main.HomeContract;
 import com.pocketgov.main.presenter.HomePresenter;
 import com.pocketgov.passport.view.activity.PassportActivity;
+import com.pocketgov.passport.view.activity.PassportCitizenActivity;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.tax.view.activity.TaxActivity;
 
@@ -129,8 +131,13 @@ public class HomeFragment extends Fragment implements HomeContract.View {
 
         // Passport button click event
         btnPassport.setOnClickListener(v -> {
-            // Navigate to passport page
-            Intent intent = new Intent(requireActivity(), PassportActivity.class);
+            // Navigate to passport page based on user identity
+            Intent intent;
+            if (user.getUserIdentity() == UserIdentity.CITIZEN) {
+                intent = new Intent(requireActivity(), PassportCitizenActivity.class);
+            } else {
+                intent = new Intent(requireActivity(), PassportActivity.class);
+            }
             intent.putExtra("user", user);
             startActivity(intent);
         });
