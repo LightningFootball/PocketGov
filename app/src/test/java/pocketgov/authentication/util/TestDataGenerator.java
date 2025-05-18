@@ -3,6 +3,7 @@ package pocketgov.authentication.util;
 import com.pocketgov.authentication.model.Credential;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.model.UserIdentity;
+import com.pocketgov.util.IdCardNumberGenerator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,12 +24,23 @@ public class TestDataGenerator {
      * @return The created user object
      */
     public static User createTestUser(String username, String password) {
+        // Generate a random personal identity number
+        String personalIdentityNumber = IdCardNumberGenerator.generateRandomTestIdCard();
+        String firstName = "Test";
+        String lastName = "User" + username;
+        // Create a credential object with the username and password
         Credential credential = Credential.createWithPlainTextPassword(username, password);
         String nickname = "Test User" + username;
-        String photoUrl = "https://example.com/photos/" + username + ".jpg";
         UUID photoUuid = UUID.randomUUID();
+        UserIdentity identity = UserIdentity.CITIZEN;
 
-        return new User(credential, nickname, photoUrl, photoUuid, UserIdentity.CITIZEN);
+        return new User(personalIdentityNumber,
+                credential,
+                nickname,
+                photoUuid,
+                identity,
+                firstName,
+                lastName);
     }
 
     /**

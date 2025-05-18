@@ -168,6 +168,16 @@ public class FullscreenImageActivity extends AppCompatActivity implements Profil
         // Not needed to implement
     }
 
+    @Override
+    public void showRealName(String realName) {
+
+    }
+
+    @Override
+    public void showPersonalIdentityNumber(String personalIdentityNumber) {
+
+    }
+
     /**
      * Displays the profile photo using the provided bitmap.
      *

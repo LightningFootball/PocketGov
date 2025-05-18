@@ -5,28 +5,28 @@ import java.io.File;
 import com.pocketgov.repository.FileType;
 
 /**
- * 测试环境下的FileStorageConfig类
- * 供测试环境使用，与生产环境的FileStorageConfig不同
+ * FileStorageConfig class for the test environment
+ * Used in the test environment, different from the production FileStorageConfig
  *
- * @author 测试团队
+ * @author Zerun Li
  */
 public class FileStorageConfig {
     private static File dataDirectory;
     private static FileType defaultFileType = FileType.JSON;
 
     /**
-     * 设置默认文件类型
+     * Sets the default file type
      * 
-     * @param fileType 文件类型
+     * @param fileType The file type
      */
     public void setDefaultFileType(FileType fileType) {
         defaultFileType = fileType;
     }
 
     /**
-     * 设置数据存储根目录
+     * Sets the root directory for data storage
      * 
-     * @param rootPath 根目录路径
+     * @param rootPath The root directory path
      */
     public void setDataDirectory(String rootPath) {
         dataDirectory = new File(rootPath);
@@ -36,9 +36,9 @@ public class FileStorageConfig {
     }
 
     /**
-     * 获取数据存储根目录
+     * Gets the root directory for data storage
      * 
-     * @return 数据存储根目录
+     * @return The root directory for data storage
      */
     public static File getDataDirectory() {
         validateInitialization();
@@ -46,19 +46,19 @@ public class FileStorageConfig {
     }
 
     /**
-     * 获取默认文件类型
+     * Gets the default file type
      * 
-     * @return 默认文件类型
+     * @return The default file type
      */
     public static FileType getDefaultFileType() {
         return defaultFileType;
     }
 
     /**
-     * 根据UUID获取对应的文件
+     * Gets the file corresponding to the UUID
      * 
-     * @param fileId 文件UUID
-     * @return 对应的文件对象
+     * @param fileId The file UUID
+     * @return The corresponding file object
      */
     public static File getFileForId(java.util.UUID fileId) {
         validateInitialization();
@@ -70,11 +70,11 @@ public class FileStorageConfig {
     }
 
     /**
-     * 验证是否初始化
+     * Validates initialization
      */
     private static void validateInitialization() {
         if (dataDirectory == null) {
-            throw new IllegalStateException("FileStorageConfig未初始化。请先调用setDataDirectory方法");
+            throw new IllegalStateException("FileStorageConfig is not initialized. Call setDataDirectory method first.");
         }
     }
 } 

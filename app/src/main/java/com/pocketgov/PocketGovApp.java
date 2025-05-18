@@ -5,6 +5,7 @@ import android.os.Build;
 import android.os.StrictMode;
 
 import com.google.android.material.color.DynamicColors;
+import com.pocketgov.init.DataInitializer;
 import com.pocketgov.repository.datastructured.file.FileStorageConfig;
 import com.pocketgov.repository.objectstorage.local.LocalStorageConfig;
 import com.pocketgov.repository.objectstorage.minio.MinioConfig;
@@ -57,11 +58,15 @@ public class PocketGovApp extends Application {
 
         // Initialize the Object storage instance
         LocalStorageConfig.initialize(getApplicationContext());
+        
         MinioConfig.initialize(getApplicationContext());
+        MinioConfig.updateConfiguration("https://s3.govease.zelanhome.com", "govease", "goveaseAdmin", "pocketgov-production-bucket");
 
 
         // Initialize the shared StoragePresenter instance
         storagePresenterInstance = new StoragePresenter<>();
+
+        DataInitializer.initializeAllData(storagePresenterInstance);
     }
 
     /**

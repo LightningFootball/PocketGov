@@ -1,4 +1,4 @@
-# [pocketgov] Report
+# [G51 - PocketGov Dev Team] Report
 
 ## Table of Contents
 
@@ -128,13 +128,16 @@ _After excluding the instructor and TA, the final list is:_
 
 ```
 Jinrui Liu      added lines: 4577, removed lines: 1613, total lines: 2964
-Junling Yu      added lines: 4511, removed lines: 1426, total lines: 3085
+Junling Yu      added lines: 4565, removed lines: 1448, total lines: 3117
 Ying Chang      added lines: 1391, removed lines: 205,  total lines: 1186
 Zerun Li        added lines: 30076,removed lines: 12448,total lines: 17628
 Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 ```
 
 ---
+
+## Individual contribution self-evaluation
+Following are individual contribution written by everyone.
 
 1. **u7873779, Zhongwei Zhang**  I have 19% contribution, as follows: <br>
 
@@ -170,16 +173,21 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 4. **u80137365, Junling Yu**  I have 19% contribution, as follows: <br>
 
 - **Code Contribution in the final App**
-  - Frontend Home and message fragment - Package [HomeActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/activity/HomeActivity.java), [HomeFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/fragment/HomeFragment.java), [ChatFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message/view/fragment/ChatFragment.java)
-  - Part of Feature UXUI - xml [activity_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_message.xml)
-    - xml [activity_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_chat.xml)
-    - xml [activity_fullscreen_image](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_fullscreen_image.xml)
+- Following Percentage of class and layout files are approximately calculated by the percentage of code lines in the java class from git history. For refactored packages, code lines in files before refactor(move between folders, rename) are taken into count.
+  - UXUI rotate - xml layout [activity_passport](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout-land/activity_passport.xml)(100%), [fragment_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout-land/fragment_home.xml)(100%), class [ChatFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/message/view/fragment/ChatFragment.java)(50%), [HomeActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/main/view/activity/HomeActivity.java)(25%)
+  - Login Frontend - class [AuthActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/authentication/view/activity/AuthActivity.java)(95%), xml layout [activity_login](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_login.xml)(30%)
+  - Part of LoadShowData Frontend (in Passport Module) - class [PassportActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/passport/view/activity/PassportActivity.java)(40%), [IDListViewAdapter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/passport/view/adapter/IDListViewAdapter.java)(60%), xml layout [activity_passport](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_passport.xml)(20%), [item_grid_id](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/item_grid_id.xml)(60%)
+  - Part of P2P-DM Frontend - class [ChatAdapter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/message/view/adapter/ChatAdapter.java)(50%), [MessageAdapter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/message/view/adapter/MessageAdapter.java)(90%), [ChatFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/message/view/fragment/ChatFragment.java)(50%), [ChatListFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/message/view/fragment/ChatListFragment.java)(50%), xml layout [activity_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_chat.xml)(40%), [activity_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_message.xml)(100%), [fragment_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/fragment_chat.xml)(30%), [fragment_chat_list](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/fragment_chat_list.xml)(10%), [item_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/item_chat.xml)(45%), [item_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/item_message.xml)(100%)
+  - Part of DataProfile Frontend (deliver the initial version) - class [FullscreenImageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/profile/view/activity/FullscreenImageActivity.java)(50%), [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)(30%), xml layout [activity_profile](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_profile.xml)(25%), [activity_fullscreen_image](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_fullscreen_image.xml)(60%), [fragment_profile](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/fragment_profile.xml)(25%)
+  - Part of UI Feedback in Main Module - class [HomeActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/main/view/activity/HomeActivity.java)(25%), [HomeFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/main/view/fragment/HomeFragment.java)(5%), xml layout [activity_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_home.xml)(30%), [fragment_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/fragment_home.xml)(10%)
+- **Code and App Design**
+  - UI Design: At the early stage of the project, based on our project purpose, I design the functional modules required for the application and drafted the overall UI layout. I documented the functionality of each screen using Microsoft Word and utilized AI tools to generate part of the UI mockups (although the proposed color scheme was later revised and not adopted). For the remaining interfaces, I created hand-drawn sketches to visualize the application's layout and user flow.
 - **Others**:
   - Report Writing.
   - Video features.mp4 Recording, editing, voice and subtitle.
-  -
+  - Final check and refinement of project documents.
 
-**u8014096, Zerun Li**  I have 22% contribution, as follows:
+5.**u8014096, Zerun Li**  I have 22% contribution, as follows:
 
 - **Code Contribution in the final App**
   - **Storage Middleware Module**: Handles requests for both structured and unstructured data, supporting operations such as create, read, update, and delete (CRUD).
@@ -207,11 +215,21 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 
 ### Problem Statement
 
-The purpose of PocketGov is to provide a efficient access to government services for individuals, and managment abilities for govrnment employee, and the bridge of communication between them, addressing issues such as inefficiency and poor communication in traditional service delivery. The app aims to enhance user experience and service efficiency through features like passport applications, tax services, and real-time messaging.
+The purpose of PocketGov is to provide a efficient access to government services for individuals, and managment abilities for government employee, and the bridge of communication between them, addressing issues such as inefficiency and poor communication in traditional service delivery. The app aims to enhance user experience and service efficiency through features like passport applications, tax services, and real-time messaging.
 
 ### Application Use Cases and/or Examples
 
+Target user: citizens
 
+- A local resident, Li, has an urgent question about passport renewal requirements. She opens the PocketGov app and uses the DM feature to directly message the relevant government department. After getting necessary information from government's account, Ms. Li marks the conversation as resolved and gives positive feedback.
+- Jessica is confused about the process for household registration transfer.  She sends a private message to the local authority using PocketGov. She gets a detailed response within hours and follows the steps to complete the process smoothly. She no longer need to go to the access center or phone to get necessary information.
+- Andy needs to file and pay her annual taxes. She checks her tax summary in PocketGov, quickly finds out how much she has already filed and left amount to pay.
+
+Target user: government employees
+
+- Lina is an officer at Australian Passport Office. She opens PocketGov to quickly view expired passports and a message via the in-app chat to inform the citizen he/she need to update passport if he/she wants to go abroad.
+- Liu, a tax officer, receives a question from a citizen about deductible items. He checks the user’s profile and replies directly through the PocketGov messaging system. The issue is resolved, and the conversation is logged for record-keeping.
+- Arsit is a service representative, with PocketGov, she can now quickly reply citizens their questions, and tell them who to enquire if the problem is related to a specific department.
 
 <hr>
 
@@ -233,7 +251,93 @@ The purpose of PocketGov is to provide a efficient access to government services
 
 ## Code Design and Decisions
 
-<hr>
+This section elaborates on the project's architectural design at the code level, the implementation strategies for key modules and components, core technology selections, team collaboration conventions, and testing and debugging approaches.
+
+**I. Overall Architectural Design**
+
+This project adopted the Model-View-Presenter (MVP) design pattern for its overall architecture. After team discussion, we concluded that the MVP architecture, compared to the traditional Model-View-Controller (MVC) architecture, is better suited for the scale of our five-person graduate student group project, as well as the specific characteristics of Android platform and Java language development.
+
+In Android development, the preference for the MVP pattern is primarily based on the following considerations:
+
+1.  **Clearer Separation of Responsibilities**:
+    In MVC, direct dependencies might exist between the View and the Model (e.g., the View listening for changes in the Model), which can lead to the View containing some logic, thereby blurring its responsibilities. In MVP, the View is a passive entity that does not interact directly with the Model at all; all logic is concentrated in the Presenter, resulting in a more thorough separation of responsibilities. This design better adheres to the "Single Responsibility Principle."
+
+2.  **Better Suited for Android's Activity/Fragment Characteristics**:
+    Android's Activities and Fragments, while serving as the View layer (responsible for UI presentation), are often misused by developers as Controllers (handling logic), leading to bloated and hard-to-maintain code. MVP, by introducing the Presenter, decouples logic from Activities/Fragments. Consequently, Activities/Fragments are solely responsible for UI display and forwarding user input, while the Presenter handles logic and data updates. This approach is more conducive to managing the lifecycle of Android components.
+
+3.  **Facilitates Unit Testing**:
+    The Presenter in MVP is a plain Java/Kotlin class, independent of the Android framework (unlike Activities/Fragments), allowing it to be unit-tested женщине. In MVC, the Controller might be tightly coupled with the View (Activity/Fragment), making testing more difficult as it often requires an emulated Android environment.
+
+4.  **Decoupling and Maintainability**:
+    MVP enforces decoupling between the View and the Model. The View only needs to implement an interface (e.g., a View interface), and the Presenter communicates with the View through this interface. This design allows for flexible replacement of View implementations (e.g., substituting with a Mock View for testing). MVC, due to potential direct interaction between View and Model, tends to have higher coupling, leading to poorer maintainability and extensibility.
+
+Therefore, based on the aforementioned advantages, team member Zerun Li proposed adopting this design pattern at the project's outset, and it received unanimous agreement from the group members.
+
+**II. Key Class and Component Design**
+
+The project was modularized at the code level to achieve high cohesion and low coupling. The main modules and their design considerations are as follows:
+
+1.  **Storage Middleware (`storage`) and Storage Implementation (`repository`)**:
+    The `storage` module acts as middleware, utilizing the Singleton pattern for shared use within the application. It encapsulates storage requests and serves as a data router, providing an in-application persistent data solution. It works in conjunction with the `repository` module, which implements the actual storage. The `repository` module applies the Factory design pattern to offer different storage solutions based on varying data types and conditions.
+
+2.  **Authentication (`authentication`)**:
+    This module serves as the unified identity management core within the application. All in-app functionalities depend on the `authentication` module's authorization interfaces and identity-related information interfaces. It holds the user's unique identity information and, based on this, grants different capabilities to other classes for different identities.
+
+3.  **Profile (`profile`)**:
+    Manages user profile information.
+
+4.  **Message (`message`)**:
+    Responsible for in-app message passing and data exchange functionalities.
+
+5.  **Search (`search`)**:
+    Provides in-app content search and retrieval capabilities.
+
+6.  **AI Assistant (`aiassitant`)**:
+    As a special feature of this project, the `aiassitant` module also employs the Factory pattern, allowing flexible switching of AI service providers under different conditions to offer intelligent assistance.
+
+7.  **Passport (`passport`)**:
+    This module is the primary business logic class within the application, used for managing user passport information. It not only depends on the `authentication` module for identity verification but also utilizes the `search` module for in-app information retrieval and integrates the `aiassitant` module to provide AI-powered auxiliary inquiry services.
+
+8.  **Main (`main`)**:
+    As the main UI logic management module, the `main` module uses a bottom navigation bar to switch between different Fragments, facilitating efficient navigation for users across multiple functional areas.
+
+9.  **Utility (`util`)**:
+    This module provides application-level utility classes, such as a text-based UUID (Universally Unique Identifier) generator.
+
+**III. Key Technology Decisions**
+
+1.  **Development Language**:
+    This project strictly adhered to requirements by using Java as the primary development language.
+
+2.  **User Interface (UI) Implementation**:
+    In the main interface design, we employed a single Activity as the base container. This Activity solely comprises a bottom navigation bar and a top blank content area. Buttons on the navigation bar are used to switch between different Fragments, which are displayed in the top blank area. The base Activity manages the lifecycle of these Fragments and optimizes UI responsiveness through strategies like lazy loading and memory residency to enhance user experience.
+
+3.  **Core Libraries and Tools Selection**:
+    To facilitate efficient project implementation, we selected a range of mature libraries and tools, including:
+    *   **MinIO**: An object storage system supporting HTTP/S3 protocol access, licensed under the GNU Affero General Public License v3.0 (AGPLv3) (details regarding the license will be elaborated in a subsequent section on licenses). MinIO is used in the project for implementing remote persistent data storage.
+    *   **Gson**: An open-source Java library developed by Google, used for efficient serialization and deserialization between Java objects and JSON data.
+    *   **Simple XML Framework**: A high-performance XML serialization and configuration framework for Java. Gson and Simple XML Framework are primarily used for converting between structured data and file content.
+    *   **Spring Security Crypto**: A cryptography library implementation provided by the Spring Framework, based on the bcrypt algorithm, used to enhance data security.
+    *   **Firebase**: A mobile and web application development platform provided by Google. The `message` module in this project utilizes Firebase for data exchange and persistence.
+
+**IV. Code Style and Team Collaboration Conventions**
+
+1.  **Code Conventions**:
+    To ensure code quality and team collaboration efficiency, we adhered to unified and standardized Java development conventions. We primarily referenced the *Alibaba Java Coding Guidelines* and combined them with standard Java development rules. During the project's finalization phase, we utilized the built-in code formalization tools in JetBrains IDEs to perform code cleaning and formatting.
+
+2.  **Git Version Control**:
+    The project had clear module planning from its inception, based on which a standardized Git management strategy was implemented. We branched off a `dev` (development) branch from the `main` branch for daily development. Subsequently, multiple feature branches were created from the `dev` branch, including `feature/storage`, `feature/login`, `feature/search`, `feature/ui`, and `feature/message`, with a `feature/tax` branch added later in the project according to requirements. Each team member conducted individual development on their respective feature branches. After making significant changes or achieving milestones, their work was merged into the `dev` branch. During the project delivery phase, the stable code from the `dev` branch was then merged into the `main` branch. Furthermore, we established detailed specifications for Git commit messages and provided a guiding document for Git usage, details of which can be found in the `git_guidelines.md` file in the project repository.
+
+**V. Testing and Debugging**
+
+1.  **Unit Testing**:
+    We conducted unit tests for the main modules of the project, covering core modules such as `aiassitant`, `authentication`, `message`, `repository`, and `search`. The testing process utilized the JUnit testing framework, MinIO (for simulating storage environment interactions), and Android testing-related tools.
+
+2.  **Debugging Strategy**:
+    During the programming phase, we incorporated detailed logging (Log) at critical steps in the code. Real-time debugging and status output can be performed using Android's Logcat tool. When you run the application, you can observe the project's operational status via Logcat, including but not limited to: the initialization status of the program, modules, and configuration files; results of data interactions and potential error messages from the storage module; monitoring of output content from the AI module; and information related to the search functionality. All major modules are covered by corresponding log messages, allowing you to observe the real-time running status of the program during testing.
+    The specific testing content, such as for the `search` section, will be detailed according to the specific descriptions provided below.
+
+---
 
 ### Search
 
@@ -340,8 +444,6 @@ The purpose of PocketGov is to provide a efficient access to government services
 
 ### Design Patterns
 
-*[What design patterns did your team utilise? Where and why?]*
-
 1. *MVP Pattern*
 
    * *Objective: Decouples the frontend and backend logic, making the codebase more modular and testable.*
@@ -372,15 +474,13 @@ The purpose of PocketGov is to provide a efficient access to government services
 
 ### Others
 
-*[What other design decisions have you made which you feel are relevant? Feel free to separate these into their own subheadings.]*
-
+None.
 <br>
 <hr>
 
 ## Implemented Features
 
-*[What features have you implemented? where, how, and why?]* <br>
-*List all features you have completed in their separate categories with their featureId. THe features must be one of the basic/custom features, or an approved feature from Voice Four Feature.*
+Implemented features in this project are as follows.
 
 ### Basic Features
 
@@ -424,11 +524,13 @@ The purpose of PocketGov is to provide a efficient access to government services
 Feature Category: Peer to Peer Messaging <br>
 
 1. [P2P-DM]. The app must provide users with the ability to send direct, private messages to each other. (hard)
+
    * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message)
    * Description of your implementation: Users can view existing chats they have created and initiate a new chat by entering the receiver's ID. The chat interface supports real-time messaging and displays the chat history for better user experience. <br>
      <br>
 
 Feature Category: Search-related features <br>
+
 2. [Search-Invalid]. The search functionality must not only provide results for valid search queries (extension of the basic [Search] feature) but also process and correctly handle partially invalid search queries, returning meaningful results. Refer to the Feature Request Example for further explanation of this feature. (medium)
 
 - **Code:**
@@ -440,6 +542,7 @@ Feature Category: Search-related features <br>
   - In addition to fuzzy matching, the `Tokenizer` also detects and filters out various invalid user inputs, such as consecutive logical operators, unmatched parentheses, and invalid date formats. (Refer to the Tokenizer section for detailed error handling mechanisms.)
 
 3. [Search-Filter]. The app must provide functionality to sort and filter a list of items returned from searches using appropriate UI components. (easy)
+
    - **Code:**
      - Sorting logic implemented in [SearchEngine.java, method `search`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngine.java#L75)
      - Sorting and filtering applied in [SearchEngineImpl.java, lines l98](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineImpl.java#L98)
@@ -452,21 +555,23 @@ Feature Category: Search-related features <br>
        <br><br>
 
 Feature Category:Greater Data Usage, Handling and Sophistication <br>
+
 4. [Data-Formats] The app must read data from local files in at least two different formats, such as JSON, XML, etc. (easy)
 
-* Code: Json file implemented in [JsonUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/JsonUtil.java)
-* Xml file implemented in [XmlUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/XmlUtil.java)
-* Description of your implementation: Passport data is stored in json file, and login user data is stored in xml file.
-* Link to the minio repo:
-* username: govease, password: goveaseAdmin
-* json file: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df
-* xml file: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030
-  <br>
+   * Code: Json file implemented in [JsonUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/JsonUtil.java)
+   * Xml file implemented in [XmlUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/XmlUtil.java)
+   * Description of your implementation: Passport data is stored in json file, and login user data is stored in xml file.
+   * Link to the minio repo:
+   * username: govease, password: goveaseAdmin
+   * json file: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df
+   * xml file: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030
+     <br>
 
 5. [Data-Profile] The app must include a Profile Page for users (or any relevant entity within your app’s theme) that displays a media file, such as an image, animation (e.g., GIF), or video. (easy)
+
    * Code: Profile page implemented in [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)
    * Avatar image download and update implemented in [FullscreenImageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/activity/FullscreenImageActivity.java)
-   * Description of your implementation: When user clicks the top left avatar button, or click the profile icon in the bottom right, it will switch to the user profile page. In the profile page, you can see the user's avatar, username and user credential type. When you click the avatar image in this profile page, you can enter the full screen image page, and download this avatar, or upload a new image as your avatar. <br>
+   * Description of your implementation: When user clicks the top left avatar button, or click the profile icon in the bottom right, it will switch to the user profile page. In the profile page, you can see the user's avatar, username and user identity type. When you click the avatar image in this profile page, you can enter the full screen image page, and download this avatar, or upload a new image as your avatar. <br>
 
 <hr>
 
@@ -639,25 +744,21 @@ This license balances:
 
 ### Meeting_Minutes
 
-- [Team Meeting 1](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-11-first-meeting.md)
-- [Team Meeting 2](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-15-second-meeting.md)
-- [Team Meeting 3](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-20-third-meeting.md)
-- [Team Meeting 4](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-05-01-forth-meeting.md)
-- [Team Meeting 5](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-05-10-fifth-meeting.md)
+- [Team Meeting 1](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-04-11-first-meeting.md)
+- [Team Meeting 2](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-04-15-second-meeting.md)
+- [Team Meeting 3](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-04-20-third-meeting.md)
+- [Team Meeting 4](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-05-01-forth-meeting.md)
+- [Team Meeting 5](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/2025-05-02-fifth-meeting.md)
 
 <hr>
 
 ### Conflict Resolution Protocol
 
-*[Write a well defined protocol your team can use to handle conflicts. That is, if your group has problems, what is the procedure for reaching consensus or solving a problem?
-(If you choose to make this an external document, link to it here)]*
-
-*If your group has issues, how will your group reach consensus or solve the problem?*
-*- e.g., if a member gets sick, what is the solution? Alternatively, what is your plan to mitigate the impact of unforeseen incidents for this 6-to-8-week project?*
-
-This shall include an agreed procedure for situations including (but not limited to):
-
-- A member is sick in the final week of the project.
-- A member didn't complete the assigned task which should've been completed before the checkpoint, and the checkpoint is approaching.
-- A member is unreachable (didn't respond messages in your agreed communication channels and emails in two days).
-- The team have different understandings toward the requirement of the assignment.
+1. **Team management process**
+ - Our team follows a centralized management process. Zerun Li is our team leader, he decides the overall structure of our project, and divides tasks into multiple modules, and we choose a designated part of the project. Each member is responsible for his/her own module to reduce potential conflicts. We hold regular meetings to track our process and to keep everyone aligned.
+2. **Unexpected incidents and workload redistribution**
+ - When unexpected situations arise (e.g., illness or personal emergencies), the affected member is expected to promptly inform the Team Leader. The team will then hold a short meeting to re-discuss and adjust task allocations based on current capacity and project priorities. The impacted tasks will be reallocated accordingly, and the team will offer support to the member in difficulty, while striving to maintain the overall project timeline as closely as possible.
+3. **Unreachable member and uncompleted tasks**
+ - If a feature cannot be fully completed by a checkpoint, we will prioritize the basic implementation of required features. The Team Leader help identify the essential scope to be completed before the checkpoint. We will also document incomplete areas for following improvements.
+4. **Multiunderstanding of tasks**
+ - We will discuss our understanding in wechat(our communication channel) or hold an online meeting to discuss the problem. If we cannot reach a consensus, one or more of us will enquire the tutor or post on Ed for answer. The final direction will be based on the tutor’s guidance to ensure alignment with expectations.

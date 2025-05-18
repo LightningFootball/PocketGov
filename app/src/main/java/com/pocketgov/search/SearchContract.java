@@ -1,6 +1,7 @@
 package com.pocketgov.search;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * MVP Contract for structured search functionality.
@@ -77,5 +78,7 @@ public interface SearchContract<T> {
          * @param data  the list of all possible items to search within
          */
         List<T> performSearch(String query, List<T> data);
+
+        Set<String> getErrorList();
     }
 }

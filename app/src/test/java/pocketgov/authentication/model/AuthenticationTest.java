@@ -154,12 +154,10 @@ public class AuthenticationTest {
         
         // Test getting logged in user details
         assertEquals(loggedInUser.getNickname(), authentication.getLoggedInUserNickname().get());
-        assertEquals(loggedInUser.getPhotoUrl(), authentication.getLoggedInUserPhotoUrl().get());
-        
+
         // Should return empty Optional in non-logged in state
         authentication.logout();
         assertFalse(authentication.getLoggedInUserNickname().isPresent());
-        assertFalse(authentication.getLoggedInUserPhotoUrl().isPresent());
     }
     
     @Test
@@ -183,11 +181,13 @@ public class AuthenticationTest {
         // Get test user and create a copy
         User originalUser = testUsers.get(0);
         User userToUpdate = new User(
+            originalUser.getPersonalIdentityNumber(),
             originalUser.getCredentials(), 
             originalUser.getNickname(), 
-            originalUser.getPhotoUrl(), 
             originalUser.getPhotoUuid(),
-            originalUser.getUserIdentity()
+            originalUser.getUserIdentity(),
+            originalUser.getFirstName(),
+            originalUser.getLastName()
         );
         userToUpdate.setNickname("updated nickname");
         
