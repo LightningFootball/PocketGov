@@ -7,8 +7,10 @@ import com.pocketgov.authentication.model.Authentication;
  * Host Activity needs to implement this interface to provide authentication information
  * Original by:
  * @author Junling Yu @u8013765 @u8013765, Zhongwei Zhang @u7873779
- * Refined by:
+ * Refactored by:
  * @author Zerun Li @u8014096
+ * Refined by:
+ * @author Zerun Li @u8014096, Junling Yu @u8013765 @u8013765
  */
 public interface ChatFragmentAdapter {
     

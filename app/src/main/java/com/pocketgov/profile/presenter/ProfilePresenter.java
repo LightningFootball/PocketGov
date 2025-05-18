@@ -62,12 +62,46 @@ public class ProfilePresenter implements ProfileContract.Presenter {
     }
 
     /**
-     * Loads and displays user profile information, including username and profile photo.
+     * Loads and displays user profile information, including username, real name,
+     * personal identity number and profile photo.
      * Uses cached photo if available, otherwise retrieves from storage.
      */
     @Override
     public void loadUserProfile() {
+        // Display username
         view.showUsername(user.getUsername());
+        
+        // Display real name (first name + last name)
+        String firstName = user.getFirstName();
+        String lastName = user.getLastName();
+        StringBuilder realNameBuilder = new StringBuilder();
+        
+        if (firstName != null && !firstName.isEmpty()) {
+            realNameBuilder.append(firstName);
+        }
+        
+        if (lastName != null && !lastName.isEmpty()) {
+            if (realNameBuilder.length() > 0) {
+                realNameBuilder.append(" ");
+            }
+            realNameBuilder.append(lastName);
+        }
+        
+        String realName = realNameBuilder.toString();
+        if (realName.isEmpty()) {
+            // If both first and last name are empty, use username as fallback
+            realName = user.getUsername();
+        }
+        
+        view.showRealName(realName);
+        
+        // Display personal identity number
+        String personalIdNumber = user.getPersonalIdentityNumber();
+        if (personalIdNumber != null && !personalIdNumber.isEmpty()) {
+            view.showPersonalIdentityNumber(personalIdNumber);
+        } else {
+            view.showPersonalIdentityNumber("未设置"); // Default message if no ID number
+        }
 
         // If profile photo is already cached, use it directly
         if (cachedProfilePhoto != null) {

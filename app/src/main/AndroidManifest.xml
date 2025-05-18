@@ -5,7 +5,8 @@
     <application
         android:name=".PocketGovApp"
         android:allowBackup="true"
-        android:label="@string/app_name">
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher">
 
         <activity android:name=".authentication.view.activity.AuthActivity"
             android:exported="true"
@@ -23,26 +24,20 @@
 
         <activity
             android:name=".passport.view.activity.PassportActivity"
-            android:exported="true"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="@string/title_id_list"
+            android:theme="@style/Theme.PocketGov" />
+
+        <activity
+            android:name=".passport.view.activity.PassportCitizenActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="@string/passport_info"
             android:theme="@style/Theme.PocketGov" />
 
         <activity
             android:name=".tax.view.activity.TaxActivity"
-            android:exported="true"
-            android:theme="@style/Theme.PocketGov" />
-
-        <activity
-            android:name=".message.view.activity.ChatActivity"
-            android:exported="true"
-            android:theme="@style/Theme.PocketGov" />
-
-        <activity
-            android:name=".message.view.activity.MessageActivity"
-            android:exported="true"
-            android:theme="@style/Theme.PocketGov" />
-
-        <activity
-            android:name=".profile.view.activity.ProfileActivity"
             android:exported="true"
             android:theme="@style/Theme.PocketGov" />
 

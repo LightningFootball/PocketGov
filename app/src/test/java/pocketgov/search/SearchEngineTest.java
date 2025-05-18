@@ -4,6 +4,7 @@ import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.search.model.accessor.PassportFieldAccessor;
 import com.pocketgov.search.model.engine.SearchEngine;
 import com.pocketgov.search.model.engine.SearchEngineImpl;
+import com.pocketgov.util.IdCardNumberGenerator;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -30,13 +31,14 @@ public class SearchEngineTest {
         searchEngine = new SearchEngineImpl<>(new PassportFieldAccessor());
 
         testPassports = List.of(
-                new PassportInfo("Alice", "Smith", "P001", "AU", "2000-01-01", "2015-01-01", "2024-01-01"),
-                new PassportInfo("Bob", "Wong", "P002", "NZ", "1999-02-02", "2024-02-02", "2026-05-01"),
-                new PassportInfo("Charlie", "Zhou", "P003", "AU", "1995-03-03", "2010-03-03", "2023-12-31")
+                new PassportInfo("110105111111111111","Alice", "Smith", "P001", "AU", "2000-01-01", "2015-01-01", "2024-01-01"),
+                new PassportInfo("110105111111111111","Bob", "Wong", "P002", "NZ", "1999-02-02", "2024-02-02", "2026-05-01"),
+                new PassportInfo("110105111111111111","Charlie", "Zhou", "P003", "AU", "1995-03-03", "2010-03-03", "2023-12-31")
         );
 
         allPassports = new ArrayList<>();
         for (int i = 1; i <= 2500; i++) {
+            String personalIdentityNumber = IdCardNumberGenerator.generateRandomTestIdCard();
             String firstName = (i % 100 == 0) ? "Alice" : "User" + i;
             String lastName = "Test" + i;
             String passportId = String.format("P%04d", i);
@@ -48,7 +50,7 @@ public class SearchEngineTest {
             String expiryDate = (i % 500 == 0) ? "2022-01-01" : "2025-12-31";
 
             allPassports.add(new PassportInfo(
-                    firstName, lastName, passportId, nationality,
+                    personalIdentityNumber,firstName, lastName, passportId, nationality,
                     birthDate, issueDate, expiryDate
             ));
         }

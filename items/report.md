@@ -174,10 +174,13 @@ Following are individual contribution written by everyone.
 4. **u80137365, Junling Yu**  I have 19% contribution, as follows: <br>
 
 - **Code Contribution in the final App**
-  - Frontend Home and message fragment - Package [HomeActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/activity/HomeActivity.java), [HomeFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/main/view/fragment/HomeFragment.java), [ChatFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message/view/fragment/ChatFragment.java)
-  - Most of Feature UXUI - xml [activity_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_message.xml)
-    - xml [activity_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_chat.xml)
-    - xml [activity_fullscreen_image](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_fullscreen_image.xml)
+- Following Percentage of class and layout files are approximately calculated by the percentage of code lines in the java class from git history. For refactored packages, code lines in files before refactor(move between folders, rename) are taken into count.
+  - UXUI rotate - xml layout [activity_passport](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout-land/activity_passport.xml)(100%), [fragment_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout-land/fragment_home.xml)(100%), class [ChatFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/message/view/fragment/ChatFragment.java)(50%), [HomeActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/main/view/activity/HomeActivity.java)(25%)
+  - Login Frontend - class [AuthActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/authentication/view/activity/AuthActivity.java)(95%), xml layout [activity_login](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_login.xml)(30%)
+  - Part of LoadShowData Frontend (in Passport Module) - class [PassportActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/passport/view/activity/PassportActivity.java)(40%), [IDListViewAdapter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/passport/view/adapter/IDListViewAdapter.java)(60%), xml layout [activity_passport](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_passport.xml)(20%), [item_grid_id](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/item_grid_id.xml)(60%)
+  - Part of P2P-DM Frontend - class [ChatAdapter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/message/view/adapter/ChatAdapter.java)(50%), [MessageAdapter](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/message/view/adapter/MessageAdapter.java)(90%), [ChatFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/message/view/fragment/ChatFragment.java)(50%), [ChatListFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/message/view/fragment/ChatListFragment.java)(50%), xml layout [activity_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_chat.xml)(40%), [activity_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_message.xml)(100%), [fragment_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/fragment_chat.xml)(30%), [fragment_chat_list](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/fragment_chat_list.xml)(10%), [item_chat](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/item_chat.xml)(45%), [item_message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/item_message.xml)(100%)
+  - Part of DataProfile Frontend (deliver the initial version) - class [FullscreenImageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/profile/view/activity/FullscreenImageActivity.java)(50%), [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)(30%), xml layout [activity_profile](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_profile.xml)(25%), [activity_fullscreen_image](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_fullscreen_image.xml)(60%), [fragment_profile](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/fragment_profile.xml)(25%)
+  - Part of UI Feedback in Main Module - class [HomeActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/main/view/activity/HomeActivity.java)(25%), [HomeFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/java/com/pocketgov/main/view/fragment/HomeFragment.java)(5%), xml layout [activity_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/activity_home.xml)(30%), [fragment_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/main/app/src/main/res/layout/fragment_home.xml)(10%)
 - **Code and App Design**
   - UI Design: At the early stage of the project, based on our project purpose, I design the functional modules required for the application and drafted the overall UI layout. I documented the functionality of each screen using Microsoft Word and utilized AI tools to generate part of the UI mockups (although the proposed color scheme was later revised and not adopted). For the remaining interfaces, I created hand-drawn sketches to visualize the application's layout and user flow.
 - **Others**:
@@ -185,7 +188,7 @@ Following are individual contribution written by everyone.
   - Video features.mp4 Recording, editing, voice and subtitle.
   - Final check and refinement of project documents.
 
-**u8014096, Zerun Li**  I have 22% contribution, as follows:
+5.**u8014096, Zerun Li**  I have 22% contribution, as follows:
 
 - **Code Contribution in the final App**
   - **Storage Middleware Module**: Handles requests for both structured and unstructured data, supporting operations such as create, read, update, and delete (CRUD).
@@ -275,31 +278,31 @@ Therefore, based on the aforementioned advantages, team member Zerun Li proposed
 
 The project was modularized at the code level to achieve high cohesion and low coupling. The main modules and their design considerations are as follows:
 
-*   **Storage Middleware (`storage`) and Storage Implementation (`repository`)**:
+1.  **Storage Middleware (`storage`) and Storage Implementation (`repository`)**:
     The `storage` module acts as middleware, utilizing the Singleton pattern for shared use within the application. It encapsulates storage requests and serves as a data router, providing an in-application persistent data solution. It works in conjunction with the `repository` module, which implements the actual storage. The `repository` module applies the Factory design pattern to offer different storage solutions based on varying data types and conditions.
 
-*   **Authentication (`authentication`)**:
+2.  **Authentication (`authentication`)**:
     This module serves as the unified identity management core within the application. All in-app functionalities depend on the `authentication` module's authorization interfaces and identity-related information interfaces. It holds the user's unique identity information and, based on this, grants different capabilities to other classes for different identities.
 
-*   **Profile (`profile`)**:
+3.  **Profile (`profile`)**:
     Manages user profile information.
 
-*   **Message (`message`)**:
+4.  **Message (`message`)**:
     Responsible for in-app message passing and data exchange functionalities.
 
-*   **Search (`search`)**:
+5.  **Search (`search`)**:
     Provides in-app content search and retrieval capabilities.
 
-*   **AI Assistant (`aiassitant`)**:
+6.  **AI Assistant (`aiassitant`)**:
     As a special feature of this project, the `aiassitant` module also employs the Factory pattern, allowing flexible switching of AI service providers under different conditions to offer intelligent assistance.
 
-*   **Passport (`passport`)**:
+7.  **Passport (`passport`)**:
     This module is the primary business logic class within the application, used for managing user passport information. It not only depends on the `authentication` module for identity verification but also utilizes the `search` module for in-app information retrieval and integrates the `aiassitant` module to provide AI-powered auxiliary inquiry services.
 
-*   **Main (`main`)**:
+8.  **Main (`main`)**:
     As the main UI logic management module, the `main` module uses a bottom navigation bar to switch between different Fragments, facilitating efficient navigation for users across multiple functional areas.
 
-*   **Utility (`util`)**:
+9.  **Utility (`util`)**:
     This module provides application-level utility classes, such as a text-based UUID (Universally Unique Identifier) generator.
 
 **III. Key Technology Decisions**
@@ -473,7 +476,6 @@ The project was modularized at the code level to achieve high cohesion and low c
 ### Others
 
 None.
-
 <br>
 <hr>
 
@@ -523,11 +525,13 @@ Implemented features in this project are as follows.
 Feature Category: Peer to Peer Messaging <br>
 
 1. [P2P-DM]. The app must provide users with the ability to send direct, private messages to each other. (hard)
+
    * Code: [Package message](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/message)
    * Description of your implementation: Users can view existing chats they have created and initiate a new chat by entering the receiver's ID. The chat interface supports real-time messaging and displays the chat history for better user experience. <br>
      <br>
 
 Feature Category: Search-related features <br>
+
 2. [Search-Invalid]. The search functionality must not only provide results for valid search queries (extension of the basic [Search] feature) but also process and correctly handle partially invalid search queries, returning meaningful results. Refer to the Feature Request Example for further explanation of this feature. (medium)
 
 - **Code:**
@@ -539,6 +543,7 @@ Feature Category: Search-related features <br>
   - In addition to fuzzy matching, the `Tokenizer` also detects and filters out various invalid user inputs, such as consecutive logical operators, unmatched parentheses, and invalid date formats. (Refer to the Tokenizer section for detailed error handling mechanisms.)
 
 3. [Search-Filter]. The app must provide functionality to sort and filter a list of items returned from searches using appropriate UI components. (easy)
+
    - **Code:**
      - Sorting logic implemented in [SearchEngine.java, method `search`](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngine.java#L75)
      - Sorting and filtering applied in [SearchEngineImpl.java, lines l98](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineImpl.java#L98)
@@ -551,18 +556,20 @@ Feature Category: Search-related features <br>
        <br><br>
 
 Feature Category:Greater Data Usage, Handling and Sophistication <br>
+
 4. [Data-Formats] The app must read data from local files in at least two different formats, such as JSON, XML, etc. (easy)
 
-* Code: Json file implemented in [JsonUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/JsonUtil.java)
-* Xml file implemented in [XmlUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/XmlUtil.java)
-* Description of your implementation: Passport data is stored in json file, and login user data is stored in xml file.
-* Link to the minio repo:
-* username: govease, password: goveaseAdmin
-* json file: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df
-* xml file: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030
-  <br>
+   * Code: Json file implemented in [JsonUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/JsonUtil.java)
+   * Xml file implemented in [XmlUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/XmlUtil.java)
+   * Description of your implementation: Passport data is stored in json file, and login user data is stored in xml file.
+   * Link to the minio repo:
+   * username: govease, password: goveaseAdmin
+   * json file: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df
+   * xml file: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030
+     <br>
 
 5. [Data-Profile] The app must include a Profile Page for users (or any relevant entity within your app’s theme) that displays a media file, such as an image, animation (e.g., GIF), or video. (easy)
+
    * Code: Profile page implemented in [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)
    * Avatar image download and update implemented in [FullscreenImageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/activity/FullscreenImageActivity.java)
    * Description of your implementation: When user clicks the top left avatar button, or click the profile icon in the bottom right, it will switch to the user profile page. In the profile page, you can see the user's avatar, username and user identity type. When you click the avatar image in this profile page, you can enter the full screen image page, and download this avatar, or upload a new image as your avatar. <br>

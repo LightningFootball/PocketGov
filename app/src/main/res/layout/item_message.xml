@@ -1,7 +1,7 @@
 <!-- 
    Author: Junling Yu u8013765
    Author: Zerun Li u8014096
-   Description: Message item layout
+   Description: Message item layout for a single message in P2P sending message page
 -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"

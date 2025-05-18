@@ -37,8 +37,10 @@ import java.util.List;
  * Can replace the original MessageActivity
  * Original by:
  * @author Junling Yu @u8013765, Zhongwei Zhang @u7873779
+ * Refactored by:
+ * @author Zerun Li @u8014096
  * Refined by:
- * @author Zerun Li @u8014096, Junling Yu @u8013765
+ * @author Zerun Li @u8014096, Junling Yu @u8013765, Zhongwei Zhang @u7873779
  */
 public class ChatFragment extends Fragment implements ChatContract.MessageView {
 

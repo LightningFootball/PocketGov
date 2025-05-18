@@ -16,7 +16,6 @@ import com.pocketgov.authentication.AuthContract;
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.presenter.AuthPresenter;
-import com.pocketgov.authentication.utils.AuthTestDataUtil;
 import com.pocketgov.main.view.activity.HomeActivity;
 import com.pocketgov.storage.presenter.StoragePresenter;
 
@@ -28,8 +27,11 @@ import com.pocketgov.storage.presenter.StoragePresenter;
  * Original by:
  * @author Junling Yu @u8013765
  * <p>
- * Refined by:
+ * Refactored by:
  * @author Zerun Li @u8014096
+ * <p>
+ * Refined by:
+ * @author Zerun Li @u8014096, Junling Yu @u8013765
  */
 public class AuthActivity extends AppCompatActivity implements AuthContract.View {
     private EditText usernameEditText, passwordEditText;
@@ -56,9 +58,6 @@ public class AuthActivity extends AppCompatActivity implements AuthContract.View
         loginButton = findViewById(R.id.login); // Initialize loginButton
 
         StoragePresenter storagePresenter = ((PocketGovApp) getApplicationContext()).getStoragePresenterInstance();
-
-        // Ensure test data is written to storage FIRST
-        AuthTestDataUtil.initializeTestData(storagePresenter);
 
         // Instantiate the Authentication model, passing the StorageContract implementation
         Authentication authenticationModel = new Authentication(storagePresenter);
