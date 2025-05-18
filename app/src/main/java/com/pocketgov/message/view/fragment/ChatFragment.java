@@ -37,8 +37,10 @@ import java.util.List;
  * Can replace the original MessageActivity
  * Original by:
  * @author Junling Yu @u8013765, Zhongwei Zhang @u7873779
- * Refined by:
+ * Refactored by:
  * @author Zerun Li @u8014096
+ * Refined by:
+ * @author Zerun Li @u8014096, Junling Yu @u8013765, Zhongwei Zhang @u7873779
  */
 public class ChatFragment extends Fragment implements ChatContract.MessageView {
 
@@ -79,7 +81,10 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
+        if (savedInstanceState != null) {
+            chatId = savedInstanceState.getString("chatId");
+            user = (User) savedInstanceState.getSerializable("user");
+        } else {
             chatId = getArguments().getString(ARG_CHAT_ID);
             user = (User) getArguments().getSerializable(ARG_USER);
         }
@@ -179,6 +184,18 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
     }
 
     /**
+     *
+     * @param outState Bundle in which to place your saved state.
+     * save state to restore information after rotation
+     */
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("chatId", chatId);
+        outState.putSerializable("user", user);
+    }
+
+    /**
      * Set the Authentication object, allowing injection of authentication information after Fragment creation
      * 
      * @param authentication The authentication object
@@ -248,11 +265,7 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
             UserState.Messageview.setChatId(null);
             presenter.detachView();
         }
-        
-        // Notify host Activity that chat has been closed
-        if (fragmentAdapter != null) {
-            fragmentAdapter.onChatClosed(chatId);
-        }
+
     }
 
     /**
@@ -265,5 +278,9 @@ public class ChatFragment extends Fragment implements ChatContract.MessageView {
         } else {
             textViewChatTitle.setText(R.string.chat_title_default);
         }
+    }
+
+    public String getChatId() {
+        return chatId;
     }
 } 

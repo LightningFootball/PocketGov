@@ -21,7 +21,6 @@ import com.pocketgov.R;
 import com.pocketgov.PocketGovApp;
 import com.pocketgov.authentication.model.Authentication;
 import com.pocketgov.authentication.model.User;
-import com.pocketgov.authentication.utils.AuthTestDataUtil;
 import com.pocketgov.message.turn.ChatContract;
 import com.pocketgov.message.turn.model.Chat;
 import com.pocketgov.message.turn.model.Message;
@@ -40,8 +39,10 @@ import java.util.Optional;
  * Can replace the original ChatActivity
  * Original by:
  * @author Junling Yu @u8013765, Zhongwei Zhang @u7873779
- * Refined by:
+ * Refactored by:
  * @author Zerun Li @u8014096
+ * Refined by:
+ * @author Zerun Li @u8014096, Junling Yu @u8013765, Zhongwei Zhang @u7873779
  */
 public class ChatListFragment extends Fragment implements ChatContract.MessageView {
 
@@ -117,9 +118,6 @@ public class ChatListFragment extends Fragment implements ChatContract.MessageVi
 
         // Get StoragePresenter instance
         storagePresenter = ((PocketGovApp) requireActivity().getApplicationContext()).getStoragePresenterInstance();
-
-        // Ensure test data is written to storage first
-        AuthTestDataUtil.initializeTestData(storagePresenter);
 
         // Instantiate Authentication model, passing StorageContract implementation
         authentication = new Authentication(storagePresenter);

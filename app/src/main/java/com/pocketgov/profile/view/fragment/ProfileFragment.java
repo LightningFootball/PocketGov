@@ -46,6 +46,8 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
     private ProfilePresenter presenter;
     private TextView nicknameText;
     private TextView usernameText;
+    private TextView realNameText;
+    private TextView personalIdNumberText;
     private Chip identityText;
     private ImageView profilePhoto;
     private User user;
@@ -79,6 +81,8 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
 
         usernameText = view.findViewById(R.id.profile_username);
         nicknameText = view.findViewById(R.id.profile_nickname);
+        realNameText = view.findViewById(R.id.profile_real_name);
+        personalIdNumberText = view.findViewById(R.id.profile_id_number);
         identityText = view.findViewById(R.id.profile_identity);
         profilePhoto = view.findViewById(R.id.profile_avatar);
 
@@ -126,6 +130,27 @@ public class ProfileFragment extends Fragment implements ProfileContract.View {
                 identityText.setText(R.string.label_fragment_citizen_identity);
             }
         }
+    }
+
+    /**
+     * Displays the user's real name on the UI.
+     * Combines firstName and lastName.
+     *
+     * @param realName The real name to display
+     */
+    @Override
+    public void showRealName(String realName) {
+        realNameText.setText("Name: " + realName);
+    }
+
+    /**
+     * Displays the user's personal identity number on the UI.
+     *
+     * @param personalIdentityNumber The personal identity number to display
+     */
+    @Override
+    public void showPersonalIdentityNumber(String personalIdentityNumber) {
+        personalIdNumberText.setText("ID: " + personalIdentityNumber);
     }
 
     /**

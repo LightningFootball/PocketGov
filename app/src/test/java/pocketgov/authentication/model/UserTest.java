@@ -3,16 +3,23 @@ package pocketgov.authentication.model;
 import com.pocketgov.authentication.model.Credential;
 import com.pocketgov.authentication.model.User;
 import com.pocketgov.authentication.model.UserIdentity;
+import com.pocketgov.init.DataInitializer;
+import com.pocketgov.init.UserDataBundle;
 import com.pocketgov.storage.model.OperationType;
+import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
+import com.pocketgov.storage.model.StorageType;
 import com.pocketgov.storage.presenter.StorageContract;
+import com.pocketgov.util.IdGenerator;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,159 +27,178 @@ import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-/**
- * Unit tests for User model class
- * 
- * @author Zerun Li @u8014096
- */
 public class UserTest {
-    
+
     private User user;
-    private final String username = "testuser";
-    private final String password = "password123";
-    private final String nickname = "test user";
-    private final String photoUrl = "https://example.com/photo.jpg";
-    private final UUID photoUuid = UUID.randomUUID();
-    
+    private UserDataBundle userDataBundle;
+
     @Mock
     private StorageContract mockStorageContract;
-    
+
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
-        Credential credential = Credential.createWithPlainTextPassword(username, password);
-        user = new User(credential, nickname, photoUrl, photoUuid, UserIdentity.CITIZEN);
+        userDataBundle = DataInitializer.createUserData();
+        Credential credentials = Credential.createWithPlainTextPassword(userDataBundle.getEmail(), userDataBundle.getPassword());
+        user = new User(
+                userDataBundle.getPersonalIdentityNumber(),
+                credentials,
+                userDataBundle.getNickname(),
+                userDataBundle.getPhotoUuid(),
+                userDataBundle.getIdentity(),
+                userDataBundle.getFirstName(),
+                userDataBundle.getLastName()
+        );
     }
-    
+
     @Test
-    public void testUserConstructor() {
-        // Test that constructor correctly sets properties
-        assertEquals(username, user.getUsername());
-        assertEquals(nickname, user.getNickname());
-        assertEquals(photoUrl, user.getPhotoUrl());
-        assertEquals(photoUuid, user.getPhotoUuid());
-        assertEquals(UserIdentity.CITIZEN, user.getUserIdentity());
-        
-        // Verify credential object
-        Credential credential = user.getCredentials();
-        assertNotNull(credential);
-        assertEquals(username, credential.getUsername());
-        assertTrue(credential.checkPassword(password));
+    public void testUserConstructorAndGetters() {
+        assertEquals(userDataBundle.getPersonalIdentityNumber(), user.getPersonalIdentityNumber());
+        assertEquals(userDataBundle.getEmail(), user.getUsername());
+        assertNotNull(user.getCredentials());
+        assertEquals(userDataBundle.getNickname(), user.getNickname());
+        assertEquals(userDataBundle.getPhotoUuid(), user.getPhotoUuid());
+        assertEquals(userDataBundle.getIdentity(), user.getUserIdentity());
+        assertEquals(userDataBundle.getFirstName(), user.getFirstName());
+        assertEquals(userDataBundle.getLastName(), user.getLastName());
     }
-    
+
+    @Test(expected = NullPointerException.class)
+    public void testConstructorNullPersonalIdentityNumber() {
+        new User(null, Credential.createWithPlainTextPassword("test@example.com", "password"), "nickname", UUID.randomUUID(), UserIdentity.CITIZEN, "first", "last");
+    }
+
+    @Test(expected = NullPointerException.class)
+    public void testConstructorNullCredentials() {
+        new User("12345", null, "nickname", UUID.randomUUID(), UserIdentity.CITIZEN, "first", "last");
+    }
+
     @Test
-    public void testDefaultConstructor() {
-        // Test default constructor
-        User defaultUser = new User();
-        assertEquals(UserIdentity.CITIZEN, defaultUser.getUserIdentity());
+    public void testSetUsername() {
+        String newUsername = "newuser@example.com";
+        user.setUsername(newUsername);
+        assertEquals(newUsername, user.getUsername());
     }
-    
+
     @Test
-    public void testConstructorWithDefaultIdentity() {
-        // Test constructor without specifying identity
-        Credential credential = Credential.createWithPlainTextPassword(username, password);
-        User userWithDefaultIdentity = new User(credential, nickname, photoUrl, photoUuid);
-        assertEquals(UserIdentity.CITIZEN, userWithDefaultIdentity.getUserIdentity());
+    public void testSetCredentials() {
+        Credential newCredentials = Credential.createWithPlainTextPassword("newcreds@example.com", "newpass");
+        user.setCredentials(newCredentials);
+        assertEquals(newCredentials, user.getCredentials());
+        assertEquals("newcreds@example.com", user.getUsername()); // Username should also update if credentials change username
     }
-    
+
+    @Test
+    public void testSetNickname() {
+        String newNickname = "NewNick";
+        user.setNickname(newNickname);
+        assertEquals(newNickname, user.getNickname());
+    }
+
+    @Test
+    public void testSetPhotoUuid() {
+        UUID newPhotoUuid = UUID.randomUUID();
+        user.setPhotoUuid(newPhotoUuid);
+        assertEquals(newPhotoUuid, user.getPhotoUuid());
+    }
+
+    @Test
+    public void testSetUserIdentity() {
+        UserIdentity newUserIdentity = UserIdentity.GOVERNMENT_EMPLOYEE;
+        user.setUserIdentity(newUserIdentity);
+        assertEquals(newUserIdentity, user.getUserIdentity());
+    }
+
     @Test
     public void testUpdatePassword() {
-        // Test update password functionality
-        String newPassword = "newPassword456";
+        String newPassword = "newSecurePassword123";
+        String oldHashedPassword = user.getCredentials().getHashedPassword();
         user.updatePassword(newPassword);
-        
-        // Verify password has been updated
+        assertNotEquals(oldHashedPassword, user.getCredentials().getHashedPassword());
         assertTrue(user.getCredentials().checkPassword(newPassword));
-        assertFalse(user.getCredentials().checkPassword(password)); // Old password should no longer be valid
     }
-    
+
     @Test(expected = NullPointerException.class)
-    public void testUpdatePasswordWithNullValue() {
-        // Test that updating with null password should throw NullPointerException
+    public void testUpdatePasswordNull() {
         user.updatePassword(null);
     }
-    
+
     @Test(expected = IllegalArgumentException.class)
-    public void testUpdatePasswordWithEmptyValue() {
-        // Test that updating with empty password should throw IllegalArgumentException
+    public void testUpdatePasswordEmpty() {
         user.updatePassword("");
     }
-    
+
     @Test
-    public void testSettersAndGetters() {
-        // Test various setter and getter methods
-        String newNickname = "New Nickname";
-        String newPhotoUrl = "https://example.com/new-photo.jpg";
-        UUID newPhotoUuid = UUID.randomUUID();
-        
-        user.setNickname(newNickname);
-        user.setPhotoUrl(newPhotoUrl);
-        user.setPhotoUuid(newPhotoUuid);
-        user.setUserIdentity(UserIdentity.GOVERNMENT_EMPLOYEE);
-        
-        assertEquals(newNickname, user.getNickname());
-        assertEquals(newPhotoUrl, user.getPhotoUrl());
-        assertEquals(newPhotoUuid, user.getPhotoUuid());
-        assertEquals(UserIdentity.GOVERNMENT_EMPLOYEE, user.getUserIdentity());
+    public void testSetFirstName() {
+        String newFirstName = "Jane";
+        user.setFirstName(newFirstName);
+        assertEquals(newFirstName, user.getFirstName());
     }
-    
+
+    @Test
+    public void testSetLastName() {
+        String newLastName = "Doer";
+        user.setLastName(newLastName);
+        assertEquals(newLastName, user.getLastName());
+    }
+
+    @Test
+    public void testSetPersonalIdentityNumber() {
+        String newPin = "987654321098765432";
+        user.setPersonalIdentityNumber(newPin);
+        assertEquals(newPin, user.getPersonalIdentityNumber());
+    }
+
+    @Test(expected = NullPointerException.class)
+    public void testSetPersonalIdentityNumberNull() {
+        user.setPersonalIdentityNumber(null);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSetPersonalIdentityNumberEmpty() {
+        user.setPersonalIdentityNumber(" ");
+    }
+
     @Test
     public void testEqualsAndHashCode() {
-        // Create a user with the same username but different properties
-        Credential credential = Credential.createWithPlainTextPassword(username, "differentPassword");
-        User sameUser = new User(credential, "Different Nickname", "Different URL", UUID.randomUUID());
-        
-        // Create a user with a different username
-        User differentUser = new User(
-                Credential.createWithPlainTextPassword("different", password),
-                nickname, photoUrl, photoUuid);
-        
-        // Test equality (based on username)
-        assertEquals(user, user); // Reflexivity
-        assertEquals(user, sameUser); // Users with the same username should be equal
-        assertNotEquals(user, differentUser); // Users with different usernames should not be equal
-        assertNotEquals(user, null); // Comparison with null
-        assertNotEquals(user, new Object()); // Comparison with other types
-        
-        // Test hash code (users with the same username should have the same hash code)
-        assertEquals(user.hashCode(), sameUser.hashCode());
+        Credential credentials2 = Credential.createWithPlainTextPassword(userDataBundle.getEmail(), userDataBundle.getPassword());
+        User user2 = new User(
+                userDataBundle.getPersonalIdentityNumber(),
+                credentials2,
+                "Another Nickname",
+                UUID.randomUUID(),
+                UserIdentity.GOVERNMENT_EMPLOYEE,
+                "AnotherFirst",
+                "AnotherLast"
+        );
+        assertEquals(user, user2); // Equal based on personalIdentityNumber
+        assertEquals(user.hashCode(), user2.hashCode());
+
+        User user3 = new User(
+                "DifferentPIN",
+                credentials2,
+                userDataBundle.getNickname(),
+                userDataBundle.getPhotoUuid(),
+                userDataBundle.getIdentity(),
+                userDataBundle.getFirstName(),
+                userDataBundle.getLastName()
+        );
+        assertNotEquals(user, user3);
+        assertNotEquals(user.hashCode(), user3.hashCode());
+
+        assertNotEquals(user, null);
+        assertNotEquals(user, new Object());
     }
-    
+
     @Test
     public void testToString() {
-        // Test that toString method contains important information
         String userString = user.toString();
-        assertTrue(userString.contains(username));
-        assertTrue(userString.contains(nickname));
-        assertTrue(userString.contains(UserIdentity.CITIZEN.toString()));
-    }
-    
-    @Test
-    public void testGetUserPhotoStream() {
-        // Mock storage response
-        InputStream mockStream = mock(InputStream.class);
-        when(mockStorageContract.executeRequest(any())).thenReturn(
-                StorageResponse.successRead("Success", mockStream, UUID.randomUUID()));
-        
-        // Test getting photo stream
-        Optional<InputStream> photoStream = user.getUserPhotoStream(mockStorageContract);
-        assertTrue(photoStream.isPresent());
-        assertSame(mockStream, photoStream.get());
-    }
-    
-    @Test
-    public void testGetUserPhotoStreamFailure() {
-        // Mock storage response failure
-        when(mockStorageContract.executeRequest(any())).thenReturn(
-                StorageResponse.failure("Failure", OperationType.READ, UUID.randomUUID()));
-        
-        // Test getting photo stream failure
-        Optional<InputStream> photoStream = user.getUserPhotoStream(mockStorageContract);
-        assertFalse(photoStream.isPresent());
-    }
-    
-    // Helper method for creating mock objects
-    private <T> T mock(Class<T> classToMock) {
-        return org.mockito.Mockito.mock(classToMock);
+        assertTrue(userString.contains("username='" + user.getUsername() + "'"));
+        assertTrue(userString.contains("nickname='" + user.getNickname() + "'"));
+        assertTrue(userString.contains("photoUuid=" + user.getPhotoUuid()));
+        assertTrue(userString.contains("userIdentity=" + user.getUserIdentity()));
+        assertTrue(userString.contains("firstName='" + user.getFirstName() + "'"));
+        assertTrue(userString.contains("lastName='" + user.getLastName() + "'"));
+        assertTrue(userString.contains("personalIdentityNumber='" + user.getPersonalIdentityNumber() + "'"));
     }
 }

@@ -9,6 +9,7 @@ import java.util.Objects;
  * @author Zerun Li @u8014096
  */
 public class PassportInfo {
+    private String personalIdentityNumber;
     private String firstName;
     private String lastName;
     private String passportNumber;
@@ -26,6 +27,7 @@ public class PassportInfo {
     /**
      * Constructor with all passport information fields
      *
+     * @param personalIdentityNumber The personal identity number linked to User
      * @param firstName      The first name of the passport holder
      * @param lastName       The last name of the passport holder
      * @param passportNumber The passport number (unique identifier)
@@ -34,7 +36,12 @@ public class PassportInfo {
      * @param issueDate      The date when the passport was issued
      * @param expiryDate     The date when the passport expires
      */
-    public PassportInfo(String firstName, String lastName, String passportNumber, String nationality, String dateOfBirth, String issueDate, String expiryDate) {
+    public PassportInfo(String personalIdentityNumber, String firstName, String lastName, String passportNumber, String nationality, String dateOfBirth, String issueDate, String expiryDate) {
+        Objects.requireNonNull(personalIdentityNumber, "Personal identity number cannot be null");
+        if (personalIdentityNumber.trim().isEmpty()) {
+            throw new IllegalArgumentException("Personal identity number cannot be empty or whitespace");
+        }
+        this.personalIdentityNumber = personalIdentityNumber;
         this.firstName = firstName;
         this.lastName = lastName;
         this.passportNumber = passportNumber;
@@ -44,12 +51,22 @@ public class PassportInfo {
         this.expiryDate = expiryDate;
     }
 
-    // Getters
+    public String getPersonalIdentityNumber() {
+        return personalIdentityNumber;
+    }
+    
+    public void setPersonalIdentityNumber(String personalIdentityNumber) {
+        Objects.requireNonNull(personalIdentityNumber, "Personal identity number cannot be null");
+        if (personalIdentityNumber.trim().isEmpty()) {
+            throw new IllegalArgumentException("Personal identity number cannot be empty or whitespace");
+        }
+        this.personalIdentityNumber = personalIdentityNumber;
+    }
+
     public String getFirstName() {
         return firstName;
     }
 
-    // Setters
     public void setFirstName(String firstName) {
         this.firstName = firstName;
     }
@@ -101,10 +118,10 @@ public class PassportInfo {
     public void setExpiryDate(String expiryDate) {
         this.expiryDate = expiryDate;
     }
-
+    
     /**
      * Checks if this passport is equal to another object.
-     * Two passports are considered equal if they have the same passport number.
+     * Two passports are considered equal if they have the same personalIdentityNumber.
      *
      * @param o The object to compare with
      * @return true if the objects are equal, false otherwise
@@ -114,17 +131,17 @@ public class PassportInfo {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         PassportInfo that = (PassportInfo) o;
-        return Objects.equals(passportNumber, that.passportNumber);
+        return Objects.equals(personalIdentityNumber, that.personalIdentityNumber);
     }
 
     /**
-     * Generates a hash code for this passport based on the passport number.
+     * Generates a hash code for this passport based on the personalIdentityNumber.
      *
      * @return The hash code
      */
     @Override
     public int hashCode() {
-        return Objects.hash(passportNumber);
+        return Objects.hash(personalIdentityNumber);
     }
 
     /**
@@ -142,6 +159,7 @@ public class PassportInfo {
                 ", dateOfBirth='" + dateOfBirth + '\'' +
                 ", issueDate='" + issueDate + '\'' +
                 ", expiryDate='" + expiryDate + '\'' +
+                ", personalIdentityNumber='" + personalIdentityNumber + '\'' +
                 '}';
     }
 }

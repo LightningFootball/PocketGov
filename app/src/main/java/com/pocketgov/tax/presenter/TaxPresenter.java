@@ -1,8 +1,10 @@
 package com.pocketgov.tax.presenter;
 
-import com.pocketgov.repository.FileType;
-import com.pocketgov.repository.objectstorage.common.ObjectFileInfo;
-import com.pocketgov.repository.objectstorage.common.ObjectStorageRepository;
+import android.util.Log;
+
+import com.pocketgov.passport.model.PassportInfo;
+import com.pocketgov.search.model.engine.SearchEngineFactory;
+import com.pocketgov.search.presenter.SearchPresenter;
 import com.pocketgov.storage.model.OperationType;
 import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
@@ -14,10 +16,12 @@ import com.pocketgov.tax.util.TaxContract;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.Instant;
-import java.time.Year;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -25,10 +29,16 @@ import java.util.UUID;
  * responsible for managing the flow of tax-related information between the view (UI)
  * and the underlying storage. It handles actions such as submitting tax returns,
  * deleting tax records, updating tax information, and retrieving stored tax records.
+ *
+ * @author Ying Chang @u7905019
  */
 public class TaxPresenter implements TaxContract.Presenter {
-    private final Tax tax;
+    private Tax tax;
     private final StorageContract storageContract;
+    private final SearchPresenter<TaxInfo> searchPresenter;
+    private List<TaxInfo> cachedTaxInfos= loadAllTaxInfos();; // Cache for passport list
+    private static final String TAG = "TaxPresenter";
+   // private final SearchPresenter<TaxInfo> searchPresenter;
 
 
     private TaxContract.View view; // View can be detached
@@ -38,20 +48,38 @@ public class TaxPresenter implements TaxContract.Presenter {
      *
      * @param storageContract the StorageContract used for storage operations
      */
-    public TaxPresenter(Tax tax, StorageContract storageContract) {
-        this.tax = tax;
+    public TaxPresenter(StorageContract storageContract, TaxContract.View view) {
         this.storageContract = storageContract;
+        this.view = view;
+        this.searchPresenter = new SearchPresenter<>(SearchEngineFactory.forTax());
+        this.tax = new Tax(storageContract);
     }
 
     /**
-     * Loads all stored TaxInfo records and passes them to the View for display.
+     * Loads all stored TaxInfo records and pasFses them to the View for display.
      */
     @Override
-    public void loadAllTaxInfos() {
-        List<TaxInfo> allTaxInfoList = tax.getTaxInfoList();
-        if (view != null) {
-            view.showAllTaxInfo(allTaxInfoList);
+    public List<TaxInfo> loadAllTaxInfos() {
+        if (tax == null) {
+            Log.e(TAG, "Tax object in TaxPresenter is null. This might be due to an error in the constructor, possibly during SearchPresenter initialization.");
+            if (view != null) {
+                view.showError("Fatal error: Tax module not initialized correctly.");
+            }
+            return Collections.emptyList();
         }
+        // Ensure data is loaded from storage into the Tax object's internal list.
+        tax.readAllTaxInfos(); 
+        List<TaxInfo> allTaxInfoList = tax.getTaxInfoList();
+        
+        if (allTaxInfoList == null) {
+            Log.e(TAG, "tax.getTaxInfoList() returned null after readAllTaxInfos()");
+            if (view != null) {
+                view.showError("Failed to load tax data.");
+            }
+            return Collections.emptyList();
+        }
+        
+        return allTaxInfoList;
     }
 
     /**
@@ -142,11 +170,83 @@ public class TaxPresenter implements TaxContract.Presenter {
      * @param year the tax year
      */
     @Override
-    public void loadTaxInfoByUserAndYear(String taxPayerId, Year year) {
+    public void loadTaxInfoByUserAndYear(String taxPayerId, String year) {
         List<TaxInfo> taxInfos = tax.getTaxInfoByUserAndYear(taxPayerId, year);
         if (view != null) {
             view.showFilteredTaxInfo(taxInfos);
         }
+    }
+
+    @Override
+    public void updateTaxInfo(List<TaxInfo> taxInfoToUpdate) {
+        if (view == null) return;
+        if (taxInfoToUpdate == null || taxInfoToUpdate.isEmpty()) {
+            view.showUpdateSuccess(); // Nothing to update, consider it success
+            return;
+        }
+
+        try {
+
+            boolean success = true;
+            for(int i = 0; i < taxInfoToUpdate.size(); i++){
+                if(!updateSingleTaxInfo(taxInfoToUpdate.get(i))){
+                    success = false;
+                    break; // Stop updating if any single update fails
+                }
+            }
+            if (success) {
+                view.showUpdateSuccess();
+            } else {
+                view.showUpdateFailure("Failed to save updated passport list.");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error during passport update process", e);
+            view.showUpdateFailure("An error occurred during update: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Returns a filtered list of passports based on the search query.
+     * Uses the search presenter to perform the actual search.
+     *
+     * @param query The search query string
+     * @return A filtered list of passports matching the query
+     */
+    @Override
+    public List<TaxInfo> getFilteredTaxInfos(String query,List<TaxInfo> taxInfoList) {
+        Log.d("DEBUG", "cached tax info list = "+taxInfoList.size());
+        if (taxInfoList == null || taxInfoList.isEmpty()) {
+            return Collections.emptyList(); // Return empty list if no passports are cached
+        }
+
+        if (query == null || query.trim().isEmpty()) {
+            return new ArrayList<>(taxInfoList);
+
+        }
+
+        try {
+
+            return searchPresenter.performSearch(query, taxInfoList);
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error during search operation", e);
+            return Collections.emptyList(); // Return empty list on error
+        }
+    }
+
+    @Override
+    public String getErrorResult() {
+        // Get error String set from searchPresenter.
+        Set<String> errorSet = searchPresenter.getErrorList();
+        StringBuilder errorMsg = new StringBuilder();
+        // Display errors (Here, assuming you have a TextView to display errors)
+        if (errorSet.size()!=0) {
+            errorMsg = new StringBuilder("Search Errors:\n");
+            for (String error : errorSet) {
+                errorMsg.append("- ").append(error).append("\n");
+            }
+        }
+        return errorMsg.toString();
     }
 
 
@@ -156,10 +256,11 @@ public class TaxPresenter implements TaxContract.Presenter {
      * @param taxInfoToUpdate the updated TaxInfo object
      */
     @Override
-    public void updateTaxInfo(TaxInfo taxInfoToUpdate) {
+    public boolean updateSingleTaxInfo(TaxInfo taxInfoToUpdate) {
         // Validate input TaxInfo object and its record ID
         if (taxInfoToUpdate == null || taxInfoToUpdate.getRecordId() == null) {
             view.showError("Invalid TaxInfo object or missing record ID.");
+            return false;
         }
 
         try {
@@ -167,6 +268,7 @@ public class TaxPresenter implements TaxContract.Presenter {
             List<TaxInfo> currentTaxInfos = tax.getTaxInfoList();
             if (currentTaxInfos == null || currentTaxInfos.isEmpty()) {
                 view.showError("No TaxInfo found in storage.");
+                return true;
             }
 
             // Search for the existing TaxInfo entry to update
@@ -181,6 +283,11 @@ public class TaxPresenter implements TaxContract.Presenter {
             // If no matching record is found, return false
             if (existingTaxInfo == null) {
                 view.showError("TaxInfo with the given record ID not found.");
+                List<TaxInfo> newList = new ArrayList<>(currentTaxInfos);
+                newList.add(taxInfoToUpdate);
+                cachedTaxInfos = newList;
+                boolean success = tax.saveAllTaxInfo(newList);
+                return success;
             }
 
             // Update all fields of the found TaxInfo record
@@ -194,14 +301,18 @@ public class TaxPresenter implements TaxContract.Presenter {
             // Save the updated list back to storage
             boolean isSaved = tax.saveAllTaxInfo(currentTaxInfos);
             if(isSaved){
+                cachedTaxInfos = currentTaxInfos;
                 view.showSuccess("TaxInfo updated successfully.");
+                return true;
             }else{
                 view.showError("Failed to update TaxInfo.");
+                return false;
             }
 
         } catch (Exception e) {
             view.showError("Error during updating TaxInfo: " + e.getMessage());
         }
+        return false;
     }
 
     /**
@@ -235,7 +346,7 @@ public class TaxPresenter implements TaxContract.Presenter {
                 fileUuid,
                 toUpdateTaxInfo.getYear()
         );
-        updateTaxInfo(updatedTaxInfo);
+        updateSingleTaxInfo(updatedTaxInfo);
     }
 
     @Override
@@ -275,101 +386,7 @@ public class TaxPresenter implements TaxContract.Presenter {
         this.view = null;
     }
 
-/*    @Override
-    public void loadFillingHistory(String taxPayerId) {
-        // Check if the taxPayerId is valid
-        if (taxPayerId == null || taxPayerId.trim().isEmpty()) {
-            view.showError("Taxpayer ID cannot be null or empty.");
-            return;
-        }
 
-        try {
-            // Retrieve the filing history records for the given taxPayerId
-            List<TaxRecord> records = search.findAllRecordByPayerId(taxPayerId);
-
-            // If records are found, show them in the view
-            if (records != null && !records.isEmpty()) {
-                view.showFillingHistory(records);  // Pass records to the view
-            } else {
-                // If no records found, show a message
-                view.showError("No filing history found for the given Taxpayer ID.");
-            }
-        } catch (Exception e) {
-            // Handle any exceptions that occur during the fetch operation
-            view.showError("An error occurred while loading filing history: " + e.getMessage());
-        }
-    }
-
-    @Override
-    public void loadIncomeForm(String taxPayerId, Year year) {
-        if (taxPayerId == null || year == null) {
-            view.showError("TaxPayerId and Year cannot be null");
-            return;
-        }
-
-        List<Income> incomes = search.findIncomesByYear(taxPayerId,year);
-
-        if (incomes != null && !incomes.isEmpty()) {
-            // Display the income form with the extracted income data
-            view.showIncomeForm(incomes);
-        } else {
-            view.showError("No income records found for the given year");
-        }
-    }
-
-    @Override
-    public void loadDeductionForm(String taxPayerId, Year year) {
-        // Check if the taxPayerId and year are valid (not null)
-        if (taxPayerId == null || year == null) {
-            view.showError("TaxPayerId and Year cannot be null");
-            return;
-        }
-
-        // Retrieve the list of deductions for the given taxPayerId and year
-        List<Deduction> deductions = search.findDeductionsByYear(taxPayerId, year);
-
-        // If no deductions were found, show an empty deduction form or an error message
-        if (deductions.isEmpty()) {
-            view.showError("No deductions found for the given year.");
-        } else {
-            // Pass the deductions list to the view to display the deduction form
-            view.showDeductionForm(deductions);
-        }
-    }
-
-    @Override
-    public void generatePreview(String taxPayerId, Year year) {
-        TaxRecord record = search.findSelectedRecord(taxPayerId,year);
-        // Check if the record exists
-        if (record == null) {
-            view.showError("No tax record found for this taxpayer in the specified year.");
-            return;
-        }
-
-        // Check if the status is DRAFT
-        if (record.getStatus() != TaxStatus.DRAFT) {
-            // If the status is not DRAFT, show an error message to the user
-            view.showError("Tax record is not in DRAFT status. Cannot generate preview.");
-        }else{
-            // Generate the preview based on the tax record
-            // Calculate total income, deductions, taxable income, and tax owed
-            double totalIncome = record.calculateTotalIncome();
-            double totalDeduction = record.calculateTotalDeduction();
-            double taxableIncome = totalIncome - totalDeduction;
-            double taxOwed = record.getTaxOwed();
-
-            // Create the preview object (assuming you have a TaxPreview class to hold this information)
-            TaxPreview preview = new TaxPreview(
-                    record.getTaxPayerId(),
-                    record.getTaxYear(),
-                    totalIncome,
-                    totalDeduction,
-                    taxableIncome,
-                    taxOwed
-            );
-            view.showPreview(preview);
-        }
-    }*/
 
 
 }

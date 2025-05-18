@@ -166,16 +166,6 @@ public class Authentication implements Serializable {
     }
 
     /**
-     * Gets the photo URL of the currently logged-in user.
-     *
-     * @return An Optional containing the photo URL if a user is logged in,
-     * otherwise an empty Optional.
-     */
-    public Optional<String> getLoggedInUserPhotoUrl() {
-        return Optional.ofNullable(loggedInUser).map(User::getPhotoUrl);
-    }
-
-    /**
      * Gets the complete list of users.
      *
      * @return A copy of the current user list to prevent external modification.

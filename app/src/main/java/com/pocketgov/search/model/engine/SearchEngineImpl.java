@@ -70,8 +70,7 @@ public class SearchEngineImpl<T> implements SearchEngine<T> {
      */
     @Override
     public List<T> search(String query, List<T> list) throws Exception {
-
-
+        errors.clear();
         ValidDictionary dict = new ValidDictionary(
                 accessor.getValidFields(), accessor.getValidTags(), accessor.setValidKeywords(list));
 //        ValidDictionary dict = new ValidDictionary(null,null,null);

@@ -21,10 +21,20 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+/**
+ * The Tax class manages tax-related operations, including:
+ * - Reading and saving TaxInfo records from/to structured storage
+ * - Uploading tax-related files to unstructured storage
+ * - Filtering and finding TaxInfo entries by user ID, year, or record ID
+ *
+ * It uses a StorageContract to interact with the storage backend.
+ *
+ * @author Ying Chang @u7905019
+ */
 public class Tax {
     private List<TaxInfo> taxInfoList = new ArrayList<>();
     private final StorageContract storageContract;
-    private static final UUID TAX_INFO_UUID = IdGenerator.generateNameBasedUuid("user_tax_info_collection");
+    private static final UUID TAX_INFO_UUID = IdGenerator.generateNameBasedUuid("user_tax_collection");
     private static final Type TAX_LIST_TYPE = new TypeToken<List<TaxInfo>>() {}.getType();
 
 
@@ -117,7 +127,7 @@ public class Tax {
      * @param year the tax year to filter by
      * @return a list of TaxInfo objects matching the criteria, or an empty list if no records are found
      */
-    public List<TaxInfo> getTaxInfoByUserAndYear(String taxPayerId, Year year) {
+    public List<TaxInfo> getTaxInfoByUserAndYear(String taxPayerId, String year) {
         try {
             // Get all TaxInfo list
             List<TaxInfo> allTaxInfos = getTaxInfoList();
@@ -129,7 +139,7 @@ public class Tax {
             // Filter selected TaxInfo by taxPayerId and year
             List<TaxInfo> filteredTaxInfos = allTaxInfos.stream()
                     .filter(taxInfo -> taxInfo != null && taxInfo.getTaxPayerId() != null
-                            && taxInfo.getTaxPayerId().equals(taxPayerId) && taxInfo.getYear() == year)
+                            && taxInfo.getTaxPayerId().equals(taxPayerId) && taxInfo.getYear().equals(year))
                     .collect(Collectors.toList());
 
             return filteredTaxInfos;

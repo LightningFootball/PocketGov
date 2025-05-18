@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Author: Junling Yu u8013765
+   Author: Ying Chang u7905019
+   Author: Zerun Li u8014096
+   Description: Landscape layout of HomeFragment
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Avatar icon in top-left corner -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_horizontal_top"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.35" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_horizontal_bottom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.8" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.05" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_end"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.95" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_middle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.5" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.275" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.725" />
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/avatar_card"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_margin="16dp"
+        app:cardCornerRadius="32dp"
+        app:cardElevation="4dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/btn_my_icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/profile_avatar_background"
+            android:scaleType="centerCrop"
+            android:src="@drawable/avatar_default"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground" />
+    </androidx.cardview.widget.CardView>
+
+    <!-- App title centered at the top -->
+    <TextView
+        android:id="@+id/home_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toEndOf="@id/avatar_card"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBaseline_toBaselineOf="@id/avatar_card"
+        android:layout_marginStart="16dp" />
+
+    <!-- Horizontal function buttons 1 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_passport"
+        style="@style/Widget.PocketGov.Button"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:text="@string/button_passport"
+        android:textColor="#000000"
+        app:backgroundTint="#ECE4F0"
+        app:icon="@drawable/passport"
+        app:iconGravity="top"
+        app:iconPadding="8dp"
+        app:iconSize="64dp"
+        app:iconTint="@null"
+        app:layout_constraintWidth_percent="0.22"
+        app:layout_constraintHeight_percent="0.35"
+        app:layout_constraintTop_toBottomOf="@id/guideline_horizontal_top"
+        app:layout_constraintBottom_toTopOf="@id/guideline_horizontal_bottom"
+        app:layout_constraintStart_toStartOf="@id/guideline_start"
+        app:layout_constraintEnd_toStartOf="@id/guideline_1"
+        android:layout_margin="8dp" />
+
+    <!-- Horizontal function buttons 2 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_message"
+        style="@style/Widget.PocketGov.Button"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:text="@string/button_message"
+        android:textColor="#000000"
+        app:backgroundTint="#ECE4F0"
+        app:icon="@drawable/chat"
+        app:iconGravity="top"
+        app:iconPadding="8dp"
+        app:iconSize="64dp"
+        app:iconTint="@null"
+        app:layout_constraintWidth_percent="0.22"
+        app:layout_constraintHeight_percent="0.35"
+        app:layout_constraintTop_toBottomOf="@id/guideline_horizontal_top"
+        app:layout_constraintBottom_toTopOf="@id/guideline_horizontal_bottom"
+        app:layout_constraintStart_toStartOf="@id/guideline_1"
+        app:layout_constraintEnd_toStartOf="@id/guideline_middle"
+        android:layout_margin="8dp" />
+
+    <!-- Horizontal function buttons 3 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_tax"
+        style="@style/Widget.PocketGov.Button"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:text="@string/button_tax"
+        android:textColor="#000000"
+        app:backgroundTint="#ECE4F0"
+        app:icon="@drawable/calculator"
+        app:iconGravity="top"
+        app:iconPadding="8dp"
+        app:iconSize="64dp"
+        app:iconTint="@null"
+        app:layout_constraintWidth_percent="0.22"
+        app:layout_constraintHeight_percent="0.35"
+        app:layout_constraintTop_toBottomOf="@id/guideline_horizontal_top"
+        app:layout_constraintBottom_toTopOf="@id/guideline_horizontal_bottom"
+        app:layout_constraintStart_toStartOf="@id/guideline_middle"
+        app:layout_constraintEnd_toStartOf="@id/guideline_2"
+        android:layout_margin="8dp" />
+
+    <!-- Horizontal function buttons 4 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_benefit"
+        style="@style/Widget.PocketGov.Button"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:text="@string/button_benefits"
+        android:textColor="#000000"
+        app:backgroundTint="#ECE4F0"
+        app:icon="@drawable/benefit"
+        app:iconGravity="top"
+        app:iconPadding="8dp"
+        app:iconSize="64dp"
+        app:iconTint="@null"
+        app:layout_constraintWidth_percent="0.22"
+        app:layout_constraintHeight_percent="0.35"
+        app:layout_constraintTop_toBottomOf="@id/guideline_horizontal_top"
+        app:layout_constraintBottom_toTopOf="@id/guideline_horizontal_bottom"
+        app:layout_constraintStart_toStartOf="@id/guideline_2"
+        app:layout_constraintEnd_toStartOf="@id/guideline_end"
+        android:layout_margin="8dp" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
