@@ -15,7 +15,6 @@ import com.pocketgov.storage.model.StorageType;
 import com.pocketgov.storage.presenter.StorageContract;
 import com.pocketgov.util.IdCardNumberGenerator;
 import com.pocketgov.util.IdGenerator;
-import com.pocketgov.init.UserDataBundle;
 
 import java.lang.reflect.Type;
 import java.time.LocalDate;

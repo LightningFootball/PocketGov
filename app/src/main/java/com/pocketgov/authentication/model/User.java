@@ -147,6 +147,7 @@ public class User implements Serializable {
      */
     public void setCredentials(Credential credentials) {
         this.credentials = credentials;
+        this.username= credentials.getUsername(); // Update username if credentials change
     }
 
     /**
