@@ -10,7 +10,7 @@
 6. [Summary of Known Errors and Bugs](#summary-of-known-errors-and-bugs)
 7. [Testing Summary](#testing-summary)
 8. [Implemented Features](#implemented-features)
-9. [Team Meetings](#team-meetings)
+9. [Team Meetings](#Meeting_Minutes)
 10. [Conflict Resolution Protocol](#conflict-resolution-protocol)
 
 ## Administrative
@@ -74,7 +74,7 @@ The five-person team initially split 100 percent evenly (20 % each). Adjustments
    * Consequently, 1 % was deducted.
 3. **Jinrui Liu – 20 %**
 
-   * Fully implemented the search module.
+   * Fully implemented the search module backend.
    * All deliverables were submitted on time, covering the two agreed features.
 4. **Ying Chang – 20 %**
 
@@ -148,11 +148,10 @@ Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
 2. **u7832189, Jinrui Liu**  I have 20% contribution, as follows: <br>
 
 - **Code Contribution in the final App**
-
   - Feature Search Backend - Package [search](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/search)
   - Factory Design Pattern - class [SearchEngineFactory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/engine/SearchEngineFactory.java)
+  - MVP Design Pattern -  class [SearchContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/SearchContract.java)
 - **Others**:
-
   - Report Writing.
 
 3. **u7905019, Ying Chang**  I have 20% contribution, as follows: <br>
@@ -281,7 +280,6 @@ The purpose of PocketGov is to provide a efficient access to government services
 #### FieldAccessor
 
 - [SearchFieldAccessor](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/accessor/SearchFieldAccessor.java):
-
   - Implemented as a generic interface for accessing specific fields of data model objects dynamically.
   - Defines methods for retrieving field accessors as functional interfaces (`Function<T, String>`), promoting flexibility in query processing.
   - Supports multiple data models through type parameterization, allowing the same interface to handle various data structures.
@@ -289,12 +287,13 @@ The purpose of PocketGov is to provide a efficient access to government services
   - Provides the foundation for implementing specific field accessors (`PassportFieldAccessor`), promoting modular and reusable design.
   - Facilitates the integration with the `SearchEngineFactory`, allowing new data models to be easily added and accessed through specific field accessors, enhancing the extensibility of the search engine.
 - [PassportFieldAccessor](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/accessor/PassportFieldAccessor.java):
-
   - Implements `SearchFieldAccessor` for the `PassportInfo` data model, providing access to key fields (`firstName`, `lastName`, `expiryDate`).
   - Defines specific field getters as `Function<PassportInfo, String>` mappings, allowing dynamic field retrieval during query evaluation.
   - Encapsulates field access logic within a single class, ensuring consistent access patterns and reducing direct dependencies on `PassportInfo`.
   - Facilitates query processing by allowing field-based sorting and filtering through a unified access interface.
   - Adheres to the Strategy Pattern, treating each field accessor as a distinct functional strategy, enabling flexible and modular query construction.
+- [TaxFieldAccessor](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/search/model/accessor/TaxFieldAccessor.java):
+  - Implements `SearchFieldAccessor` for the `TaxInfo` data model, providing access to key fields (`Name`, `Year`).
 
 <hr>
 
@@ -409,7 +408,7 @@ The purpose of PocketGov is to provide a efficient access to government services
 5. [Search]. The app must allow users to search for information. Based on the user's input, adhering to pre-defined grammar(s), a query processor must interpret the input and retrieve relevant information matching the user's query. The implementation of this functionality should align with the app’s theme. The application must incorporate a tokenizer and parser utilizing a formal grammar created specifically for this purpose. (medium)
 
    * Code: [Search](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/search)
-   * Description of your implementation: When users type a keyword or label and press the search button, the search function will return the result, and the displayed passport list will update according to the result. More details are in the [search section](###Search).
+   * Description of your implementation: When users type a keyword or label and press the search button, the search function will return the result, and the displayed passport list will update according to the result. More details are in the [search section](#Search).
 6. [UXUI]. The app must maintain a consistent design language throughout, including colors, fonts, and UI element styles, to provide a cohesive user experience. The app must also handle orientation changes (portrait to landscape and vice versa) gracefully, ensuring that the layout adjusts appropriately. (easy)
 
    * Code: [res directory](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/res).
@@ -638,7 +637,7 @@ This license balances:
 
 ## Team Management
 
-### Meeting Minutes
+### Meeting_Minutes
 
 - [Team Meeting 1](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-11-first-meeting.md)
 - [Team Meeting 2](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/items/meeting-minutes/2025-04-15-second-meeting.md)
