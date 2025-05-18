@@ -23,10 +23,11 @@
   - Username: comp2100@anu.edu.au	Password: comp2100 [x]
   - Username: comp6442@anu.edu.au	Password: comp6442 [x]
   - Username: gov                 Password: gov (this is a far more easy account for input, so if you want, you can use this account to test the app)
-- Minio Backend Management Console Link: [https://minio.govease.zelanhome.com/browser/testbucket](https://minio.govease.zelanhome.com/browser/testbucket)
+- Minio Backend Management Console Link: [https://minio.govease.zelanhome.com/](https://minio.govease.zelanhome.com/)
 
   - Account: govease
   - Password: goveaseAdmin
+  - bucket: pocketgov-production-bucket
 
   (The server that hosts the MinIO backend is in LA, so if you encounter any issues, please switch your network or use the free Warp VPN, or just contact Zerun Li by email)
 
@@ -89,7 +90,7 @@ The five-person team initially split 100 percent evenly (20 % each). Adjustments
      - Refactoring UI invocation logic
      - Aesthetic optimizations for all UI pages
      - UI optimizations for the communication/P2P module
-     - Implementing the passport module
+     - Implementing the passport module, and role based page view for citizen or gov employee
      - Adding functions and page optimizations to the profile module
      - Independently delivering a complete Surprise feature
      - Writing tests for multiple classes
@@ -111,27 +112,27 @@ git log --format='%aN' | sort -u | while read name; do
 done
 ```
 
-_Output (up to 16 May 2025, the submission deadline):_
+_Output (up to 19 May 2025, before the submission deadline):_
 
 ```
-Bernardo Pereira Nunes  added lines: 1,    removed lines: 5,    total lines: -4
-Cathy Cheung            added lines: 1262, removed lines: 0,    total lines: 1262
-Jinrui Liu              added lines: 4577, removed lines: 1613, total lines: 2964
-Julie Yu                added lines: 54,   removed lines: 22,   total lines: 32
-Junling Yu              added lines: 4511, removed lines: 1426, total lines: 3085
-Ying Chang              added lines: 1391, removed lines: 205,  total lines: 1186
-Zerun Li                added lines: 30076,removed lines: 12448,total lines: 17628
-Zhongwei Zhang          added lines: 5121, removed lines: 2669, total lines: 2452
+Bernardo Pereira Nunes  added lines: 1, removed lines: 5, total lines: -4
+Cathy Cheung    added lines: 1262, removed lines: 0, total lines: 1262
+Jinrui Liu      added lines: 4800, removed lines: 1630, total lines: 3170
+Julie Yu        added lines: 54, removed lines: 22, total lines: 32
+Junling Yu      added lines: 5503, removed lines: 1692, total lines: 3811
+Ying Chang      added lines: 6990, removed lines: 1639, total lines: 5351
+Zerun Li        added lines: 33056, removed lines: 13925, total lines: 19131
+Zhongwei Zhang  added lines: 5128, removed lines: 2679, total lines: 2449
 ```
 
-_After excluding the instructor and TA, the final list is:_
+_After excluding the instructor and TA, combining Julie Yu and Junling Yu cuz she changed her name, the final list is:_
 
 ```
-Jinrui Liu      added lines: 4577, removed lines: 1613, total lines: 2964
-Junling Yu      added lines: 4565, removed lines: 1448, total lines: 3117
-Ying Chang      added lines: 1391, removed lines: 205,  total lines: 1186
-Zerun Li        added lines: 30076,removed lines: 12448,total lines: 17628
-Zhongwei Zhang  added lines: 5121, removed lines: 2669, total lines: 2452
+Jinrui Liu      added lines: 4800, removed lines: 1630, total lines: 3170
+Junling Yu      added lines: 5557, removed lines: 1712, total lines: 3843
+Ying Chang      added lines: 6990, removed lines: 1639, total lines: 5351
+Zerun Li        added lines: 33056, removed lines: 13925, total lines: 19131
+Zhongwei Zhang  added lines: 5128, removed lines: 2679, total lines: 2449
 ```
 
 ---
@@ -194,7 +195,7 @@ Following are individual contribution written by everyone.
   - **Storage Repository Module**: Structured data can be stored in structured file formats, supporting JSON and XML. Unstructured data storage is supported through local storage and object storage. For object storage, MinIO with the S3 protocol is used.
   - **Authentication Module**: Redesigned and redeveloped based on Ying Chang’s modular approach to implement user uniqueness, user authentication, and user-associated data management.
   - **Main Module**: Follows interface design principles from mature apps like WeChat, implementing navigation logic based on a bottom navigation bar.
-  - **Passport Module**: Supports UI-based search operations, AI-based consultations using passport data, and real-time data updates under simulated data streams.
+  - **Passport Module**: Supports UI-based search operations, AI-based consultations using passport data, role based page view for citizen or gov employee, and real-time data updates under simulated data streams.
   - **AIAssistant Module**: A surprise feature developed independently, supporting backends such as Huggingface and OpenAI-like protocols. Enables AI-based consultations based on passport content, with restrictions on unauthorized or inappropriate queries beyond the scope of passport data.
   - **Message Module**: Enhances UI design with a bubble-style chat interface and a conversation list featuring user avatars.
   - **Profile Module**: Improves UI design and allows users to customize their profile avatars.
@@ -219,18 +220,17 @@ The purpose of PocketGov is to provide a efficient access to government services
 
 ### Application Use Cases and/or Examples
 
-Target user: citizens
+Target user: Citizens
 
-- A local resident, Li, has an urgent question about passport renewal requirements. She opens the PocketGov app and uses the DM feature to directly message the relevant government department. After getting necessary information from government's account, Ms. Li marks the conversation as resolved and gives positive feedback.
-- Jessica is confused about the process for household registration transfer.  She sends a private message to the local authority using PocketGov. She gets a detailed response within hours and follows the steps to complete the process smoothly. She no longer need to go to the access center or phone to get necessary information.
-- Andy needs to file and pay her annual taxes. She checks her tax summary in PocketGov, quickly finds out how much she has already filed and left amount to pay.
+* A local resident, Ms. Li, has an urgent question about passport renewal requirements. She opens the PocketGov app and uses the DM feature to directly message the relevant government department. After getting the necessary information from the government's account, Ms. Li marks the conversation as resolved and gives positive feedback.
+* Jessica checks the PocketGov app and sees that her passport has expired. She immediately submits a renewal application through the app. The process is efficient and convenient, with no need to visit a physical service center.
+* Andy needs to file and pay her annual taxes. She checks her tax summary in PocketGov and quickly finds out how much she has already filed and how much is left to pay.
 
-Target user: government employees
+Target user: Government employees
 
-- Lina is an officer at Australian Passport Office. She opens PocketGov to quickly view expired passports and a message via the in-app chat to inform the citizen he/she need to update passport if he/she wants to go abroad.
-- Liu, a tax officer, receives a question from a citizen about deductible items. He checks the user’s profile and replies directly through the PocketGov messaging system. The issue is resolved, and the conversation is logged for record-keeping.
-- Arsit is a service representative, with PocketGov, she can now quickly reply citizens their questions, and tell them who to enquire if the problem is related to a specific department.
-
+* Lina is an officer at the Australian Passport Office. She opens PocketGov to quickly view expired passports and sends a message via the in-app chat to inform the citizen that they need to update their passport if they plan to travel abroad.
+* Liu, a tax officer, receives a question from a citizen about deductible items. He checks the user’s profile and replies directly through the PocketGov messaging system. The issue is resolved, and the conversation is logged for record-keeping.
+* Arsit is a service representative. With PocketGov, she can now quickly respond to citizens' questions and guide them to the appropriate department if the issue falls outside her scope.
 <hr>
 
 ### Application UML
@@ -296,7 +296,7 @@ The project was modularized at the code level to achieve high cohesion and low c
     As a special feature of this project, the `aiassitant` module also employs the Factory pattern, allowing flexible switching of AI service providers under different conditions to offer intelligent assistance.
 
 7.  **Passport (`passport`)**:
-    This module is the primary business logic class within the application, used for managing user passport information. It not only depends on the `authentication` module for identity verification but also utilizes the `search` module for in-app information retrieval and integrates the `aiassitant` module to provide AI-powered auxiliary inquiry services.
+    This module is the primary business logic class within the application, used for managing user passport information. It not only depends on the `authentication` module for identity verification but also utilizes the `search` module for in-app information retrieval and integrates the `aiassitant` module to provide AI-powered auxiliary inquiry services. And it's shows different UI for different user roles, citizen or government employee. Citizens can only view their own passport information, while government employees can view all citizens' passport information.
 
 8.  **Main (`main`)**:
     As the main UI logic management module, the `main` module uses a bottom navigation bar to switch between different Fragments, facilitating efficient navigation for users across multiple functional areas.
@@ -487,24 +487,24 @@ Implemented features in this project are as follows.
 1. [LogIn]. The app must support user login functionality using existing credentials. User registration (sign-up) is not required.  (easy)
 
    * Code: [Authentication](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/authentication)
-   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030, username: govease, password: goveaseAdmin
-   * Description of your implementation: Users can input username and passwords and press login button to login.
+   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/pocketgov-production-bucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030, username: govease, password: goveaseAdmin
+   * Description of your implementation: Users can input username and passwords and press login button to login. Users adopt a globally unified identity system, using their personal identification number as the index, check the implementation in [DataInitializer.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/3e683717cd5d05c24b0b47f1dfd324a3dd6fae90/app/src/main/java/com/pocketgov/init/DataInitializer.java). User authentication information is a series of structured file and using storage middleware to store as a XML file. The authentication module is responsible for managing user uniqueness, user authentication, and user-associated data management.
 2. [DataFiles]. The application must utilize a dataset — either provided or created by the development team — where each entry represents a meaningful piece of information relevant to the app’s functionality. The dataset must be stored in a structured format, consistent with the representations taught in the course (e.g., JSON, XML). It must include a minimum of 2,500 valid entries. (easy)
 
-   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df, username: govease, password: goveaseAdmin
-   * Description of your implementation: The json file we use to store passport data contains 2528 entries.
+   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/pocketgov-production-bucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df, username: govease, password: goveaseAdmin
+   * Description of your implementation: The json file we use to store passport data contains more that 2500 entries as project request. All passport data is link to authentication information, check the implementation in [DataInitializer.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/3e683717cd5d05c24b0b47f1dfd324a3dd6fae90/app/src/main/java/com/pocketgov/init/DataInitializer.java)
 3. [LoadShowData]. The app must load and display data instances from the data set. Data must be retrieved from either a local file (e.g., JSON, XML) or Firebase. (easy)
 
    * Code: Load and display data implemented in [Passport Package](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/passport),
    * Retrieve data from minio implemented in [Storage Package](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/storage)
-   * Convert json files into java objects implemented in [JsonUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/util/JsonUtil)
-   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df, username: govease, password: goveaseAdmin
-   * Description of your implementation: The passport page load data from the json file, and display data in the passport list.
+   * Convert json files into java objects implemented in [FileDataStorageRepository.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/3e683717cd5d05c24b0b47f1dfd324a3dd6fae90/app/src/main/java/com/pocketgov/repository/datastructured/file/FileDataStorageRepository.java)
+   * Link to the minio repo: https://minio.govease.zelanhome.com/, username: govease, password: goveaseAdmin
+   * Description of your implementation: The passport page load data from the json file, and display data into a list table form. The data is stored in a structured format, and the app can retrieve and display it using the storage middleware. The app uses a `RecyclerView` to display the data in a list format, with each item representing a passport entry.
 4. [DataStream]. The app must simulate user interactions through data streams. These data streams must be used to feed the app so that when a user is logged in (or enters a specific activity), the data is loaded at regular time intervals and the app is updated automatically. (medium)
 
    * Code: Load at regular interval implemented in[PassportActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/passport/view/activity/PassportActivity).
-   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df, username: govease, password: goveaseAdmin
-   * Description of your implementation: In the passport page, data in the passport list will update when user enter the page, do search and after regular time intervals.
+   * Link to the minio repo: https://minio.govease.zelanhome.com/, username: govease, password: goveaseAdmin
+   * Description of your implementation: In the passport page, data in the passport list will update regularly after user enter the page. The app uses a `Handler` to schedule periodic updates, ensuring that the displayed data remains current. The update interval is set to 5 seconds, but this can be adjusted as needed. The app create the latest data and send storage resquest to storage middleware and refreshes the UI accordingly.
 5. [Search]. The app must allow users to search for information. Based on the user's input, adhering to pre-defined grammar(s), a query processor must interpret the input and retrieve relevant information matching the user's query. The implementation of this functionality should align with the app’s theme. The application must incorporate a tokenizer and parser utilizing a formal grammar created specifically for this purpose. (medium)
 
    * Code: [Search](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/search)
@@ -558,20 +558,19 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
 
 4. [Data-Formats] The app must read data from local files in at least two different formats, such as JSON, XML, etc. (easy)
 
-   * Code: Json file implemented in [JsonUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/JsonUtil.java)
-   * Xml file implemented in [XmlUtil](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/util/XmlUtil.java)
-   * Description of your implementation: Passport data is stored in json file, and login user data is stored in xml file.
-   * Link to the minio repo:
+   * Code: 
+     * For structured data, storage module can store it to either Json file or XMl file, and the serialize and deserialize precess it implemented in [FileDataStorageRepository.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/3e683717cd5d05c24b0b47f1dfd324a3dd6fae90/app/src/main/java/com/pocketgov/repository/datastructured/file/FileDataStorageRepository.java), inside [datastructured module](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/repository/datastructured)
+     * For unstructured data, storage module can handle almost all file types, and the upload and download process is implemented in [objectstorage module](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/repository/objectstorage)
+   * Description of your implementation: To build a general-purpose storage module, we introduced the concept of a **storage abstraction layer**. A unified storage interaction API is defined within the application, allowing other modules to perform data read, write, update, and delete operations through an interface such as `storageRequest`. Whether the data is in file form or structured format, most data types and structures within the application can be persistently stored in a consistent manner, effectively decoupling the modules from the underlying storage implementation.
+   * Link to the minio repo: https://minio.govease.zelanhome.com/browser/pocketgov-production-bucket/
    * username: govease, password: goveaseAdmin
-   * json file: https://minio.govease.zelanhome.com/browser/testbucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df
-   * xml file: https://minio.govease.zelanhome.com/browser/testbucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030
      <br>
 
 5. [Data-Profile] The app must include a Profile Page for users (or any relevant entity within your app’s theme) that displays a media file, such as an image, animation (e.g., GIF), or video. (easy)
 
    * Code: Profile page implemented in [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)
    * Avatar image download and update implemented in [FullscreenImageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/activity/FullscreenImageActivity.java)
-   * Description of your implementation: When user clicks the top left avatar button, or click the profile icon in the bottom right, it will switch to the user profile page. In the profile page, you can see the user's avatar, username and user identity type. When you click the avatar image in this profile page, you can enter the full screen image page, and download this avatar, or upload a new image as your avatar. <br>
+   * Description of your implementation: When user clicks the top left avatar button, or click the profile buttion on navigation bar at the bottom of the application, it will switch to the user profile page. In the profile page, you can see the user's avatar, username, real name, personal identity id and user identity type. When you click the avatar image in this profile page, you can enter the full screen image page, and download this avatar, or upload a new image as your avatar. <br>
 
 <hr>
 
