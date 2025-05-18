@@ -19,6 +19,10 @@ import java.util.UUID;
 
 /**
  * Utility class for generating and managing tax test data.
+ * This class is responsible for creating a sample list of tax records and storing them in a
+ * structured format.
+ *
+ * @author Ying Chang @u7905019
  */
 public class TaxTestDataUtil {
 
@@ -31,6 +35,19 @@ public class TaxTestDataUtil {
         throw new IllegalStateException("Utility class");
     }
 
+    /**
+     * Initializes sample tax data for testing or setup purposes.
+     *
+     * This method checks if the expected number of tax records already exists in storage.
+     * If data is present and reinitialization is not forced (i.e., FORCE_REINITIALIZE is false),
+     * the method skips writing and returns true.
+     *
+     * If the data is missing or forced reinitialization is enabled, it generates a list of sample
+     * tax data and writes it to structured storage in JSON format.
+     *
+     * @param storageContract The storage interface used to perform read/write operations.
+     * @return true if the data already exists or is successfully written; false otherwise.
+     */
     public static boolean initializeTestData(StorageContract storageContract) {
         if (!FORCE_REINITIALIZE) {
             StorageRequest<List<TaxInfo>> readRequest = new StorageRequest.Builder<List<TaxInfo>>()
@@ -75,6 +92,19 @@ public class TaxTestDataUtil {
         }
     }
 
+    /**
+     * Generates a list of sample TaxInfo objects for testing or initialization.
+     *
+     * This method creates a fixed number (defined by NUMBER_OF_TAXES) of randomly generated
+     * tax records. Each record contains:
+     * - A randomly selected taxpayer name and ID
+     * - Randomized income and deduction values within a realistic range
+     * - A unique record ID
+     * - An optional attached file (randomly included)
+     * - A tax year between 2000 and the current year
+     *
+     * @return A list of randomly generated TaxInfo objects.
+     */
     private static List<TaxInfo> createSampleTaxList() {
         List<TaxInfo> list = new ArrayList<>();
         Random random = new Random();

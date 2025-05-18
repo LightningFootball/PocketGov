@@ -16,16 +16,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Adapter for displaying a list of passport information in a RecyclerView.
- * This adapter supports displaying passport data in a grid layout with 4 columns.
- * Features include:
- * - Header row for column titles
- * - Sortable columns (first name, last name, passport number)
- * - Action buttons for details or upload based on user identity
- * - Callbacks for sorting, upload, and viewing details
+ * Adapter for displaying tax information in a RecyclerView with a grid layout.
+ * The adapter supports sorting, filtering, and displaying actions (such as viewing details or uploading documents)
+ * based on the user's identity.
  *
- * @author Junling Yu @u8013765
- * @author Zerun Li @u8014096
+ * This adapter is designed to work with a grid layout where each row contains
+ * four columns: Name, Year, Tax No., and Action.
+ *
+ * @author Ying Chang @u7905019
  */
 public class TaxListViewAdapter extends RecyclerView.Adapter<TaxListViewAdapter.ViewHolder> {
 
@@ -94,6 +92,19 @@ public class TaxListViewAdapter extends RecyclerView.Adapter<TaxListViewAdapter.
         return new ViewHolder(view);
     }
 
+    /**
+     * Binds data to each item view of the RecyclerView. It determines the content, style, and behavior based on the index of the current item.
+     *
+     * This method is responsible for:
+     * 1. Binding data to the corresponding views (TextView and buttons) of each item.
+     * 2. Applying different styles and behavior depending on the type of the item (e.g., header row or data row).
+     * 3. Enabling sorting functionality for sortable columns (e.g., Name, Year, Tax Number). Clicking on the header row triggers a sort operation (ascending or descending).
+     * 4. Dynamically showing different action buttons (e.g., "View Details" or "Upload") based on the user's identity (e.g., government employee or regular user).
+     *
+     * @param holder The view holder for the current item, which holds the views to be bound with data.
+     * @param position The position index of the current item. It's used to calculate the column index and determine whether the item is a header row or a data row.
+     *
+     */
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         holder.textView.setText(flatData.get(position));
@@ -184,6 +195,10 @@ public class TaxListViewAdapter extends RecyclerView.Adapter<TaxListViewAdapter.
         }
     }
 
+    /**
+     * Returns the number of items in the adapter.
+     * @return The total number of items in the adapter
+     */
     @Override
     public int getItemCount() {
         return flatData.size();
@@ -253,6 +268,10 @@ public class TaxListViewAdapter extends RecyclerView.Adapter<TaxListViewAdapter.
         // Sort indicator
         TextView sortIcon;
 
+        /**
+         * Constructor for the ViewHolder
+         * @param view The view for the item
+         */
         public ViewHolder(View view) {
             super(view);
             textView = view.findViewById(R.id.item_text);

@@ -21,6 +21,16 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+/**
+ * The Tax class manages tax-related operations, including:
+ * - Reading and saving TaxInfo records from/to structured storage
+ * - Uploading tax-related files to unstructured storage
+ * - Filtering and finding TaxInfo entries by user ID, year, or record ID
+ *
+ * It uses a StorageContract to interact with the storage backend.
+ *
+ * @author Ying Chang @u7905019
+ */
 public class Tax {
     private List<TaxInfo> taxInfoList = new ArrayList<>();
     private final StorageContract storageContract;

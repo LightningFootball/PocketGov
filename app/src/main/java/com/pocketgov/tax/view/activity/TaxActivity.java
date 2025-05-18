@@ -42,6 +42,25 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * TaxActivity is the main UI class for displaying, filtering, and managing tax record data (TaxInfo) in the PocketGov app.
+ *
+ * Features:
+ * - Initializes and displays a paginated grid view of tax records using RecyclerView.
+ * - Supports dynamic search and filtering by tax year and keyword input.
+ * - Allows file uploads related to tax records.
+ * - Automatically updates tax data at regular intervals with simulated/mock entries.
+ * - Provides sorting, pagination, and details view for each tax record.
+ *
+ * Responsibilities:
+ * - Coordinates with the TaxPresenter for data loading, filtering, and updates via the TaxContract.View interface.
+ * - Manages UI interactions, including search, pagination, year filter selection, file uploads, and detailed view dialogs.
+ * - Handles lifecycle-safe background operations using ExecutorService and UI updates on the main thread.
+ *
+ * This activity serves as the central interaction point for users managing tax data in the application.
+ *
+ * @author Ying Chang @u7905019
+ */
 public class TaxActivity extends AppCompatActivity implements TaxContract.View  {
     // File upload handling
     private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
@@ -64,7 +83,8 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
     //private String expiryStatus = null;
     private String sortField = null;
     private boolean sortAscending = true;
-    private int currentPage = 0; // Start from page 0 internally
+    // Start from page 0 internally
+    private int currentPage = 0;
     private int totalPages;
     private int selectedRow = -1;
     private List<TaxInfo> displayedData = new ArrayList<>(); // Holds currently displayed data (either full or search results)
@@ -81,7 +101,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // 设置布局
+        // Set the layout
         setContentView(R.layout.activity_tax);
         // Initialize UI components
         recyclerView = findViewById(R.id.idRecyclerView);
@@ -90,7 +110,8 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         nextButton = findViewById(R.id.nextPageBtn);
         searchEditText = findViewById(R.id.searchEditText);
         searchButton = findViewById(R.id.searchButton);
-        progressBar = findViewById(R.id.progressBar); // Bind loading indicator
+        // Bind loading indicator
+        progressBar = findViewById(R.id.progressBar);
         // Initialize filter controls
         initFilterControls();
 
@@ -116,7 +137,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         showLoading();
 
         // Initialize presenter
-        // add view
+        // Add view
         taxPresenter = new TaxPresenter(storagePresenter,this);// Use background thread for time-consuming operations
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
@@ -187,6 +208,11 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
 
     }
 
+    /**
+     * Updates the page number display on the UI.
+     *
+     * @param pageNumber The current page index (0-based); displayed as 1-based in the UI.
+     */
     @Override
     public void showPageNumber(int pageNumber) {
         if (pageText != null) {
@@ -214,6 +240,13 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
 
     }
 
+    /**
+     * Displays the given list of tax records in the UI.
+     * Hides the loading indicator, stores the data for pagination, calculates total pages,
+     * and updates the currently displayed page.
+     *
+     * @param taxInfos The list of TaxInfo records to be displayed.
+     */
     @Override
     public void displayTaxInfo(List<TaxInfo> taxInfos) {
        /* String error = taxPresenter.getErrorResult();
@@ -289,7 +322,10 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
     }
 
     /**
-     * Updates the display with current page data
+     * Updates the UI to display only the data for the current page.
+     * Handles pagination logic by calculating the appropriate sublist of tax records
+     * to display based on the current page and page size.
+     * Also updates the page number display and enables/disables pagination buttons.
      */
     private void updatePageDisplay() {
         if (displayedData.isEmpty()) {
@@ -312,11 +348,21 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         nextButton.setEnabled(currentPage < totalPages - 1);
     }
 
+    /**
+     * Displays the progress bar to indicate that a loading or background task is in progress.
+     * This is typically used to signal to the user that data is being fetched or processed.
+     */
     @Override
     public void showLoading() {
         if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * Retrieves the search query entered by the user in the search input field.
+     * This method trims any leading or trailing whitespace from the input before returning the query string.
+     *
+     * @return The search query entered by the user, or an empty string if no input is provided.
+     */
     @Override
     public String getSearchQuery() {
         if (searchEditText != null) {
@@ -325,18 +371,32 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         return "";
     }
 
+    /**
+     * Displays a toast message indicating that an update operation was successful.
+     * The message shown is "Update successful".
+     */
     @Override
     public void showUpdateSuccess() {
         Toast.makeText(this, "Update successful", Toast.LENGTH_SHORT).show();
     }
 
+    /**
+     * Displays a toast message indicating that an update operation has failed.
+     * The message includes the provided error message to explain the reason for failure.
+     *
+     * @param message The error message to display in the toast indicating the reason for the failure.
+     */
     @Override
     public void showUpdateFailure(String message) {
         Toast.makeText(this, "Update failed: " + message, Toast.LENGTH_SHORT).show();
     }
 
     /**
-     * Initializes all filter control UI elements
+     * Initializes the filter controls for selecting and clearing the tax year filter.
+     * Sets up click listeners for the tax year selection button and the clear button.
+     * When the tax year button is clicked, a year picker dialog is shown, and the selected year is
+     * applied as a filter.
+     * When the clear button is clicked, the tax year filter is cleared and reset.
      */
     private void initFilterControls() {
         // Initialize birth date selection buttons
@@ -355,8 +415,12 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
             performSearch();
         });
     }
+
     /**
-     * Performs a search based on the current filter criteria
+     * Performs a search operation based on the current search query and any active filters (e.g., tax year).
+     * This method processes the query and fetches either all tax information or filtered results based on the query.
+     * The search operation is performed in a background thread to avoid blocking the main UI thread.
+     * Once the search completes, the UI is updated with the results, and a toast message is displayed to indicate the results.
      */
     private void performSearch() {
         final String originalQuery = getSearchQuery();
@@ -504,7 +568,4 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         intent.setType("*/*");
         startActivityForResult(intent, REQUEST_CODE_UPLOAD_FILE);
     }
-
-
-
 }

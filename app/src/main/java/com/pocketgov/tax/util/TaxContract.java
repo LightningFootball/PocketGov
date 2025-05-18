@@ -7,15 +7,16 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Defines the contract between the View and the Presenter for the Tax feature.
+ * This interface follows the Model-View-Presenter (MVP) architecture pattern,
+ *
+ * @author Ying Chang @u7905019
+ */
 public interface TaxContract {
 
 
     interface View {
-
-        //void showDeductionForm(List<Deduction> deductions);
-        //void showIncomeForm(List<Income> incomes);
-        //void showFillingHistory(List<TaxRecord> records);
-        //void showPreview(TaxPreview taxRecord);
 
         void showPageNumber(int pageNumber);
 
@@ -42,10 +43,6 @@ public interface TaxContract {
 
     interface Presenter {
 
-        /*void loadFillingHistory(String taxPayerId);
-        void loadIncomeForm(String taxPayerId, Year year);
-        void loadDeductionForm(String taxPayerId, Year year);
-        void generatePreview(String taxPayerId, Year year);*/
 
         // User Submit
         void submitTaxReturn(TaxInfo taxInfoToSubmit);
