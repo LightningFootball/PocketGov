@@ -216,8 +216,12 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
 
     @Override
     public void displayTaxInfo(List<TaxInfo> taxInfos) {
+       // String error = taxPresenter.getErrorResult();
+        //if(error!= null && !error.isEmpty()) {
+           // showLoadingError(error);
+       // }
         if (progressBar != null) progressBar.setVisibility(View.GONE);
-        if (getSearchQuery() != null && !getSearchQuery().isEmpty()) {
+        /*if (getSearchQuery() != null && !getSearchQuery().isEmpty()) {
             // If search is active, update displayedData with filtered results
             List<TaxInfo> result = taxPresenter.getFilteredTaxInfos(getSearchQuery(),cachedTaxInfos);
             Log.e("error","size = "+cachedTaxInfos.size());
@@ -227,7 +231,8 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         } else {
             // Otherwise, show all passports
             displayedData = new ArrayList<>(taxInfos);
-        }
+        }*/
+        displayedData = new ArrayList<>(taxInfos);
 
         // Recalculate total pages based on the potentially updated full data
         this.totalPages = (int) Math.ceil((double) displayedData.size() / pageSize);
@@ -379,7 +384,8 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
                 if (searchResult.isEmpty()) {
                     message = "No results found for: " + processedQuery;
                 } else {
-                    message = "Found " + searchResult.size() + " results for: " + originalQuery;
+                    message = "Found " + searchResult.size() + " results for: " + originalQuery+ " "
+                    + processedQuery;
                 }
             }
 
@@ -389,7 +395,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
             runOnUiThread(() -> {
                 // Update UI with results
                 displayTaxInfo(finalResult);
-
+                //showFilteredTaxInfo();
                 Toast.makeText(TaxActivity.this, finalMessage, Toast.LENGTH_SHORT).show();
             });
         });
