@@ -2,17 +2,20 @@ package pocketgov.search;
 
 import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.search.model.accessor.PassportFieldAccessor;
+import com.pocketgov.search.model.accessor.TaxFieldAccessor;
 import com.pocketgov.search.model.engine.SearchEngine;
 import com.pocketgov.search.model.engine.SearchEngineImpl;
-import com.pocketgov.util.IdCardNumberGenerator;
+import com.pocketgov.tax.model.TaxInfo;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
 
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -25,20 +28,21 @@ public class SearchEngineTest {
     private SearchEngine<PassportInfo> searchEngine;
     private List<PassportInfo> testPassports;
     private List<PassportInfo> allPassports;
+    private SearchEngine<TaxInfo> searchEngineTax;
+    private List<TaxInfo> taxRecords;
 
     @Before
     public void setUp() {
         searchEngine = new SearchEngineImpl<>(new PassportFieldAccessor());
 
         testPassports = List.of(
-                new PassportInfo("110105111111111111","Alice", "Smith", "P001", "AU", "2000-01-01", "2015-01-01", "2024-01-01"),
-                new PassportInfo("110105111111111111","Bob", "Wong", "P002", "NZ", "1999-02-02", "2024-02-02", "2026-05-01"),
-                new PassportInfo("110105111111111111","Charlie", "Zhou", "P003", "AU", "1995-03-03", "2010-03-03", "2023-12-31")
+                new PassportInfo("1", "Alice", "Smith", "P001", "AU", "2000-01-01", "2015-01-01", "2024-01-01"),
+                new PassportInfo("2", "Bob", "Wong", "P002", "NZ", "1999-02-02", "2024-02-02", "2026-05-01"),
+                new PassportInfo("3", "Charlie", "Zhou", "P003", "AU", "1995-03-03", "2010-03-03", "2023-12-31")
         );
 
         allPassports = new ArrayList<>();
         for (int i = 1; i <= 2500; i++) {
-            String personalIdentityNumber = IdCardNumberGenerator.generateRandomTestIdCard();
             String firstName = (i % 100 == 0) ? "Alice" : "User" + i;
             String lastName = "Test" + i;
             String passportId = String.format("P%04d", i);
@@ -49,11 +53,48 @@ public class SearchEngineTest {
 
             String expiryDate = (i % 500 == 0) ? "2022-01-01" : "2025-12-31";
 
-            allPassports.add(new PassportInfo(
-                    personalIdentityNumber,firstName, lastName, passportId, nationality,
+            allPassports.add(new PassportInfo("4",
+                    firstName, lastName, passportId, nationality,
                     birthDate, issueDate, expiryDate
             ));
         }
+
+        searchEngineTax = new SearchEngineImpl<>(new TaxFieldAccessor());
+        taxRecords = new ArrayList<>();
+        TaxInfo record1 = new TaxInfo(
+                UUID.randomUUID(),
+                "Alice Johnson",
+                "TP12345678",
+                85000.00,
+                12000.00,
+                UUID.randomUUID(),
+                "2023"
+        );
+
+        TaxInfo record2 = new TaxInfo(
+                UUID.randomUUID(),
+                "Bob Smith",
+                "TP87654321",
+                92000.00,
+                15000.00,
+                UUID.randomUUID(),
+                "2022"
+        );
+
+        TaxInfo record3 = new TaxInfo(
+                UUID.randomUUID(),
+                "Charlie Lee",
+                "TP99887766",
+                78000.00,
+                8000.00,
+                UUID.randomUUID(),
+                "2024"
+        );
+
+        taxRecords.add(record1);
+        taxRecords.add(record2);
+        taxRecords.add(record3);
+
     }
 
 
@@ -153,6 +194,17 @@ public class SearchEngineTest {
         assertTrue(names.contains("Alice"));
         assertTrue(names.contains("Charlie"));
 
+    }
+
+    @Test
+    public void testTax() throws Exception {
+        List<TaxInfo> result = searchEngineTax.search("Alice Johnson", taxRecords);
+        List<String> names = result.stream()
+                .map(TaxInfo::getTaxPayerName)
+                .collect(Collectors.toList());
+
+        assertEquals(1, names.size());
+        assertEquals("Alice Johnson", names.get(0));
     }
 
 }
