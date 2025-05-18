@@ -104,7 +104,7 @@
     <string name="passport_valid">Valid</string>
     <string name="passport_expired">Expired</string>
     <string name="passport_not_found">No valid passport found</string>
-    <string name="passport_application_success">Request new passport successfully!</string>
+    <string name="passport_application_success">Request new passport successfully! (For demo purpose, the passport is not actually updated, so you can test the request feature without initalize it every time)</string>
     <string name="passport_application_not_needed">Your passport is still valid, no need to update</string>
     <string name="ok">OK</string>
     <string name="loading">Loading…</string>
