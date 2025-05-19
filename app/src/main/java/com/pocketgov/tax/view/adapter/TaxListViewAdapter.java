@@ -9,7 +9,6 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.pocketgov.R;
-import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.tax.model.TaxInfo;
 
 import java.util.ArrayList;
@@ -41,7 +40,7 @@ public class TaxListViewAdapter extends RecyclerView.Adapter<TaxListViewAdapter.
     /**
      * Constructor for the adapter
      *
-     * @param data         The list of passport information to display
+     * @param data         The list of taxInfo information to display
      * @param userIdentity The identity of the current user, determines available actions
      */
     public TaxListViewAdapter(List<TaxInfo> data, String userIdentity) {
@@ -53,7 +52,7 @@ public class TaxListViewAdapter extends RecyclerView.Adapter<TaxListViewAdapter.
     /**
      * Updates the data displayed in the adapter
      *
-     * @param data New list of passport information to display
+     * @param data New list of taxInfo information to display
      */
     public void updateData(List<TaxInfo> data) {
         flattenData(data);
@@ -61,11 +60,11 @@ public class TaxListViewAdapter extends RecyclerView.Adapter<TaxListViewAdapter.
     }
 
     /**
-     * Converts the passport list into a flat list suitable for the grid layout.
-     * Each passport generates 4 entries (first name, last name, passport number, action).
+     * Converts the taxInfo list into a flat list suitable for the grid layout.
+     * Each taxInfo generates 4 entries (first name, last name, taxInfo number, action).
      * The first row contains column headers.
      *
-     * @param data The list of passport information to flatten
+     * @param data The list of taxInfo information to flatten
      */
     private void flattenData(List<TaxInfo> data) {
         flatData.clear();
@@ -127,13 +126,13 @@ public class TaxListViewAdapter extends RecyclerView.Adapter<TaxListViewAdapter.
             String fieldName = null;
             switch (columnIndex) {
                 case 0:
-                    fieldName = "firstName";
+                    fieldName = "name";
                     break;
                 case 1:
-                    fieldName = "lastName";
+                    fieldName = "year";
                     break;
                 case 2:
-                    fieldName = "passportNumber";
+                    fieldName = "taxInfoNumber";
                     break;
             }
 

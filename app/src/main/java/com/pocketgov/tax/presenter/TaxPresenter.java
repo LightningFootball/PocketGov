@@ -2,7 +2,6 @@ package com.pocketgov.tax.presenter;
 
 import android.util.Log;
 
-import com.pocketgov.passport.model.PassportInfo;
 import com.pocketgov.search.model.engine.SearchEngineFactory;
 import com.pocketgov.search.presenter.SearchPresenter;
 import com.pocketgov.storage.model.OperationType;
@@ -36,7 +35,7 @@ public class TaxPresenter implements TaxContract.Presenter {
     private Tax tax;
     private final StorageContract storageContract;
     private final SearchPresenter<TaxInfo> searchPresenter;
-    private List<TaxInfo> cachedTaxInfos= loadAllTaxInfos();; // Cache for passport list
+    private List<TaxInfo> cachedTaxInfos= loadAllTaxInfos();; // Cache for taxInfo list
     private static final String TAG = "TaxPresenter";
    // private final SearchPresenter<TaxInfo> searchPresenter;
 
@@ -197,26 +196,26 @@ public class TaxPresenter implements TaxContract.Presenter {
             if (success) {
                 view.showUpdateSuccess();
             } else {
-                view.showUpdateFailure("Failed to save updated passport list.");
+                view.showUpdateFailure("Failed to save updated taxInfo list.");
             }
         } catch (Exception e) {
-            Log.e(TAG, "Error during passport update process", e);
+            Log.e(TAG, "Error during taxInfo update process", e);
             view.showUpdateFailure("An error occurred during update: " + e.getMessage());
         }
     }
 
     /**
-     * Returns a filtered list of passports based on the search query.
+     * Returns a filtered list of taxInfos based on the search query.
      * Uses the search presenter to perform the actual search.
      *
      * @param query The search query string
-     * @return A filtered list of passports matching the query
+     * @return A filtered list of taxInfos matching the query
      */
     @Override
     public List<TaxInfo> getFilteredTaxInfos(String query,List<TaxInfo> taxInfoList) {
         Log.d("DEBUG", "cached tax info list = "+taxInfoList.size());
         if (taxInfoList == null || taxInfoList.isEmpty()) {
-            return Collections.emptyList(); // Return empty list if no passports are cached
+            return Collections.emptyList(); // Return empty list if no taxInfos are cached
         }
 
         if (query == null || query.trim().isEmpty()) {

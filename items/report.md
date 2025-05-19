@@ -162,14 +162,18 @@ Following are individual contribution written by everyone.
 
 - **Code Contribution in the final App**
   - Feature Login Backend - Package [authentication](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/authentication)
+  For this part, I'm responsible the initial design, and this part was later refactored by Zerun Li.
+  - MVP Design Pattern - class [AuthContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/tax/TaxContract.java)
   - Part of Feature UXUI - xml [activity_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_home.xml)
     - xml [activity_passport](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_passport.xml)
     - xml [activity_login](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_login.xml)
+  Responsible for layout refactoring and standardization across the login page and the home page. I also made some minor adjustments to the layout of tax page.
+  - Tax Backend and Frontend - Package [tax](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/tax)
+                             - xml [activity_tax](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_tax.xml)
+  This module is responsible for showing and searching tax information, including filtering by buttons and querying. The backend logic is implemented in the `tax` package, while the frontend is designed in the `activity_tax.xml` layout file.
 - **Others**:
   - Report Writing.
-  - Tax Management Module Backend - Package [tax]
-    In this module, I developed features for managing tax information, including uploading, editing, deleting, and viewing tax records, as well as handling attachment files uploads and downloads.
-    Although the functions were implemented on the backend, they were not part of the final App presentation due to the absence of frontend development.
+  - Minute Madness presentation.
 
 4. **u80137365, Junling Yu**  I have 19% contribution, as follows: <br>
 

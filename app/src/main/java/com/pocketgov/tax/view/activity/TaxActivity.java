@@ -275,40 +275,39 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
     }
 
     /**
-     * Adds a new randomly generated passport to the data
+     * Adds a new randomly generated taxInfo to the data
      */
     private void addNewMockTaxData() {
-        // Only add one random passport
+        // Only add one random taxInfo
         TaxInfo randomTax = createRandomTax();
 
-        // Create a list with just one passport
+        // Create a list with just one tax
         List<TaxInfo> newTaxInfos = Collections.singletonList(randomTax);
 
-        // Update passport list
+        // Update tax list
         taxPresenter.updateTaxInfo(newTaxInfos);
 
-        // Retrieve all passports and display
+        // Retrieve all taxInfos and display
         List<TaxInfo> updatedTaxInfos = taxPresenter.loadAllTaxInfos();
         runOnUiThread(() -> displayTaxInfo(updatedTaxInfos));
     }
     /**
-     * Creates a random passport with mock data
+     * Creates a random taxInfo with mock data
      *
-     * @return A randomly generated PassportInfo
+     * @return A randomly generated TaxInfo
      */
     private TaxInfo createRandomTax() {
         String[] taxPayerNames = {"John", "Jane", "Alice", "Bob", "Charlie", "Diana", "Edward", "Fiona", "George", "Hannah"};
         String[] taxPayerIds = {"TP001", "TP002", "TP003", "TP004", "TP005", "TP006", "TP007", "TP008", "TP009", "TP010"};
         int currentYear = Year.now().getValue();
 
-        // 随机生成属性
         String taxPayerName = taxPayerNames[random.nextInt(taxPayerNames.length)];
         String taxPayerId = taxPayerIds[random.nextInt(taxPayerIds.length)];
-        double incomeAmount = 5000 + (50000 - 5000) * random.nextDouble();        // 随机收入：5000 ~ 50000
-        double deductionAmount = 500 + (10000 - 500) * random.nextDouble();      // 随机扣除：500 ~ 10000
+        double incomeAmount = 5000 + (50000 - 5000) * random.nextDouble();
+        double deductionAmount = 500 + (10000 - 500) * random.nextDouble();
         UUID recordId = UUID.randomUUID();
-        UUID attachedFile = random.nextBoolean() ? UUID.randomUUID() : null;     // 可能有附件，也可能没有
-        String year = String.valueOf(random.nextInt(currentYear - 2000 + 1) + 2000);      // 年份 2000 ~ 当前年
+        UUID attachedFile = random.nextBoolean() ? UUID.randomUUID() : null;
+        String year = String.valueOf(random.nextInt(currentYear - 2000 + 1) + 2000);
         //Year year = Year.of(2022);
         return new TaxInfo(
                 recordId,
@@ -434,7 +433,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
             String message;
 
             if (processedQuery.isEmpty()) {
-                // Get all passports
+                // Get all taxInfos
                 searchResult = taxPresenter.loadAllTaxInfos();
                 message = "Showing all taxInfos";
             } else {
