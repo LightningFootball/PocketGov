@@ -76,7 +76,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
     private TaxListViewAdapter adapter;
     private ProgressBar progressBar; // Loading indicator
     // Filter controls
-    private Spinner expiryStatusSpinner;
+
     private Button taxYearButton,clearTaxYearButton;
 
     // Filter state
@@ -92,8 +92,8 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
     // Handler and Runnable for periodic update
     private Handler updateHandler;
     private Runnable updateRunnable;
-    private final Random random = new Random();
-    private final DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE; // yyyy-MM-dd
+
+
 
     private TaxContract.View view;
 
@@ -273,10 +273,10 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
     }
 
     /**
-     * Adds a new randomly generated passport to the data
+     * Adds a new randomly generated taxInfo to the data
      */
     private void addNewMockTaxData() {
-        // Only add one random passport
+        // Only add one random tax Info
         TaxInfo randomTax = new TaxInfo(
             UUID.randomUUID(),
             IdCardNumberGenerator.generateRandomTestIdCard(),
@@ -288,13 +288,13 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
             "2022"
         );
 
-        // Create a list with just one passport
+        // Create a list with just one taxInfo
         List<TaxInfo> newTaxInfos = Collections.singletonList(randomTax);
 
-        // Update passport list
+        // Update taxInfo list
         taxPresenter.updateTaxInfo(newTaxInfos);
 
-        // Retrieve all passports and display
+        // Retrieve all taxInfos and display
         List<TaxInfo> updatedTaxInfos = taxPresenter.loadAllTaxInfos();
         runOnUiThread(() -> displayTaxInfo(updatedTaxInfos));
     }
@@ -412,7 +412,7 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
             String message;
 
             if (processedQuery.isEmpty()) {
-                // Get all passports
+                // Get all taxInfos
                 searchResult = taxPresenter.loadAllTaxInfos();
                 message = "Showing all taxInfos";
             } else {
