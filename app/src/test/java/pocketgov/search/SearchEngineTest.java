@@ -6,6 +6,7 @@ import com.pocketgov.search.model.accessor.TaxFieldAccessor;
 import com.pocketgov.search.model.engine.SearchEngine;
 import com.pocketgov.search.model.engine.SearchEngineImpl;
 import com.pocketgov.tax.model.TaxInfo;
+import com.pocketgov.util.IdCardNumberGenerator;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -63,6 +64,7 @@ public class SearchEngineTest {
         taxRecords = new ArrayList<>();
         TaxInfo record1 = new TaxInfo(
                 UUID.randomUUID(),
+                IdCardNumberGenerator.generateRandomTestIdCard(),
                 "Alice Johnson",
                 "TP12345678",
                 85000.00,
@@ -73,6 +75,7 @@ public class SearchEngineTest {
 
         TaxInfo record2 = new TaxInfo(
                 UUID.randomUUID(),
+                IdCardNumberGenerator.generateRandomTestIdCard(),
                 "Bob Smith",
                 "TP87654321",
                 92000.00,
@@ -83,6 +86,7 @@ public class SearchEngineTest {
 
         TaxInfo record3 = new TaxInfo(
                 UUID.randomUUID(),
+                IdCardNumberGenerator.generateRandomTestIdCard(),
                 "Charlie Lee",
                 "TP99887766",
                 78000.00,

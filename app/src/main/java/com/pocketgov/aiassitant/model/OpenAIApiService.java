@@ -129,8 +129,6 @@ public class OpenAIApiService implements IApiService {
 
                 Log.d(TAG, "Adding message with role: " + role + ", content length: " +
                         (chatMessage.getContent() != null ? chatMessage.getContent().length() : 0) + " chars");
-
-                // Check content length, truncate if too long
                 String content = chatMessage.getContent();
 
                 messageObj.put("content", content);

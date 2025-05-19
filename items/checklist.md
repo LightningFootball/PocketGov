@@ -2,10 +2,10 @@
 The following markdown document is a checklist of items you **should** complete before submission of your assignment. This exists to help you keep track of all the requirements you must fulfil.
 
 ## Git & Project Access
-- [ ] **GitLab**: Commits (as shown in the Git commit history) using your own account. Failing to do this may result in zero marks.
-- [ ] **GitLab**: The marker account is a 'maintainer' in your project. (Note: this should be automatically done, but please ensure the marker account exists like in the labs)
-- [ ] The markers will be able to login to your **App** via the APK using either of the sets of accounts (see assignment specification).
-- [ ] If **Firebase** has been used, you have added the Marker's email to your Firebase project as Editor, and included the link to your Firebase project in your report.
+- [x] **GitLab**: Commits (as shown in the Git commit history) using your own account. Failing to do this may result in zero marks.
+- [x] **GitLab**: The marker account is a 'maintainer' in your project. (Note: this should be automatically done, but please ensure the marker account exists like in the labs)
+- [x] The markers will be able to login to your **App** via the APK using either of the sets of accounts (see assignment specification).
+- [x] If **Firebase** has been used, you have added the Marker's email to your Firebase project as Editor, and included the link to your Firebase project in your report.
 
 ## Documents (all non-android files) located in a folder named `items`
 - [ ] A conflict resolution protocol is documented and well-defined.

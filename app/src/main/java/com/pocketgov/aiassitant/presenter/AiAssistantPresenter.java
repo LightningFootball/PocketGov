@@ -41,7 +41,7 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
         this.mainHandler = new Handler(Looper.getMainLooper());
 
         // Create welcome message, but not added to history
-        this.welcomeMessage = ChatMessage.createAiMessage("What can I help you with today?");
+        this.welcomeMessage = ChatMessage.createAiMessage("What can I help you with today? (AI also makes mistakes. Please verify important information.)");
         this.welcomeMessageDisplayed = false;  // Initial state is not displayed
 
         // Check API configuration
@@ -93,11 +93,14 @@ public class AiAssistantPresenter implements AiassitantContract.Presenter {
         Log.d(TAG, "Background context JSON size: " + contextJson.length() + " characters");
 
         // Build background information message
-        String backgroundPrompt = "You are a government service AI assistant specializing in passport information. " +
+        String backgroundPrompt = "You are a government service AI assistant. " +
                 "Strictly answer questions based ONLY on the following background information. Do not use external knowledge. " +
                 "If the information is not in the background, state that you cannot provide an answer based on the available data. " +
-                "Refuse to answer questions unrelated to the provided passport information or background. " +
-                "Reply in the language of the user. Background Information: " + contextJson;
+                "Refuse to answer questions unrelated to the provided background. " +
+                "Always respond in the English" +
+                "" +
+                "You should not care what language that background information used. " +
+                "Background Information: " + contextJson;
         // Record complete prompt size
         Log.d(TAG, "Complete prompt size: " + backgroundPrompt.length() + " characters");
 

@@ -74,7 +74,7 @@ public class PassportActivity extends AppCompatActivity implements PassportContr
 
     // File upload handling
     private static final int REQUEST_CODE_UPLOAD_FILE = 1001;
-    private static final long UPDATE_INTERVAL_MS = 10000;
+    private static final long UPDATE_INTERVAL_MS = 20000;
     private final int pageSize = 10;
     private RecyclerView recyclerView;
     private TextView pageText;
