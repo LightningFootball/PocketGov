@@ -35,7 +35,7 @@
 
 
 | UID      |      Name      |                                                                                                                        Role |
-| :------- | :------------: |----------------------------------------------------------------------------------------------------------------------------:|
+| :------- | :------------: | --------------------------------------------------------------------------------------------------------------------------: |
 | u8014096 |    Zerun Li    | [Storage middleware,Repository, Passport, Authentication, Special feature Module Developing. Overall project optimization.] |
 | u7832189 |   Jinrui Liu   |                                                                                                  [Search Module Developing] |
 | u7905019 |   Ying Chang   |                                                                     [User Identity Module Developing,Tax Module Developing] |
@@ -138,6 +138,7 @@ Zhongwei Zhang  added lines: 5128, removed lines: 2679, total lines: 2449
 ---
 
 ## Individual contribution self-evaluation
+
 Following are individual contribution written by everyone.
 
 1. **u7873779, Zhongwei Zhang**  I have 19% contribution, as follows: <br>
@@ -162,15 +163,15 @@ Following are individual contribution written by everyone.
 
 - **Code Contribution in the final App**
   - Feature Login Backend - Package [authentication](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/authentication)
-  For this part, I'm responsible the initial design, and this part was later refactored by Zerun Li.
+    For this part, I'm responsible the initial design, and this part was later refactored by Zerun Li.
   - MVP Design Pattern - class [AuthContract](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/tax/TaxContract.java)
   - Part of Feature UXUI - xml [activity_home](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_home.xml)
     - xml [activity_passport](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_passport.xml)
     - xml [activity_login](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_login.xml)
-  Responsible for layout refactoring and standardization across the login page and the home page. I also made some minor adjustments to the layout of tax page.
+      Responsible for layout refactoring and standardization across the login page and the home page. I also made some minor adjustments to the layout of tax page.
   - Tax Backend and Frontend - Package [tax](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/tax)
-                             - xml [activity_tax](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_tax.xml)
-  This module is responsible for showing and searching tax information, including filtering by buttons and querying. The backend logic is implemented in the `tax` package, while the frontend is designed in the `activity_tax.xml` layout file.
+    - xml [activity_tax](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_tax.xml)
+    This module is responsible for showing and searching tax information, including filtering by buttons and querying. The backend logic is implemented in the `tax` package, while the frontend is designed in the `activity_tax.xml` layout file.
 - **Others**:
   - Report Writing.
   - Minute Madness presentation.
@@ -235,6 +236,7 @@ Target user: Government employees
 * Lina is an officer at the Australian Passport Office. She opens PocketGov to quickly view expired passports and sends a message via the in-app chat to inform the citizen that they need to update their passport if they plan to travel abroad.
 * Liu, a tax officer, receives a question from a citizen about deductible items. He checks the user’s profile and replies directly through the PocketGov messaging system. The issue is resolved, and the conversation is logged for record-keeping.
 * Arsit is a service representative. With PocketGov, she can now quickly respond to citizens' questions and guide them to the appropriate department if the issue falls outside her scope.
+
 <hr>
 
 ### Application UML
@@ -250,7 +252,6 @@ Target user: Government employees
 ![storage.png](uml/png/storage.png)
 ![util.png](uml/png/util.png)
 
-
 <hr>
 
 ## Code Design and Decisions
@@ -263,17 +264,14 @@ This project adopted the Model-View-Presenter (MVP) design pattern for its overa
 
 In Android development, the preference for the MVP pattern is primarily based on the following considerations:
 
-1.  **Clearer Separation of Responsibilities**:
-    In MVC, direct dependencies might exist between the View and the Model (e.g., the View listening for changes in the Model), which can lead to the View containing some logic, thereby blurring its responsibilities. In MVP, the View is a passive entity that does not interact directly with the Model at all; all logic is concentrated in the Presenter, resulting in a more thorough separation of responsibilities. This design better adheres to the "Single Responsibility Principle."
-
-2.  **Better Suited for Android's Activity/Fragment Characteristics**:
-    Android's Activities and Fragments, while serving as the View layer (responsible for UI presentation), are often misused by developers as Controllers (handling logic), leading to bloated and hard-to-maintain code. MVP, by introducing the Presenter, decouples logic from Activities/Fragments. Consequently, Activities/Fragments are solely responsible for UI display and forwarding user input, while the Presenter handles logic and data updates. This approach is more conducive to managing the lifecycle of Android components.
-
-3.  **Facilitates Unit Testing**:
-    The Presenter in MVP is a plain Java/Kotlin class, independent of the Android framework (unlike Activities/Fragments), allowing it to be unit-tested женщине. In MVC, the Controller might be tightly coupled with the View (Activity/Fragment), making testing more difficult as it often requires an emulated Android environment.
-
-4.  **Decoupling and Maintainability**:
-    MVP enforces decoupling between the View and the Model. The View only needs to implement an interface (e.g., a View interface), and the Presenter communicates with the View through this interface. This design allows for flexible replacement of View implementations (e.g., substituting with a Mock View for testing). MVC, due to potential direct interaction between View and Model, tends to have higher coupling, leading to poorer maintainability and extensibility.
+1. **Clearer Separation of Responsibilities**:
+   In MVC, direct dependencies might exist between the View and the Model (e.g., the View listening for changes in the Model), which can lead to the View containing some logic, thereby blurring its responsibilities. In MVP, the View is a passive entity that does not interact directly with the Model at all; all logic is concentrated in the Presenter, resulting in a more thorough separation of responsibilities. This design better adheres to the "Single Responsibility Principle."
+2. **Better Suited for Android's Activity/Fragment Characteristics**:
+   Android's Activities and Fragments, while serving as the View layer (responsible for UI presentation), are often misused by developers as Controllers (handling logic), leading to bloated and hard-to-maintain code. MVP, by introducing the Presenter, decouples logic from Activities/Fragments. Consequently, Activities/Fragments are solely responsible for UI display and forwarding user input, while the Presenter handles logic and data updates. This approach is more conducive to managing the lifecycle of Android components.
+3. **Facilitates Unit Testing**:
+   The Presenter in MVP is a plain Java/Kotlin class, independent of the Android framework (unlike Activities/Fragments), allowing it to be unit-tested женщине. In MVC, the Controller might be tightly coupled with the View (Activity/Fragment), making testing more difficult as it often requires an emulated Android environment.
+4. **Decoupling and Maintainability**:
+   MVP enforces decoupling between the View and the Model. The View only needs to implement an interface (e.g., a View interface), and the Presenter communicates with the View through this interface. This design allows for flexible replacement of View implementations (e.g., substituting with a Mock View for testing). MVC, due to potential direct interaction between View and Model, tends to have higher coupling, leading to poorer maintainability and extensibility.
 
 Therefore, based on the aforementioned advantages, team member Zerun Li proposed adopting this design pattern at the project's outset, and it received unanimous agreement from the group members.
 
@@ -281,65 +279,54 @@ Therefore, based on the aforementioned advantages, team member Zerun Li proposed
 
 The project was modularized at the code level to achieve high cohesion and low coupling. The main modules and their design considerations are as follows:
 
-1.  **Storage Middleware (`storage`) and Storage Implementation (`repository`)**:
-    The `storage` module acts as middleware, utilizing the Singleton pattern for shared use within the application. It encapsulates storage requests and serves as a data router, providing an in-application persistent data solution. It works in conjunction with the `repository` module, which implements the actual storage. The `repository` module applies the Factory design pattern to offer different storage solutions based on varying data types and conditions.
-
-2.  **Authentication (`authentication`)**:
-    This module serves as the unified identity management core within the application. All in-app functionalities depend on the `authentication` module's authorization interfaces and identity-related information interfaces. It holds the user's unique identity information and, based on this, grants different capabilities to other classes for different identities.
-
-3.  **Profile (`profile`)**:
-    Manages user profile information.
-
-4.  **Message (`message`)**:
-    Responsible for in-app message passing and data exchange functionalities.
-
-5.  **Search (`search`)**:
-    Provides in-app content search and retrieval capabilities.
-
-6.  **AI Assistant (`aiassitant`)**:
-    As a special feature of this project, the `aiassitant` module also employs the Factory pattern, allowing flexible switching of AI service providers under different conditions to offer intelligent assistance.
-
-7.  **Passport (`passport`)**:
-    This module is the primary business logic class within the application, used for managing user passport information. It not only depends on the `authentication` module for identity verification but also utilizes the `search` module for in-app information retrieval and integrates the `aiassitant` module to provide AI-powered auxiliary inquiry services. And it's shows different UI for different user roles, citizen or government employee. Citizens can only view their own passport information, while government employees can view all citizens' passport information.
-
-8.  **Main (`main`)**:
-    As the main UI logic management module, the `main` module uses a bottom navigation bar to switch between different Fragments, facilitating efficient navigation for users across multiple functional areas.
-
-9.  **Utility (`util`)**:
-    This module provides application-level utility classes, such as a text-based UUID (Universally Unique Identifier) generator.
+1. **Storage Middleware (`storage`) and Storage Implementation (`repository`)**:
+   The `storage` module acts as middleware, utilizing the Singleton pattern for shared use within the application. It encapsulates storage requests and serves as a data router, providing an in-application persistent data solution. It works in conjunction with the `repository` module, which implements the actual storage. The `repository` module applies the Factory design pattern to offer different storage solutions based on varying data types and conditions.
+2. **Authentication (`authentication`)**:
+   This module serves as the unified identity management core within the application. All in-app functionalities depend on the `authentication` module's authorization interfaces and identity-related information interfaces. It holds the user's unique identity information and, based on this, grants different capabilities to other classes for different identities.
+3. **Profile (`profile`)**:
+   Manages user profile information.
+4. **Message (`message`)**:
+   Responsible for in-app message passing and data exchange functionalities.
+5. **Search (`search`)**:
+   Provides in-app content search and retrieval capabilities.
+6. **AI Assistant (`aiassitant`)**:
+   As a special feature of this project, the `aiassitant` module also employs the Factory pattern, allowing flexible switching of AI service providers under different conditions to offer intelligent assistance.
+7. **Passport (`passport`)**:
+   This module is the primary business logic class within the application, used for managing user passport information. It not only depends on the `authentication` module for identity verification but also utilizes the `search` module for in-app information retrieval and integrates the `aiassitant` module to provide AI-powered auxiliary inquiry services. And it's shows different UI for different user roles, citizen or government employee. Citizens can only view their own passport information, while government employees can view all citizens' passport information.
+8. **Main (`main`)**:
+   As the main UI logic management module, the `main` module uses a bottom navigation bar to switch between different Fragments, facilitating efficient navigation for users across multiple functional areas.
+9. **Utility (`util`)**:
+   This module provides application-level utility classes, such as a text-based UUID (Universally Unique Identifier) generator.
 
 **III. Key Technology Decisions**
 
-1.  **Development Language**:
-    This project strictly adhered to requirements by using Java as the primary development language.
+1. **Development Language**:
+   This project strictly adhered to requirements by using Java as the primary development language.
+2. **User Interface (UI) Implementation**:
+   In the main interface design, we employed a single Activity as the base container. This Activity solely comprises a bottom navigation bar and a top blank content area. Buttons on the navigation bar are used to switch between different Fragments, which are displayed in the top blank area. The base Activity manages the lifecycle of these Fragments and optimizes UI responsiveness through strategies like lazy loading and memory residency to enhance user experience.
+3. **Core Libraries and Tools Selection**:
+   To facilitate efficient project implementation, we selected a range of mature libraries and tools, including:
 
-2.  **User Interface (UI) Implementation**:
-    In the main interface design, we employed a single Activity as the base container. This Activity solely comprises a bottom navigation bar and a top blank content area. Buttons on the navigation bar are used to switch between different Fragments, which are displayed in the top blank area. The base Activity manages the lifecycle of these Fragments and optimizes UI responsiveness through strategies like lazy loading and memory residency to enhance user experience.
-
-3.  **Core Libraries and Tools Selection**:
-    To facilitate efficient project implementation, we selected a range of mature libraries and tools, including:
-    *   **MinIO**: An object storage system supporting HTTP/S3 protocol access, licensed under the GNU Affero General Public License v3.0 (AGPLv3) (details regarding the license will be elaborated in a subsequent section on licenses). MinIO is used in the project for implementing remote persistent data storage.
-    *   **Gson**: An open-source Java library developed by Google, used for efficient serialization and deserialization between Java objects and JSON data.
-    *   **Simple XML Framework**: A high-performance XML serialization and configuration framework for Java. Gson and Simple XML Framework are primarily used for converting between structured data and file content.
-    *   **Spring Security Crypto**: A cryptography library implementation provided by the Spring Framework, based on the bcrypt algorithm, used to enhance data security.
-    *   **Firebase**: A mobile and web application development platform provided by Google. The `message` module in this project utilizes Firebase for data exchange and persistence.
+   * **MinIO**: An object storage system supporting HTTP/S3 protocol access, licensed under the GNU Affero General Public License v3.0 (AGPLv3) (details regarding the license will be elaborated in a subsequent section on licenses). MinIO is used in the project for implementing remote persistent data storage.
+   * **Gson**: An open-source Java library developed by Google, used for efficient serialization and deserialization between Java objects and JSON data.
+   * **Simple XML Framework**: A high-performance XML serialization and configuration framework for Java. Gson and Simple XML Framework are primarily used for converting between structured data and file content.
+   * **Spring Security Crypto**: A cryptography library implementation provided by the Spring Framework, based on the bcrypt algorithm, used to enhance data security.
+   * **Firebase**: A mobile and web application development platform provided by Google. The `message` module in this project utilizes Firebase for data exchange and persistence.
 
 **IV. Code Style and Team Collaboration Conventions**
 
-1.  **Code Conventions**:
-    To ensure code quality and team collaboration efficiency, we adhered to unified and standardized Java development conventions. We primarily referenced the *Alibaba Java Coding Guidelines* and combined them with standard Java development rules. During the project's finalization phase, we utilized the built-in code formalization tools in JetBrains IDEs to perform code cleaning and formatting.
-
-2.  **Git Version Control**:
-    The project had clear module planning from its inception, based on which a standardized Git management strategy was implemented. We branched off a `dev` (development) branch from the `main` branch for daily development. Subsequently, multiple feature branches were created from the `dev` branch, including `feature/storage`, `feature/login`, `feature/search`, `feature/ui`, and `feature/message`, with a `feature/tax` branch added later in the project according to requirements. Each team member conducted individual development on their respective feature branches. After making significant changes or achieving milestones, their work was merged into the `dev` branch. During the project delivery phase, the stable code from the `dev` branch was then merged into the `main` branch. Furthermore, we established detailed specifications for Git commit messages and provided a guiding document for Git usage, details of which can be found in the `git_guidelines.md` file in the project repository.
+1. **Code Conventions**:
+   To ensure code quality and team collaboration efficiency, we adhered to unified and standardized Java development conventions. We primarily referenced the *Alibaba Java Coding Guidelines* and combined them with standard Java development rules. During the project's finalization phase, we utilized the built-in code formalization tools in JetBrains IDEs to perform code cleaning and formatting.
+2. **Git Version Control**:
+   The project had clear module planning from its inception, based on which a standardized Git management strategy was implemented. We branched off a `dev` (development) branch from the `main` branch for daily development. Subsequently, multiple feature branches were created from the `dev` branch, including `feature/storage`, `feature/login`, `feature/search`, `feature/ui`, and `feature/message`, with a `feature/tax` branch added later in the project according to requirements. Each team member conducted individual development on their respective feature branches. After making significant changes or achieving milestones, their work was merged into the `dev` branch. During the project delivery phase, the stable code from the `dev` branch was then merged into the `main` branch. Furthermore, we established detailed specifications for Git commit messages and provided a guiding document for Git usage, details of which can be found in the `git_guidelines.md` file in the project repository.
 
 **V. Testing and Debugging**
 
-1.  **Unit Testing**:
-    We conducted unit tests for the main modules of the project, covering core modules such as `aiassitant`, `authentication`, `message`, `repository`, and `search`. The testing process utilized the JUnit testing framework, MinIO (for simulating storage environment interactions), and Android testing-related tools.
-
-2.  **Debugging Strategy**:
-    During the programming phase, we incorporated detailed logging (Log) at critical steps in the code. Real-time debugging and status output can be performed using Android's Logcat tool. When you run the application, you can observe the project's operational status via Logcat, including but not limited to: the initialization status of the program, modules, and configuration files; results of data interactions and potential error messages from the storage module; monitoring of output content from the AI module; and information related to the search functionality. All major modules are covered by corresponding log messages, allowing you to observe the real-time running status of the program during testing.
-    The specific testing content, such as for the `search` section, will be detailed according to the specific descriptions provided below.
+1. **Unit Testing**:
+   We conducted unit tests for the main modules of the project, covering core modules such as `aiassitant`, `authentication`, `message`, `repository`, and `search`. The testing process utilized the JUnit testing framework, MinIO (for simulating storage environment interactions), and Android testing-related tools.
+2. **Debugging Strategy**:
+   During the programming phase, we incorporated detailed logging (Log) at critical steps in the code. Real-time debugging and status output can be performed using Android's Logcat tool. When you run the application, you can observe the project's operational status via Logcat, including but not limited to: the initialization status of the program, modules, and configuration files; results of data interactions and potential error messages from the storage module; monitoring of output content from the AI module; and information related to the search functionality. All major modules are covered by corresponding log messages, allowing you to observe the real-time running status of the program during testing.
+   The specific testing content, such as for the `search` section, will be detailed according to the specific descriptions provided below.
 
 ---
 
@@ -480,6 +467,7 @@ The project was modularized at the code level to achieve high cohesion and low c
 
 None.
 <br>
+
 <hr>
 
 ## Implemented Features
@@ -562,14 +550,13 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
 
 4. [Data-Formats] The app must read data from local files in at least two different formats, such as JSON, XML, etc. (easy)
 
-   * Code: 
+   * Code:
      * For structured data, storage module can store it to either Json file or XMl file, and the serialize and deserialize precess it implemented in [FileDataStorageRepository.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/3e683717cd5d05c24b0b47f1dfd324a3dd6fae90/app/src/main/java/com/pocketgov/repository/datastructured/file/FileDataStorageRepository.java), inside [datastructured module](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/repository/datastructured)
      * For unstructured data, storage module can handle almost all file types, and the upload and download process is implemented in [objectstorage module](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/repository/objectstorage)
    * Description of your implementation: To build a general-purpose storage module, we introduced the concept of a **storage abstraction layer**. A unified storage interaction API is defined within the application, allowing other modules to perform data read, write, update, and delete operations through an interface such as `storageRequest`. Whether the data is in file form or structured format, most data types and structures within the application can be persistently stored in a consistent manner, effectively decoupling the modules from the underlying storage implementation.
    * Link to the minio repo: https://minio.govease.zelanhome.com/browser/pocketgov-production-bucket/
    * username: govease, password: goveaseAdmin
      <br>
-
 5. [Data-Profile] The app must include a Profile Page for users (or any relevant entity within your app’s theme) that displays a media file, such as an image, animation (e.g., GIF), or video. (easy)
 
    * Code: Profile page implemented in [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)
@@ -580,52 +567,27 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
 
 ### Surprise Feature
 
-## LLM Module Deployment Report
+- LLM Module: Modularity and Replace ability
 
-//TODO here is just an example
+  - The LLM module within the PocketGov application, known as aiassitant, is designed for modularity and replaceability using a combination of the Strategy and Factory design patterns.
+    We define an IApiService interface, which establishes a clear contract for all AI model API interactions. This interface includes methods such as sendMessage(String message, ApiServiceFactory.ApiCallback callback) and sendMessageWithHistory(java.util.List<ChatMessage> messages, ApiServiceFactory.ApiCallback callback). Concrete classes, for example, HuggingFaceApiService, implement this IApiService interface, encapsulating the specific logic required to communicate with a particular LLM provider (e.g., Hugging Face, an OpenAI-compatible API).
+    The ApiServiceFactory class is then responsible for instantiating and providing the appropriate IApiService implementation. The rest of the application interacts with the LLM through the IApiService interface, decoupled from the concrete implementation details.
+  - Rationale for Design Pattern Choice:
+    This "Strategy + Factory" design decouples LLM service selection from its usage within PocketGov. The IApiService interface provides a stable contract, enabling easy substitution or addition of different LLM providers (e.g., switching from Hugging Face to another service, or supporting multiple providers) by simply creating new implementations and updating the factory. The ApiServiceFactory centralizes the creation logic, enhancing modularity. This approach significantly improves maintainability and flexibility, allowing PocketGov to adapt to evolving LLM technologies or changing service requirements without major refactoring of the core application code, ensuring long-term viability and vendor independence.
+- License Rationale for the PocketGov Prototype
 
-### 1. Modular Design Pattern Implementation
+  - The PocketGov Android application integrates third-party libraries that are uniformly released under the Apache License 2.0, with the sole exception of its object-storage component. By selecting the melkopisi/minio-java-android 8.5.5-android fork—explicitly retained under Apache 2.0 —our dependency stack remains permissive and patent-safe. Consequently, releasing PocketGov under Apache License 2.0 provides the optimal balance between compliance, transparency, and operational flexibility.
+  - Apache 2.0 aligns with the Australian Digital Service Standard, which requires government digital services to “make source code open” while still permitting downstream proprietary enhancements. The license’s explicit patent grant reduces intellectual-property exposure for both the commissioning agency and future integrators, an aspect absent from simpler MIT terms.
+  - The application’s use of Google Gemini 2.5 Flash via the Gemini API is governed by Google’s API Terms and Gemini Additional Terms; these service contracts do not propagate software copyleft and therefore do not conflict with Apache 2.0. All user queries and large-language-model responses are transient and processed in accordance with agency data-handling policies.
+  - In summary, Apache License 2.0 enables PocketGov to remain fully open source, ensures patent peace, simplifies third-party contribution, and accommodates the agency’s need for long-term vendor independence without imposing the reciprocal obligations inherent in strong-copyleft licenses such as the AGPL.
+- Primary Ethical Concern and Discussion
 
-#### 1.1 Chosen Pattern: Strategy Pattern
-
-**Implementation Overview**
-[Brief description of implementation structure]
-
-**Justification (≤150 words)**
-
-The Strategy Pattern enables interchangeable LLM providers by encapsulating their APIs behind a standardized interface. This satisfies modularity requirements through:
-
-- Decoupling of client code from specific LLM implementations.
--
-
----
-
-### 2. Software License Selection
-
-#### 2.1 Chosen License: Apache 2.0
-
-**Rationale (≤250 words)**The Apache License 2.0 provides:
-
-- **Commercial Flexibility**: Permits proprietary modifications while requiring attribution.
--
-
-This license balances:
-
-- **Third-Party Integration**: Compatible with most cloud LLM services' terms of use.
--
-
----
-
-### 3. Ethical Considerations
-
-#### 3.1 Primary Concern: Data Privacy & Consent
-
-**Analysis (≤150 words)**
-
-**Mitigation Strategy**:
-------------------------
-
-<br> <hr>
+  - A primary ethical concern with using an LLM in PocketGov, a government service application handling public information, is the accuracy and reliability of the information provided, and the potential for misinformation.
+  - LLMs can generate "hallucinations"—plausible but incorrect information. In a government context, inaccurate advice on critical services like passport renewals or tax information could directly harm citizens, waste public resources, and erode trust in public institutions. This contravenes fundamental ethical principles, such as those in the IEEE Code of Ethics, which emphasizes (1) holding paramount "the safety, health, and welfare of the public," and (7) being "honest and realistic in stating claims or estimates based on available data."
+    While our prompt engineering (e.g., "Strictly answer questions based ONLY on the following background information...") is a crucial first step to constrain the LLM, it must be complemented by:
+    Clear disclaimers: Informing users that content is AI-generated and may contain errors, advising verification for critical information.
+    Continuous monitoring and evaluation: Regularly reviewing model performance and user feedback.
+    Human intervention: Ensuring government employees make final decisions on sensitive or complex matters, with the LLM serving as an assistant.
 
 ## Testing Summary
 
@@ -728,18 +690,11 @@ This license balances:
 
 ## Summary of Known Errors and Bugs
 
-*[Where are the known errors and bugs? What consequences might they lead to?]*
-*List all the known errors and bugs here. If we find bugs/errors that your team does not know of, it shows that your testing is not thorough.*
-
 *Here is an example:*
 
 1. *Bug 1:*
 
-   - *A space bar (' ') in the sign in email will crash the application.*
-   - ...
-2. *Bug 2:*
-3. ...
-4. callbacks reasorce cleaning
+   - The current application does exhibit noticeable performance issues. Due to the absence of a backend server, all user authentication data must be downloaded during a cold start. Even after entering the main interface, additional program data still needs to be loaded, resulting in a brief period—about one second—during which the interface is unresponsive.I have implemented several performance optimizations, such as lazy loading, multithreaded data fetching, and loading animations. While these measures have alleviated the problem to some extent, they are not sufficient. Relying solely on object storage is clearly inadequate for a robust application. Code-level optimizations are also needed to ensure that the UI remains responsive during the loading process. There are undoubtedly more advanced optimization techniques to explore, and this is an area where I need to continue learning and improving.
 
 <br> <hr>
 
@@ -758,10 +713,17 @@ This license balances:
 ### Conflict Resolution Protocol
 
 1. **Team management process**
- - Our team follows a centralized management process. Zerun Li is our team leader, he decides the overall structure of our project, and divides tasks into multiple modules, and we choose a designated part of the project. Each member is responsible for his/her own module to reduce potential conflicts. We hold regular meetings to track our process and to keep everyone aligned.
+
+- Our team follows a centralized management process. Zerun Li is our team leader, he decides the overall structure of our project, and divides tasks into multiple modules, and we choose a designated part of the project. Each member is responsible for his/her own module to reduce potential conflicts. We hold regular meetings to track our process and to keep everyone aligned.
+
 2. **Unexpected incidents and workload redistribution**
- - When unexpected situations arise (e.g., illness or personal emergencies), the affected member is expected to promptly inform the Team Leader. The team will then hold a short meeting to re-discuss and adjust task allocations based on current capacity and project priorities. The impacted tasks will be reallocated accordingly, and the team will offer support to the member in difficulty, while striving to maintain the overall project timeline as closely as possible.
+
+- When unexpected situations arise (e.g., illness or personal emergencies), the affected member is expected to promptly inform the Team Leader. The team will then hold a short meeting to re-discuss and adjust task allocations based on current capacity and project priorities. The impacted tasks will be reallocated accordingly, and the team will offer support to the member in difficulty, while striving to maintain the overall project timeline as closely as possible.
+
 3. **Unreachable member and uncompleted tasks**
- - If a feature cannot be fully completed by a checkpoint, we will prioritize the basic implementation of required features. The Team Leader help identify the essential scope to be completed before the checkpoint. We will also document incomplete areas for following improvements.
+
+- If a feature cannot be fully completed by a checkpoint, we will prioritize the basic implementation of required features. The Team Leader help identify the essential scope to be completed before the checkpoint. We will also document incomplete areas for following improvements.
+
 4. **Multiunderstanding of tasks**
- - We will discuss our understanding in wechat(our communication channel) or hold an online meeting to discuss the problem. If we cannot reach a consensus, one or more of us will enquire the tutor or post on Ed for answer. The final direction will be based on the tutor’s guidance to ensure alignment with expectations.
+
+- We will discuss our understanding in wechat(our communication channel) or hold an online meeting to discuss the problem. If we cannot reach a consensus, one or more of us will enquire the tutor or post on Ed for answer. The final direction will be based on the tutor’s guidance to ensure alignment with expectations.
