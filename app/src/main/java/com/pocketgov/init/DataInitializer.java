@@ -13,11 +13,13 @@ import com.pocketgov.storage.model.StorageRequest;
 import com.pocketgov.storage.model.StorageResponse;
 import com.pocketgov.storage.model.StorageType;
 import com.pocketgov.storage.presenter.StorageContract;
+import com.pocketgov.tax.model.TaxInfo;
 import com.pocketgov.util.IdCardNumberGenerator;
 import com.pocketgov.util.IdGenerator;
 
 import java.lang.reflect.Type;
 import java.time.LocalDate;
+import java.time.Year;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +29,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Utility class for initializing and generating test data for the application.
- * This class manages the creation of interconnected user data and passport data.
+ * This class manages the creation of interconnected user data, passport data, and tax data.
  *
  * @author Zerun Li @u8014096
  */
@@ -35,10 +37,12 @@ public class DataInitializer {
     // Define UUIDs for data collections
     private static final UUID AUTH_USER_LIST_UUID = IdGenerator.generateNameBasedUuid("auth_user_collection");
     private static final UUID PASSPORT_LIST_UUID = IdGenerator.generateNameBasedUuid("user_passport_collection");
+    private static final UUID TAX_LIST_UUID = IdGenerator.generateNameBasedUuid("user_tax_collection");
     
     // Define types for data collections
     private static final Type AUTH_USER_LIST_TYPE = new TypeToken<List<User>>() {}.getType();
     private static final Type PASSPORT_LIST_TYPE = new TypeToken<List<PassportInfo>>() {}.getType();
+    private static final Type TAX_LIST_TYPE = new TypeToken<List<TaxInfo>>() {}.getType();
     
     // Number of records to generate
     private static final int NUMBER_OF_RECORDS = 2500;
@@ -69,14 +73,15 @@ public class DataInitializer {
             // Check if data already exists with expected size
             boolean userDataExists = checkDataExists(storageContract, AUTH_USER_LIST_UUID, AUTH_USER_LIST_TYPE, NUMBER_OF_RECORDS);
             boolean passportDataExists = checkDataExists(storageContract, PASSPORT_LIST_UUID, PASSPORT_LIST_TYPE, NUMBER_OF_RECORDS);
+            boolean taxDataExists = checkDataExists(storageContract, TAX_LIST_UUID, TAX_LIST_TYPE, NUMBER_OF_RECORDS);
             
-            if (userDataExists && passportDataExists) {
+            if (userDataExists && passportDataExists && taxDataExists) {
                 Log.d("DataInitializer", "Test data with expected size already exists. Skipping initialization.");
                 return true;
             }
         }
         
-        // Generate data bundles (containing shared information for User and PassportInfo)
+        // Generate data bundles (containing shared information for User, PassportInfo, and TaxInfo)
         Log.d("DataInitializer", "Generating unified test data...");
         List<UserDataBundle> userDataBundles = createInitialUserDataBundles();
         
@@ -86,7 +91,10 @@ public class DataInitializer {
         // Convert to PassportInfo objects and store
         boolean passportsInitialized = initializePassportData(storageContract, userDataBundles);
         
-        return usersInitialized && passportsInitialized;
+        // Convert to TaxInfo objects and store
+        boolean taxInfoInitialized = initializeTaxData(storageContract, userDataBundles);
+        
+        return usersInitialized && passportsInitialized && taxInfoInitialized;
     }
     
     /**
@@ -110,14 +118,9 @@ public class DataInitializer {
             StorageResponse<T> readResponse = storageContract.executeRequest(readRequest);
             if (readResponse.isSuccess() && readResponse.getData() != null) {
                 if (readResponse.getData() instanceof List) {
-                    List<?> dataList = (List<?>) readResponse.getData();
-                    if (dataList.size() == expectedSize) {
-                        Log.d("DataInitializer", "Data with expected size (" + expectedSize + ") already exists for UUID: " + uuid);
-                        return true;
-                    } else {
-                        Log.d("DataInitializer", "Data exists for UUID: " + uuid + " but size (" + dataList.size() + 
-                                ") does not match expected (" + expectedSize + ")");
-                    }
+                    // Data exists and is a list, consider it existing regardless of size
+                    Log.d("DataInitializer", "Data exists for UUID: " + uuid + ", skipping re-initialization.");
+                    return true;
                 }
             } else {
                 Log.d("DataInitializer", "No existing data found for UUID: " + uuid);
@@ -130,7 +133,7 @@ public class DataInitializer {
     }
     
     /**
-     * Creates initial user data bundles containing shared information for User and PassportInfo objects.
+     * Creates initial user data bundles containing shared information for User, PassportInfo, and TaxInfo objects.
      * 
      * @return A list of UserDataBundle objects
      */
@@ -153,6 +156,8 @@ public class DataInitializer {
             IdCardNumberGenerator.getBirthDate(IdCardNumberGenerator.generateSpecificIdCard("110105", LocalDate.of(1999, 9, 8), 1)),
             "CHN"
         );
+        // Add tax info for test user 1
+        generateTaxInfoForUser(user1, 3, random);
         bundles.add(user1);
         
         // 2. comp6442 user
@@ -168,6 +173,8 @@ public class DataInitializer {
             IdCardNumberGenerator.getBirthDate(IdCardNumberGenerator.generateSpecificIdCard("110105", LocalDate.of(1982, 11, 18), 1)),
             "BRA"
         );
+        // Add tax info for test user 2
+        generateTaxInfoForUser(user2, 3, random);
         bundles.add(user2);
         
         // 3. gov user
@@ -179,10 +186,12 @@ public class DataInitializer {
             "User",
             UserIdentity.GOVERNMENT_EMPLOYEE,
             IdGenerator.generateNameBasedUuid("gov_avatar"),
-            IdCardNumberGenerator.generateRandomTestIdCard(),
-            IdCardNumberGenerator.getBirthDate(IdCardNumberGenerator.generateRandomTestIdCard()),
-            "AUS"
+            IdCardNumberGenerator.generateSpecificIdCard("610404", LocalDate.of(1971, 3, 7), 1),
+            IdCardNumberGenerator.getBirthDate(IdCardNumberGenerator.generateSpecificIdCard("610404", LocalDate.of(1971, 3, 7), 1)),
+            "CHN"
         );
+        // Add tax info for test user 3
+        generateTaxInfoForUser(user3, 3, random);
         bundles.add(user3);
         
         // 4. citizen user
@@ -194,10 +203,12 @@ public class DataInitializer {
             "User",
             UserIdentity.CITIZEN,
             IdGenerator.generateNameBasedUuid("citizen_avatar"),
-            IdCardNumberGenerator.generateRandomTestIdCard(),
-            IdCardNumberGenerator.getBirthDate(IdCardNumberGenerator.generateRandomTestIdCard()),
-            "AUS"
+            IdCardNumberGenerator.generateSpecificIdCard("110226", LocalDate.of(1970, 12, 27), 1),
+            IdCardNumberGenerator.getBirthDate(IdCardNumberGenerator.generateSpecificIdCard("110226", LocalDate.of(1970, 12, 27), 1)),
+            "CHN"
         );
+        // Add tax info for test user 4
+        generateTaxInfoForUser(user4, 3, random);
         bundles.add(user4);
         
         // Data for random users
@@ -239,10 +250,54 @@ public class DataInitializer {
             // Assign nationality
             bundle.setNationality(nationalities[random.nextInt(nationalities.length)]);
             
+            // Generate tax info for this user (1-3 records)
+            int numTaxRecords = random.nextInt(3) + 1; // 1-3 records
+            generateTaxInfoForUser(bundle, numTaxRecords, random);
+            
             bundles.add(bundle);
         }
         
         return bundles;
+    }
+
+    /**
+     * Generates tax information for a user.
+     * 
+     * @param userBundle The user data bundle to add tax information to
+     * @param numRecords The number of tax records to generate
+     * @param random The random number generator to use
+     */
+    private static void generateTaxInfoForUser(UserDataBundle userBundle, int numRecords, Random random) {
+        int currentYear = Year.now().getValue();
+        
+        for (int i = 0; i < numRecords; i++) {
+            // Generate a tax year between 2018 and current year
+            String taxYear = String.valueOf(random.nextInt(currentYear - 2018 + 1) + 2018);
+            
+            // Generate random income and deduction
+            double income = 20000 + random.nextDouble() * 80000; // Income between 20,000 and 100,000
+            double deduction = income * (0.05 + random.nextDouble() * 0.15); // Deduction between 5% and 20% of income
+            
+            // Generate unique tax record ID
+            UUID recordId = UUID.randomUUID();
+            
+            // Occasionally attach a file (for 30% of records)
+            UUID attachedFile = random.nextDouble() < 0.3 ? UUID.randomUUID() : null;
+            
+            // Create tax info with the user's name and ID
+            TaxInfo taxInfo = new TaxInfo(
+                    recordId,
+                    userBundle.getPersonalIdentityNumber(),
+                    userBundle.getFirstName() + " " + userBundle.getLastName(),
+                    "TP" + userBundle.getPersonalIdentityNumber().substring(userBundle.getPersonalIdentityNumber().length() - 5),
+                    income,
+                    deduction,
+                    attachedFile,
+                    taxYear
+            );
+            
+            userBundle.addTaxInfo(taxInfo);
+        }
     }
 
     /**
@@ -288,6 +343,10 @@ public class DataInitializer {
         
         // Assign nationality
         bundle.setNationality(nationalities[random.nextInt(nationalities.length)]);
+        
+        // Generate tax info for this user (1-3 records)
+        int numTaxRecords = random.nextInt(3) + 1; // 1-3 records
+        generateTaxInfoForUser(bundle, numTaxRecords, random);
         
         return bundle;
     }
@@ -402,6 +461,45 @@ public class DataInitializer {
             return true;
         } catch (Exception e) {
             Log.e("DataInitializer", "Exception occurred during passport data initialization write: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    /**
+     * Initializes tax data in storage.
+     * 
+     * @param storageContract The storage contract implementation
+     * @param userDataBundles List of user data bundles
+     * @return true if initialization was successful, false otherwise
+     */
+    private static boolean initializeTaxData(StorageContract storageContract, List<UserDataBundle> userDataBundles) {
+        List<TaxInfo> allTaxInfo = new ArrayList<>();
+        
+        // Collect all tax info from user data bundles
+        for (UserDataBundle bundle : userDataBundles) {
+            allTaxInfo.addAll(bundle.getTaxInfos());
+        }
+        
+        // Write tax info to storage
+        StorageRequest<List<TaxInfo>> writeRequest = new StorageRequest.Builder<List<TaxInfo>>()
+                .operationType(OperationType.WRITE)
+                .storageType(StorageType.STRUCTURED)
+                .uuid(TAX_LIST_UUID)
+                .data(allTaxInfo)
+                .structuredWriteType(FileType.JSON) // Using JSON format for tax data
+                .build();
+        
+        try {
+            StorageResponse<List<TaxInfo>> writeResponse = storageContract.executeRequest(writeRequest);
+            if (!writeResponse.isSuccess()) {
+                Log.e("DataInitializer", "Failed to initialize tax data: " + writeResponse.getMessage());
+                return false;
+            }
+            Log.d("DataInitializer", "Successfully wrote " + allTaxInfo.size() + " tax records to storage with UUID: " + TAX_LIST_UUID);
+            return true;
+        } catch (Exception e) {
+            Log.e("DataInitializer", "Exception occurred during tax data initialization write: " + e.getMessage());
             e.printStackTrace();
             return false;
         }

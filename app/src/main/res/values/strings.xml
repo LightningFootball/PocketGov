@@ -109,4 +109,19 @@
     <string name="ok">OK</string>
     <string name="loading">Loading…</string>
     <string name="error_loading_passport">Failed to load passport information</string>
+    
+    <!-- Tax Citizen Activity -->
+    <string name="tax_info">Tax Information</string>
+    <string name="tax_record_id">Record ID</string>
+    <string name="tax_payer_name">Taxpayer Name</string>
+    <string name="tax_payer_id">Taxpayer ID</string>
+    <string name="tax_year">Tax Year</string>
+    <string name="tax_income_amount">Income Amount</string>
+    <string name="tax_deduction_amount">Deduction Amount</string>
+    <string name="tax_due">Tax Due</string>
+    <string name="tax_status">Status</string>
+    <string name="tax_paid">Paid</string>
+    <string name="tax_unpaid">Unpaid</string>
+    <string name="tax_not_found">No tax record found</string>
+    <string name="error_loading_tax">Failed to load tax information</string>
 </resources>

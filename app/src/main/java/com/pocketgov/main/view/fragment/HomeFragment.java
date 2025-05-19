@@ -24,6 +24,7 @@ import com.pocketgov.passport.view.activity.PassportActivity;
 import com.pocketgov.passport.view.activity.PassportCitizenActivity;
 import com.pocketgov.storage.presenter.StoragePresenter;
 import com.pocketgov.tax.view.activity.TaxActivity;
+import com.pocketgov.tax.view.activity.TaxCitizenActivity;
 
 /**
  * Home screen fragment that implements the main user interface
@@ -151,8 +152,13 @@ public class HomeFragment extends Fragment implements HomeContract.View {
 
         // Tax button click event
         btnTax.setOnClickListener(v -> {
-            // Navigate to tax page
-            Intent intent = new Intent(requireActivity(), TaxActivity.class);
+            // Navigate to tax page based on user identity
+            Intent intent;
+            if (user.getUserIdentity() == UserIdentity.CITIZEN) {
+                intent = new Intent(requireActivity(), TaxCitizenActivity.class);
+            } else {
+                intent = new Intent(requireActivity(), TaxActivity.class);
+            }
             intent.putExtra("user", user);
             startActivity(intent);
         });
