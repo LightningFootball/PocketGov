@@ -35,10 +35,10 @@
 
 
 | UID      |      Name      |                                                                                                                        Role |
-| :------- | :------------: | --------------------------------------------------------------------------------------------------------------------------: |
+| :------- | :------------: |----------------------------------------------------------------------------------------------------------------------------:|
 | u8014096 |    Zerun Li    | [Storage middleware,Repository, Passport, Authentication, Special feature Module Developing. Overall project optimization.] |
 | u7832189 |   Jinrui Liu   |                                                                                                  [Search Module Developing] |
-| u7905019 |   Ying Chang   |                                                                                           [User Identity Module Developing] |
+| u7905019 |   Ying Chang   |                                                                     [User Identity Module Developing,Tax Module Developing] |
 | u8013765 |   Junling Yu   |                                                                                                      [UI Module Developing] |
 | u7873779 | Zhongwei Zhang |                                                                                           [P2P Messaging Module Developing] |
 
