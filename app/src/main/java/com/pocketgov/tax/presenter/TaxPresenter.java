@@ -30,7 +30,7 @@ import java.util.UUID;
  * and the underlying storage. It handles actions such as submitting tax returns,
  * deleting tax records, updating tax information, and retrieving stored tax records.
  *
- * @author Ying Chang @u7905019
+ * @author Ying Chang @u7905019, Zerun Li @u8014096
  */
 public class TaxPresenter implements TaxContract.Presenter {
     private Tax tax;
@@ -339,6 +339,7 @@ public class TaxPresenter implements TaxContract.Presenter {
 
         TaxInfo updatedTaxInfo = new TaxInfo(
                 toUpdateTaxInfo.getRecordId(),
+                toUpdateTaxInfo.getPersonalIdentityNumber(),
                 toUpdateTaxInfo.getTaxPayerName(),
                 toUpdateTaxInfo.getTaxPayerId(),
                 toUpdateTaxInfo.getIncomeAmount(),

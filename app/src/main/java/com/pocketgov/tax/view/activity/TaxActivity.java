@@ -28,9 +28,10 @@ import com.pocketgov.tax.model.Tax;
 import com.pocketgov.tax.model.TaxInfo;
 import com.pocketgov.tax.presenter.TaxPresenter;
 import com.pocketgov.tax.util.TaxContract;
-import com.pocketgov.tax.util.TaxTestDataUtil;
 import com.pocketgov.tax.view.adapter.TaxListViewAdapter;
+import com.pocketgov.util.IdCardNumberGenerator;
 
+import java.time.LocalDate;
 import java.time.Year;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -141,9 +142,6 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         taxPresenter = new TaxPresenter(storagePresenter,this);// Use background thread for time-consuming operations
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
-            // Background thread: initialize test data (time-consuming operation)
-            TaxTestDataUtil.initializeTestData(storagePresenter);
-
             // Get data
             List<TaxInfo> taxInfos = taxPresenter.loadAllTaxInfos();
             cachedTaxInfos = taxInfos;
@@ -279,7 +277,16 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
      */
     private void addNewMockTaxData() {
         // Only add one random passport
-        TaxInfo randomTax = createRandomTax();
+        TaxInfo randomTax = new TaxInfo(
+            UUID.randomUUID(),
+            IdCardNumberGenerator.generateRandomTestIdCard(),
+            "John",
+            "1234567890",
+            50000.0,
+            10000.0,
+            UUID.randomUUID(),
+            "2022"
+        );
 
         // Create a list with just one passport
         List<TaxInfo> newTaxInfos = Collections.singletonList(randomTax);
@@ -290,35 +297,6 @@ public class TaxActivity extends AppCompatActivity implements TaxContract.View  
         // Retrieve all passports and display
         List<TaxInfo> updatedTaxInfos = taxPresenter.loadAllTaxInfos();
         runOnUiThread(() -> displayTaxInfo(updatedTaxInfos));
-    }
-    /**
-     * Creates a random passport with mock data
-     *
-     * @return A randomly generated PassportInfo
-     */
-    private TaxInfo createRandomTax() {
-        String[] taxPayerNames = {"John", "Jane", "Alice", "Bob", "Charlie", "Diana", "Edward", "Fiona", "George", "Hannah"};
-        String[] taxPayerIds = {"TP001", "TP002", "TP003", "TP004", "TP005", "TP006", "TP007", "TP008", "TP009", "TP010"};
-        int currentYear = Year.now().getValue();
-
-        // 随机生成属性
-        String taxPayerName = taxPayerNames[random.nextInt(taxPayerNames.length)];
-        String taxPayerId = taxPayerIds[random.nextInt(taxPayerIds.length)];
-        double incomeAmount = 5000 + (50000 - 5000) * random.nextDouble();        // 随机收入：5000 ~ 50000
-        double deductionAmount = 500 + (10000 - 500) * random.nextDouble();      // 随机扣除：500 ~ 10000
-        UUID recordId = UUID.randomUUID();
-        UUID attachedFile = random.nextBoolean() ? UUID.randomUUID() : null;     // 可能有附件，也可能没有
-        String year = String.valueOf(random.nextInt(currentYear - 2000 + 1) + 2000);      // 年份 2000 ~ 当前年
-        //Year year = Year.of(2022);
-        return new TaxInfo(
-                recordId,
-                taxPayerName,
-                taxPayerId,
-                incomeAmount,
-                deductionAmount,
-                attachedFile,
-                year
-        );
     }
 
     /**
