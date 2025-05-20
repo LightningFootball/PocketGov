@@ -690,11 +690,13 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
 
 ## Summary of Known Errors and Bugs
 
-*Here is an example:*
-
 1. *Bug 1:*
 
-   - The current application does exhibit noticeable performance issues. Due to the absence of a backend server, all user authentication data must be downloaded during a cold start. Even after entering the main interface, additional program data still needs to be loaded, resulting in a brief period—about one second—during which the interface is unresponsive.I have implemented several performance optimizations, such as lazy loading, multithreaded data fetching, and loading animations. While these measures have alleviated the problem to some extent, they are not sufficient. Relying solely on object storage is clearly inadequate for a robust application. Code-level optimizations are also needed to ensure that the UI remains responsive during the loading process. There are undoubtedly more advanced optimization techniques to explore, and this is an area where I need to continue learning and improving.
+    - The current application does exhibit noticeable performance issues. Due to the absence of a backend server, all user authentication data must be downloaded during a cold start. Even after entering the main interface, additional program data still needs to be loaded, resulting in a brief period—about one second—during which the interface is unresponsive.I have implemented several performance optimizations, such as lazy loading, multithreaded data fetching, and loading animations. While these measures have alleviated the problem to some extent, they are not sufficient. Relying solely on object storage is clearly inadequate for a robust application. Code-level optimizations are also needed to ensure that the UI remains responsive during the loading process. There are undoubtedly more advanced optimization techniques to explore, and this is an area where I need to continue learning and improving.
+
+2. *Bug 2:*
+
+    - If the user exits the app from the passport list page, whether using Android back button, home or task, when he/she reopens the app, the login status will not be restored, and the user needs to login again. This is because we set user identity restrictions for the passport page, whenever someones opens passport page, a login user identity will be required, but currently we remove the status when exiting passport page. This may not be a serious problem, but we may do better.
 
 <br> <hr>
 
