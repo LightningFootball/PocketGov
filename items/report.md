@@ -2,16 +2,35 @@
 
 ## Table of Contents
 
-1. [Team Members and Roles](#team-members-and-roles)
-2. [Summary of Individual Contributions](#summary-of-individual-contributions)
-3. [Application Description](#application-description)
-4. [Application UML](#application-uml)
-5. [Application Design and Decisions](#application-design-and-decisions)
-6. [Summary of Known Errors and Bugs](#summary-of-known-errors-and-bugs)
-7. [Testing Summary](#testing-summary)
-8. [Implemented Features](#implemented-features)
-9. [Team Meetings](#Meeting_Minutes)
-10. [Conflict Resolution Protocol](#conflict-resolution-protocol)
+- [\[G51 - PocketGov Dev Team\] Report](#g51---pocketgov-dev-team-report)
+  - [Table of Contents](#table-of-contents)
+  - [Administrative](#administrative)
+  - [Team Members and Roles](#team-members-and-roles)
+  - [Summary of Individual Contributions](#summary-of-individual-contributions)
+    - [Initial and Adjusted Contribution Percentages](#initial-and-adjusted-contribution-percentages)
+    - [Code Contribution Metrics (for reference only)](#code-contribution-metrics-for-reference-only)
+  - [Individual contribution self-evaluation](#individual-contribution-self-evaluation)
+  - [Application Description](#application-description)
+    - [Problem Statement](#problem-statement)
+    - [Application Use Cases and/or Examples](#application-use-cases-andor-examples)
+    - [Application UML](#application-uml)
+  - [Code Design and Decisions](#code-design-and-decisions)
+    - [Search](#search)
+      - [Grammar](#grammar)
+      - [Tokenizers and Parsers](#tokenizers-and-parsers)
+      - [FieldAccessor](#fieldaccessor)
+    - [Data Structures](#data-structures)
+    - [Design Patterns](#design-patterns)
+    - [Others](#others)
+  - [Implemented Features](#implemented-features)
+    - [Basic Features](#basic-features)
+    - [Custom Features](#custom-features)
+    - [Surprise Feature](#surprise-feature)
+  - [Testing Summary](#testing-summary)
+  - [Summary of Known Errors and Bugs](#summary-of-known-errors-and-bugs)
+  - [Team Management](#team-management)
+    - [Meeting\_Minutes](#meeting_minutes)
+    - [Conflict Resolution Protocol](#conflict-resolution-protocol)
 
 ## Administrative
 
@@ -46,7 +65,7 @@
 
 The contribution percentages for all team members were determined by **Zerun Li**, communicated to the group, and accepted by everyone.
 
-At the outset of the project, on Zerun Li’s initiative and with unanimous consent, the work was roughly divided into the following modules, which each member could claim freely:
+At the outset of the project, on Zerun Li's initiative and with unanimous consent, the work was roughly divided into the following modules, which each member could claim freely:
 
 
 | Module               | Responsible Member |
@@ -99,7 +118,7 @@ The five-person team initially split 100 percent evenly (20 % each). Adjustments
 
 ### Code Contribution Metrics (for reference only)
 
-The table below shows each member’s code additions and deletions. **Lines of code (LOC) are not a direct measure of contribution**—they do not account for code quality, efficiency, engagement, teamwork, delivery speed, punctuality, etc. For a full picture of participation, please refer to the Git history ([Repository](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1)).
+The table below shows each member's code additions and deletions. **Lines of code (LOC) are not a direct measure of contribution**—they do not account for code quality, efficiency, engagement, teamwork, delivery speed, punctuality, etc. For a full picture of participation, please refer to the Git history ([Repository](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1)).
 
 _Command used:_
 
@@ -198,7 +217,7 @@ Following are individual contribution written by everyone.
 - **Code Contribution in the final App**
   - **Storage Middleware Module**: Handles requests for both structured and unstructured data, supporting operations such as create, read, update, and delete (CRUD).
   - **Storage Repository Module**: Structured data can be stored in structured file formats, supporting JSON and XML. Unstructured data storage is supported through local storage and object storage. For object storage, MinIO with the S3 protocol is used.
-  - **Authentication Module**: Redesigned and redeveloped based on Ying Chang’s modular approach to implement user uniqueness, user authentication, and user-associated data management.
+  - **Authentication Module**: Redesigned and redeveloped based on Ying Chang's modular approach to implement user uniqueness, user authentication, and user-associated data management.
   - **Main Module**: Follows interface design principles from mature apps like WeChat, implementing navigation logic based on a bottom navigation bar.
   - **Passport Module**: Supports UI-based search operations, AI-based consultations using passport data, role based page view for citizen or gov employee, and real-time data updates under simulated data streams.
   - **AIAssistant Module**: A surprise feature developed independently, supporting backends such as Huggingface and OpenAI-like protocols. Enables AI-based consultations based on passport content, with restrictions on unauthorized or inappropriate queries beyond the scope of passport data.
@@ -234,7 +253,7 @@ Target user: Citizens
 Target user: Government employees
 
 * Lina is an officer at the Australian Passport Office. She opens PocketGov to quickly view expired passports and sends a message via the in-app chat to inform the citizen that they need to update their passport if they plan to travel abroad.
-* Liu, a tax officer, receives a question from a citizen about deductible items. He checks the user’s profile and replies directly through the PocketGov messaging system. The issue is resolved, and the conversation is logged for record-keeping.
+* Liu, a tax officer, receives a question from a citizen about deductible items. He checks the user's profile and replies directly through the PocketGov messaging system. The issue is resolved, and the conversation is logged for record-keeping.
 * Arsit is a service representative. With PocketGov, she can now quickly respond to citizens' questions and guide them to the appropriate department if the issue falls outside her scope.
 
 <hr>
@@ -476,7 +495,7 @@ Implemented features in this project are as follows.
    * Code: [Authentication](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/authentication)
    * Link to the minio repo: https://minio.govease.zelanhome.com/browser/pocketgov-production-bucket/5f394af3-a5bd-3f7c-a898-5fc1d1aa8030, username: govease, password: goveaseAdmin
    * Description of your implementation: Users can input username and passwords and press login button to login. Users adopt a globally unified identity system, using their personal identification number as the index, check the implementation in [DataInitializer.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/3e683717cd5d05c24b0b47f1dfd324a3dd6fae90/app/src/main/java/com/pocketgov/init/DataInitializer.java). User authentication information is a series of structured file and using storage middleware to store as a XML file. The authentication module is responsible for managing user uniqueness, user authentication, and user-associated data management.
-2. [DataFiles]. The application must utilize a dataset — either provided or created by the development team — where each entry represents a meaningful piece of information relevant to the app’s functionality. The dataset must be stored in a structured format, consistent with the representations taught in the course (e.g., JSON, XML). It must include a minimum of 2,500 valid entries. (easy)
+2. [DataFiles]. The application must utilize a dataset — either provided or created by the development team — where each entry represents a meaningful piece of information relevant to the app's functionality. The dataset must be stored in a structured format, consistent with the representations taught in the course (e.g., JSON, XML). It must include a minimum of 2,500 valid entries. (easy)
 
    * Link to the minio repo: https://minio.govease.zelanhome.com/browser/pocketgov-production-bucket/f0d58687-f64d-3d94-aa4f-045cb7ce10df, username: govease, password: goveaseAdmin
    * Description of your implementation: The json file we use to store passport data contains more that 2500 entries as project request. All passport data is link to authentication information, check the implementation in [DataInitializer.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/3e683717cd5d05c24b0b47f1dfd324a3dd6fae90/app/src/main/java/com/pocketgov/init/DataInitializer.java)
@@ -492,7 +511,7 @@ Implemented features in this project are as follows.
    * Code: Load at regular interval implemented in[PassportActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/passport/view/activity/PassportActivity).
    * Link to the minio repo: https://minio.govease.zelanhome.com/, username: govease, password: goveaseAdmin
    * Description of your implementation: In the passport page, data in the passport list will update regularly after user enter the page. The app uses a `Handler` to schedule periodic updates, ensuring that the displayed data remains current. The update interval is set to 5 seconds, but this can be adjusted as needed. The app create the latest data and send storage resquest to storage middleware and refreshes the UI accordingly.
-5. [Search]. The app must allow users to search for information. Based on the user's input, adhering to pre-defined grammar(s), a query processor must interpret the input and retrieve relevant information matching the user's query. The implementation of this functionality should align with the app’s theme. The application must incorporate a tokenizer and parser utilizing a formal grammar created specifically for this purpose. (medium)
+5. [Search]. The app must allow users to search for information. Based on the user's input, adhering to pre-defined grammar(s), a query processor must interpret the input and retrieve relevant information matching the user's query. The implementation of this functionality should align with the app's theme. The application must incorporate a tokenizer and parser utilizing a formal grammar created specifically for this purpose. (medium)
 
    * Code: [Search](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/search)
    * Description of your implementation: When users type a keyword or label and press the search button, the search function will return the result, and the displayed passport list will update according to the result. More details are in the [search section](#Search).
@@ -552,7 +571,7 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
    * Link to the minio repo: https://minio.govease.zelanhome.com/browser/pocketgov-production-bucket/
    * username: govease, password: goveaseAdmin
      <br>
-5. [Data-Profile] The app must include a Profile Page for users (or any relevant entity within your app’s theme) that displays a media file, such as an image, animation (e.g., GIF), or video. (easy)
+5. [Data-Profile] The app must include a Profile Page for users (or any relevant entity within your app's theme) that displays a media file, such as an image, animation (e.g., GIF), or video. (easy)
 
    * Code: Profile page implemented in [ProfileFragment](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/fragment/ProfileFragment.java)
    * Avatar image download and update implemented in [FullscreenImageActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/profile/view/activity/FullscreenImageActivity.java)
@@ -572,9 +591,9 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
 - License Rationale for the PocketGov Prototype
 
   - The PocketGov Android application integrates third-party libraries that are uniformly released under the Apache License 2.0, with the sole exception of its object-storage component. By selecting the melkopisi/minio-java-android 8.5.5-android fork—explicitly retained under Apache 2.0 —our dependency stack remains permissive and patent-safe. Consequently, releasing PocketGov under Apache License 2.0 provides the optimal balance between compliance, transparency, and operational flexibility.
-  - Apache 2.0 aligns with the Australian Digital Service Standard, which requires government digital services to “make source code open” while still permitting downstream proprietary enhancements. The license’s explicit patent grant reduces intellectual-property exposure for both the commissioning agency and future integrators, an aspect absent from simpler MIT terms.
-  - The application’s use of Google Gemini 2.5 Flash via the Gemini API is governed by Google’s API Terms and Gemini Additional Terms; these service contracts do not propagate software copyleft and therefore do not conflict with Apache 2.0. All user queries and large-language-model responses are transient and processed in accordance with agency data-handling policies.
-  - In summary, Apache License 2.0 enables PocketGov to remain fully open source, ensures patent peace, simplifies third-party contribution, and accommodates the agency’s need for long-term vendor independence without imposing the reciprocal obligations inherent in strong-copyleft licenses such as the AGPL.
+  - Apache 2.0 aligns with the Australian Digital Service Standard, which requires government digital services to "make source code open" while still permitting downstream proprietary enhancements. The license's explicit patent grant reduces intellectual-property exposure for both the commissioning agency and future integrators, an aspect absent from simpler MIT terms.
+  - The application's use of Google Gemini 2.5 Flash via the Gemini API is governed by Google's API Terms and Gemini Additional Terms; these service contracts do not propagate software copyleft and therefore do not conflict with Apache 2.0. All user queries and large-language-model responses are transient and processed in accordance with agency data-handling policies.
+  - In summary, Apache License 2.0 enables PocketGov to remain fully open source, ensures patent peace, simplifies third-party contribution, and accommodates the agency's need for long-term vendor independence without imposing the reciprocal obligations inherent in strong-copyleft licenses such as the AGPL.
 - Primary Ethical Concern and Discussion
 
   - A primary ethical concern with using an LLM in PocketGov, a government service application handling public information, is the accuracy and reliability of the information provided, and the potential for misinformation.
@@ -681,6 +700,71 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
     Unit tests.
     6 test cases for the `ChatIdGeneratorTest` class, including test cases for the `generateChatId()` method and `generateMessageId()` method.
 
+3. **Tests for AIAssistant**
+
+- **Code**: [ChatMessageTest.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/test/java/pocketgov/aiassitant/model/ChatMessageTest.java) for the [ChatMessage.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/aiassitant/model/ChatMessage.java)
+- **Number of test cases**: 3
+
+- **Types of tests created and descriptions**:
+  Unit tests.
+  3 test cases for the `ChatMessage` class, including test cases for creating user and AI messages, and verifying message properties using the custom constructor.
+
+4. **Tests for Authentication**
+
+- **Code**: [AuthenticationTest.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/test/java/pocketgov/authentication/model/AuthenticationTest.java) for the [Authentication.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/authentication/model/Authentication.java)
+- **Number of test cases**: 12
+
+- **Types of tests created and descriptions**:
+  Unit tests.
+  12 test cases for the `Authentication` class, covering functionalities like user authentication, login/logout, user management, and storage operations.
+
+- **Code**: [UserTest.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/test/java/pocketgov/authentication/model/UserTest.java) for the [User.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/authentication/model/User.java)
+- **Number of test cases**: 20
+
+- **Types of tests created and descriptions**:
+  Unit tests.
+  20 test cases for the `User` class, including tests for user properties, credentials management, equality comparison, and toString method.
+
+- **Code**: [CredentialTest.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/test/java/pocketgov/authentication/model/CredentialTest.java) for the [Credential.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/authentication/model/Credential.java)
+- **Number of test cases**: 15
+
+- **Types of tests created and descriptions**:
+  Unit tests.
+  15 test cases for the `Credential` class, covering password hashing, validation, username handling, and security considerations.
+
+- **Code**: [AuthPresenterTest.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/test/java/pocketgov/authentication/presenter/AuthPresenterTest.java) for the [AuthPresenter.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/authentication/presenter/AuthPresenter.java)
+- **Number of test cases**: 8
+
+- **Types of tests created and descriptions**:
+  Unit tests.
+  8 test cases for the `AuthPresenter` class, focusing on login logic, view interactions, error handling, and integration with real dependencies.
+
+5. **Tests for Repository**
+
+- **Code**: [FileDataStorageRepositoryTest.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/test/java/pocketgov/repository/datastructured/file/FileDataStorageRepositoryTest.java) for the [FileDataStorageRepository.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/repository/datastructured/file/FileDataStorageRepository.java)
+- **Number of test cases**: 5
+- **Types of tests created and descriptions**:
+  Unit tests.
+  5 test cases for `FileDataStorageRepository`, including tests for CRUD operations with different data types (String, List, complex objects), and error handling scenarios.
+
+- **Code**: [LocalStorageRepositoryTest.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/test/java/pocketgov/repository/objectstorage/local/LocalStorageRepositoryTest.java) for the [LocalStorageRepository.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/repository/objectstorage/local/LocalStorageRepository.java)
+- **Number of test cases**: 6
+- **Types of tests created and descriptions**:
+  Unit tests.
+  6 test cases for `LocalStorageRepository`, covering file operations (save, load, delete), metadata management, and file existence checks.
+
+- **Code**: [MinioStorageRepositoryTest.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/test/java/pocketgov/repository/objectstorage/minio/MinioStorageRepositoryTest.java) for the [MinioStorageRepository.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/repository/objectstorage/minio/MinioStorageRepository.java)
+- **Number of test cases**: 6
+- **Types of tests created and descriptions**:
+  Unit tests.
+  6 test cases for `MinioStorageRepository`, testing MinIO object storage interactions including file operations, metadata updates, and error scenarios.
+
+- **Code**: [FileTypeUtilTest.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/test/java/pocketgov/repository/util/FileTypeUtilTest.java) for the [FileTypeUtil.java](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/repository/util/FileTypeUtil.java)
+- **Number of test cases**: 3
+- **Types of tests created and descriptions**:
+  Unit tests.
+  3 test cases for `FileTypeUtil`, focusing on file type identification from extensions, MIME types, and filenames, including edge cases.
+
 <br> <hr>
 
 ## Summary of Known Errors and Bugs
@@ -722,4 +806,4 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
 
 4. **Multiunderstanding of tasks**
 
-- We will discuss our understanding in wechat(our communication channel) or hold an online meeting to discuss the problem. If we cannot reach a consensus, one or more of us will enquire the tutor or post on Ed for answer. The final direction will be based on the tutor’s guidance to ensure alignment with expectations.
+- We will discuss our understanding in wechat(our communication channel) or hold an online meeting to discuss the problem. If we cannot reach a consensus, one or more of us will enquire the tutor or post on Ed for answer. The final direction will be based on the tutor's guidance to ensure alignment with expectations.
