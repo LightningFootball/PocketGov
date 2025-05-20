@@ -169,6 +169,7 @@ Following are individual contribution written by everyone.
      - Part Of Feature Message Frontend - [Class ChatActivity](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/view/activity/ChatActivity.java), [MessageActivity class](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/java/com/pocketgov/message/view/activity/MessageActivity.java?ref_type=heads) <br><br>
    - **Others**:
      - Report Writing.
+      - Minute Madness presentation.
 2. **u7832189, Jinrui Liu**  I have 20% contribution, as follows: <br>
 
 - **Code Contribution in the final App**
