@@ -1,24 +1,30 @@
 @startuml
 class com.pocketgov.authentication.model.User {
+- String personalIdentityNumber
 - String username
 - Credential credentials
 - String nickname
-- String photoUrl
 - UUID photoUuid
 - UserIdentity userIdentity
+- String firstName
+- String lastName
 + String getUsername()
++ void setUsername(String)
 + Credential getCredentials()
++ void setCredentials(Credential)
 + String getNickname()
 + void setNickname(String)
-+ String getPhotoUrl()
 + UUID getPhotoUuid()
 + void setPhotoUuid(UUID)
 + UserIdentity getUserIdentity()
-+ void updatePassword(String)
-+ void setUsername(String)
-+ void setCredentials(Credential)
-+ void setPhotoUrl(String)
 + void setUserIdentity(UserIdentity)
++ void updatePassword(String)
++ String getFirstName()
++ void setFirstName(String)
++ String getLastName()
++ void setLastName(String)
++ String getPersonalIdentityNumber()
++ void setPersonalIdentityNumber(String)
 + boolean equals(Object)
 + int hashCode()
 + String toString()
@@ -33,22 +39,12 @@ enum com.pocketgov.authentication.model.UserIdentity {
 }
 
 
-class com.pocketgov.authentication.utils.AuthTestDataUtil {
+class com.pocketgov.authentication.model.Authentication {
 - {static} UUID AUTH_USER_LIST_UUID
 - {static} Type AUTH_USER_LIST_TYPE
-- {static} int NUMBER_OF_USERS
-- {static} boolean FORCE_REINITIALIZE
-+ {static} boolean initializeTestData(StorageContract)
-- {static} List<User> createSampleUserList(int)
-}
-
-
-class com.pocketgov.authentication.model.Authentication {
+- StorageContract storageContract
 - List<User> userList
 - User loggedInUser
-- StorageContract storageContract
-- {static} UUID AUTH_USER_LIST_UUID
-- {static} Type AUTH_USER_LIST_TYPE
 + void initialize()
 - void loadUsersFromStorage()
 + boolean isEmpty(String,String)
@@ -58,7 +54,6 @@ class com.pocketgov.authentication.model.Authentication {
 + User getLoggedInUser()
 + void logout()
 + Optional<String> getLoggedInUserNickname()
-+ Optional<String> getLoggedInUserPhotoUrl()
 + List<User> getUserList()
 + boolean updateUser(User)
 + boolean saveUsersToStorage()
@@ -82,8 +77,8 @@ class com.pocketgov.authentication.model.Credential {
 - String hashedPassword
 + {static} Credential createWithPlainTextPassword(String,String)
 + String getUsername()
-+ String getHashedPassword()
 + void setUsername(String)
++ String getHashedPassword()
 + void setHashedPassword(String)
 + boolean checkPassword(String)
 + boolean equals(Object)

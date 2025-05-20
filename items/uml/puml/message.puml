@@ -1,15 +1,55 @@
 @startuml
-class com.pocketgov.message.turn.repository.MessageRepository {
-- IRelayClient relayClient
-- IMessageReceiveService messageReceiveService
-- String loginUserId
-+ boolean sendMessage(MessageDTO)
-+ void loadInitialMessages(String,MessageListCallback)
-+ void loadInitialChats(String,ChatListCallback)
-+ void onMessageReceived(MessageCallback)
-+ void detachView()
+interface com.pocketgov.message.turn.model.callback.MessageCallback {
+~ void onMessageReceived(Message)
+~ void onError(String)
 }
 
+interface com.pocketgov.message.view.fragment.ChatFragmentAdapter {
+~ Authentication getAuthentication()
+~ void onChatClosed(String)
+~ void onNewMessageReceived(String)
+}
+
+interface com.pocketgov.message.turn.model.repository.IMessageRepository {
+~ boolean sendMessage(MessageDTO)
+~ void loadInitialMessages(String,MessageListCallback)
+~ void loadInitialChats(String,ChatListCallback)
+~ void onMessageReceived(MessageCallback)
+~ void detachView()
+}
+
+class com.pocketgov.message.turn.model.network.RelayClient {
+- DatabaseReference databaseReference
++ boolean sendMessage(MessageDTO)
++ void listenToChanges(String,ValueEventListener)
++ void removeListener(String,ValueEventListener)
++ void getMessagesByChatId(String,MessageListCallback)
++ void getChatsByUserId(String,ChatListCallback)
++ void clearInbox(String)
++ void clearUnread(String,String)
+}
+
+
+class com.pocketgov.message.turn.model.MessageDTO {
+- String content
+- String chatIds
+- String senderId
+- String receiverId
++ void setSenderId(String)
++ String getSenderId()
++ String getContent()
++ void setContent(String)
++ String getChatIds()
++ void setChatIds(String)
++ String getReceiverId()
++ void setReceiverId(String)
+}
+
+
+interface com.pocketgov.message.turn.model.callback.ChatListCallback {
+~ void onChatListReceived(List<Chat>)
+~ void onError(String)
+}
 
 class com.pocketgov.message.turn.util.ChatIdGenerator {
 + {static} String generateChatId(String,String)
@@ -30,10 +70,16 @@ enum com.pocketgov.message.turn.model.UserState {
 class com.pocketgov.message.view.adapter.ChatAdapter {
 - List<Chat> chatList
 - OnChatClickListener listener
+- Authentication authentication
+- StoragePresenter storagePresenter
+- String currentUserId
+- Map<String,Bitmap> avatarCache
 + void updateChatList(List<Chat>)
 + void updateChat(Chat)
 + ViewHolder onCreateViewHolder(ViewGroup,int)
 + void onBindViewHolder(ViewHolder,int)
+- String getOtherUserIdFromChatId(String,String)
+- void loadAndSetAvatar(ShapeableImageView,String)
 + int getItemCount()
 - String formatTime(long)
 }
@@ -44,15 +90,21 @@ interface com.pocketgov.message.view.adapter.ChatAdapter$OnChatClickListener {
 }
 
 class com.pocketgov.message.view.adapter.ChatAdapter$ViewHolder {
+~ ShapeableImageView imageViewAvatar
 ~ TextView textViewUsername
 ~ TextView textViewTime
 ~ TextView textViewSummary
+~ TextView textViewUnreadCount
 }
 
 class com.pocketgov.message.view.adapter.MessageAdapter {
+- {static} int VIEW_TYPE_MY_MESSAGE
+- {static} int VIEW_TYPE_OTHER_MESSAGE
 - List<Message> messageList
+- String currentUserId
 + void updateMessages(List<Message>)
 + void addMessage(Message)
++ int getItemViewType(int)
 + MessageAdapter.ViewHolder onCreateViewHolder(ViewGroup,int)
 + void onBindViewHolder(MessageAdapter.ViewHolder,int)
 + int getItemCount()
@@ -61,10 +113,29 @@ class com.pocketgov.message.view.adapter.MessageAdapter {
 
 
 class com.pocketgov.message.view.adapter.MessageAdapter$ViewHolder {
-~ TextView textViewSender
 ~ TextView textViewContent
 ~ TextView textViewTimestamp
+~ MaterialCardView cardView
 }
+
+class com.pocketgov.message.turn.model.Chat {
+- String chatId
+- long lastMessageTimestamp
+- String lastMessageContent
+- String chatName
+- int unreadCounts
++ long getLastMessageTimestamp()
++ void setLastMessageTimestamp(long)
++ String getLastMessageContent()
++ void setLastMessageContent(String)
++ String getChatName()
++ int getUnreadCounts()
++ void setUnreadCounts(int)
++ String getChatId()
++ void setChatId(String)
++ void setChatName(String)
+}
+
 
 class com.pocketgov.message.turn.presenter.ChatPresenter {
 - IMessageRepository repository
@@ -82,19 +153,47 @@ class com.pocketgov.message.turn.presenter.ChatPresenter {
 }
 
 
-interface com.pocketgov.message.turn.repository.IMessageRepository {
-~ boolean sendMessage(MessageDTO)
-~ void loadInitialMessages(String,MessageListCallback)
-~ void loadInitialChats(String,ChatListCallback)
-~ void onMessageReceived(MessageCallback)
-~ void detachView()
+class com.pocketgov.message.turn.util.MessageToMapForFirebase {
++ {static} Map<String,Object> convertMessageToMap(Message)
 }
 
-interface com.pocketgov.message.turn.service.IMessageReceiveService {
-~ IMessageReceiveService create(String,MessageCallback)
-~ void startListening()
-~ void onDestroy()
+class com.pocketgov.message.view.fragment.ChatFragment {
+- {static} String ARG_CHAT_ID
+- {static} String ARG_USER
+- {static} String TAG
+- RecyclerView recyclerViewMessages
+- MessageAdapter messageAdapter
+- TextInputEditText editTextMessage
+- Button buttonSend
+- TextView textViewChatTitle
+- ChatPresenter presenter
+- String chatId
+- User user
+- Authentication authentication
+- ChatFragmentAdapter fragmentAdapter
+- List<Message> messageList
++ {static} ChatFragment newInstance(String,User)
++ void onCreate(Bundle)
++ View onCreateView(LayoutInflater,ViewGroup,Bundle)
++ void onViewCreated(View,Bundle)
++ void onAttach(Context)
++ void onDetach()
++ void onSaveInstanceState(Bundle)
++ void setAuthentication(Authentication)
++ void showMessageList(List<Message>)
++ void addMessage(Message)
++ void showChatList(List<Chat>)
++ void updateChat(Chat)
++ void showLoading()
++ void hideLoading()
++ void showError(String)
++ UserState getUserState()
+- String getReceiverIdFromChatId(String,String)
++ void onDestroyView()
+- void setChatTitle(String,String)
++ String getChatId()
 }
+
 
 class com.pocketgov.message.turn.model.Message {
 - String messageId
@@ -118,18 +217,41 @@ class com.pocketgov.message.turn.model.Message {
 }
 
 
+class com.pocketgov.message.turn.model.repository.MessageRepository {
+- IRelayClient relayClient
+- IMessageReceiveService messageReceiveService
+- String loginUserId
++ boolean sendMessage(MessageDTO)
++ void loadInitialMessages(String,MessageListCallback)
++ void loadInitialChats(String,ChatListCallback)
++ void onMessageReceived(MessageCallback)
++ void detachView()
+}
+
+
+interface com.pocketgov.message.turn.model.network.IRelayClient {
+~ boolean sendMessage(MessageDTO)
+~ void listenToChanges(String,ValueEventListener)
+~ void removeListener(String,ValueEventListener)
+~ void getMessagesByChatId(String,MessageListCallback)
+~ void getChatsByUserId(String,ChatListCallback)
+~ void clearUnread(String,String)
+}
+
 class com.pocketgov.message.view.fragment.ChatListFragment {
 - {static} String ARG_USER
 - {static} String TAG
 - RecyclerView recyclerViewChats
 - ChatAdapter chatAdapter
 - ChatPresenter presenter
-- EditText editTextChatId
-- Button buttonGoToChat
+- TextInputEditText editTextChatId
+- MaterialButton buttonGoToChat
+- TextView textNoChats
 - List<Chat> chatList
 - Authentication authentication
 - String loginUserId
 - User user
+- StoragePresenter storagePresenter
 - OnChatSelectedListener chatSelectedListener
 + {static} ChatListFragment newInstance(User)
 + void onCreate(Bundle)
@@ -173,15 +295,28 @@ class com.pocketgov.message.turn.model.MessageRequest {
 }
 
 
-class com.pocketgov.message.turn.network.RelayClient {
-- DatabaseReference databaseReference
-+ boolean sendMessage(MessageDTO)
-+ void listenToChanges(String,ValueEventListener)
-+ void removeListener(String,ValueEventListener)
-+ void getMessagesByChatId(String,MessageListCallback)
-+ void getChatsByUserId(String,ChatListCallback)
-+ void clearInbox(String)
-+ void clearUnread(String,String)
+interface com.pocketgov.message.turn.model.callback.MessageListCallback {
+~ void onMessageListReceived(List<Message>)
+~ void onError(String)
+}
+
+interface com.pocketgov.message.turn.model.network.IMessageReceiveService {
+~ IMessageReceiveService create(String,MessageCallback)
+~ void startListening()
+~ void onDestroy()
+}
+
+class com.pocketgov.message.turn.model.network.MessageReceiveService {
+- Map<String,ValueEventListener> listeners
+- String loginUserId
+- MessageCallback messageCallback
+- ChildEventListener dataChangeListener
+- DatabaseReference nodeReference
++ IMessageReceiveService create(String,MessageCallback)
++ void startListening()
+- void handleMessage(Message)
+- void handleError(DatabaseError)
++ void onDestroy()
 }
 
 
@@ -205,173 +340,9 @@ interface com.pocketgov.message.turn.ChatContract$MessagePresenter {
 ~ void detachView()
 }
 
-interface com.pocketgov.message.turn.callback.MessageCallback {
-~ void onMessageReceived(Message)
-~ void onError(String)
-}
-
-interface com.pocketgov.message.view.fragment.ChatFragmentAdapter {
-~ Authentication getAuthentication()
-~ void onChatClosed(String)
-~ void onNewMessageReceived(String)
-}
-
-class com.pocketgov.message.turn.model.MessageDTO {
-- String content
-- String chatIds
-- String senderId
-- String receiverId
-+ void setSenderId(String)
-+ String getSenderId()
-+ String getContent()
-+ void setContent(String)
-+ String getChatIds()
-+ void setChatIds(String)
-+ String getReceiverId()
-+ void setReceiverId(String)
-}
 
 
-interface com.pocketgov.message.turn.callback.ChatListCallback {
-~ void onChatListReceived(List<Chat>)
-~ void onError(String)
-}
-
-class com.pocketgov.message.turn.service.MessageReceiveService {
-- Map<String,ValueEventListener> listeners
-- String loginUserId
-- MessageCallback messageCallback
-- ChildEventListener dataChangeListener
-- DatabaseReference nodeReference
-+ IMessageReceiveService create(String,MessageCallback)
-+ void startListening()
-- void handleMessage(Message)
-- void handleError(DatabaseError)
-+ void onDestroy()
-}
-
-
-interface com.pocketgov.message.turn.network.IRelayClient {
-~ boolean sendMessage(MessageDTO)
-~ void listenToChanges(String,ValueEventListener)
-~ void removeListener(String,ValueEventListener)
-~ void getMessagesByChatId(String,MessageListCallback)
-~ void getChatsByUserId(String,ChatListCallback)
-~ void clearUnread(String,String)
-}
-
-class com.pocketgov.message.view.activity.ChatActivity {
-- RecyclerView recyclerViewChats
-- ChatAdapter chatAdapter
-- ChatPresenter presenter
-- EditText editTextChatId
-- Button buttonGoToChat
-- List<Chat> chatList
-- Authentication authentication
-- String loginUserId
-- User user
-# void onCreate(Bundle)
-+ void showChatList(List<Chat>)
-+ void updateChat(Chat)
-+ void showMessageList(List<Message>)
-+ void addMessage(Message)
-+ UserState getUserState()
-+ void showError(String)
-+ void showLoading()
-+ void hideLoading()
-# void onDestroy()
-}
-
-
-class com.pocketgov.message.turn.model.Chat {
-- String chatId
-- long lastMessageTimestamp
-- String lastMessageContent
-- String chatName
-- int unreadCounts
-+ long getLastMessageTimestamp()
-+ void setLastMessageTimestamp(long)
-+ String getLastMessageContent()
-+ void setLastMessageContent(String)
-+ String getChatName()
-+ int getUnreadCounts()
-+ void setUnreadCounts(int)
-+ String getChatId()
-+ void setChatId(String)
-+ void setChatName(String)
-}
-
-
-interface com.pocketgov.message.turn.callback.MessageListCallback {
-~ void onMessageListReceived(List<Message>)
-~ void onError(String)
-}
-
-class com.pocketgov.message.turn.util.MessageToMapForFirebase {
-+ {static} Map<String,Object> convertMessageToMap(Message)
-}
-
-class com.pocketgov.message.view.activity.MessageActivity {
-- RecyclerView recyclerViewMessages
-- MessageAdapter messageAdapter
-- EditText editTextMessage
-- Button buttonSend
-- ChatPresenter presenter
-- String chatId
-- Authentication authentication
-- List<Message> messageList
-# void onCreate(Bundle)
-+ void showMessageList(List<Message>)
-+ void showChatList(List<Chat>)
-+ void updateChat(Chat)
-+ void addMessage(Message)
-+ void showLoading()
-+ void hideLoading()
-+ void showError(String)
-+ UserState getUserState()
-- String getReceiverIdFromChatId(String,String)
-# void onDestroy()
-}
-
-
-class com.pocketgov.message.view.fragment.ChatFragment {
-- {static} String ARG_CHAT_ID
-- {static} String ARG_USER
-- {static} String TAG
-- RecyclerView recyclerViewMessages
-- MessageAdapter messageAdapter
-- EditText editTextMessage
-- Button buttonSend
-- ChatPresenter presenter
-- String chatId
-- User user
-- Authentication authentication
-- ChatFragmentAdapter fragmentAdapter
-- List<Message> messageList
-+ {static} ChatFragment newInstance(String,User)
-+ void onCreate(Bundle)
-+ View onCreateView(LayoutInflater,ViewGroup,Bundle)
-+ void onViewCreated(View,Bundle)
-+ void onAttach(Context)
-+ void onDetach()
-+ void setAuthentication(Authentication)
-+ void setFragmentAdapter(ChatFragmentAdapter)
-+ void showMessageList(List<Message>)
-+ void addMessage(Message)
-+ void showChatList(List<Chat>)
-+ void updateChat(Chat)
-+ void showLoading()
-+ void hideLoading()
-+ void showError(String)
-+ UserState getUserState()
-- String getReceiverIdFromChatId(String,String)
-+ void onDestroyView()
-}
-
-
-
-
-com.pocketgov.message.turn.repository.IMessageRepository <|.. com.pocketgov.message.turn.repository.MessageRepository
+com.pocketgov.message.turn.model.network.IRelayClient <|.. com.pocketgov.message.turn.model.network.RelayClient
 com.pocketgov.message.view.adapter.Adapter <|-- com.pocketgov.message.view.adapter.ChatAdapter
 com.pocketgov.message.view.adapter.ChatAdapter +.. com.pocketgov.message.view.adapter.ChatAdapter$OnChatClickListener
 com.pocketgov.message.view.adapter.ChatAdapter +.. com.pocketgov.message.view.adapter.ChatAdapter$ViewHolder
@@ -380,17 +351,13 @@ com.pocketgov.message.view.adapter.Adapter <|-- com.pocketgov.message.view.adapt
 com.pocketgov.message.view.adapter.MessageAdapter +.. com.pocketgov.message.view.adapter.MessageAdapter$ViewHolder
 com.pocketgov.message.view.adapter.ViewHolder <|-- com.pocketgov.message.view.adapter.MessageAdapter$ViewHolder
 com.pocketgov.message.turn.presenter.MessagePresenter <|.. com.pocketgov.message.turn.presenter.ChatPresenter
+com.pocketgov.message.view.fragment.MessageView <|.. com.pocketgov.message.view.fragment.ChatFragment
+androidx.fragment.app.Fragment <|-- com.pocketgov.message.view.fragment.ChatFragment
+com.pocketgov.message.turn.model.repository.IMessageRepository <|.. com.pocketgov.message.turn.model.repository.MessageRepository
 com.pocketgov.message.view.fragment.MessageView <|.. com.pocketgov.message.view.fragment.ChatListFragment
 androidx.fragment.app.Fragment <|-- com.pocketgov.message.view.fragment.ChatListFragment
 com.pocketgov.message.view.fragment.ChatListFragment +.. com.pocketgov.message.view.fragment.ChatListFragment$OnChatSelectedListener
-com.pocketgov.message.turn.network.IRelayClient <|.. com.pocketgov.message.turn.network.RelayClient
+com.pocketgov.message.turn.model.network.IMessageReceiveService <|.. com.pocketgov.message.turn.model.network.MessageReceiveService
 com.pocketgov.message.turn.ChatContract +.. com.pocketgov.message.turn.ChatContract$MessageView
 com.pocketgov.message.turn.ChatContract +.. com.pocketgov.message.turn.ChatContract$MessagePresenter
-com.pocketgov.message.turn.service.IMessageReceiveService <|.. com.pocketgov.message.turn.service.MessageReceiveService
-com.pocketgov.message.view.activity.MessageView <|.. com.pocketgov.message.view.activity.ChatActivity
-androidx.appcompat.app.AppCompatActivity <|-- com.pocketgov.message.view.activity.ChatActivity
-com.pocketgov.message.view.activity.MessageView <|.. com.pocketgov.message.view.activity.MessageActivity
-androidx.appcompat.app.AppCompatActivity <|-- com.pocketgov.message.view.activity.MessageActivity
-com.pocketgov.message.view.fragment.MessageView <|.. com.pocketgov.message.view.fragment.ChatFragment
-androidx.fragment.app.Fragment <|-- com.pocketgov.message.view.fragment.ChatFragment
 @enduml

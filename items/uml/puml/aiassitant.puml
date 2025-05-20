@@ -21,15 +21,15 @@ interface com.pocketgov.aiassitant.AiassitantContract$Presenter {
 }
 
 class com.pocketgov.aiassitant.util.HuggingFaceConfigUtil {
-- {static} String TAG
-- {static} UUID HUGGINGFACE_CONFIG_UUID
-- {static} Type CONFIG_MAP_TYPE
-- {static} boolean FORCE_REINITIALIZE
 + {static} String DEFAULT_API_URL
 + {static} String DEFAULT_API_KEY
 + {static} String DEFAULT_MODEL_ID
 + {static} int DEFAULT_MAX_LENGTH
 + {static} double DEFAULT_TEMPERATURE
+- {static} String TAG
+- {static} UUID HUGGINGFACE_CONFIG_UUID
+- {static} Type CONFIG_MAP_TYPE
+- {static} boolean FORCE_REINITIALIZE
 + {static} boolean initializeHuggingFaceConfig(StorageContract)
 - {static} boolean isValidConfig(Map<String,Object>)
 - {static} Map<String,Object> createDefaultConfig()
@@ -56,6 +56,8 @@ class com.pocketgov.aiassitant.model.HuggingFaceApiService {
 - String apiKey
 - String modelId
 + void sendMessage(String,ApiServiceFactory.ApiCallback)
++ void sendMessageWithHistory(java.util.List<ChatMessage>,ApiServiceFactory.ApiCallback)
+- void sendJsonRequest(JSONObject,ApiServiceFactory.ApiCallback)
 }
 
 
@@ -154,15 +156,15 @@ class com.pocketgov.aiassitant.model.HuggingFaceConfig {
 
 
 class com.pocketgov.aiassitant.util.OpenAIConfigUtil {
-- {static} String TAG
-- {static} UUID OPENAI_CONFIG_UUID
-- {static} Type CONFIG_MAP_TYPE
-- {static} boolean FORCE_REINITIALIZE
 + {static} String DEFAULT_API_URL
 + {static} String DEFAULT_API_KEY
 + {static} String DEFAULT_MODEL_ID
 + {static} int DEFAULT_MAX_TOKENS
 + {static} double DEFAULT_TEMPERATURE
+- {static} String TAG
+- {static} UUID OPENAI_CONFIG_UUID
+- {static} Type CONFIG_MAP_TYPE
+- {static} boolean FORCE_REINITIALIZE
 + {static} boolean initializeOpenAIConfig(StorageContract)
 - {static} boolean isValidConfig(Map<String,Object>)
 - {static} Map<String,Object> createDefaultConfig()
@@ -172,6 +174,7 @@ class com.pocketgov.aiassitant.util.OpenAIConfigUtil {
 
 interface com.pocketgov.aiassitant.model.IApiService {
 ~ void sendMessage(String,ApiServiceFactory.ApiCallback)
+~ void sendMessageWithHistory(java.util.List<ChatMessage>,ApiServiceFactory.ApiCallback)
 }
 
 class com.pocketgov.aiassitant.model.OpenAIConfig {
@@ -201,20 +204,24 @@ class com.pocketgov.aiassitant.model.OpenAIConfig {
 class com.pocketgov.aiassitant.presenter.AiAssistantPresenter {
 - {static} String TAG
 + {static} String AI_BACKEND
-- AiassitantContract.View view
 - List<ChatMessage> messages
 - IApiService apiService
 - Handler mainHandler
+- AiassitantContract.View view
+- ChatMessage welcomeMessage
+- boolean welcomeMessageDisplayed
 + void attachView(AiassitantContract.View)
 + void detachView()
 + void initChat(String)
 + void sendUserMessage(String)
 - void handleApiFailure(String)
 + List<ChatMessage> getAllMessages()
++ List<ChatMessage> getVisibleMessages()
 - void addMessage(ChatMessage)
 - void addAiMessage(String)
 - void showError(String)
 - void checkApiConfiguration()
+- boolean isBackgroundMessage(ChatMessage)
 }
 
 
@@ -226,6 +233,8 @@ class com.pocketgov.aiassitant.model.OpenAIApiService {
 - String apiKey
 - String modelId
 + void sendMessage(String,ApiServiceFactory.ApiCallback)
++ void sendMessageWithHistory(java.util.List<ChatMessage>,ApiServiceFactory.ApiCallback)
+- void sendJsonRequest(JSONObject,ApiServiceFactory.ApiCallback)
 }
 
 

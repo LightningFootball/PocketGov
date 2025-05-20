@@ -1,0 +1,409 @@
+@startuml
+class com.pocketgov.tax.view.adapter.TaxListViewAdapter {
+- List<TaxInfo> taxList
+- List<String> flatData
+- String userIdentity
+- String currentSortField
+- boolean isAscending
+- UploadCallback uploadCallback
+- DetailsCallback detailsCallback
+- SortCallback sortCallback
++ void updateData(List<TaxInfo>)
+- void flattenData(List<TaxInfo>)
++ ViewHolder onCreateViewHolder(ViewGroup,int)
++ void onBindViewHolder(ViewHolder,int)
++ int getItemCount()
++ void setUploadCallback(UploadCallback)
++ void setDetailsCallback(DetailsCallback)
++ void setSortCallback(SortCallback)
+}
+
+
+interface com.pocketgov.tax.view.adapter.TaxListViewAdapter$UploadCallback {
+~ void onUploadClicked(int)
+}
+
+interface com.pocketgov.tax.view.adapter.TaxListViewAdapter$DetailsCallback {
+~ void onDetailsClicked(int)
+}
+
+interface com.pocketgov.tax.view.adapter.TaxListViewAdapter$SortCallback {
+~ void onSortRequested(String,boolean)
+}
+
+class com.pocketgov.tax.view.adapter.TaxListViewAdapter$ViewHolder {
+~ TextView textView
+~ Button buttonDetails
+~ Button buttonUpload
+~ TextView sortIcon
+}
+
+class com.pocketgov.tax.presenter.TaxPresenter {
+- Tax tax
+- StorageContract storageContract
+- SearchPresenter<TaxInfo> searchPresenter
+- List<TaxInfo> cachedTaxInfos
+- {static} String TAG
+- TaxContract.View view
++ List<TaxInfo> loadAllTaxInfos()
++ void submitTaxReturn(TaxInfo)
++ void deleteTaxInfo(TaxInfo)
++ void loadTaxInfoByUserAndYear(String,String)
++ void updateTaxInfo(List<TaxInfo>)
++ List<TaxInfo> getFilteredTaxInfos(String,List<TaxInfo>)
++ String getErrorResult()
++ boolean updateSingleTaxInfo(TaxInfo)
++ void uploadFile(UUID,InputStream,String,long)
++ InputStream downloadFile(UUID)
++ void detachView()
+}
+
+
+class com.pocketgov.tax.model.TaxPreview {
+- String taxPayerId
+- Year taxYear
+- double totalIncome
+- double totalDeduction
+- double taxableIncome
+- double taxOwed
++ String getTaxPayerId()
++ void setTaxPayerId(String)
++ Year getTaxYear()
++ void setTaxYear(Year)
++ double getTotalIncome()
++ void setTotalIncome(double)
++ double getTotalDeduction()
++ void setTotalDeductions(double)
++ double getTaxableIncome()
++ void setTaxableIncome(double)
++ double getTaxOwed()
++ void setTaxOwed(double)
+}
+
+
+enum com.pocketgov.tax.model.TaxStatus {
++  DRAFT
++  SUBMITTED
++  APPROVED
++  REJECTED
++  PENDING
++  UNDER_REVIEW
++  COMPLETED
+}
+
+class com.pocketgov.tax.model.TaxRecord {
+- UUID recordId
+- String taxPayerName
+- String taxPayerId
+- List<Income> incomes
+- List<Deduction> deductions
+- double taxableIncome
+- Year taxYear
+- double taxOwed
+- LocalDate submissionDate
+- boolean isResident
+- TaxStatus status
++ UUID getRecordId()
++ void setRecordId(UUID)
++ String getTaxPayerName()
++ void setTaxPayerName(String)
++ String getTaxPayerId()
++ void setTaxPayerId(String)
++ List<Income> getIncomes()
++ void setIncomes(List<Income>)
++ List<Deduction> getDeductions()
++ void setDeductions(List<Deduction>)
++ double getTaxableIncome()
++ void setTaxableIncome(double)
++ Year getTaxYear()
++ void setTaxYear(Year)
++ double getTaxOwed()
++ void setTaxOwed(double)
++ LocalDate getSubmissionDate()
++ void setSubmissionDate(LocalDate)
++ boolean getIsResident()
++ void setIsResident(Boolean)
++ TaxStatus getStatus()
++ void setStatus(TaxStatus)
++ double calculateTotalIncome()
++ double calculateTotalDeduction()
+}
+
+
+enum com.pocketgov.tax.model.IncomeType {
++  SALARY
++  BONUS
++  INVESTMENT
++  INTEREST
++  RENTAL
++  FREELANCE
++  BUSINESS
++  PENSION
++  ROYALTY
++  CAPITAL_GAIN
++  OTHER
+}
+
+class com.pocketgov.tax.view.activity.TaxActivity {
+- {static} int REQUEST_CODE_UPLOAD_FILE
+- {static} long UPDATE_INTERVAL_MS
+- int pageSize
+- Tax tax
+- RecyclerView recyclerView
+- TextView pageText
+- Button prevButton
+- EditText searchEditText
+- TaxContract.Presenter taxPresenter
+- TaxListViewAdapter adapter
+- ProgressBar progressBar
+- Button taxYearButton
+- Integer taxYear
+- String sortField
+- boolean sortAscending
+- int currentPage
+- int totalPages
+- int selectedRow
+- List<TaxInfo> displayedData
+- Handler updateHandler
+- Runnable updateRunnable
+- TaxContract.View view
+- List<TaxInfo> cachedTaxInfos
+# void onCreate(Bundle)
++ void showPageNumber(int)
++ void showAllTaxInfo(List<TaxInfo>)
++ void showFilteredTaxInfo(List<TaxInfo>)
++ void showSuccess(String)
++ void showError(String)
++ void displayTaxInfo(List<TaxInfo>)
+- void showLoadingError(String)
+- void addNewMockTaxData()
+- void updatePageDisplay()
++ void showLoading()
++ String getSearchQuery()
++ void showUpdateSuccess()
++ void showUpdateFailure(String)
+- void initFilterControls()
+- void performSearch()
+- String buildSearchQuery(String)
+- void showYearPicker(TaxActivity.OnYearSelectedListener)
+- void updateYearButtonText(Button,int,String)
+- void showTaxDetailsDialog(TaxInfo)
+- void openFileChooser()
+}
+
+
+interface com.pocketgov.tax.view.activity.TaxActivity$OnYearSelectedListener {
+~ void onYearSelected(int)
+}
+
+class com.pocketgov.tax.model.Income {
+- String taxPayerId
+- IncomeType incomeType
+- YearMonth month
+- double amount
+- String description
+- String documentReference
++ String getTaxPayerId()
++ void setTaxPayerId(String)
++ IncomeType getIncomeType()
++ void setIncomeType(IncomeType)
++ YearMonth getMonth()
++ void setMonth(YearMonth)
++ double getAmount()
++ void setAmount(double)
++ String getDescription()
++ void setDescription(String)
++ String getDocumentReference()
++ void setDocumentReference(String)
+}
+
+
+interface com.pocketgov.tax.util.TaxContract {
+}
+interface com.pocketgov.tax.util.TaxContract$View {
+~ void showPageNumber(int)
+~ void showAllTaxInfo(List<TaxInfo>)
+~ void showFilteredTaxInfo(List<TaxInfo>)
+~ void showSuccess(String)
+~ void showError(String)
+~ void displayTaxInfo(List<TaxInfo>)
+~ void showLoading()
+~ String getSearchQuery()
+~ void showUpdateSuccess()
+~ void showUpdateFailure(String)
+}
+
+interface com.pocketgov.tax.util.TaxContract$Presenter {
+~ void submitTaxReturn(TaxInfo)
+~ void deleteTaxInfo(TaxInfo)
+~ List<TaxInfo> loadAllTaxInfos()
+~ void loadTaxInfoByUserAndYear(String,String)
+~ void updateTaxInfo(List<TaxInfo>)
+~ boolean updateSingleTaxInfo(TaxInfo)
+~ void uploadFile(UUID,InputStream,String,long)
+~ InputStream downloadFile(UUID)
+~ void detachView()
+~ List<TaxInfo> getFilteredTaxInfos(String,List<TaxInfo>)
+~ String getErrorResult()
+}
+
+class com.pocketgov.tax.model.Search {
+- List<TaxRecord> taxRecords
+- {static} UUID TAXRECORD_LIST_UUID
+- {static} Type TAXRECORD_LIST_TYPE
+- StorageContract storageContract
+- List<TaxRecord> loadRecordsFromStorage()
++ List<TaxRecord> findAllRecordByPayerId(String)
++ List<Income> findIncomesByYear(String,Year)
++ List<Deduction> findDeductionsByYear(String,Year)
++ TaxRecord findSelectedRecord(String,Year)
+}
+
+
+enum com.pocketgov.tax.model.DeductionType {
++  MEDICAL_EXPENSES
++  EDUCATION_EXPENSES
++  MORTGAGE_INTEREST
++  CHARITABLE_DONATIONS
++  RETIREMENT_CONTRIBUTIONS
++  BUSINESS_EXPENSES
++  CHILDCARE_EXPENSES
++  OTHER
+}
+
+class com.pocketgov.tax.model.Deduction {
+- String taxPayerId
+- DeductionType deductionType
+- double amount
+- String description
+- Year applicableYear
+- boolean isClaimed
+- String documentReference
++ String getTaxPayerId()
++ void setTaxPayerId(String)
++ DeductionType getDeductionType()
++ void setDeductionType(DeductionType)
++ double getAmount()
++ void setAmount(double)
++ String getDescription()
++ void setDescription(String)
++ Year getApplicableYear()
++ void setApplicableYear(Year)
++ boolean isClaimed()
++ void setClaimed(boolean)
++ String getDocumentReference()
++ void setDocumentReference(String)
+}
+
+
+class com.pocketgov.tax.model.Tax {
+- List<TaxInfo> taxInfoList
+- StorageContract storageContract
+- {static} UUID TAX_INFO_UUID
+- {static} Type TAX_LIST_TYPE
++ void initialize()
++ List<TaxInfo> getTaxInfoList()
++ void readAllTaxInfos()
++ boolean saveAllTaxInfo(List<TaxInfo>)
++ boolean saveOneTaxInfo(TaxInfo)
++ List<TaxInfo> getTaxInfoByUserAndYear(String,String)
++ TaxInfo findTaxInfoByRecordId(UUID)
++ UUID uploadFileToDB(InputStream,String,long)
+- FileType getFileTypeFromName(String)
+}
+
+
+class com.pocketgov.tax.view.activity.TaxCitizenActivity {
+- {static} String TAG
+- RecyclerView recyclerView
+- TextView emptyView
+- ProgressBar progressBar
+- TaxContract.Presenter taxPresenter
+- User currentUser
+- TaxCardAdapter adapter
+- List<TaxInfo> userTaxInfoList
+# void onCreate(Bundle)
+- void initializeViews()
+- void displayUserTaxInfo(List<TaxInfo>)
+# void onDestroy()
++ void displayTaxInfo(List<TaxInfo>)
++ void showAllTaxInfo(List<TaxInfo>)
++ void showFilteredTaxInfo(List<TaxInfo>)
++ void showSuccess(String)
++ void showError(String)
++ void showUpdateSuccess()
++ void showUpdateFailure(String)
++ void showLoading()
++ void showPageNumber(int)
++ String getSearchQuery()
+}
+
+
+class com.pocketgov.tax.view.adapter.TaxCardAdapter {
+- List<TaxInfo> taxInfoList
+- Context context
++ TaxCardViewHolder onCreateViewHolder(ViewGroup,int)
++ void onBindViewHolder(TaxCardViewHolder,int)
++ int getItemCount()
+}
+
+
+class com.pocketgov.tax.view.adapter.TaxCardAdapter$TaxCardViewHolder {
+~ TextView recordIdView
+~ TextView payerNameView
+~ TextView payerIdView
+~ TextView yearView
+~ TextView incomeAmountView
+~ TextView deductionAmountView
+~ TextView dueView
+~ TextView statusView
+}
+
+class com.pocketgov.tax.model.TaxInfo {
+- UUID recordId
+- String personalIdentityNumber
+- String taxPayerName
+- String taxPayerId
+- double incomeAmount
+- double deductionAmount
+- UUID attachedFile
+- String year
++ UUID getRecordId()
++ String getPersonalIdentityNumber()
++ String getTaxPayerName()
++ String getTaxPayerId()
++ double getIncomeAmount()
++ double getDeductionAmount()
++ UUID getAttachedFile()
++ String getYear()
++ void setRecordId(UUID)
++ void setPersonalIdentityNumber(String)
++ void setTaxPayerName(String)
++ void setTaxPayerId(String)
++ void setIncomeAmount(double)
++ void setDeductionAmount(double)
++ void setAttachedFile(UUID)
++ void setYear(String)
+}
+
+
+
+
+com.pocketgov.tax.view.adapter.Adapter <|-- com.pocketgov.tax.view.adapter.TaxListViewAdapter
+com.pocketgov.tax.view.adapter.TaxListViewAdapter +.. com.pocketgov.tax.view.adapter.TaxListViewAdapter$UploadCallback
+com.pocketgov.tax.view.adapter.TaxListViewAdapter +.. com.pocketgov.tax.view.adapter.TaxListViewAdapter$DetailsCallback
+com.pocketgov.tax.view.adapter.TaxListViewAdapter +.. com.pocketgov.tax.view.adapter.TaxListViewAdapter$SortCallback
+com.pocketgov.tax.view.adapter.TaxListViewAdapter +.. com.pocketgov.tax.view.adapter.TaxListViewAdapter$ViewHolder
+com.pocketgov.tax.view.adapter.ViewHolder <|-- com.pocketgov.tax.view.adapter.TaxListViewAdapter$ViewHolder
+com.pocketgov.tax.presenter.Presenter <|.. com.pocketgov.tax.presenter.TaxPresenter
+android.view.View <|.. com.pocketgov.tax.view.activity.TaxActivity
+androidx.appcompat.app.AppCompatActivity <|-- com.pocketgov.tax.view.activity.TaxActivity
+com.pocketgov.tax.view.activity.TaxActivity +.. com.pocketgov.tax.view.activity.TaxActivity$OnYearSelectedListener
+com.pocketgov.tax.util.TaxContract +.. com.pocketgov.tax.util.TaxContract$View
+com.pocketgov.tax.util.TaxContract +.. com.pocketgov.tax.util.TaxContract$Presenter
+android.view.View <|.. com.pocketgov.tax.view.activity.TaxCitizenActivity
+androidx.appcompat.app.AppCompatActivity <|-- com.pocketgov.tax.view.activity.TaxCitizenActivity
+com.pocketgov.tax.view.adapter.Adapter <|-- com.pocketgov.tax.view.adapter.TaxCardAdapter
+com.pocketgov.tax.view.adapter.TaxCardAdapter +.. com.pocketgov.tax.view.adapter.TaxCardAdapter$TaxCardViewHolder
+com.pocketgov.tax.view.adapter.ViewHolder <|-- com.pocketgov.tax.view.adapter.TaxCardAdapter$TaxCardViewHolder
+@enduml

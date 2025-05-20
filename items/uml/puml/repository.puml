@@ -14,18 +14,18 @@ class com.pocketgov.repository.objectstorage.common.ObjectFileInfo {
 - FileType type
 - Instant createdTime
 - int version
-- Instant modifiedTime
 - Map<String,String> metadata
+- Instant modifiedTime
++ {static} Builder builder(UUID,String,long,FileType,Instant,int)
 + UUID getUuid()
 + String getName()
 + long getSize()
 + FileType getFileType()
 + Instant getCreatedTime()
 + Instant getModifiedTime()
++ void setModifiedTime(Instant)
 + int getVersion()
 + Map<String,String> getMetadata()
-+ void setModifiedTime(Instant)
-+ {static} Builder builder(UUID,String,long,FileType,Instant,int)
 }
 
 
@@ -52,9 +52,9 @@ interface com.pocketgov.repository.datastructured.common.DataStorageRepository {
 }
 
 class com.pocketgov.repository.datastructured.file.FileStorageConfig {
+- {static} String STRUCTURED_DATA_DIR
 - {static} Context applicationContext
 - {static} File dataDirectory
-- {static} String STRUCTURED_DATA_DIR
 + {static} void initialize(Context)
 + {static} Context getContext()
 + {static} File getDataDirectory()

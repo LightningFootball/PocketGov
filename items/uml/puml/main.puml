@@ -12,7 +12,6 @@ class com.pocketgov.main.view.activity.HomeActivity {
 - ImageView navHomeIcon
 - TextView navHomeText
 - LinearLayout currentSelectedNav
-- String currentChatId
 - HomeFragment homeFragment
 - ChatListFragment chatListFragment
 - ProfileFragment profileFragment
@@ -21,6 +20,8 @@ class com.pocketgov.main.view.activity.HomeActivity {
 # void onCreate(Bundle)
 - void initializeFragments()
 - void initBottomNavigation()
+- void navigateToFragment(String)
+- void clearActiveChatFragment()
 - void selectNavItem(LinearLayout)
 - void showHomeFragment()
 - void showChatListFragment()
@@ -28,6 +29,7 @@ class com.pocketgov.main.view.activity.HomeActivity {
 - void showProfileFragment()
 - void addFragmentIfNeeded(Fragment,String)
 - void showFragment(Fragment)
+- String getTagForFragment(Fragment)
 + void onBackPressed()
 + void onProfileClicked(User)
 + void onMessageClicked()
@@ -50,7 +52,6 @@ interface com.pocketgov.main.HomeContract$View {
 
 interface com.pocketgov.main.HomeContract$Presenter {
 ~ void loadUserProfile()
-~ void onProfilePhotoClicked()
 }
 
 class com.pocketgov.main.presenter.HomePresenter {
@@ -60,7 +61,6 @@ class com.pocketgov.main.presenter.HomePresenter {
 - User user
 - Bitmap cachedProfilePhoto
 + void loadUserProfile()
-+ void onProfilePhotoClicked()
 + Bitmap getCachedProfilePhoto()
 }
 

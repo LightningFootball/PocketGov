@@ -171,7 +171,7 @@ Following are individual contribution written by everyone.
       Responsible for layout refactoring and standardization across the login page and the home page. I also made some minor adjustments to the layout of tax page.
   - Tax Backend and Frontend - Package [tax](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/tree/dev/app/src/main/java/com/pocketgov/tax)
     - xml [activity_tax](https://gitlab.cecs.anu.edu.au/u8014096/gp-25s1/-/blob/dev/app/src/main/res/layout/activity_tax.xml)
-    This module is responsible for showing and searching tax information, including filtering by buttons and querying. The backend logic is implemented in the `tax` package, while the frontend is designed in the `activity_tax.xml` layout file.
+      This module is responsible for showing and searching tax information, including filtering by buttons and querying. The backend logic is implemented in the `tax` package, while the frontend is designed in the `activity_tax.xml` layout file.
 - **Others**:
   - Report Writing.
   - Minute Madness presentation.
@@ -241,16 +241,11 @@ Target user: Government employees
 
 ### Application UML
 
-![aiassitant.png](uml/png/aiassitant.png)
-![authentication.png](uml/png/authentication.png)
-![main.png](uml/png/main.png)
-![message.png](uml/png/message.png)
-![passport.png](uml/png/passport.png)
-![profile.png](uml/png/profile.png)
-![repository.png](uml/png/repository.png)
-![search.png](uml/png/search.png)
-![storage.png](uml/png/storage.png)
-![util.png](uml/png/util.png)
+pLease find the UML diagrams in the `uml` folder of the project repository.
+
+> items/uml
+
+[](https://)
 
 <hr>
 
@@ -692,11 +687,10 @@ Feature Category:Greater Data Usage, Handling and Sophistication <br>
 
 1. *Bug 1:*
 
-    - The current application does exhibit noticeable performance issues. Due to the absence of a backend server, all user authentication data must be downloaded during a cold start. Even after entering the main interface, additional program data still needs to be loaded, resulting in a brief period—about one second—during which the interface is unresponsive.I have implemented several performance optimizations, such as lazy loading, multithreaded data fetching, and loading animations. While these measures have alleviated the problem to some extent, they are not sufficient. Relying solely on object storage is clearly inadequate for a robust application. Code-level optimizations are also needed to ensure that the UI remains responsive during the loading process. There are undoubtedly more advanced optimization techniques to explore, and this is an area where I need to continue learning and improving.
-
+   - The current application does exhibit noticeable performance issues. Due to the absence of a backend server, all user authentication data must be downloaded during a cold start. Even after entering the main interface, additional program data still needs to be loaded, resulting in a brief period—about one second—during which the interface is unresponsive.I have implemented several performance optimizations, such as lazy loading, multithreaded data fetching, and loading animations. While these measures have alleviated the problem to some extent, they are not sufficient. Relying solely on object storage is clearly inadequate for a robust application. Code-level optimizations are also needed to ensure that the UI remains responsive during the loading process. There are undoubtedly more advanced optimization techniques to explore, and this is an area where I need to continue learning and improving.
 2. *Bug 2:*
 
-    - If the user exits the app from the passport list page, whether using Android back button, home or task, when he/she reopens the app, the login status will not be restored, and the user needs to login again. This is because we set user identity restrictions for the passport page, whenever someones opens passport page, a login user identity will be required, but currently we remove the status when exiting passport page. This may not be a serious problem, but we may do better.
+   - If the user exits the app from the passport list page, whether using Android back button, home or task, when he/she reopens the app, the login status will not be restored, and the user needs to login again. This is because we set user identity restrictions for the passport page, whenever someones opens passport page, a login user identity will be required, but currently we remove the status when exiting passport page. This may not be a serious problem, but we may do better.
 
 <br> <hr>
 

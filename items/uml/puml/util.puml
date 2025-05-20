@@ -18,6 +18,19 @@ class com.pocketgov.util.FileLockManager {
 }
 
 
+class com.pocketgov.util.IdCardNumberGenerator {
+- {static} int[] WEIGHTS
+- {static} char[] CHECK_CODES
+- {static} Random RANDOM
+- {static} String[] ADDRESS_CODES
++ {static} String generateIdCard(String,LocalDate,int)
+- {static} char calculateCheckCode(String)
++ {static} LocalDate getBirthDate(String)
++ {static} String generateRandomTestIdCard()
++ {static} String generateSpecificIdCard(String,LocalDate,int)
+}
+
+
 class com.pocketgov.util.XmlUtil {
 + {static} Document fromXml(InputStream)
 + {static} InputStream toXmlStream(Document)
@@ -25,6 +38,7 @@ class com.pocketgov.util.XmlUtil {
 
 class com.pocketgov.util.DraggableFloatingActionButton {
 - {static} int MARGIN
+- int margin
 - float lastTouchX
 - float lastTouchY
 - float originalX
@@ -34,7 +48,6 @@ class com.pocketgov.util.DraggableFloatingActionButton {
 - int screenHeight
 - int buttonWidth
 - int buttonHeight
-- int margin
 - TextView followingTextView
 - void setOnLayoutChangeListener()
 + boolean onTouchEvent(MotionEvent)

@@ -1,0 +1,61 @@
+@startuml
+class com.pocketgov.init.DataInitializer {
+- {static} UUID AUTH_USER_LIST_UUID
+- {static} UUID PASSPORT_LIST_UUID
+- {static} UUID TAX_LIST_UUID
+- {static} Type AUTH_USER_LIST_TYPE
+- {static} Type PASSPORT_LIST_TYPE
+- {static} Type TAX_LIST_TYPE
+- {static} int NUMBER_OF_RECORDS
+- {static} boolean FORCE_REINITIALIZE
+- {static} DateTimeFormatter DATE_FORMATTER
++ {static} boolean initializeAllData(StorageContract)
+- {static} boolean checkDataExists(StorageContract,UUID,Type,int)
+- {static} List<UserDataBundle> createInitialUserDataBundles()
+- {static} void generateTaxInfoForUser(UserDataBundle,int,Random)
++ {static} UserDataBundle createUserData()
+- {static} boolean initializeUserData(StorageContract,List<UserDataBundle>)
+- {static} boolean initializePassportData(StorageContract,List<UserDataBundle>)
+- {static} boolean initializeTaxData(StorageContract,List<UserDataBundle>)
+}
+
+
+class com.pocketgov.init.UserDataBundle {
+- String email
+- String password
+- String nickname
+- String firstName
+- String lastName
+- UserIdentity identity
+- UUID photoUuid
+- String personalIdentityNumber
+- LocalDate birthDate
+- String nationality
+- List<TaxInfo> taxInfos
++ String getEmail()
++ void setEmail(String)
++ String getPassword()
++ void setPassword(String)
++ String getNickname()
++ void setNickname(String)
++ String getFirstName()
++ void setFirstName(String)
++ String getLastName()
++ void setLastName(String)
++ UserIdentity getIdentity()
++ void setIdentity(UserIdentity)
++ UUID getPhotoUuid()
++ void setPhotoUuid(UUID)
++ String getPersonalIdentityNumber()
++ void setPersonalIdentityNumber(String)
++ LocalDate getBirthDate()
++ void setBirthDate(LocalDate)
++ String getNationality()
++ void setNationality(String)
++ List<TaxInfo> getTaxInfos()
++ void setTaxInfos(List<TaxInfo>)
++ void addTaxInfo(TaxInfo)
+}
+
+
+@enduml

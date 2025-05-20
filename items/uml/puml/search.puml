@@ -24,6 +24,7 @@ class com.pocketgov.search.model.exp.AndExp {
 
 class com.pocketgov.search.model.engine.SearchEngineFactory {
 + {static} SearchEngine<PassportInfo> forPassport()
++ {static} SearchEngine<TaxInfo> forTax()
 }
 
 class com.pocketgov.search.model.exp.OrExp {
@@ -66,6 +67,7 @@ interface com.pocketgov.search.SearchContract$View {
 
 interface com.pocketgov.search.SearchContract$Presenter {
 ~ List<T> performSearch(String,List<T>)
+~ Set<String> getErrorList()
 }
 
 class com.pocketgov.search.util.ValidDictionary {
@@ -102,6 +104,7 @@ interface com.pocketgov.search.model.engine.SearchEngine {
 class com.pocketgov.search.presenter.SearchPresenter {
 - SearchEngine<T> searchEngine
 + List<T> performSearch(String,List<T>)
++ Set<String> getErrorList()
 }
 
 
@@ -167,6 +170,19 @@ class com.pocketgov.search.model.accessor.PassportFieldAccessor {
 }
 
 
+class com.pocketgov.search.model.accessor.TaxFieldAccessor {
+- Set<String> validKeyWords
+- Set<String> validTags
++ List<String> getSearchableFields(TaxInfo)
++ List<String> getDateFields(TaxInfo)
++ Function<TaxInfo,String> getFieldGetter(String)
++ Set<String> setValidKeywords(List<TaxInfo>)
++ Set<String> getValidKeywords()
++ Set<String> getValidTags()
++ Set<String> getValidFields()
+}
+
+
 
 
 com.pocketgov.search.model.engine.SearchEngine <|.. com.pocketgov.search.model.engine.SearchEngineImpl
@@ -181,4 +197,5 @@ com.pocketgov.search.model.parser.Token +.. com.pocketgov.search.model.parser.To
 com.pocketgov.search.model.parser.IllegalArgumentException <|-- com.pocketgov.search.model.parser.Token$IllegalTokenException
 com.pocketgov.search.model.exp.Exp <|-- com.pocketgov.search.model.exp.ValueExp
 com.pocketgov.search.model.accessor.SearchFieldAccessor <|.. com.pocketgov.search.model.accessor.PassportFieldAccessor
+com.pocketgov.search.model.accessor.SearchFieldAccessor <|.. com.pocketgov.search.model.accessor.TaxFieldAccessor
 @enduml

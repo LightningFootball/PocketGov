@@ -49,12 +49,6 @@ class com.pocketgov.storage.model.StorageResponse {
 - UUID uuid
 - T data
 - ObjectFileInfo fileInfo
-+ boolean isSuccess()
-+ String getMessage()
-+ T getData()
-+ OperationType getOperationType()
-+ UUID getUuid()
-+ ObjectFileInfo getFileInfo()
 + {static} Builder<T> builder()
 + {static} StorageResponse<T> successRead(String,T,UUID)
 + {static} StorageResponse<T> successRead(String,T,UUID,ObjectFileInfo)
@@ -62,6 +56,12 @@ class com.pocketgov.storage.model.StorageResponse {
 + {static} StorageResponse<T> successWrite(String,UUID,ObjectFileInfo)
 + {static} StorageResponse<T> successDelete(String,UUID)
 + {static} StorageResponse<T> failure(String,OperationType,UUID)
++ boolean isSuccess()
++ String getMessage()
++ T getData()
++ OperationType getOperationType()
++ UUID getUuid()
++ ObjectFileInfo getFileInfo()
 }
 
 
